@@ -8,7 +8,7 @@ import kotlin.random.Random
  *
  * Supported terms (ANDed; prefix with `-` to negate; quotes allow spaces):
  * - Plain words / `"exact phrase"` — searched across stem, choices, answer text, filing path, ID
- * - `area:` / `subject:`, `topic:`, `sub:` / `subtopic:`, `ss:` / `subsub:` / `subsubtopic:`
+ * - `subject:` (older `area:` still accepted), `topic:`, `sub:` / `subtopic:`, `ss:` / `subsub:` / `subsubtopic:`
  *   (use `:none` for empty)
  * - `source:` / `sheet:` / `deck:`, `group:`, `id:`
  * - `type:mcq|problem|direct|none`
@@ -75,7 +75,8 @@ object CardQuery {
         TipItem("flywheel rim", "flywheel rim", "Both words, anywhere on the card"),
         TipItem("\"belt drive\"", "\"belt drive\"", "The exact phrase"),
         TipItem("-spring", "-spring", "Cards without the word"),
-        TipItem("area:\"Machine Design 1\"", "area:\"Machine Design 1\"", "Subject area contains text"),
+        TipItem("subject:\"Machine Design 1\"", "subject:\"Machine Design 1\"", "Subject contains text"),
+        TipItem("group:mdsp", "group:mdsp", "Board group (mesl, pipe, mdsp)"),
         TipItem("topic:\"gear trains\"", "topic:\"gear trains\"", "Topic (also sub:, ss:)"),
         TipItem("source:refresher", "source:refresher", "Source file, group, or sheet"),
         TipItem("type:mcq  type:problem", "type:mcq", "Card type (mcq, problem, direct, none)"),
@@ -84,7 +85,7 @@ object CardQuery {
         TipItem("flag:1  flag:red", "flag:red", "Flag colour (1–7 or name; flag:0 has none)"),
         TipItem("prop:ivl>10", "prop:ivl>10", "Interval in days (also reps, lapses, ease, due)"),
         TipItem("has:notes", "has:notes", "Also correction, basis, problem, answer, source"),
-        TipItem("area:none", "area:none", "Not filed under a subject area"),
+        TipItem("subject:none", "subject:none", "Not filed under a subject"),
     )
 
     fun typeKey(card: QuestionCard): String {
@@ -173,7 +174,8 @@ object CardQuery {
             val lv = rawVal.lowercase().trim()
 
             val predicate: ((QuestionCard, CardEvalContext) -> Boolean)? = when (key) {
-                "area", "subject" -> { card, _ ->
+                // "area" is the old name, kept so earlier saved searches still work.
+                "subject", "area" -> { card, _ ->
                     if (lv == "none") card.subjectArea.isBlank()
                     else card.subjectArea.lowercase().contains(lv)
                 }

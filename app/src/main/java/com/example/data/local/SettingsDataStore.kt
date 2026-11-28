@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.example.domain.ReadingProgress
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.AppSettings
 import com.example.domain.CardFilterPreset
@@ -39,6 +41,8 @@ class SettingsDataStore(private val context: Context) {
         val LAST_SYNC_OK = booleanPreferencesKey("last_sync_ok")
         val LAST_SYNC_MSG = stringPreferencesKey("last_sync_msg")
         val SAVED_SEARCHES_JSON = stringPreferencesKey("saved_searches_json")
+        val PACKS_DONE = stringSetPreferencesKey("packs_done")
+        val LAST_PACK = stringPreferencesKey("last_pack")
     }
 
     val settingsFlow: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
@@ -61,6 +65,22 @@ class SettingsDataStore(private val context: Context) {
 
     val savedSearchesFlow: Flow<List<SavedBrowserSearch>> = context.settingsDataStore.data.map { prefs ->
         parseSavedSearches(prefs[Keys.SAVED_SEARCHES_JSON])
+    }
+
+    /** Reading packs marked done, and the pack last opened (for "Continue" on Review). */
+    val readingFlow: Flow<ReadingProgress> = context.settingsDataStore.data.map { prefs ->
+        ReadingProgress(done = prefs[Keys.PACKS_DONE].orEmpty(), lastPath = prefs[Keys.LAST_PACK].orEmpty())
+    }
+
+    suspend fun setPackDone(path: String, done: Boolean) {
+        context.settingsDataStore.edit { prefs ->
+            val cur = prefs[Keys.PACKS_DONE].orEmpty()
+            prefs[Keys.PACKS_DONE] = if (done) cur + path else cur - path
+        }
+    }
+
+    suspend fun setLastPack(path: String) {
+        context.settingsDataStore.edit { it[Keys.LAST_PACK] = path }
     }
 
     suspend fun saveBrowserSearch(entry: SavedBrowserSearch) {
@@ -102,6 +122,7 @@ class SettingsDataStore(private val context: Context) {
                             flagFilter = if (o.has("flagFilter") && !o.isNull("flagFilter")) o.optInt("flagFilter") else null,
                             duplicatesOnly = o.optBoolean("duplicatesOnly", false),
                             createdAt = o.optLong("createdAt", 0L),
+                            taxSel = o.optJSONArray("taxSel")?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty(),
                         ),
                     )
                 }
@@ -126,6 +147,7 @@ class SettingsDataStore(private val context: Context) {
                     if (s.flagFilter != null) put("flagFilter", s.flagFilter)
                     put("duplicatesOnly", s.duplicatesOnly)
                     put("createdAt", s.createdAt)
+                    if (s.taxSel.isNotEmpty()) put("taxSel", JSONArray(s.taxSel))
                 },
             )
         }
