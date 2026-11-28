@@ -88,17 +88,21 @@ fun LibraryScreen(
             grpOk && qOk
         }
     }
+    // Board group -> course -> notes. The index arrives sorted (overview first, then
+    // reading packs by lesson number), and groupBy keeps that order.
     val grouped = remember(filtered) {
-        filtered.groupBy { it.boardGroup.ifBlank { "Other" } }
+        filtered.groupBy { if (it.folder.isBlank()) "Start here" else it.boardGroup.ifBlank { "Other" } }
             .toList()
             .sortedBy { (g, _) ->
                 when (g) {
+                    "Start here" -> -1
                     "MESL" -> 0
                     "PIPE" -> 1
                     "MDSP" -> 2
                     else -> 3
                 }
             }
+            .map { (g, list) -> g to list.groupBy { it.subject.ifBlank { "General" } }.toList() }
     }
 
     LazyColumn(
@@ -119,7 +123,7 @@ fun LibraryScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("library_search_input"),
-                    placeholder = { Text("Filter ${notes.size} course notes & outlines…") },
+                    placeholder = { Text("Filter ${notes.size} reading packs & course notes…") },
                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = "Filter notes") },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
@@ -167,68 +171,109 @@ fun LibraryScreen(
                 )
             }
         } else {
-            grouped.forEach { (grp, list) ->
+            grouped.forEach { (grp, courses) ->
                 item(key = "grp_$grp") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SectionHeader(title = "$grp · ${list.size} guides")
-                        Surface(
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        ) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                list.forEachIndexed { idx, note ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { onOpenNote(note) }
-                                            .heightIn(min = 60.dp)
-                                            .padding(horizontal = 16.dp, vertical = 12.dp)
-                                            .testTag("library_note_item_${idx}"),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Description,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp),
-                                        )
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = note.title,
-                                                style = MaterialTheme.typography.titleSmall,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            val sub = buildString {
-                                                append(note.subject)
-                                                if (note.semester.isNotBlank()) append(" · ${note.semester}")
-                                            }
-                                            Text(
-                                                text = sub,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                                            contentDescription = "Read note",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                    }
-                                    if (idx < list.lastIndex) {
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(horizontal = 16.dp),
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                        )
-                                    }
-                                }
-                            }
+                    val packs = courses.sumOf { (_, l) -> l.count { it.type == "pack" } }
+                    SectionHeader(
+                        title = if (grp == "Start here") grp
+                        else "$grp · ${courses.size} courses · $packs reading packs",
+                    )
+                }
+                courses.forEach { (course, list) ->
+                    item(key = "course_${grp}_$course") {
+                        LibraryCourseCard(
+                            course = course,
+                            notes = list,
+                            showHeader = grp != "Start here",
+                            onOpenNote = onOpenNote,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LibraryCourseCard(
+    course: String,
+    notes: List<PrimerNoteMeta>,
+    showHeader: Boolean,
+    onOpenNote: (PrimerNoteMeta) -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            if (showHeader) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(course, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    val packCount = notes.count { it.type == "pack" }
+                    if (packCount > 0) {
+                        StatusPill(
+                            text = "$packCount packs",
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                }
+            }
+            notes.forEachIndexed { idx, note ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpenNote(note) }
+                        .heightIn(min = 56.dp)
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                        .testTag("library_note_${note.path.hashCode()}"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Icon(
+                        imageVector = if (note.type == "pack") Icons.AutoMirrored.Rounded.MenuBook else Icons.Outlined.Description,
+                        contentDescription = null,
+                        tint = if (note.type == "pack") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = note.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        val sub = when (note.type) {
+                            "pack" -> "Reading pack"
+                            "overview" -> listOf("Course overview", note.semester).filter { it.isNotBlank() }.joinToString(" · ")
+                            else -> note.semester
+                        }
+                        if (sub.isNotBlank()) {
+                            Text(
+                                text = sub,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = "Read note",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                if (idx < notes.lastIndex) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                    )
                 }
             }
         }

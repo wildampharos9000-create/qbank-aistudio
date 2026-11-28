@@ -123,7 +123,7 @@ fun GlobalSearchScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .testTag("global_search_input"),
-                placeholder = { Text("Search 24,537 questions & 55 course notes…") },
+                placeholder = { Text("Search questions, reading packs & notes…") },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {

@@ -4,6 +4,7 @@ import com.example.domain.CardFilterPreset
 import com.example.domain.CardSortOption
 import com.example.domain.DrillGradeResult
 import com.example.domain.DrillPack
+import com.example.domain.DrillTier
 import com.example.domain.InstantiatedDrillItem
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
@@ -24,6 +25,7 @@ sealed interface ActiveOverlay {
     data class QuestionDetail(val cardId: String, val listIds: List<String>) : ActiveOverlay
     data object GlobalSearch : ActiveOverlay
     data object Settings : ActiveOverlay
+    data object TopicBrowser : ActiveOverlay
 }
 
 data class BoardGroupStat(
@@ -106,8 +108,14 @@ data class DrillSessionState(
     val keypadVisible: Boolean = true,
     val completed: Boolean = false,
     val solvedItemsCount: Int = 0,
+    val recallRevealed: Boolean = false,
+    val scopeTier: DrillTier? = null,
+    val scopeSection: String? = null,
 ) {
     val currentItem: InstantiatedDrillItem? get() = items.getOrNull(itemIndex)
+
+    /** What part of the pack this run covers, e.g. "Easy" or "Formulas from memory". */
+    val scopeLabel: String? get() = scopeTier?.label ?: scopeSection
     val currentPart get() = currentItem?.parts?.getOrNull(partIndex)
 }
 

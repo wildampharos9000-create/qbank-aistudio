@@ -437,6 +437,46 @@ fun MarkdownArticleView(
                         }
                     }
                 }
+                is MdBlock.Math -> {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                        ) {
+                            Text(
+                                text = texAnnotated(block.tex),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontFamily = bodyFamily,
+                                    fontSize = (fontSizeSp + 1f).sp,
+                                    lineHeight = (fontSizeSp * 1.7f).sp,
+                                ),
+                                color = onSurface,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
+                is MdBlock.Figure -> {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = if (block.caption.isBlank()) "Figure (not bundled in the app)"
+                            else "Figure: ${block.caption} (not bundled in the app)",
+                            style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                            color = onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                    }
+                }
                 MdBlock.Divider -> HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
@@ -450,6 +490,8 @@ private sealed interface MdBlock {
     data class Quote(val text: String) : MdBlock
     data class CodeBlock(val code: String) : MdBlock
     data class Table(val headers: List<String>, val rows: List<List<String>>) : MdBlock
+    data class Math(val tex: String) : MdBlock
+    data class Figure(val caption: String) : MdBlock
     data object Divider : MdBlock
 }
 
@@ -462,6 +504,29 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
         val trimmed = line.trim()
         when {
             trimmed.isEmpty() -> i++
+            trimmed.startsWith("$$") -> {
+                // display math: $$ ... $$ on one line or spread over several
+                val sb = StringBuilder(trimmed.removePrefix("$$"))
+                i++
+                if (!sb.trimEnd().endsWith("$$") || sb.isBlank()) {
+                    while (i < lines.size) {
+                        val t = lines[i].trim()
+                        i++
+                        sb.append(' ').append(t)
+                        if (t.endsWith("$$")) break
+                    }
+                }
+                val tex = sb.toString().trim().removeSuffix("$$").trim()
+                if (tex.isNotEmpty()) out.add(MdBlock.Math(tex))
+            }
+            trimmed.startsWith("![[") || Regex("^!\\[[^\\]]*\\]\\([^)]*\\)$").matches(trimmed) -> {
+                val name = Regex("^!\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]").find(trimmed)
+                val caption = name?.groupValues?.getOrNull(2)?.takeIf { it.isNotBlank() && !it.all(Char::isDigit) }
+                    ?: name?.groupValues?.getOrNull(1)?.substringBeforeLast('.')?.replace(Regex("^[\\d.\\-]+"), "")?.replace('-', ' ')
+                    ?: Regex("^!\\[([^\\]]*)\\]").find(trimmed)?.groupValues?.getOrNull(1).orEmpty()
+                out.add(MdBlock.Figure(caption.trim()))
+                i++
+            }
             trimmed.startsWith("```") -> {
                 i++
                 val sb = StringBuilder()
@@ -492,7 +557,13 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
                     qLines.add(lines[i].trim().removePrefix(">").trim())
                     i++
                 }
-                out.add(MdBlock.Quote(qLines.joinToString("\n")))
+                // Obsidian callouts: "> [!tip] Title" -> bold title line
+                val callout = Regex("^\\[!(\\w+)\\][+-]?\\s*(.*)$").find(qLines.firstOrNull().orEmpty())
+                if (callout != null) {
+                    val title = callout.groupValues[2].ifBlank { callout.groupValues[1].replaceFirstChar { it.uppercase() } }
+                    qLines[0] = "**$title**"
+                }
+                out.add(MdBlock.Quote(qLines.filter { it.isNotBlank() }.joinToString("\n")))
             }
             trimmed.startsWith("|") && i + 1 < lines.size && lines[i + 1].trim().matches(Regex("^\\|?\\s*:?-+:?.*$")) -> {
                 val headers = trimmed.trim('|').split('|').map { it.trim() }
@@ -527,7 +598,7 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
                     val t = lines[i].trim()
                     if (t.isEmpty() || t.startsWith("#") || t.startsWith("```") ||
                         t.startsWith(">") || t.startsWith("- ") || t.startsWith("* ") ||
-                        t.startsWith("|") || t == "---"
+                        t.startsWith("|") || t == "---" || t.startsWith("$$") || t.startsWith("![[")
                     ) break
                     pLines.add(t)
                     i++
@@ -539,65 +610,8 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
     return out
 }
 
-private fun renderInline(raw: String, accent: Color, codeBg: Color): AnnotatedString {
-    // Clean up wiki links [[Note|Label]] -> Label and simple LaTeX delimiters
-    val cleaned = raw
-        .replace(Regex("\\[\\[([^\\]|]+)\\|([^\\]]+)\\]\\]"), "$2")
-        .replace(Regex("\\[\\[([^\\]]+)\\]\\]"), "$1")
-        .replace("\\times", "×")
-        .replace("\\cdot", "·")
-        .replace("\\pi", "π")
-        .replace("\\eta", "η")
-        .replace("\\Delta", "Δ")
-        .replace("\\theta", "θ")
-        .replace("\\sigma", "σ")
-        .replace("\\tau", "τ")
-        .replace("\\gamma", "γ")
-        .replace("\\rho", "ρ")
-        .replace("\\le", "≤")
-        .replace("\\ge", "≥")
-        .replace("\\pm", "±")
-        .replace("$", "")
-
-    val tokenRe = Regex("(\\*\\*[^*]+\\*\\*|`[^`]+`|\\*[^*]+\\*)")
-    return buildAnnotatedString {
-        var cursor = 0
-        for (m in tokenRe.findAll(cleaned)) {
-            if (m.range.first > cursor) {
-                append(cleaned.substring(cursor, m.range.first))
-            }
-            val tok = m.value
-            when {
-                tok.startsWith("**") && tok.endsWith("**") -> {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append(tok.substring(2, tok.length - 2))
-                    }
-                }
-                tok.startsWith("`") && tok.endsWith("`") -> {
-                    withStyle(
-                        SpanStyle(
-                            fontFamily = JetBrainsMonoFamily,
-                            background = codeBg,
-                            color = accent,
-                        ),
-                    ) {
-                        append(" ${tok.substring(1, tok.length - 1)} ")
-                    }
-                }
-                tok.startsWith("*") && tok.endsWith("*") -> {
-                    withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-                        append(tok.substring(1, tok.length - 1))
-                    }
-                }
-                else -> append(tok)
-            }
-            cursor = m.range.last + 1
-        }
-        if (cursor < cleaned.length) {
-            append(cleaned.substring(cursor))
-        }
-    }
-}
+private fun renderInline(raw: String, accent: Color, codeBg: Color): AnnotatedString =
+    markdownInline(raw, accent, codeBg)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable

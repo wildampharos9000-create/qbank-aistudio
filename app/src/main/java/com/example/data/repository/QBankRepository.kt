@@ -16,6 +16,7 @@ import com.example.data.remote.GitHubSyncClient
 import com.example.domain.AppSettings
 import com.example.domain.AttemptSummary
 import com.example.domain.CardEditOverride
+import com.example.domain.DrillPack
 import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
@@ -40,6 +41,7 @@ class QBankRepository(context: Context) {
     private val dao: QBankDao = db.qbankDao()
     private val settingsStore = SettingsDataStore(context)
     private val assetLoader = AssetBankLoader(context)
+    private val drillLoader = AssetDrillLoader(context)
     private val syncClient = GitHubSyncClient()
 
     val settingsFlow: Flow<AppSettings> = settingsStore.settingsFlow
@@ -121,6 +123,7 @@ class QBankRepository(context: Context) {
     suspend fun loadAllQuestions(subjects: List<SubjectBankMeta>): List<QuestionCard> = assetLoader.loadAllQuestions(subjects)
     suspend fun loadNotesIndex(): List<PrimerNoteMeta> = assetLoader.loadNotesIndex()
     suspend fun loadNoteBody(relativePath: String): String = assetLoader.loadNoteBody(relativePath)
+    suspend fun loadDrillPacks(): List<DrillPack> = drillLoader.loadPacks()
 
     fun applyEditOverlay(card: QuestionCard, edit: CardEditOverride?): QuestionCard {
         if (edit == null) return card

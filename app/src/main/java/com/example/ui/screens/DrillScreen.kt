@@ -61,6 +61,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.buildAnnotatedString
+import com.example.domain.DrillPackKind
+import com.example.domain.DrillTier
+import com.example.domain.InstantiatedDrillItem
+import com.example.ui.components.MarkdownArticleView
+import com.example.ui.components.appendTex
+import com.example.ui.components.markdownInline
 import com.example.domain.DrillGradeResult
 import com.example.domain.DrillMathEngine
 import com.example.domain.DrillPack
@@ -79,13 +90,22 @@ fun DrillHubScreen(
     packs: List<DrillPack>,
     drillProgress: Map<String, Map<String, Pair<Boolean, Int>>>,
     contentPadding: PaddingValues,
-    onStartPack: (DrillPack) -> Unit,
+    onStartPack: (DrillPack, DrillTier?, String?) -> Unit,
     onClearPackProgress: (String) -> Unit,
     onStartProblemBankDrill: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var formulaSheetPack by remember { mutableStateOf<DrillPack?>(null) }
-    val extras = QBankTheme.extras
+    val kinds = remember(packs) { DrillPackKind.entries.filter { k -> packs.any { it.kind == k } } }
+    var kind by rememberSaveable { mutableStateOf(DrillPackKind.LESSON) }
+    if (kind !in kinds && kinds.isNotEmpty()) kind = kinds.first()
+    var subject by rememberSaveable { mutableStateOf<String?>(null) }
+    var openPackId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val ofKind = remember(packs, kind) { packs.filter { it.kind == kind } }
+    val subjects = remember(ofKind) { ofKind.map { it.subject }.distinct() }
+    if (subject != null && subject !in subjects) subject = null
+    val shown = remember(ofKind, subject) { ofKind.filter { subject == null || it.subject == subject } }
+    val bySubject = remember(shown) { shown.groupBy { it.subject }.toList() }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -95,23 +115,23 @@ fun DrillHubScreen(
             top = contentPadding.calculateTopPadding() + 8.dp,
             bottom = contentPadding.calculateBottomPadding() + 28.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "drill_hero") {
             HeroCardContainer {
                 Text(
-                    text = "NUMERIC ENGINEERING DRILLS",
+                    text = "DRILLS",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Fresh randomized numbers every round",
+                    text = "Formulas from memory, then problems with fresh numbers",
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Solve step-by-step with the built-in degree scientific keypad, scratch pads, and automatic unit-conversion checks.",
+                    text = "Lesson drills follow the reading packs. The topic bank sorts problems from easy to exam level. Numbers change every round.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -128,135 +148,280 @@ fun DrillHubScreen(
             }
         }
 
-        item(key = "packs_header") {
-            SectionHeader(title = "Parametric Drill Packs (${packs.size})")
-        }
-
-        items(packs, key = { it.id }) { pack ->
-            val prog = drillProgress[pack.id].orEmpty()
-            val solved = prog.values.count { it.first }
-            val total = pack.items.size
-            val frac = if (total > 0) solved.toFloat() / total.toFloat() else 0f
-
-            Surface(
-                onClick = { onStartPack(pack) },
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.testTag("drill_pack_${pack.id}"),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            StatusPill(
-                                text = pack.boardGroup,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                            StatusPill(
-                                text = "Fresh numbers",
-                                containerColor = extras.goodContainer,
-                                contentColor = extras.good,
-                            )
-                        }
-                        Text(
-                            text = "$solved/$total solved",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        item(key = "drill_filters") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(kinds, key = { it.name }) { k ->
+                        FilterChip(
+                            selected = kind == k,
+                            onClick = { kind = k },
+                            label = { Text("${k.label} (${packs.count { it.kind == k }})") },
+                            shape = QBankTheme.shapes.pill,
+                            colors = QBankDefaults.filterChipColors(),
+                            modifier = Modifier.testTag("drill_kind_${k.name.lowercase()}"),
                         )
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(pack.title, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text = "${pack.subject} · ${pack.lesson}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    LinearProgressIndicator(
-                        progress = { frac.coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(CircleShape),
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TextButton(
-                                onClick = { formulaSheetPack = pack },
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            ) {
-                                Icon(Icons.Outlined.Functions, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Formulas")
-                            }
-                            if (solved > 0) {
-                                TextButton(
-                                    onClick = { onClearPackProgress(pack.id) },
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                ) {
-                                    Text("Reset")
-                                }
-                            }
+                }
+                if (subjects.size > 1) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            FilterChip(
+                                selected = subject == null,
+                                onClick = { subject = null },
+                                label = { Text("All subjects") },
+                                shape = QBankTheme.shapes.pill,
+                                colors = QBankDefaults.filterChipColors(),
+                            )
                         }
-                        Button(
-                            onClick = { onStartPack(pack) },
-                            shape = CircleShape,
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        ) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Start")
+                        items(subjects) { sub ->
+                            FilterChip(
+                                selected = subject == sub,
+                                onClick = { subject = if (subject == sub) null else sub },
+                                label = { Text(sub) },
+                                shape = QBankTheme.shapes.pill,
+                                colors = QBankDefaults.filterChipColors(),
+                            )
                         }
                     }
                 }
             }
         }
+
+        bySubject.forEach { (sub, list) ->
+            item(key = "hdr_${kind.name}_$sub") {
+                SectionHeader(title = "$sub · ${list.size}", modifier = Modifier.padding(top = 6.dp))
+            }
+            items(list, key = { it.id }) { pack ->
+                DrillPackRow(
+                    pack = pack,
+                    progress = drillProgress[pack.id].orEmpty(),
+                    onClick = { openPackId = pack.id },
+                )
+            }
+        }
     }
 
-    formulaSheetPack?.let { pack ->
-        ModalBottomSheet(
-            onDismissRequest = { formulaSheetPack = null },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            shape = QBankTheme.shapes.bottomSheet,
+    val openPack = packs.firstOrNull { it.id == openPackId }
+    if (openPack != null) {
+        DrillPackSheet(
+            pack = openPack,
+            progress = drillProgress[openPack.id].orEmpty(),
+            onDismiss = { openPackId = null },
+            onStart = { tier, section ->
+                openPackId = null
+                onStartPack(openPack, tier, section)
+            },
+            onReset = { onClearPackProgress(openPack.id) },
+        )
+    }
+}
+
+@Composable
+private fun DrillPackRow(
+    pack: DrillPack,
+    progress: Map<String, Pair<Boolean, Int>>,
+    onClick: () -> Unit,
+) {
+    val extras = QBankTheme.extras
+    val total = pack.items.size
+    val solved = pack.items.count { progress[it.id]?.first == true }
+    val frac = if (total > 0) solved.toFloat() / total else 0f
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth().testTag("drill_pack_${pack.id}"),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("${pack.title} — Formulas", style = MaterialTheme.typography.titleLarge)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(pack.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (pack.lesson.isNotBlank()) {
+                        Text(
+                            text = pack.lesson,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "$solved/$total",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (solved == total && total > 0) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (pack.recallCount > 0) {
+                    StatusPill(
+                        text = "${pack.recallCount} recall",
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
+                if (pack.numericCount > 0) {
+                    StatusPill(
+                        text = "${pack.numericCount} problems",
+                        containerColor = extras.goodContainer,
+                        contentColor = extras.good,
+                    )
+                }
+                if (pack.guide.isNotBlank()) {
+                    StatusPill(
+                        text = "Solving guide",
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
+            LinearProgressIndicator(
+                progress = { frac.coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+        }
+    }
+}
+
+/** Everything about one pack: start all or one part of it, formula sheet, solving guide, reset. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DrillPackSheet(
+    pack: DrillPack,
+    progress: Map<String, Pair<Boolean, Int>>,
+    onDismiss: () -> Unit,
+    onStart: (DrillTier?, String?) -> Unit,
+    onReset: () -> Unit,
+) {
+    var showFormulas by remember { mutableStateOf(false) }
+    var showGuide by remember { mutableStateOf(false) }
+    val accent = MaterialTheme.colorScheme.primary
+    val codeBg = MaterialTheme.colorScheme.surfaceContainerHigh
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = QBankTheme.shapes.bottomSheet,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(pack.title, style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = listOf(pack.subject, pack.lesson).filter { it.isNotBlank() }.joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Button(
+                onClick = { onStart(null, null) },
+                shape = CircleShape,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("drill_start_all"),
+            ) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Start all ${pack.items.size}")
+            }
+
+            val parts: List<Triple<String, String, () -> Unit>> = when {
+                pack.tiers.isNotEmpty() -> pack.tiers.map { t ->
+                    val start: () -> Unit = { onStart(t, null) }
+                    Triple(t.label, t.blurb, start)
+                }
+                pack.sections.size > 1 -> pack.sections.map { sec ->
+                    val start: () -> Unit = { onStart(null, sec) }
+                    Triple(sec, "", start)
+                }
+                else -> emptyList()
+            }
+            if (parts.isNotEmpty()) {
+                SectionHeader(title = if (pack.tiers.isNotEmpty()) "By level" else "By section")
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+                    Column {
+                        parts.forEachIndexed { idx, (label, blurb, start) ->
+                            val items = pack.items.filter {
+                                if (pack.tiers.isNotEmpty()) it.tier?.label == label else it.section == label
+                            }
+                            val done = items.count { progress[it.id]?.first == true }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(onClick = start)
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(label, style = MaterialTheme.typography.titleSmall)
+                                    if (blurb.isNotBlank()) {
+                                        Text(blurb, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                Text("$done/${items.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Icon(Icons.Rounded.PlayArrow, contentDescription = "Start $label", tint = accent, modifier = Modifier.size(20.dp))
+                            }
+                            if (idx < parts.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (pack.formulas.isNotEmpty()) {
+                    FilledTonalButton(onClick = { showFormulas = !showFormulas; showGuide = false }, shape = CircleShape) {
+                        Icon(Icons.Outlined.Functions, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Formulas (${pack.formulas.size})")
+                    }
+                }
+                if (pack.guide.isNotBlank()) {
+                    FilledTonalButton(onClick = { showGuide = !showGuide; showFormulas = false }, shape = CircleShape) {
+                        Icon(Icons.Outlined.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Solving guide")
+                    }
+                }
+            }
+            if (showFormulas) {
                 pack.formulas.forEach { (name, eq) ->
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                            Text(eq, style = QBankTheme.mono.formula)
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(markdownInline(name, accent, codeBg), style = MaterialTheme.typography.labelMedium, color = accent)
+                            MarkdownArticleView(markdown = eq, fontSizeSp = 15f, useSerif = false)
                         }
                     }
                 }
+            }
+            if (showGuide) {
+                MarkdownArticleView(markdown = pack.guide, fontSizeSp = 15f, useSerif = false)
+            }
+            if (progress.isNotEmpty()) {
+                TextButton(onClick = onReset) { Text("Reset progress for this pack") }
             }
         }
     }
@@ -280,8 +445,12 @@ fun DrillRunnerScreen(
     onCheck: () -> Unit,
     onReveal: () -> Unit,
     onNextStep: () -> Unit,
+    onRevealRecall: () -> Unit,
+    onGradeRecall: (Boolean) -> Unit,
 ) {
     BackHandler(onBack = onBack)
+    val accent = MaterialTheme.colorScheme.primary
+    val codeBg = MaterialTheme.colorScheme.surfaceContainerHigh
     val extras = QBankTheme.extras
     val item = state.currentItem
     val part = state.currentPart
@@ -294,7 +463,11 @@ fun DrillRunnerScreen(
                         Column {
                             Text(state.pack.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                text = if (state.completed) "Pack complete" else "Problem ${state.itemIndex + 1}/${state.items.size} · Part ${state.partIndex + 1}/${item?.parts?.size ?: 1}",
+                                text = when {
+                                    state.completed -> "Pack complete"
+                                    item?.isRecall == true -> "Card ${state.itemIndex + 1}/${state.items.size}"
+                                    else -> "Problem ${state.itemIndex + 1}/${state.items.size} · Part ${state.partIndex + 1}/${item?.parts?.size ?: 1}"
+                                } + (state.scopeLabel?.let { " · $it" } ?: ""),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -309,7 +482,7 @@ fun DrillRunnerScreen(
                         IconButton(onClick = onRestartFresh, modifier = Modifier.testTag("drill_fresh_numbers_button")) {
                             Icon(Icons.Rounded.Refresh, contentDescription = "Fresh numbers")
                         }
-                        if (!state.completed) {
+                        if (!state.completed && item?.isRecall != true) {
                             IconButton(onClick = { onToggleKeypad(!state.keypadVisible) }) {
                                 Icon(Icons.Outlined.Keyboard, contentDescription = "Toggle keypad")
                             }
@@ -329,7 +502,7 @@ fun DrillRunnerScreen(
             }
         },
         bottomBar = {
-            if (!state.completed && state.keypadVisible) {
+            if (!state.completed && state.keypadVisible && item?.isRecall != true) {
                 ScientificKeypad(
                     onKey = onKey,
                     onMoveCaret = onMoveCaret,
@@ -352,10 +525,10 @@ fun DrillRunnerScreen(
                 HeroCardContainer {
                     Icon(Icons.Rounded.CheckCircle, contentDescription = "Completed", tint = extras.good, modifier = Modifier.size(48.dp))
                     Spacer(Modifier.height(10.dp))
-                    Text("Drill Pack Complete", style = MaterialTheme.typography.headlineMedium)
+                    Text("Drill Complete", style = MaterialTheme.typography.headlineMedium)
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "${state.solvedItemsCount} of ${state.items.size} problems solved without reveal.",
+                        text = "${state.solvedItemsCount} of ${state.items.size} right without revealing the answer.",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -378,6 +551,14 @@ fun DrillRunnerScreen(
                     }
                 }
             }
+        } else if (item != null && item.isRecall) {
+            RecallItemCard(
+                item = item,
+                revealed = state.recallRevealed,
+                onReveal = onRevealRecall,
+                onGrade = onGradeRecall,
+                modifier = Modifier.padding(innerPadding),
+            )
         } else if (item != null && part != null) {
             Column(
                 modifier = Modifier
@@ -402,12 +583,16 @@ fun DrillRunnerScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(item.title, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = item.title.ifBlank { item.section.ifBlank { item.tier?.label ?: "Problem ${state.itemIndex + 1}" } },
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f),
+                            )
                             if (item.isFreshNumbers) {
                                 StatusPill("Fresh", extras.goodContainer, extras.good)
                             }
                         }
-                        Text(item.stem, style = MaterialTheme.typography.bodyLarge)
+                        MarkdownArticleView(markdown = item.stem, fontSizeSp = 16f, useSerif = false)
                         if (item.given.isNotBlank()) {
                             TextButton(
                                 onClick = onToggleGiven,
@@ -421,9 +606,10 @@ fun DrillRunnerScreen(
                                     shape = MaterialTheme.shapes.small,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text(
-                                        text = item.given,
-                                        style = QBankTheme.mono.formula,
+                                    MarkdownArticleView(
+                                        markdown = item.given.replace(Regex(";\\s+"), "\n\n"),
+                                        fontSizeSp = 14.5f,
+                                        useSerif = false,
                                         modifier = Modifier.padding(12.dp),
                                     )
                                 }
@@ -434,7 +620,7 @@ fun DrillRunnerScreen(
 
                 // Current Part Ask
                 Text(
-                    text = part.ask,
+                    text = markdownInline(part.ask, accent, codeBg),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -509,7 +695,7 @@ fun DrillRunnerScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "${field.label} =",
+                                    text = buildAnnotatedString { appendTex(field.label); append(" =") },
                                     style = QBankTheme.mono.expressionMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -594,12 +780,10 @@ fun DrillRunnerScreen(
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(
-                            text = "Hint: ${part.hint}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(14.dp),
-                        )
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Hint", style = MaterialTheme.typography.labelMedium, color = accent)
+                            MarkdownArticleView(markdown = part.hint, fontSizeSp = 14.5f, useSerif = false)
+                        }
                     }
                 }
 
@@ -625,17 +809,76 @@ fun DrillRunnerScreen(
                             }
                             if (fb.work.isNotBlank()) {
                                 HorizontalDivider(color = fg.copy(alpha = 0.25f))
-                                Text(
-                                    text = fb.work,
-                                    style = QBankTheme.mono.formula,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
+                                MarkdownArticleView(markdown = fb.work, fontSizeSp = 14.5f, useSerif = false)
                             }
                         }
                     }
                 }
 
                 Spacer(Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+/** A "formulas from memory" or term card: think of the answer, reveal it, then say whether you knew it. */
+@Composable
+private fun RecallItemCard(
+    item: InstantiatedDrillItem,
+    revealed: Boolean,
+    onReveal: () -> Unit,
+    onGrade: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (item.section.isNotBlank()) {
+                    Text(item.section.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                }
+                MarkdownArticleView(markdown = item.stem, fontSizeSp = 18f, useSerif = false)
+            }
+        }
+        if (!revealed) {
+            Button(
+                onClick = onReveal,
+                shape = CircleShape,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("drill_recall_show"),
+            ) { Text("Show answer") }
+        } else {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = QBankTheme.extras.infoContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                MarkdownArticleView(
+                    markdown = item.reveal,
+                    fontSizeSp = 16f,
+                    useSerif = false,
+                    modifier = Modifier.padding(18.dp),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { onGrade(false) },
+                    shape = CircleShape,
+                    modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag("drill_recall_not_yet"),
+                ) { Text("Not yet") }
+                Button(
+                    onClick = { onGrade(true) },
+                    shape = CircleShape,
+                    modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag("drill_recall_knew"),
+                ) { Text("I knew it") }
             }
         }
     }
