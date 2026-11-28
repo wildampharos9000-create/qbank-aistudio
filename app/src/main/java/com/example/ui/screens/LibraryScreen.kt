@@ -288,6 +288,8 @@ fun NoteReaderScreen(
     onBack: () -> Unit,
     onSetFontStep: (Int) -> Unit,
     onSetSerif: (Boolean) -> Unit,
+    isDone: Boolean? = null,
+    onSetDone: (Boolean) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val scrollState = rememberScrollState()
@@ -398,6 +400,14 @@ fun NoteReaderScreen(
                     fontSizeSp = activeFontSp,
                     useSerif = settings.readerSerif,
                 )
+                if (isDone != null) {
+                    androidx.compose.material3.FilledTonalButton(
+                        onClick = { onSetDone(!isDone) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("reader_mark_done_button"),
+                    ) {
+                        Text(if (isDone) "Done ✓  (tap to undo)" else "Mark as done")
+                    }
+                }
                 Spacer(Modifier.height(48.dp))
             }
         }

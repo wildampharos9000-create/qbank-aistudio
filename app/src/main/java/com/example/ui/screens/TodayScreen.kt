@@ -174,7 +174,7 @@ fun TodayScreen(
                     )
                     TonalShortcutTile(
                         title = "Build a quiz",
-                        subtitle = "Custom review sets",
+                        subtitle = "Custom card sets",
                         icon = Icons.Outlined.Build,
                         iconBg = extras.tile2Bg,
                         iconFg = extras.tile2Fg,

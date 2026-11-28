@@ -156,7 +156,7 @@ fun TopicBrowserScreen(
                         ) {
                             Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Make a review set from these ${current.cardIds.size} cards")
+                            Text("Make a card set from these ${current.cardIds.size} cards")
                         }
                     }
                 }
@@ -275,7 +275,7 @@ private fun TopicRow(
                 IconButton(onClick = onMakeSet) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.PlaylistAdd,
-                        contentDescription = "Make a review set from ${node.name}",
+                        contentDescription = "Make a card set from ${node.name}",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

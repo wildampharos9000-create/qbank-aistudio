@@ -110,6 +110,11 @@ data class SubjectBankMeta(
     val count: Int,
 )
 
+data class ReadingProgress(
+    val done: Set<String> = emptySet(),
+    val lastPath: String = "",
+)
+
 data class PrimerNoteMeta(
     val path: String,
     val title: String,

@@ -398,7 +398,7 @@ fun CardsBrowserScreen(
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Make a review set from these ${nf.format(filteredCards.size)} cards", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Make a card set from these ${nf.format(filteredCards.size)} cards", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

@@ -225,7 +225,7 @@ fun SetEditorScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (isEditing) "Edit review set" else "New review set",
+                        text = if (isEditing) "Edit card set" else "New card set",
                         style = MaterialTheme.typography.titleLarge,
                     )
                 },
@@ -591,7 +591,7 @@ fun SetEditorScreen(
                     ) {
                         Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Delete this review set")
+                        Text("Delete this card set")
                     }
                 }
             }
@@ -602,7 +602,7 @@ fun SetEditorScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete \"${initialSet.name}\"?") },
-            text = { Text("Your card study history stays safe — only this saved review set will be removed.") },
+            text = { Text("Your card study history stays safe — only this saved card set will be removed.") },
             confirmButton = {
                 TextButton(
                     onClick = {

@@ -27,6 +27,7 @@ import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
 import com.example.domain.SubjectBankMeta
 import com.example.domain.ThemeMode
+import com.example.domain.ReadingProgress
 import com.example.domain.Taxonomy
 import com.example.domain.TopicNode
 import kotlinx.coroutines.Dispatchers
@@ -191,6 +192,24 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     val noteReader: StateFlow<NoteReaderState> = _noteReader.asStateFlow()
 
     // Card browser filter & results (offloaded to Dispatchers.Default)
+    val readingProgress: StateFlow<ReadingProgress> = repo.readingFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ReadingProgress())
+
+    /** Which half of the Cards tab is showing: the card list, or sets and quick decks. */
+    private val _cardsPane = MutableStateFlow(CardsPane.BROWSE)
+    val cardsPane: StateFlow<CardsPane> = _cardsPane.asStateFlow()
+
+    fun showCardsPane(pane: CardsPane) {
+        _cardsPane.value = pane
+        _currentTab.value = MainTab.CARDS
+        _overlay.value = ActiveOverlay.None
+    }
+
+    fun setPackDone(path: String, done: Boolean) = viewModelScope.launch {
+        repo.setPackDone(path, done)
+        emitToast(if (done) "Marked as done" else "Marked as not done")
+    }
+
     private val _browserFilter = MutableStateFlow(BrowserFilterState())
     val browserFilter: StateFlow<BrowserFilterState> = _browserFilter.asStateFlow()
 
@@ -389,6 +408,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         _noteReader.value = NoteReaderState(meta = meta, isLoading = true)
         viewModelScope.launch {
             repo.touchRecent("Note", meta.title, "note", meta.path)
+            if (meta.type == "pack") repo.setLastPack(meta.path)
             val body = repo.loadNoteBody(meta.path)
             val headings = parseNoteHeadings(body)
             _noteReader.value = NoteReaderState(meta = meta, body = body, headings = headings, isLoading = false)
@@ -506,7 +526,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 viewModelScope.launch {
                     repo.saveReviewSet(updated)
-                    repo.touchRecent("Review set", set.name, "set", set.id)
+                    repo.touchRecent("Card set", set.name, "set", set.id)
                 }
                 _studySession.value = StudySessionState(
                     title = set.name,
@@ -546,7 +566,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         )
         viewModelScope.launch {
             repo.saveReviewSet(resetSet)
-            repo.touchRecent("Review set", set.name, "set", set.id)
+            repo.touchRecent("Card set", set.name, "set", set.id)
         }
         _studySession.value = StudySessionState(
             title = set.name,
@@ -833,7 +853,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun createReviewSetFromCards(name: String, cardIds: List<String>) {
         val distinctIds = cardIds.distinct()
         if (distinctIds.isEmpty()) {
-            emitToast("No cards to save in a review set.")
+            emitToast("No cards to save in a card set.")
             return
         }
         val cleanName = name.trim().ifEmpty { "Picked cards (${distinctIds.size})" }
@@ -853,7 +873,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         )
         viewModelScope.launch {
             repo.saveReviewSet(set)
-            emitToast("Saved review set \"$cleanName\" (${distinctIds.size} cards)")
+            emitToast("Saved \"$cleanName\" (${distinctIds.size} cards) to Cards › Sets")
         }
     }
 
@@ -889,7 +909,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteReviewSet(id: String) {
         viewModelScope.launch {
             repo.deleteReviewSet(id)
-            emitToast("Review set deleted")
+            emitToast("Card set deleted")
         }
     }
 

@@ -47,6 +47,7 @@ class QBankRepository(context: Context) {
 
     val settingsFlow: Flow<AppSettings> = settingsStore.settingsFlow
     val savedSearchesFlow: Flow<List<SavedBrowserSearch>> = settingsStore.savedSearchesFlow
+    val readingFlow = settingsStore.readingFlow
 
     val srsMapFlow: Flow<Map<String, SrsState>> = dao.observeAllSrs().map { list ->
         list.associate { it.cardId to it.toDomain() }
@@ -302,6 +303,8 @@ class QBankRepository(context: Context) {
     }
 
     suspend fun saveBrowserSearch(entry: SavedBrowserSearch) = settingsStore.saveBrowserSearch(entry)
+    suspend fun setPackDone(path: String, done: Boolean) = settingsStore.setPackDone(path, done)
+    suspend fun setLastPack(path: String) = settingsStore.setLastPack(path)
     suspend fun deleteBrowserSearch(id: String) = settingsStore.deleteBrowserSearch(id)
 
     suspend fun touchRecent(kind: String, title: String, targetType: String, targetId: String) {

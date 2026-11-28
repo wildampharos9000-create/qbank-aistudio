@@ -9,6 +9,11 @@ import com.example.domain.InstantiatedDrillItem
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
 
+enum class CardsPane(val label: String) {
+    BROWSE("Browse"),
+    SETS("Sets"),
+}
+
 enum class MainTab(val route: String, val label: String) {
     TODAY("today", "Today"),
     LIBRARY("library", "Library"),
