@@ -92,6 +92,14 @@ data class QuestionCard(
         }
 }
 
+/** One level of the topic outline (subject area, topic or subtopic) with the cards filed under it. */
+data class TopicNode(
+    val name: String,
+    val path: List<String>,
+    val cardIds: List<String>,
+    val children: List<TopicNode> = emptyList(),
+)
+
 data class SubjectBankMeta(
     val file: String,
     val subject: String,
@@ -186,6 +194,28 @@ data class DrillVarSpec(
     val exact: Boolean = false,
 )
 
+/** Numeric items are solved on the keypad; recall items ("formulas from memory", terms) are self-graded. */
+enum class DrillItemKind { NUMERIC, RECALL }
+
+/** Where a pack comes from: hand-built in the app, a lesson drill, or a topic of the drill bank. */
+enum class DrillPackKind(val label: String) {
+    BUILT_IN("Built-in"),
+    LESSON("Lesson drill"),
+    TOPIC("Topic bank"),
+}
+
+/** Difficulty levels used by the topic drill bank. */
+enum class DrillTier(val key: String, val label: String, val blurb: String) {
+    EASY("easy", "Easy", "One formula. Substitute, often after rearranging it or fixing the units."),
+    AVERAGE("average", "Average", "Two or three formulas chained before the answer comes out."),
+    DIFFICULT("difficult", "Difficult", "Board-exam problems. Two to three minutes each."),
+    EXAM("exam", "Exam", "Long problems in several parts, the kind set in a university exam.");
+
+    companion object {
+        fun fromKey(key: String?): DrillTier? = entries.firstOrNull { it.key == key }
+    }
+}
+
 data class DrillAnswerSpec(
     val label: String,
     val valueExpr: String,
@@ -211,6 +241,12 @@ data class DrillItemSpec(
     val calc: LinkedHashMap<String, String> = linkedMapOf(),
     val ensure: List<String> = emptyList(),
     val parts: List<DrillPartSpec>,
+    val kind: DrillItemKind = DrillItemKind.NUMERIC,
+    /** Answer side of a recall item. */
+    val reveal: String = "",
+    /** Section heading inside a lesson drill ("Formulas from memory", "Problems with fresh numbers"). */
+    val section: String = "",
+    val tier: DrillTier? = null,
 )
 
 data class DrillPack(
@@ -221,7 +257,18 @@ data class DrillPack(
     val lesson: String,
     val formulas: List<Pair<String, String>>,
     val items: List<DrillItemSpec>,
-)
+    val kind: DrillPackKind = DrillPackKind.BUILT_IN,
+    /** Board-exam solving guide (Markdown), shown from the pack sheet. */
+    val guide: String = "",
+) {
+    /** Section names in pack order, for lesson drills. */
+    val sections: List<String> get() = items.map { it.section }.filter { it.isNotBlank() }.distinct()
+
+    val tiers: List<DrillTier> get() = DrillTier.entries.filter { t -> items.any { it.tier == t } }
+
+    val numericCount: Int get() = items.count { it.kind == DrillItemKind.NUMERIC }
+    val recallCount: Int get() = items.count { it.kind == DrillItemKind.RECALL }
+}
 
 data class InstantiatedAnswer(
     val label: String,
@@ -246,7 +293,13 @@ data class InstantiatedDrillItem(
     val given: String,
     val isFreshNumbers: Boolean,
     val parts: List<InstantiatedPart>,
-)
+    val kind: DrillItemKind = DrillItemKind.NUMERIC,
+    val reveal: String = "",
+    val section: String = "",
+    val tier: DrillTier? = null,
+) {
+    val isRecall: Boolean get() = kind == DrillItemKind.RECALL
+}
 
 enum class DrillGradeResult {
     OK,

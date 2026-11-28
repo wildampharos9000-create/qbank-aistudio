@@ -365,7 +365,7 @@ fun CardsBrowserScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                onUpdateFilter { it.copy(boardGroup = s.group, subjectArea = s.subject) }
+                                onUpdateFilter { it.copy(boardGroup = null, subjectArea = s.subject) }
                                 showSubjectSheet = false
                             }
                             .heightIn(min = 48.dp)

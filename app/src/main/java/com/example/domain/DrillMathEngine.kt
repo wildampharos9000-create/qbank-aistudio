@@ -1,5 +1,7 @@
 package com.example.domain
 
+import java.math.BigDecimal
+import java.math.MathContext
 import java.text.DecimalFormat
 import kotlin.math.PI
 import kotlin.math.abs
@@ -347,20 +349,67 @@ object DrillMathEngine {
         return DrillGradeResult.INCORRECT
     }
 
+    private fun decimals(x: Double): Int {
+        val txt = BigDecimal(x.toString()).stripTrailingZeros().toPlainString()
+        val dot = txt.indexOf('.')
+        return if (dot < 0) 0 else txt.length - dot - 1
+    }
+
+    /**
+     * More variety without leaving the author's range: a range with fewer than 12 values gets a
+     * finer step that divides the written one, never with more decimals than the range was written
+     * with (whole-number ranges stay whole). `exact` keeps the range as written.
+     */
+    private fun fineStep(spec: DrillVarSpec): Double {
+        val step = if (spec.step > 0.0) spec.step else 1.0
+        val span = spec.max - spec.min
+        if (spec.exact || span <= 0.0 || floor(span / step + 1e-9).toInt() + 1 >= 12) return step
+        val dec = maxOf(decimals(spec.min), decimals(spec.max), decimals(step))
+        var out = step
+        for (div in intArrayOf(2, 4, 5, 10)) {
+            val s = BigDecimal(step / div).round(MathContext(12)).toDouble()
+            if (decimals(s) > dec) continue
+            out = s
+            if (floor(span / s + 1e-9).toInt() + 1 >= 12) break
+        }
+        return out
+    }
+
     private fun drawVar(spec: DrillVarSpec, rnd: Random): Double {
         if (spec.pick.isNotEmpty()) {
             return spec.pick[rnd.nextInt(spec.pick.size)]
         }
-        val step = if (spec.step > 0.0) spec.step else 1.0
+        val step = fineStep(spec)
         val count = floor((spec.max - spec.min) / step + 1e-9).toInt().coerceAtLeast(0)
         val raw = spec.min + step * rnd.nextInt(count + 1)
-        return round(raw * 1e6) / 1e6
+        return BigDecimal(raw).round(MathContext(12)).toDouble()
+    }
+
+    /** A drawn value as it appears in a stem with no decimals given: up to 10 significant figures. */
+    fun plainNumber(v: Double): String {
+        if (!v.isFinite()) return ""
+        if (v == 0.0) return "0"
+        return BigDecimal(v).round(MathContext(10)).stripTrailingZeros().toPlainString()
     }
 
     fun instantiate(item: DrillItemSpec, rnd: Random = Random.Default): InstantiatedDrillItem {
+        if (item.kind == DrillItemKind.RECALL) {
+            return InstantiatedDrillItem(
+                id = item.id,
+                title = item.title,
+                stem = item.stem,
+                given = "",
+                isFreshNumbers = false,
+                parts = emptyList(),
+                kind = DrillItemKind.RECALL,
+                reveal = item.reveal,
+                section = item.section,
+                tier = item.tier,
+            )
+        }
         val env = linkedMapOf<String, Double>()
         if (item.vars.isNotEmpty()) {
-            repeat(200) {
+            for (attempt in 0 until 200) {
                 env.clear()
                 var ok = true
                 for ((k, spec) in item.vars) {
@@ -382,7 +431,7 @@ object DrillMathEngine {
                         }
                     }
                 }
-                if (ok) return@repeat
+                if (ok) break
             }
         }
 
@@ -391,7 +440,7 @@ object DrillMathEngine {
             val name = m.groupValues[1]
             val dpStr = m.groupValues[2]
             val v = env[name] ?: return@replace m.value
-            if (dpStr.isNotEmpty()) formatNumber(v, dpStr.toInt()) else formatNumber(v)
+            if (dpStr.isNotEmpty()) formatNumber(v, dpStr.toInt()) else plainNumber(v)
         }
 
         val parts = item.parts.map { part ->
@@ -429,6 +478,9 @@ object DrillMathEngine {
             given = fill(item.given),
             isFreshNumbers = item.vars.isNotEmpty(),
             parts = parts,
+            kind = item.kind,
+            section = item.section,
+            tier = item.tier,
         )
     }
 }

@@ -13,6 +13,8 @@ import com.example.domain.CardSortOption
 import com.example.domain.DrillGradeResult
 import com.example.domain.DrillMathEngine
 import com.example.domain.DrillPack
+import com.example.domain.DrillTier
+import com.example.domain.InstantiatedDrillItem
 import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
@@ -22,6 +24,7 @@ import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
 import com.example.domain.SubjectBankMeta
 import com.example.domain.ThemeMode
+import com.example.domain.TopicNode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -34,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -93,7 +97,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    val drillPacks: List<DrillPack> = BuiltInDrills.packs
+    private val _drillPacks = MutableStateFlow(BuiltInDrills.packs)
+
+    /** Lesson drills and topic drill bank from assets, followed by the app's built-in packs. */
+    val drillPacks: StateFlow<List<DrillPack>> = _drillPacks.asStateFlow()
 
     val todayMetrics: StateFlow<TodayMetrics> = combine(
         allCards, srsMap, attemptMap, bookmarks, cardEdits,
@@ -147,6 +154,27 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             groupStats = groupStats,
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TodayMetrics())
+
+    /** Subject area -> topic -> subtopic, built from the cards' filing. */
+    val topicTree: StateFlow<List<TopicNode>> = allCards
+        .map { cards -> buildTopicTree(cards) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private fun buildTopicTree(cards: List<QuestionCard>): List<TopicNode> {
+        fun label(raw: String, fallback: String) = raw.trim().ifEmpty { fallback }
+        return cards.groupBy { label(it.subjectArea, "Unfiled") }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
+            .map { (area, inArea) ->
+                val topics = inArea.groupBy { label(it.topic, "No topic yet") }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
+                    .map { (topic, inTopic) ->
+                        val subs = inTopic.groupBy { label(it.subtopic, "General") }
+                        val children = if (subs.size <= 1) emptyList() else subs.toSortedMap(String.CASE_INSENSITIVE_ORDER)
+                            .map { (sub, inSub) -> TopicNode(sub, listOf(area, topic, sub), inSub.map { it.id }) }
+                        TopicNode(topic, listOf(area, topic), inTopic.map { it.id }, children)
+                    }
+                TopicNode(area, listOf(area), inArea.map { it.id }, topics)
+            }
+    }
 
     // Navigation & overlays
     private val _currentTab = MutableStateFlow(MainTab.TODAY)
@@ -280,6 +308,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             val (_, subjList) = repo.loadBankIndex()
             _subjects.value = subjList
             _notes.value = repo.loadNotesIndex()
+            _drillPacks.value = repo.loadDrillPacks() + BuiltInDrills.packs
             val questions = repo.loadAllQuestions(subjList)
             _rawCards.value = questions
             _isLoadingBank.value = false
@@ -305,6 +334,23 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openSettings() {
         _overlay.value = ActiveOverlay.Settings
+    }
+
+    fun openTopicBrowser() {
+        _overlay.value = ActiveOverlay.TopicBrowser
+    }
+
+    /** Study the cards under one outline node: due cards first, then cards never tried, then the rest. */
+    fun studyTopic(node: TopicNode) {
+        val now = System.currentTimeMillis()
+        val srs = srsMap.value
+        val attempts = attemptMap.value
+        val visible = node.cardIds.filter { !SpacedRepetitionEngine.isHidden(srs[it], now) }
+        val due = visible.filter { srs[it] != null && SpacedRepetitionEngine.isDue(srs[it], now) }
+        val untried = visible.filter { it !in due && attempts[it] == null }.shuffled()
+        val rest = visible.filter { it !in due && attempts[it] != null }.shuffled()
+        viewModelScope.launch { repo.touchRecent("Topic", node.path.joinToString(" › "), "topic", node.path.joinToString("|")) }
+        startPracticeIds(node.name, due + untried + rest)
     }
 
     fun openQuestionDetail(cardId: String, contextIds: List<String> = listOf(cardId)) {
@@ -679,16 +725,20 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ---- Numeric Drill Runner ----
-    fun startDrillPack(pack: DrillPack) {
-        val instantiated = pack.items.map { DrillMathEngine.instantiate(it) }
-        val firstPart = instantiated.firstOrNull()?.parts?.firstOrNull()
-        val fields = firstPart?.answers?.map { ans ->
-            DrillFieldState(
-                label = ans.label,
-                unit = ans.unit,
-                expectedDisplay = "${DrillMathEngine.formatNumber(ans.expectedValue, ans.dp)} ${ans.unit}".trim(),
-            )
-        }.orEmpty()
+    /**
+     * Starts a pack, optionally narrowed to one difficulty tier (topic bank) or one section
+     * (lesson drill). Numeric items get fresh numbers on every start.
+     */
+    fun startDrillPack(pack: DrillPack, tier: DrillTier? = null, section: String? = null) {
+        val chosen = pack.items.filter { item ->
+            (tier == null || item.tier == tier) && (section == null || item.section == section)
+        }
+        if (chosen.isEmpty()) {
+            emitToast("Nothing to drill in this part of the pack.")
+            return
+        }
+        val instantiated = chosen.map { DrillMathEngine.instantiate(it) }
+        val first = instantiated.first()
         viewModelScope.launch {
             repo.touchRecent("Drill", pack.title, "drill", pack.id)
         }
@@ -697,9 +747,69 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             items = instantiated,
             itemIndex = 0,
             partIndex = 0,
-            fields = fields,
+            fields = drillFieldsFor(first, 0),
+            keypadVisible = !first.isRecall,
+            scopeTier = tier,
+            scopeSection = section,
         )
         _overlay.value = ActiveOverlay.DrillRunner
+    }
+
+    /** Same pack and scope again, with fresh numbers. */
+    fun restartDrill() {
+        val st = _drillSession.value ?: return
+        startDrillPack(st.pack, st.scopeTier, st.scopeSection)
+    }
+
+    private fun drillFieldsFor(item: InstantiatedDrillItem, partIndex: Int): List<DrillFieldState> =
+        item.parts.getOrNull(partIndex)?.answers?.map { ans ->
+            DrillFieldState(
+                label = ans.label,
+                unit = ans.unit,
+                expectedDisplay = "${DrillMathEngine.formatNumber(ans.expectedValue, ans.dp)} ${ans.unit}".trim(),
+            )
+        }.orEmpty()
+
+    /** Moves to item [index], or finishes the run when it is past the end. */
+    private fun advanceDrillTo(st: DrillSessionState, index: Int, solvedDelta: Int) {
+        if (index >= st.items.size) {
+            _drillSession.value = st.copy(
+                completed = true,
+                keypadVisible = false,
+                solvedItemsCount = st.solvedItemsCount + solvedDelta,
+            )
+            return
+        }
+        val nextItem = st.items[index]
+        _drillSession.value = st.copy(
+            itemIndex = index,
+            partIndex = 0,
+            fields = drillFieldsFor(nextItem, 0),
+            scratchPads = emptyList(),
+            activeTarget = DrillTarget.Answer(0),
+            triesOnPart = 0,
+            showHint = false,
+            feedback = null,
+            partSolved = false,
+            recallRevealed = false,
+            keypadVisible = if (nextItem.isRecall) false else st.keypadVisible || st.currentItem?.isRecall == true,
+            solvedItemsCount = st.solvedItemsCount + solvedDelta,
+        )
+    }
+
+    fun revealRecallItem() {
+        _drillSession.update { it?.copy(recallRevealed = true) }
+    }
+
+    /** Self-grade on a recall item: "I knew it" or "Not yet". */
+    fun gradeRecallItem(knewIt: Boolean) {
+        val st = _drillSession.value ?: return
+        val item = st.currentItem ?: return
+        if (!item.isRecall) return
+        viewModelScope.launch {
+            repo.recordDrillItem(st.pack.id, item.id, ok = knewIt, tries = if (knewIt) 0 else 1)
+        }
+        advanceDrillTo(st, st.itemIndex + 1, if (knewIt) 1 else 0)
     }
 
     fun selectDrillTarget(target: DrillTarget) {
@@ -917,16 +1027,9 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val item = st.currentItem ?: return
         val nextPartIdx = st.partIndex + 1
         if (nextPartIdx < item.parts.size) {
-            val part = item.parts[nextPartIdx]
             _drillSession.value = st.copy(
                 partIndex = nextPartIdx,
-                fields = part.answers.map { ans ->
-                    DrillFieldState(
-                        label = ans.label,
-                        unit = ans.unit,
-                        expectedDisplay = "${DrillMathEngine.formatNumber(ans.expectedValue, ans.dp)} ${ans.unit}".trim(),
-                    )
-                },
+                fields = drillFieldsFor(item, nextPartIdx),
                 activeTarget = DrillTarget.Answer(0),
                 triesOnPart = 0,
                 showHint = false,
@@ -934,30 +1037,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 partSolved = false,
             )
         } else {
-            val nextItemIdx = st.itemIndex + 1
-            if (nextItemIdx >= st.items.size) {
-                _drillSession.value = st.copy(completed = true, keypadVisible = false)
-            } else {
-                val nextItem = st.items[nextItemIdx]
-                val firstPart = nextItem.parts.first()
-                _drillSession.value = st.copy(
-                    itemIndex = nextItemIdx,
-                    partIndex = 0,
-                    fields = firstPart.answers.map { ans ->
-                        DrillFieldState(
-                            label = ans.label,
-                            unit = ans.unit,
-                            expectedDisplay = "${DrillMathEngine.formatNumber(ans.expectedValue, ans.dp)} ${ans.unit}".trim(),
-                        )
-                    },
-                    scratchPads = emptyList(),
-                    activeTarget = DrillTarget.Answer(0),
-                    triesOnPart = 0,
-                    showHint = false,
-                    feedback = null,
-                    partSolved = false,
-                )
-            }
+            advanceDrillTo(st, st.itemIndex + 1, 0)
         }
     }
 
@@ -1012,8 +1092,18 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         when (entry.targetType) {
             "question" -> openQuestionDetail(entry.targetId)
             "note" -> _notes.value.firstOrNull { it.path == entry.targetId }?.let { openNote(it) }
-            "drill" -> BuiltInDrills.byId(entry.targetId)?.let { startDrillPack(it) }
+            "drill" -> _drillPacks.value.firstOrNull { it.id == entry.targetId }?.let { startDrillPack(it) }
             "set" -> savedSets.value.firstOrNull { it.id == entry.targetId }?.let { startReviewSet(it) }
+            "topic" -> {
+                val path = entry.targetId.split("|")
+                var level = topicTree.value
+                var node: TopicNode? = null
+                for (name in path) {
+                    node = level.firstOrNull { it.name == name } ?: break
+                    level = node.children
+                }
+                if (node != null && node.path == path) studyTopic(node) else openTopicBrowser()
+            }
         }
     }
 

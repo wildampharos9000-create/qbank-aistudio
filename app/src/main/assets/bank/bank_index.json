@@ -10,13 +10,13 @@
     {
       "file": "Air-conditioning and Ventilation Systems.json",
       "subject": "Air-conditioning and Ventilation Systems",
-      "group": "MESL",
+      "group": "PIPE",
       "count": 599
     },
     {
       "file": "Basic Electrical Engineering.json",
       "subject": "Basic Electrical Engineering",
-      "group": "MESL",
+      "group": "PIPE",
       "count": 86
     },
     {
@@ -28,7 +28,7 @@
     {
       "file": "Basic Occupational Safety and Health.json",
       "subject": "Basic Occupational Safety and Health",
-      "group": "MD",
+      "group": "MESL",
       "count": 87
     },
     {
@@ -46,13 +46,13 @@
     {
       "file": "Chemistry for Engineers.json",
       "subject": "Chemistry for Engineers",
-      "group": "MESL",
+      "group": "PIPE",
       "count": 198
     },
     {
       "file": "Combustion Engineering.json",
       "subject": "Combustion Engineering",
-      "group": "MD",
+      "group": "PIPE",
       "count": 488
     },
     {
@@ -70,7 +70,7 @@
     {
       "file": "DC and AC Machinery.json",
       "subject": "DC and AC Machinery",
-      "group": "MESL",
+      "group": "PIPE",
       "count": 68
     },
     {
@@ -112,13 +112,13 @@
     {
       "file": "Fluid Machineries.json",
       "subject": "Fluid Machineries",
-      "group": "MD",
+      "group": "PIPE",
       "count": 663
     },
     {
       "file": "Fluid Mechanics.json",
       "subject": "Fluid Mechanics",
-      "group": "MESL",
+      "group": "PIPE",
       "count": 764
     },
     {
@@ -136,7 +136,7 @@
     {
       "file": "Industrial Plant Engineering.json",
       "subject": "Industrial Plant Engineering",
-      "group": "MD",
+      "group": "PIPE",
       "count": 511
     },
     {
@@ -178,43 +178,43 @@
     {
       "file": "Materials Science and Engineering for ME.json",
       "subject": "Materials Science and Engineering for ME",
-      "group": "MESL",
+      "group": "MD",
       "count": 1103
     },
     {
       "file": "Mechanics of Deformable Bodies.json",
       "subject": "Mechanics of Deformable Bodies",
-      "group": "MESL",
+      "group": "MD",
       "count": 881
     },
     {
       "file": "Physics for Engineers.json",
       "subject": "Physics for Engineers",
-      "group": "MESL",
+      "group": "PIPE",
       "count": 154
     },
     {
       "file": "Power Plant Design with Renewable Energy.json",
       "subject": "Power Plant Design with Renewable Energy",
-      "group": "MD",
+      "group": "PIPE",
       "count": 1860
     },
     {
       "file": "Refrigeration Systems.json",
       "subject": "Refrigeration Systems",
-      "group": "MD",
+      "group": "PIPE",
       "count": 1383
     },
     {
       "file": "Statics of Rigid Bodies.json",
       "subject": "Statics of Rigid Bodies",
-      "group": "MD",
+      "group": "MESL",
       "count": 276
     },
     {
       "file": "Thermodynamics 1.json",
       "subject": "Thermodynamics 1",
-      "group": "MESL",
+      "group": "PIPE",
       "count": 1719
     },
     {

@@ -65,6 +65,7 @@ import com.example.ui.screens.CardEditorBottomSheet
 import com.example.ui.screens.CardsBrowserScreen
 import com.example.ui.screens.DrillHubScreen
 import com.example.ui.screens.DrillRunnerScreen
+import com.example.ui.screens.TopicBrowserScreen
 import com.example.ui.screens.GlobalSearchScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.NoteReaderScreen
@@ -301,7 +302,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                         DrillRunnerScreen(
                             state = drill,
                             onBack = viewModel::closeOverlay,
-                            onRestartFresh = { viewModel.startDrillPack(drill.pack) },
+                            onRestartFresh = viewModel::restartDrill,
                             onSelectTarget = viewModel::selectDrillTarget,
                             onToggleKeypad = viewModel::toggleDrillKeypad,
                             onToggleHint = viewModel::toggleDrillHint,
@@ -314,6 +315,8 @@ fun QBankApp(viewModel: QBankViewModel) {
                             onCheck = viewModel::checkDrillPart,
                             onReveal = viewModel::revealDrillPart,
                             onNextStep = viewModel::nextDrillStep,
+                            onRevealRecall = viewModel::revealRecallItem,
+                            onGradeRecall = viewModel::gradeRecallItem,
                         )
                     }
                 }
@@ -360,6 +363,16 @@ fun QBankApp(viewModel: QBankViewModel) {
                         onBack = viewModel::closeOverlay,
                         onOpenQuestion = { id, ctx -> viewModel.openQuestionDetail(id, ctx) },
                         onOpenNote = viewModel::openNote,
+                    )
+                }
+
+                ActiveOverlay.TopicBrowser -> {
+                    val tree by viewModel.topicTree.collectAsStateWithLifecycle()
+                    TopicBrowserScreen(
+                        tree = tree,
+                        attempts = attemptMap,
+                        onBack = viewModel::closeOverlay,
+                        onStudy = viewModel::studyTopic,
                     )
                 }
 
@@ -526,12 +539,13 @@ private fun TabContentHost(
                     val missIds = attemptMap.values.filter { !it.lastCorrect }.map { it.cardId }
                     viewModel.startPracticeIds("Recent Mistakes", missIds)
                 },
+                onBrowseTopics = viewModel::openTopicBrowser,
                 onRunSavedSet = viewModel::startReviewSet,
                 onDeleteSavedSet = viewModel::deleteReviewSet,
                 onCreateSavedSet = viewModel::createReviewSet,
             )
             MainTab.DRILL -> DrillHubScreen(
-                packs = viewModel.drillPacks,
+                packs = viewModel.drillPacks.collectAsStateWithLifecycle().value,
                 drillProgress = drillProgress,
                 contentPadding = contentPadding,
                 onStartPack = viewModel::startDrillPack,

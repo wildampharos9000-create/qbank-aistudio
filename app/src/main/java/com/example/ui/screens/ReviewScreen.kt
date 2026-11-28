@@ -99,6 +99,7 @@ fun ReviewHubScreen(
     onStartQuickQuiz: (Int, String?, String) -> Unit,
     onStartBookmarks: () -> Unit,
     onStartMistakes: () -> Unit,
+    onBrowseTopics: () -> Unit,
     onRunSavedSet: (SavedReviewSet) -> Unit,
     onDeleteSavedSet: (String) -> Unit,
     onCreateSavedSet: (
@@ -172,6 +173,10 @@ fun ReviewHubScreen(
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
+                        QuickDeckRow("Browse by topic", "Subject area, topic and subtopic, with what you have tried", "Outline") {
+                            onBrowseTopics()
+                        }
+                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         QuickDeckRow("MESL Sprint (15)", "Math, Engineering Econ & Laws", "MESL") {
                             onStartQuickQuiz(15, "MESL", "MESL Sprint")
                         }
