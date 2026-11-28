@@ -1,6 +1,6 @@
 # QBank (native Android)
 
-> **Working on this app? Start with [docs/BRIDGE-PLAN.md](docs/BRIDGE-PLAN.md).** It lists what is still missing compared with the original web app, the design direction, and the phases to carry out in order. Do one phase at a time.
+> **Working on this app? Read [AGENTS.md](AGENTS.md) first (one page: what the app is, what each tab is for, where things are, where the work stands). Then [docs/BRIDGE-PLAN.md](docs/BRIDGE-PLAN.md).** It lists what is still missing compared with the original web app, the design direction, and the phases to carry out in order. Do one phase at a time.
 
 This is an offline-first review app for the Philippine Mechanical Engineering board exam. It has question cards with spaced repetition, reading packs, and drills with fresh numbers. The code is Kotlin and Jetpack Compose (`app/`).
 
