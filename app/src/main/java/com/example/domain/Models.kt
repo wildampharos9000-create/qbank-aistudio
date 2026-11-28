@@ -29,7 +29,7 @@ enum class CardSortOption(val key: String, val label: String) {
     WRONG("wrong", "Wrong last time"),
     UNTRIED("untried", "Not tried first"),
     DUE("due", "Due soonest"),
-    AREA("area", "Subject"),
+    AREA("area", "Subject area"),
 }
 
 enum class CardFilterPreset(val label: String) {
@@ -108,11 +108,6 @@ data class SubjectBankMeta(
     val subject: String,
     val group: String,
     val count: Int,
-)
-
-data class ReadingProgress(
-    val done: Set<String> = emptySet(),
-    val lastPath: String = "",
 )
 
 data class PrimerNoteMeta(
@@ -200,7 +195,6 @@ data class SavedBrowserSearch(
     val flagFilter: Int?,
     val duplicatesOnly: Boolean,
     val createdAt: Long = System.currentTimeMillis(),
-    val taxSel: List<String> = emptyList(),
 )
 
 data class RecentEntry(

@@ -99,7 +99,7 @@ import java.text.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun CardSetsScreen(
+fun ReviewHubScreen(
     metrics: TodayMetrics,
     savedSets: List<SavedReviewSet>,
     matchingCountForSet: (SavedReviewSet) -> Int,
@@ -175,7 +175,7 @@ fun CardSetsScreen(
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        QuickDeckRow("Browse by subject", "Board group, subject, topic and subtopic, with what you have tried", "Outline") {
+                        QuickDeckRow("Browse by topic", "Subject area, topic and subtopic, with what you have tried", "Outline") {
                             onBrowseTopics()
                         }
                         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -216,8 +216,8 @@ fun CardSetsScreen(
             item(key = "empty_sets") {
                 EmptyStateBlock(
                     icon = Icons.Rounded.Style,
-                    title = "No card sets yet",
-                    subtitle = "Pick topics from the outline, filter by verification or bookmarks, or save any filtered list from Browse.",
+                    title = "No custom review sets yet",
+                    subtitle = "Pick topics from the outline, filter by verification or bookmarks, or save any filtered list from the Cards tab.",
                 ) {
                     FilledTonalButton(
                         onClick = { onOpenSetEditor(null) },
@@ -226,7 +226,7 @@ fun CardSetsScreen(
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Create a card set")
+                        Text("Create a review set")
                     }
                 }
             }
@@ -379,7 +379,7 @@ fun CardSetsScreen(
         AlertDialog(
             onDismissRequest = { deleteConfirmSet = null },
             title = { Text("Delete \"${target.name}\"?") },
-            text = { Text("Your card study history stays safe — only this saved card set will be removed.") },
+            text = { Text("Your card study history stays safe — only this saved review set will be removed.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -488,7 +488,7 @@ private fun SetOptionsSheet(
             HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
             SetSheetActionRow(
                 icon = Icons.Outlined.Delete,
-                title = "Delete card set",
+                title = "Delete review set",
                 subtitle = "Removes this saved set (keeps card progress)",
                 tint = QBankTheme.extras.bad,
                 onClick = onDelete,

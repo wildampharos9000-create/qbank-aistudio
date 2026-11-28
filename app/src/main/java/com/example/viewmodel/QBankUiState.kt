@@ -9,11 +9,6 @@ import com.example.domain.InstantiatedDrillItem
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
 
-enum class CardsPane(val label: String) {
-    BROWSE("Browse"),
-    SETS("Sets"),
-}
-
 enum class MainTab(val route: String, val label: String) {
     TODAY("today", "Today"),
     LIBRARY("library", "Library"),
@@ -130,9 +125,6 @@ data class DrillSessionState(
 
 data class BrowserFilterState(
     val query: String = "",
-    /** Picked filing-tree keys (board group › subject › topic › …), see Taxonomy.cascadeCardIds. */
-    val taxSel: Set<String> = emptySet(),
-    /** Older single-choice filters, still honoured for saved searches made before taxSel. */
     val boardGroup: String? = null,
     val subjectArea: String? = null,
     val preset: CardFilterPreset = CardFilterPreset.ALL,
