@@ -9,6 +9,8 @@ This plan is written for Google AI Studio (or any coding agent) to carry out **o
 
 ## Ground rules (apply to every phase)
 
+0. **Read [CORRECTIONS-1.md](CORRECTIONS-1.md) first.** It says what each tab is for (Cards, Review, Drill, Library) and how cards are filed (board group › subject › topic › subtopic › sub-subtopic). Every phase keeps to it.
+
 1. **Do only the phase you were asked for.** When it is done, stop and give a short summary: what changed, which files changed, and how to check it on the phone.
 2. **Never remove or hide an existing feature, screen, button or setting.** This applies even if it looks redundant or unused. If something has to move, keep it reachable and say where it went.
 3. **Never touch** the `signingConfigs` blocks in `app/build.gradle.kts`, `debug.keystore`, `.env` files, or anything named `*token*` or `*key*`.
@@ -28,8 +30,8 @@ Status: ✅ present in the native app · 🟡 partly there · ❌ missing.
 | Feature (original) | Native | Notes |
 |---|---|---|
 | Spaced repetition (SM-2), due review, new-cards-per-day limit | ✅ | `SpacedRepetitionEngine` |
-| Quick decks (board-group sprints, bookmarks, mistakes) | ✅ | Review tab |
-| Browse by topic outline (area → topic → subtopic) and study a node | ✅ | `TopicBrowserScreen` |
+| Quick decks (board-group sprints, bookmarks, mistakes) | ✅ | Cards › Sets |
+| Browse by subject (board group → subject → topic → subtopic → sub-subtopic) and study a node | ✅ | `TopicBrowserScreen`, tree from `domain/Taxonomy.kt` |
 | **Look-up button on cards** ("Look up why this is the answer", Google search of question + answer) | ❌ | Original: `whyButton()` / `googleUrl()` in `views.js`. Shown after answering in the flashcard session and in question detail. |
 | Verification note (Flag column) shown folded and demoted; correction block; printed hint | 🟡 | Basis and correction are shown; the flag note is not folded and the printed hint is not shown. |
 | Saved review sets with filters | 🟡 | Native sets filter by group, subject, topic text and status only. |
@@ -54,7 +56,7 @@ Status: ✅ present in the native app · 🟡 partly there · ❌ missing.
 | Feature | Native | Notes |
 |---|---|---|
 | Edit stem, choices, key, answer text, my notes | ✅ | `CardEditorBottomSheet` |
-| **Filed-under pickers** (subject area → topic → subtopic → sub-subtopic, from the outline, with "add new") | ❌ | Original: `filedUnder`, `pickSheet`, `tagRow` in `cards.js`. The outline is in `app/src/main/assets/topic_outline.md`. |
+| **Filed-under pickers** (subject → topic → subtopic → sub-subtopic, from the outline, with "add new") | ❌ | Original: `filedUnder`, `pickSheet`, `tagRow` in `cards.js`. The outline is in `app/src/main/assets/topic_outline.md`. |
 | Change card type (MCQ / problem / identification) | 🟡 | Free-text field only. |
 | Rename a topic across all its cards | ❌ | Original: `renameTag` in `store.js`. |
 
@@ -138,11 +140,11 @@ Each phase lists the files to touch and what the owner should see on the phone w
 - In `CardsBrowserScreen`, add **"Make a review set from these N cards"**. It asks for a name, defaults to the current filter description, and saves. Keep "Practice filtered".
 - In `TopicBrowserScreen`, add the same button for a node.
 - Files: `data/local/QBankEntities.kt`, `QBankDatabase.kt`, `QBankDao.kt`, `QBankRepository.kt`, `domain/Models.kt`, `viewmodel/QBankViewModel.kt`, `ui/screens/CardsScreen.kt`, `ui/screens/TopicBrowserScreen.kt`.
-- **Phone check:** filter the card list, tap "Make a review set", and the set appears under Review › Your custom sets with the same card count. Existing progress is still there after the update.
+- **Phone check:** filter the card list, tap "Make a review set", and the set appears under Cards › Sets with the same card count. Existing progress is still there after the update.
 
 ### Phase 3: Sets you can resume, edit and finish properly
 - Persist each set's run: the queue of card ids, the position, and right/wrong per card. "Continue" resumes the run, "Restart" redeals it, and "Redeal the rest" keeps what was answered.
-- Add a set editor screen: name, a tree picker (area → topic → subtopic checkboxes with counts, built from `topicTree`), quality boxes (verified / source only / warned), MCQ / open toggles, and bookmarks only. Editing keeps the run's progress.
+- Add a set editor screen: name, a tree picker (board group → subject → topic → subtopic checkboxes with counts, built from `topicTree`), quality boxes (verified / source only / warned), MCQ / open toggles, and bookmarks only. Editing keeps the run's progress.
 - At the end of a session, show "Go over the N I missed".
 - Files: entities and DAO (migration 2→3), repository, view model, `ui/screens/ReviewScreen.kt`, and a new `ui/screens/SetEditorScreen.kt`.
 - **Phone check:** start a set, answer 5 cards, leave, come back. The set shows 5/N and Continue starts at card 6.
@@ -156,7 +158,7 @@ Each phase lists the files to touch and what the owner should see on the phone w
 
 ### Phase 5: Filed-under editing
 - Parse `assets/topic_outline.md` into an outline tree (this needs a unit test).
-- In `CardEditorBottomSheet`, replace the free-text topic fields with pickers: subject area → topic → subtopic → sub-subtopic. Each level has search and an "add new" option. Card type becomes a segmented control (Multiple choice / Problem / Identification).
+- In `CardEditorBottomSheet`, replace the free-text topic fields with pickers: subject → topic → subtopic → sub-subtopic, using `domain/Taxonomy.kt`. Each level has search and an "add new" option. Card type becomes a segmented control (Multiple choice / Problem / Identification).
 - Add "Rename topic" (applies to every card with that topic, as card edits).
 - **Phone check:** move a card to another topic. It shows up there in Browse by topic, and the change is included in the next GitHub upload.
 
