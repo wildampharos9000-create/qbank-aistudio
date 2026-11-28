@@ -3,7 +3,6 @@
 This plan is written for Google AI Studio (or any coding agent) to carry out **one phase at a time** in this repository. Each phase is small, builds on the previous one, and ends with checks the owner can do on his phone.
 
 - **Original app** = the HTML/JS phone app from the `qbank` repository. A read-only copy of its code lives here in `qbank-slim/QBank App/web/` (`js/views.js`, `js/cards.js`, `js/drill.js`, `js/store.js`, `css/reskin.css`, `css/app.css`). Use it as the reference for **behaviour and visual design**. Do not run it or ship it.
-- **Everything this plan names is inside this repository.** The full `qbank` repository is never needed: the original app's code and styles are in `qbank-slim/`, and the study content is already in `app/src/main/assets/`. If a phase seems to need a file that isn't here, stop and ask instead of guessing.
 - **Native app** = this Kotlin + Jetpack Compose app in `app/`. It is the app being built. Keep its architecture: `data/` (Room, DataStore, asset loaders) → `QBankRepository` → `QBankViewModel` (StateFlows, one `ActiveOverlay` at a time) → `ui/screens/*` with shared pieces in `ui/components/`.
 
 ---
@@ -14,7 +13,7 @@ This plan is written for Google AI Studio (or any coding agent) to carry out **o
 2. **Never remove or hide an existing feature, screen, button or setting.** This applies even if it looks redundant or unused. If something has to move, keep it reachable and say where it went.
 3. **Never touch** the `signingConfigs` blocks in `app/build.gradle.kts`, `debug.keystore`, `.env` files, or anything named `*token*` or `*key*`.
 4. **Room database changes need a real migration.** Bump `version` in `QBankDatabase` and add a `Migration(n, n+1)`. Never use `fallbackToDestructiveMigration()`, because it would wipe the owner's study progress.
-5. **Do not edit the study content in `app/src/main/assets/` by hand.** The bank, notes and drills there are refreshed outside AI Studio by the owner with `tools/sync_from_qbank.py`. You never need to run it. Code that reads them may change. The JSON files may not.
+5. **Do not edit the study content in `app/src/main/assets/` by hand.** The bank, notes and drills there are produced by `tools/sync_from_qbank.py` from the main repository. Code that reads them may change. The JSON files may not.
 6. **Keep the app offline-first.** Network is only used for the GitHub sync the user asks for, and for opening links in the browser.
 7. **Keep plain-language UI text.** The owner is a mechanical engineering board-exam reviewee, not a developer. Labels should say what happens ("Make a review set from these 120 cards"), not use jargon.
 8. **Run the unit tests and build after each phase:** `./gradlew testDebugUnitTest assembleDebug`. Add a unit test when a phase adds logic that has no UI, such as parsing, filtering or scheduling.
@@ -183,12 +182,12 @@ Rules: no feature moves, and the same test tags. Put screenshots of before and a
 - **Phone check after each step:** the screen looks like the original web app's version of it, and every button that was there is still there.
 
 ### Phase 8: Content updates from GitHub
-- In Settings › Sync, add "Check for new cards and notes". Download `bank/*.json`, `notes/**/*.md` (only paths listed in `notes_index.json`) and `drills/drill_packs.json` from this repository's `main` branch (raw files under `app/src/main/assets/`, same layout as the bundled copy) into app storage, and prefer those copies over the bundled assets. Show "Update ready, restart to load", as the original's banner did.
+- In Settings › Sync, add "Check for new cards and notes". Download `bank/*.json`, `notes/**/*.md` (only paths listed in `notes_index.json`) and `drills/drill_packs.json` from the configured repository into app storage, and prefer those copies over the bundled assets. Show "Update ready, restart to load", as the original's banner did.
 - Use the GitHub token already stored in settings. Never log it.
 - **Phone check:** after an update on GitHub, tap Check, and the card count on Today changes after a restart.
 
 ### Phase 9 (optional): Figures in reading packs
-- Load a figure on demand when the reader reaches `![[file.png]]`. Fetch it from the owner's `qbank` GitHub repository with the stored token (the image is not in this repo; keep the repository name a setting), cache it on disk, and show it in place of the placeholder. Do not bundle images in the APK.
+- Load a figure on demand when the reader reaches `![[file.png]]`. Fetch it from the GitHub repository with the stored token, cache it on disk, and show it in place of the placeholder. Do not bundle images in the APK.
 
 ---
 
@@ -197,4 +196,4 @@ Rules: no feature moves, and the same test tags. Put screenshots of before and a
 - Spreadsheet import (`#/import`). The bank is managed on the PC.
 - Rebuilding the app as a web view or porting the HTML. The native app stays native.
 - Firebase, sign-in, analytics, or anything that sends study data anywhere other than the owner's own GitHub repository.
-- Web and PWA patterns (service workers, install banners, desktop layouts). This project is native Android only.
+- Desktop/PWA patterns from Section A of the AI Studio system prompt. This project is Section B (native Android) only.

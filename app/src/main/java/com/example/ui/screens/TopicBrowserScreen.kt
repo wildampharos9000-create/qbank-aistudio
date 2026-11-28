@@ -20,11 +20,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -49,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.AttemptSummary
 import com.example.domain.TopicNode
 import com.example.ui.components.EmptyStateBlock
+import com.example.ui.components.MakeReviewSetDialog
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
 
@@ -63,9 +66,11 @@ fun TopicBrowserScreen(
     attempts: Map<String, AttemptSummary>,
     onBack: () -> Unit,
     onStudy: (TopicNode) -> Unit,
+    onMakeReviewSet: (name: String, cardIds: List<String>) -> Unit,
 ) {
     var path by rememberSaveable { mutableStateOf(listOf<String>()) }
     var query by rememberSaveable { mutableStateOf("") }
+    var makeSetNode by remember { mutableStateOf<TopicNode?>(null) }
 
     // Resolve the current node from the saved path; a stale path falls back to the top.
     val trail = remember(tree, path) {
@@ -133,14 +138,25 @@ fun TopicBrowserScreen(
             if (current != null) {
                 item(key = "study_here") {
                     val tried = current.cardIds.count { attempts[it] != null }
-                    Button(
-                        onClick = { onStudy(current) },
-                        shape = CircleShape,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("topic_study_button"),
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Study ${current.cardIds.size} cards ($tried tried)")
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { onStudy(current) },
+                            shape = CircleShape,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("topic_study_button"),
+                        ) {
+                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Study ${current.cardIds.size} cards ($tried tried)")
+                        }
+                        FilledTonalButton(
+                            onClick = { makeSetNode = current },
+                            shape = CircleShape,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("topic_make_set_button"),
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Make a review set from these ${current.cardIds.size} cards")
+                        }
                     }
                 }
             }
@@ -185,9 +201,22 @@ fun TopicBrowserScreen(
                             path = node.path
                         }
                     },
+                    onMakeSet = { makeSetNode = node },
                 )
             }
         }
+    }
+
+    makeSetNode?.let { target ->
+        MakeReviewSetDialog(
+            cardCount = target.cardIds.size,
+            defaultName = target.path.joinToString(" › "),
+            onDismiss = { makeSetNode = null },
+            onConfirm = { chosenName ->
+                onMakeReviewSet(chosenName, target.cardIds)
+                makeSetNode = null
+            },
+        )
     }
 }
 
@@ -196,6 +225,7 @@ private fun TopicRow(
     node: TopicNode,
     attempts: Map<String, AttemptSummary>,
     onOpen: () -> Unit,
+    onMakeSet: () -> Unit,
 ) {
     val extras = QBankTheme.extras
     val total = node.cardIds.size
@@ -218,7 +248,7 @@ private fun TopicRow(
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .testTag("topic_row_${node.path.joinToString("_")}"),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(node.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -237,6 +267,15 @@ private fun TopicRow(
                         modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
                         color = extras.good,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    )
+                }
+            }
+            if (node.children.isEmpty()) {
+                IconButton(onClick = onMakeSet) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                        contentDescription = "Make a review set from ${node.name}",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

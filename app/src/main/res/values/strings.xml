@@ -15,4 +15,20 @@
     <string name="cd_close">Close</string>
     <string name="loading_bank">Loading question bank…</string>
     <string name="empty_search">Search across 24,000+ ME board questions and course notes.</string>
+    <string name="latex_pad_title">ME Equation Pad</string>
+    <string name="latex_pad_subtitle">Compose LaTeX equations with operators, Greek, and constants</string>
+    <string name="latex_pad_open_button">LaTeX Equation Pad</string>
+    <string name="latex_pad_input_label">LaTeX syntax</string>
+    <string name="latex_pad_empty_preview">Tap keys below or pick a formula preset…</string>
+    <string name="latex_const_insert_as">INSERT AS</string>
+    <string name="latex_const_mode_symbol">Symbol (g, R_u)</string>
+    <string name="latex_const_mode_value">Value (9.81 m/s²)</string>
+    <string name="latex_keypad_toggle">LaTeX keypad</string>
+    <string name="cd_latex_caret_left">Move cursor left</string>
+    <string name="cd_latex_caret_right">Move cursor right</string>
+    <string name="cd_latex_next_slot">Jump to next empty braces</string>
+    <string name="cd_latex_inline_math">Insert inline math dollar delimiters</string>
+    <string name="cd_latex_backspace">Delete previous LaTeX token</string>
+    <string name="cd_latex_clear">Clear equation</string>
+    <string name="cd_latex_hide">Hide LaTeX keypad</string>
 </resources>

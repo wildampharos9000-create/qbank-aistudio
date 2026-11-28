@@ -21,6 +21,7 @@ import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
 import com.example.domain.RecentEntry
+import com.example.domain.SavedBrowserSearch
 import com.example.domain.SavedReviewSet
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
@@ -45,6 +46,7 @@ class QBankRepository(context: Context) {
     private val syncClient = GitHubSyncClient()
 
     val settingsFlow: Flow<AppSettings> = settingsStore.settingsFlow
+    val savedSearchesFlow: Flow<List<SavedBrowserSearch>> = settingsStore.savedSearchesFlow
 
     val srsMapFlow: Flow<Map<String, SrsState>> = dao.observeAllSrs().map { list ->
         list.associate { it.cardId to it.toDomain() }
@@ -141,12 +143,21 @@ class QBankRepository(context: Context) {
                 q = if (fields.has("q")) fields.optString("q", card.q) else card.q,
                 choices = newChoices,
                 answer = newAns,
-                answers = if (fields.has("answer") && newAns.isNotBlank()) listOf(newAns) else card.answers,
+                answers = if (fields.has("answer")) {
+                    if (newAns.isNotBlank()) listOf(newAns) else emptyList()
+                } else card.answers,
                 answerText = if (fields.has("answerText")) fields.optString("answerText", card.answerText) else card.answerText,
+                subjectArea = if (fields.has("subjectArea")) fields.optString("subjectArea", card.subjectArea) else card.subjectArea,
                 topic = if (fields.has("topic")) fields.optString("topic", card.topic) else card.topic,
                 subtopic = if (fields.has("subtopic")) fields.optString("subtopic", card.subtopic) else card.subtopic,
+                subsubtopic = if (fields.has("subsubtopic")) fields.optString("subsubtopic", card.subsubtopic) else card.subsubtopic,
                 type = if (fields.has("type")) fields.optString("type", card.type) else card.type,
                 myNotes = if (fields.has("myNotes")) fields.optString("myNotes", card.myNotes) else card.myNotes,
+                correction = if (fields.has("correction")) fields.optString("correction", card.correction) else card.correction,
+                basis = if (fields.has("basis")) fields.optString("basis", card.basis) else card.basis,
+                flag = if (fields.has("flag")) fields.optString("flag", card.flag) else card.flag,
+                status = if (fields.has("status")) fields.optString("status", card.status) else card.status,
+                source = if (fields.has("source")) fields.optString("source", card.source) else card.source,
                 edited = true,
             )
         } catch (_: Exception) {
@@ -154,8 +165,61 @@ class QBankRepository(context: Context) {
         }
     }
 
+    private fun baseFieldValue(baseCard: QuestionCard, key: String): String = when (key) {
+        "q" -> baseCard.q
+        "A", "B", "C", "D" -> baseCard.choices[key].orEmpty()
+        "answer" -> baseCard.answer
+        "answerText" -> baseCard.answerText
+        "subjectArea" -> baseCard.subjectArea
+        "topic" -> baseCard.topic
+        "subtopic" -> baseCard.subtopic
+        "subsubtopic" -> baseCard.subsubtopic
+        "type" -> baseCard.type
+        "myNotes" -> baseCard.myNotes
+        "correction" -> baseCard.correction
+        "basis" -> baseCard.basis
+        "flag" -> baseCard.flag
+        "status" -> baseCard.status
+        "source" -> baseCard.source
+        else -> ""
+    }
+
+    private fun buildMergedEditEntity(
+        baseCard: QuestionCard,
+        updatedFields: Map<String, String>,
+        existing: CardEditEntity?,
+    ): CardEditEntity? {
+        val fieldsJson = existing?.let { runCatching { JSONObject(it.fieldsJson) }.getOrNull() } ?: JSONObject()
+        val originalJson = existing?.let { runCatching { JSONObject(it.originalJson) }.getOrNull() } ?: JSONObject()
+        for ((k, newVal) in updatedFields) {
+            val orig = baseFieldValue(baseCard, k)
+            if (newVal == orig) {
+                fieldsJson.remove(k)
+                originalJson.remove(k)
+            } else {
+                fieldsJson.put(k, newVal)
+                originalJson.put(k, orig)
+            }
+        }
+        return if (fieldsJson.length() == 0) {
+            null
+        } else {
+            CardEditEntity(
+                cardId = baseCard.id,
+                fieldsJson = fieldsJson.toString(),
+                originalJson = originalJson.toString(),
+                updatedAt = System.currentTimeMillis(),
+            )
+        }
+    }
+
     suspend fun saveSrs(state: SrsState) {
         dao.upsertSrs(state.toEntity())
+    }
+
+    suspend fun saveAllSrs(states: List<SrsState>) {
+        if (states.isEmpty()) return
+        dao.upsertAllSrs(states.map { it.toEntity() })
     }
 
     suspend fun recordAttempt(cardId: String, correct: Boolean, mode: String) {
@@ -174,6 +238,16 @@ class QBankRepository(context: Context) {
         else dao.insertBookmark(BookmarkEntity(cardId = cardId))
     }
 
+    suspend fun setBookmarksBulk(cardIds: List<String>, bookmarked: Boolean) {
+        if (cardIds.isEmpty()) return
+        if (bookmarked) {
+            val now = System.currentTimeMillis()
+            dao.insertBookmarks(cardIds.map { BookmarkEntity(cardId = it, createdAt = now) })
+        } else {
+            cardIds.chunked(400).forEach { dao.deleteBookmarks(it) }
+        }
+    }
+
     suspend fun saveUserNote(cardId: String, text: String) {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) dao.deleteUserNote(cardId)
@@ -181,36 +255,29 @@ class QBankRepository(context: Context) {
     }
 
     suspend fun saveCardEdit(baseCard: QuestionCard, updatedFields: Map<String, String>) {
-        val fieldsJson = JSONObject()
-        val originalJson = JSONObject()
-        for ((k, newVal) in updatedFields) {
-            val orig = when (k) {
-                "q" -> baseCard.q
-                "A", "B", "C", "D" -> baseCard.choices[k].orEmpty()
-                "answer" -> baseCard.answer
-                "answerText" -> baseCard.answerText
-                "topic" -> baseCard.topic
-                "subtopic" -> baseCard.subtopic
-                "type" -> baseCard.type
-                "myNotes" -> baseCard.myNotes
-                else -> ""
-            }
-            if (newVal != orig) {
-                fieldsJson.put(k, newVal)
-                originalJson.put(k, orig)
-            }
-        }
-        if (fieldsJson.length() == 0) {
+        val existing = dao.getCardEditById(baseCard.id)
+        val merged = buildMergedEditEntity(baseCard, updatedFields, existing)
+        if (merged == null) {
             dao.deleteCardEdit(baseCard.id)
         } else {
-            dao.upsertCardEdit(
-                CardEditEntity(
-                    cardId = baseCard.id,
-                    fieldsJson = fieldsJson.toString(),
-                    originalJson = originalJson.toString(),
-                ),
-            )
+            dao.upsertCardEdit(merged)
         }
+    }
+
+    /** Applies partial field updates across many cards via the card-edit overlay in one batch. */
+    suspend fun saveCardEditsBulk(edits: List<Pair<QuestionCard, Map<String, String>>>): Int {
+        if (edits.isEmpty()) return 0
+        val existingMap = dao.getAllCardEditsOnce().associateBy { it.cardId }
+        val toUpsert = mutableListOf<CardEditEntity>()
+        val toDelete = mutableListOf<String>()
+        for ((baseCard, updatedFields) in edits) {
+            if (updatedFields.isEmpty()) continue
+            val merged = buildMergedEditEntity(baseCard, updatedFields, existingMap[baseCard.id])
+            if (merged == null) toDelete.add(baseCard.id) else toUpsert.add(merged)
+        }
+        if (toUpsert.isNotEmpty()) dao.upsertAllCardEdits(toUpsert)
+        if (toDelete.isNotEmpty()) toDelete.chunked(400).forEach { dao.deleteCardEdits(it) }
+        return toUpsert.size + toDelete.size
     }
 
     suspend fun revertCardEdit(cardId: String) {
@@ -232,6 +299,9 @@ class QBankRepository(context: Context) {
     suspend fun deleteReviewSet(id: String) {
         dao.deleteSavedSet(id)
     }
+
+    suspend fun saveBrowserSearch(entry: SavedBrowserSearch) = settingsStore.saveBrowserSearch(entry)
+    suspend fun deleteBrowserSearch(id: String) = settingsStore.deleteBrowserSearch(id)
 
     suspend fun touchRecent(kind: String, title: String, targetType: String, targetId: String) {
         dao.upsertRecentItem(
@@ -395,17 +465,93 @@ class QBankRepository(context: Context) {
         due = due, last = last, flagColor = flagColor, suspended = suspended, buriedUntil = buriedUntil,
     )
 
+    private fun decodeStringList(json: String?): List<String>? {
+        if (json.isNullOrBlank()) return null
+        return try {
+            val arr = JSONArray(json)
+            buildList(arr.length()) {
+                for (i in 0 until arr.length()) add(arr.optString(i))
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun encodeStringList(list: List<String>?): String? {
+        if (list == null) return null
+        val arr = JSONArray()
+        for (item in list) arr.put(item)
+        return arr.toString()
+    }
+
+    private fun decodeBooleanMap(json: String?): Map<String, Boolean> {
+        if (json.isNullOrBlank()) return emptyMap()
+        return try {
+            val obj = JSONObject(json)
+            val out = LinkedHashMap<String, Boolean>()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                out[k] = obj.optBoolean(k, false)
+            }
+            out
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    private fun encodeBooleanMap(map: Map<String, Boolean>): String? {
+        if (map.isEmpty()) return null
+        val obj = JSONObject()
+        for ((k, v) in map) obj.put(k, v)
+        return obj.toString()
+    }
+
     private fun SavedSetEntity.toDomain() = SavedReviewSet(
-        id = id, name = name, boardGroup = boardGroup, subjectArea = subjectArea, topic = topic,
-        includeMcq = includeMcq, includeOpen = includeOpen, includeVerified = includeVerified,
-        includeSourceOnly = includeSourceOnly, includeWarned = includeWarned, bookmarksOnly = bookmarksOnly,
-        createdAt = createdAt, lastUsedAt = lastUsedAt,
+        id = id,
+        name = name,
+        boardGroup = boardGroup,
+        subjectArea = subjectArea,
+        topic = topic,
+        includeMcq = includeMcq,
+        includeOpen = includeOpen,
+        includeVerified = includeVerified,
+        includeSourceOnly = includeSourceOnly,
+        includeWarned = includeWarned,
+        bookmarksOnly = bookmarksOnly,
+        createdAt = createdAt,
+        lastUsedAt = lastUsedAt,
+        cardIds = decodeStringList(cardIdsJson),
+        taxSel = decodeStringList(taxSelJson).orEmpty(),
+        mistakesOnly = mistakesOnly,
+        maxNew = maxNew,
+        maxRev = maxRev,
+        runQueue = decodeStringList(runQueueJson).orEmpty(),
+        runIndex = runIndex,
+        runResults = decodeBooleanMap(runResultsJson),
     )
 
     private fun SavedReviewSet.toEntity() = SavedSetEntity(
-        id = id, name = name, boardGroup = boardGroup, subjectArea = subjectArea, topic = topic,
-        includeMcq = includeMcq, includeOpen = includeOpen, includeVerified = includeVerified,
-        includeSourceOnly = includeSourceOnly, includeWarned = includeWarned, bookmarksOnly = bookmarksOnly,
-        createdAt = createdAt, lastUsedAt = lastUsedAt,
+        id = id,
+        name = name,
+        boardGroup = boardGroup,
+        subjectArea = subjectArea,
+        topic = topic,
+        includeMcq = includeMcq,
+        includeOpen = includeOpen,
+        includeVerified = includeVerified,
+        includeSourceOnly = includeSourceOnly,
+        includeWarned = includeWarned,
+        bookmarksOnly = bookmarksOnly,
+        createdAt = createdAt,
+        lastUsedAt = lastUsedAt,
+        cardIdsJson = encodeStringList(cardIds),
+        taxSelJson = if (taxSel.isEmpty()) null else encodeStringList(taxSel),
+        mistakesOnly = mistakesOnly,
+        maxNew = maxNew,
+        maxRev = maxRev,
+        runQueueJson = if (runQueue.isEmpty()) null else encodeStringList(runQueue),
+        runIndex = runIndex,
+        runResultsJson = encodeBooleanMap(runResults),
     )
 }

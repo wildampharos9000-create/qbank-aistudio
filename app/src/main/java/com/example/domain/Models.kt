@@ -36,10 +36,13 @@ enum class CardFilterPreset(val label: String) {
     ALL("All"),
     DUE("Due"),
     ROTATION("In rotation"),
+    NEW("New"),
     BOOKMARKED("Bookmarks"),
     MISTAKES("Mistakes"),
     FLAGGED("Flagged"),
     EDITED("Edited"),
+    SUSPENDED("Suspended"),
+    BURIED("Buried"),
 }
 
 data class QuestionCard(
@@ -148,9 +151,9 @@ data class CardEditOverride(
 data class SavedReviewSet(
     val id: String,
     val name: String,
-    val boardGroup: String?,
-    val subjectArea: String?,
-    val topic: String?,
+    val boardGroup: String? = null,
+    val subjectArea: String? = null,
+    val topic: String? = null,
     val includeMcq: Boolean = true,
     val includeOpen: Boolean = true,
     val includeVerified: Boolean = true,
@@ -159,6 +162,39 @@ data class SavedReviewSet(
     val bookmarksOnly: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val lastUsedAt: Long = 0L,
+    /** Fixed card list captured from the card browser or topic browser; null means filter-only. */
+    val cardIds: List<String>? = null,
+    /** Selected topic-tree node paths joined by "|". */
+    val taxSel: List<String> = emptyList(),
+    val mistakesOnly: Boolean = false,
+    val maxNew: Int = 20,
+    val maxRev: Int = 100,
+    /** Active run queue, current position, and right/wrong outcome per card ID. */
+    val runQueue: List<String> = emptyList(),
+    val runIndex: Int = 0,
+    val runResults: Map<String, Boolean> = emptyMap(),
+) {
+    val hasActiveRun: Boolean
+        get() = runQueue.isNotEmpty() && runIndex < runQueue.size
+
+    val runDoneCount: Int
+        get() = runIndex.coerceIn(0, runQueue.size)
+
+    val runRightCount: Int
+        get() = runResults.values.count { it }
+}
+
+data class SavedBrowserSearch(
+    val id: String,
+    val name: String,
+    val query: String,
+    val boardGroup: String?,
+    val subjectArea: String?,
+    val preset: CardFilterPreset,
+    val sort: CardSortOption,
+    val flagFilter: Int?,
+    val duplicatesOnly: Boolean,
+    val createdAt: Long = System.currentTimeMillis(),
 )
 
 data class RecentEntry(

@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -75,7 +77,10 @@ import com.example.ui.components.markdownInline
 import com.example.domain.DrillGradeResult
 import com.example.domain.DrillMathEngine
 import com.example.domain.DrillPack
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import com.example.ui.components.HeroCardContainer
+import com.example.ui.components.LatexEquationPadSheet
 import com.example.ui.components.ScientificKeypad
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
@@ -84,7 +89,7 @@ import com.example.ui.theme.QBankTheme
 import com.example.viewmodel.DrillSessionState
 import com.example.viewmodel.DrillTarget
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DrillHubScreen(
     packs: List<DrillPack>,
@@ -100,6 +105,7 @@ fun DrillHubScreen(
     if (kind !in kinds && kinds.isNotEmpty()) kind = kinds.first()
     var subject by rememberSaveable { mutableStateOf<String?>(null) }
     var openPackId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showEquationPad by rememberSaveable { mutableStateOf(false) }
 
     val ofKind = remember(packs, kind) { packs.filter { it.kind == kind } }
     val subjects = remember(ofKind) { ofKind.map { it.subject }.distinct() }
@@ -136,14 +142,32 @@ fun DrillHubScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(14.dp))
-                FilledTonalButton(
-                    onClick = onStartProblemBankDrill,
-                    shape = CircleShape,
-                    modifier = Modifier.testTag("drill_problem_bank_button"),
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(Icons.Outlined.Calculate, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Practice 10 Problem-Solving Cards")
+                    FilledTonalButton(
+                        onClick = onStartProblemBankDrill,
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("drill_problem_bank_button"),
+                    ) {
+                        Icon(Icons.Outlined.Calculate, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Practice 10 Problem-Solving Cards")
+                    }
+                    OutlinedButton(
+                        onClick = { showEquationPad = true },
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("drill_latex_pad_button"),
+                    ) {
+                        Icon(Icons.Outlined.Functions, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.latex_pad_open_button))
+                    }
                 }
             }
         }
@@ -213,6 +237,9 @@ fun DrillHubScreen(
             },
             onReset = { onClearPackProgress(openPack.id) },
         )
+    }
+    if (showEquationPad) {
+        LatexEquationPadSheet(onDismiss = { showEquationPad = false })
     }
 }
 

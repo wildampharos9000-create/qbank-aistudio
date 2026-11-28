@@ -26,6 +26,7 @@ sealed interface ActiveOverlay {
     data object GlobalSearch : ActiveOverlay
     data object Settings : ActiveOverlay
     data object TopicBrowser : ActiveOverlay
+    data class SetEditor(val setId: String?) : ActiveOverlay
 }
 
 data class BoardGroupStat(
@@ -57,9 +58,12 @@ data class StudySessionState(
     val correctCount: Int = 0,
     val answeredCount: Int = 0,
     val completed: Boolean = false,
+    val setId: String? = null,
+    val results: Map<String, Boolean> = emptyMap(),
 ) {
     val currentCardId: String? get() = cardIds.getOrNull(currentIndex)
     val total: Int get() = cardIds.size
+    val missedCardIds: List<String> get() = cardIds.filter { results[it] == false }
 }
 
 data class DrillFieldState(
@@ -126,6 +130,7 @@ data class BrowserFilterState(
     val preset: CardFilterPreset = CardFilterPreset.ALL,
     val sort: CardSortOption = CardSortOption.BANK,
     val flagFilter: Int? = null,
+    val duplicatesOnly: Boolean = false,
 )
 
 data class NoteHeading(

@@ -71,6 +71,7 @@ import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.NoteReaderScreen
 import com.example.ui.screens.QuestionDetailScreen
 import com.example.ui.screens.ReviewHubScreen
+import com.example.ui.screens.SetEditorScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StudySessionScreen
 import com.example.ui.screens.TodayScreen
@@ -92,7 +93,10 @@ fun QBankApp(viewModel: QBankViewModel) {
     val userNotes by viewModel.userNotes.collectAsStateWithLifecycle()
     val drillProgress by viewModel.drillProgress.collectAsStateWithLifecycle()
     val savedSets by viewModel.savedSets.collectAsStateWithLifecycle()
+    val savedSearches by viewModel.savedSearches.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
+    val allCards by viewModel.allCards.collectAsStateWithLifecycle()
+    val topicTree by viewModel.topicTree.collectAsStateWithLifecycle()
 
     val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
     val overlay by viewModel.overlay.collectAsStateWithLifecycle()
@@ -100,6 +104,7 @@ fun QBankApp(viewModel: QBankViewModel) {
     val drillSession by viewModel.drillSession.collectAsStateWithLifecycle()
     val noteReader by viewModel.noteReader.collectAsStateWithLifecycle()
     val browserFilter by viewModel.browserFilter.collectAsStateWithLifecycle()
+    val browserQueryErrors by viewModel.browserQueryErrors.collectAsStateWithLifecycle()
     val filteredBrowserCards by viewModel.filteredBrowserCards.collectAsStateWithLifecycle()
     val globalQuery by viewModel.globalQuery.collectAsStateWithLifecycle()
     val globalSearchResult by viewModel.globalSearchResult.collectAsStateWithLifecycle()
@@ -199,9 +204,12 @@ fun QBankApp(viewModel: QBankViewModel) {
                                             isLoadingBank = isLoadingBank,
                                             notes = notes,
                                             subjects = subjects,
+                                            topicTree = topicTree,
                                             savedSets = savedSets,
+                                            savedSearches = savedSearches,
                                             drillProgress = drillProgress,
                                             browserFilter = browserFilter,
+                                            browserQueryErrors = browserQueryErrors,
                                             filteredBrowserCards = filteredBrowserCards,
                                             srsMap = srsMap,
                                             attemptMap = attemptMap,
@@ -255,9 +263,12 @@ fun QBankApp(viewModel: QBankViewModel) {
                                     isLoadingBank = isLoadingBank,
                                     notes = notes,
                                     subjects = subjects,
+                                    topicTree = topicTree,
                                     savedSets = savedSets,
+                                    savedSearches = savedSearches,
                                     drillProgress = drillProgress,
                                     browserFilter = browserFilter,
+                                    browserQueryErrors = browserQueryErrors,
                                     filteredBrowserCards = filteredBrowserCards,
                                     srsMap = srsMap,
                                     attemptMap = attemptMap,
@@ -284,6 +295,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                             onRevealAnswer = viewModel::revealSessionAnswer,
                             onGradeSrs = viewModel::gradeSessionCard,
                             onNextQuiz = viewModel::nextQuizCard,
+                            onRetryMissed = viewModel::retryMissedInSession,
                             onToggleBookmark = viewModel::toggleBookmark,
                             onSaveUserNote = viewModel::saveUserNote,
                             onSetFlag = viewModel::setCardFlag,
@@ -367,12 +379,27 @@ fun QBankApp(viewModel: QBankViewModel) {
                 }
 
                 ActiveOverlay.TopicBrowser -> {
-                    val tree by viewModel.topicTree.collectAsStateWithLifecycle()
                     TopicBrowserScreen(
-                        tree = tree,
+                        tree = topicTree,
                         attempts = attemptMap,
                         onBack = viewModel::closeOverlay,
                         onStudy = viewModel::studyTopic,
+                        onMakeReviewSet = viewModel::createReviewSetFromCards,
+                    )
+                }
+
+                is ActiveOverlay.SetEditor -> {
+                    val existing = activeOverlay.setId?.let { id -> savedSets.firstOrNull { it.id == id } }
+                    SetEditorScreen(
+                        initialSet = existing,
+                        allCards = allCards,
+                        topicTree = topicTree,
+                        srsMap = srsMap,
+                        attemptMap = attemptMap,
+                        bookmarks = bookmarks,
+                        onBack = viewModel::closeOverlay,
+                        onSave = viewModel::saveReviewSetFromEditor,
+                        onDelete = viewModel::deleteReviewSet,
                     )
                 }
 
@@ -487,9 +514,12 @@ private fun TabContentHost(
     isLoadingBank: Boolean,
     notes: List<com.example.domain.PrimerNoteMeta>,
     subjects: List<com.example.domain.SubjectBankMeta>,
+    topicTree: List<com.example.domain.TopicNode>,
     savedSets: List<com.example.domain.SavedReviewSet>,
+    savedSearches: List<com.example.domain.SavedBrowserSearch>,
     drillProgress: Map<String, Map<String, Pair<Boolean, Int>>>,
     browserFilter: com.example.viewmodel.BrowserFilterState,
+    browserQueryErrors: List<String>,
     filteredBrowserCards: List<QuestionCard>,
     srsMap: Map<String, com.example.domain.SrsState>,
     attemptMap: Map<String, com.example.domain.AttemptSummary>,
@@ -529,8 +559,8 @@ private fun TabContentHost(
             )
             MainTab.REVIEW -> ReviewHubScreen(
                 metrics = todayMetrics,
-                subjects = subjects,
                 savedSets = savedSets,
+                matchingCountForSet = { set -> viewModel.cardsMatchingSet(set).size },
                 contentPadding = contentPadding,
                 onStartDueReview = viewModel::startDueReview,
                 onStartQuickQuiz = { n, grp, title -> viewModel.startQuickQuiz(n, grp, null, title) },
@@ -540,9 +570,11 @@ private fun TabContentHost(
                     viewModel.startPracticeIds("Recent Mistakes", missIds)
                 },
                 onBrowseTopics = viewModel::openTopicBrowser,
-                onRunSavedSet = viewModel::startReviewSet,
+                onOpenSetEditor = viewModel::openSetEditor,
+                onContinueOrStartSet = viewModel::continueOrStartReviewSet,
+                onRestartSet = viewModel::restartReviewSet,
+                onRedealRestSet = viewModel::redealRestOfReviewSet,
                 onDeleteSavedSet = viewModel::deleteReviewSet,
-                onCreateSavedSet = viewModel::createReviewSet,
             )
             MainTab.DRILL -> DrillHubScreen(
                 packs = viewModel.drillPacks.collectAsStateWithLifecycle().value,
@@ -556,13 +588,29 @@ private fun TabContentHost(
                 filter = browserFilter,
                 filteredCards = filteredBrowserCards,
                 subjects = subjects,
+                topicTree = topicTree,
                 srsMap = srsMap,
                 attemptMap = attemptMap,
                 bookmarks = bookmarks,
+                savedSearches = savedSearches,
+                queryErrors = browserQueryErrors,
                 contentPadding = contentPadding,
                 onUpdateFilter = viewModel::updateBrowserFilter,
                 onOpenDetail = viewModel::openQuestionDetail,
                 onPracticeFiltered = { title, ids -> viewModel.startPracticeIds(title, ids) },
+                onMakeReviewSet = viewModel::createReviewSetFromCards,
+                onSaveBrowserSearch = viewModel::saveCurrentBrowserSearch,
+                onApplyBrowserSearch = viewModel::applySavedBrowserSearch,
+                onDeleteBrowserSearch = viewModel::deleteSavedBrowserSearch,
+                onBulkSetFlag = viewModel::bulkSetFlag,
+                onBulkSetSuspended = viewModel::bulkSetSuspended,
+                onBulkSetBuried = viewModel::bulkSetBuried,
+                onBulkSetDueRange = viewModel::bulkSetDueRange,
+                onBulkForgetSrs = viewModel::bulkForgetSrs,
+                onBulkSetBookmarks = viewModel::bulkSetBookmarks,
+                onBulkChangeCardType = viewModel::bulkChangeCardType,
+                onBulkMoveToTopic = viewModel::bulkMoveToTopic,
+                onBulkFindAndReplace = viewModel::bulkFindAndReplace,
             )
         }
     }

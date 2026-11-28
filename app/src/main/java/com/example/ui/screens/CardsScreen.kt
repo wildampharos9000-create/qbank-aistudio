@@ -1,8 +1,11 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,17 +31,26 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
+import androidx.compose.material.icons.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Sort
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -46,6 +58,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -71,47 +84,126 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.AppSettings
 import com.example.domain.AttemptSummary
 import com.example.domain.CardFilterPreset
+import com.example.domain.CardQuery
 import com.example.domain.CardSortOption
 import com.example.domain.OptionShuffler
 import com.example.domain.QuestionCard
+import com.example.domain.SavedBrowserSearch
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
 import com.example.domain.SubjectBankMeta
+import com.example.domain.TopicNode
+import com.example.ui.components.BrowserOptionsSheet
+import com.example.ui.components.BulkCardTypeSheet
+import com.example.ui.components.BulkDueDateSheet
+import com.example.ui.components.BulkFindReplaceSheet
+import com.example.ui.components.BulkFlagSheet
+import com.example.ui.components.BulkMoreActionsSheet
+import com.example.ui.components.BulkMoveTopicSheet
 import com.example.ui.components.CardActionBottomSheet
 import com.example.ui.components.EmptyStateBlock
+import com.example.ui.components.LookupAnswerButton
+import com.example.ui.components.MakeReviewSetDialog
+import com.example.ui.components.PrintedHintBanner
+import com.example.ui.components.SavedSearchesSheet
+import com.example.ui.components.SearchTipsSheet
 import com.example.ui.components.StatusPill
+import com.example.ui.components.VerificationNoteSection
+import com.example.ui.components.formatRevealedAnswerLine
+import com.example.ui.components.printedHintText
 import com.example.ui.theme.AnkiFlagColors
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
 import com.example.viewmodel.BrowserFilterState
 import java.text.NumberFormat
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun CardsBrowserScreen(
     filter: BrowserFilterState,
     filteredCards: List<QuestionCard>,
     subjects: List<SubjectBankMeta>,
+    topicTree: List<TopicNode>,
     srsMap: Map<String, SrsState>,
     attemptMap: Map<String, AttemptSummary>,
     bookmarks: Set<String>,
+    savedSearches: List<SavedBrowserSearch>,
+    queryErrors: List<String>,
     contentPadding: PaddingValues,
     onUpdateFilter: ((BrowserFilterState) -> BrowserFilterState) -> Unit,
     onOpenDetail: (String, List<String>) -> Unit,
     onPracticeFiltered: (String, List<String>) -> Unit,
+    onMakeReviewSet: (name: String, cardIds: List<String>) -> Unit,
+    onSaveBrowserSearch: (String) -> Unit,
+    onApplyBrowserSearch: (SavedBrowserSearch) -> Unit,
+    onDeleteBrowserSearch: (String) -> Unit,
+    onBulkSetFlag: (List<String>, Int) -> Unit,
+    onBulkSetSuspended: (List<String>, Boolean) -> Unit,
+    onBulkSetBuried: (List<String>, Boolean) -> Unit,
+    onBulkSetDueRange: (List<String>, IntRange) -> Unit,
+    onBulkForgetSrs: (List<String>) -> Unit,
+    onBulkSetBookmarks: (List<String>, Boolean) -> Unit,
+    onBulkChangeCardType: (List<String>, String) -> Unit,
+    onBulkMoveToTopic: (List<String>, String, String, String, String) -> Unit,
+    onBulkFindAndReplace: (List<String>, String, String, CardQuery.ReplaceScope, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val nf = remember { NumberFormat.getIntegerInstance() }
     val extras = QBankTheme.extras
     var showSubjectSheet by remember { mutableStateOf(false) }
     var showSortSheet by remember { mutableStateOf(false) }
+    var showOptionsSheet by remember { mutableStateOf(false) }
+    var showSavedSearchesSheet by remember { mutableStateOf(false) }
+    var showSearchTipsSheet by remember { mutableStateOf(false) }
+    var showMakeSetDialog by remember { mutableStateOf(false) }
+
+    // Multi-select & bulk action sheets
+    var selecting by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf(setOf<String>()) }
+    var showBulkFlagSheet by remember { mutableStateOf(false) }
+    var showBulkMoveSheet by remember { mutableStateOf(false) }
+    var showBulkMoreSheet by remember { mutableStateOf(false) }
+    var showBulkDueSheet by remember { mutableStateOf(false) }
+    var showBulkTypeSheet by remember { mutableStateOf(false) }
+    var showBulkReplaceSheet by remember { mutableStateOf(false) }
+
     val now = remember { System.currentTimeMillis() }
 
-    Column(
+    BackHandler(enabled = selecting) {
+        selecting = false
+        selectedIds = emptySet()
+    }
+
+    val selectedList = remember(selectedIds) { selectedIds.toList() }
+    val selectedCards = remember(selectedIds, filteredCards) {
+        if (selectedIds.isEmpty()) emptyList() else filteredCards.filter { it.id in selectedIds }
+    }
+    val allSelectedSuspended = remember(selectedList, srsMap) {
+        selectedList.isNotEmpty() && selectedList.all { srsMap[it]?.suspended == true }
+    }
+
+    val defaultSetName = remember(filter, filteredCards.size) {
+        buildList {
+            filter.subjectArea?.let { add(it) } ?: filter.boardGroup?.let { add(it) }
+            if (filter.preset != CardFilterPreset.ALL) add(filter.preset.label)
+            if (filter.flagFilter != null) {
+                val lbl = if (filter.flagFilter == 0) "Unflagged"
+                else "${AnkiFlagColors.getOrNull(filter.flagFilter - 1)?.first ?: "Flag"} flag"
+                add(lbl)
+            }
+            if (filter.duplicatesOnly) add("Duplicates")
+            if (filter.query.isNotBlank()) add(filter.query.trim().take(28))
+        }.ifEmpty { listOf("Filtered cards (${filteredCards.size})") }.joinToString(" · ")
+    }
+
+    val hasExtraOptionActive = filter.flagFilter != null || filter.duplicatesOnly
+
+    Box(
         modifier = modifier
             .fillMaxSize()
             .padding(top = contentPadding.calculateTopPadding()),
     ) {
+        Column(modifier = Modifier.fillMaxSize()) {
         // Search + Filter controls
         Column(
             modifier = Modifier
@@ -119,25 +211,53 @@ fun CardsBrowserScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedTextField(
-                value = filter.query,
-                onValueChange = { q -> onUpdateFilter { it.copy(query = q) } },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("cards_search_input"),
-                placeholder = { Text("Search questions, choices, topics…") },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = "Search cards") },
-                trailingIcon = {
-                    if (filter.query.isNotEmpty()) {
-                        IconButton(onClick = { onUpdateFilter { it.copy(query = "") } }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                OutlinedTextField(
+                    value = filter.query,
+                    onValueChange = { q -> onUpdateFilter { it.copy(query = q) } },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("cards_search_input"),
+                    placeholder = { Text("Search or is:due area:\"…\"", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = "Search cards") },
+                    trailingIcon = {
+                        if (filter.query.isNotEmpty()) {
+                            IconButton(onClick = { onUpdateFilter { it.copy(query = "") } }) {
+                                Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                            }
                         }
+                    },
+                    singleLine = true,
+                    shape = QBankTheme.shapes.pill,
+                    colors = QBankDefaults.searchFieldColors(),
+                )
+                IconButton(
+                    onClick = { showOptionsSheet = true },
+                    modifier = Modifier.testTag("cards_options_button"),
+                ) {
+                    BadgedBox(
+                        badge = {
+                            if (hasExtraOptionActive) {
+                                Badge(containerColor = MaterialTheme.colorScheme.primary)
+                            }
+                        },
+                    ) {
+                        Icon(Icons.Outlined.Tune, contentDescription = "Browser options")
                     }
-                },
-                singleLine = true,
-                shape = QBankTheme.shapes.pill,
-                colors = QBankDefaults.searchFieldColors(),
-            )
+                }
+            }
+
+            if (queryErrors.isNotEmpty()) {
+                Text(
+                    text = "Unrecognised search term: ${queryErrors.joinToString(", ")} (tap Options › Search tips)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = extras.warn,
+                )
+            }
 
             // Preset filter pills
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -153,13 +273,45 @@ fun CardsBrowserScreen(
                 }
             }
 
-            // Subject + Sort + Result Count + Practice CTA
+            // Active extra filter pills (Flag colour, Duplicates)
+            if (filter.flagFilter != null || filter.duplicatesOnly) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (filter.flagFilter != null) {
+                        val fLabel = if (filter.flagFilter == 0) "No flag"
+                        else "${AnkiFlagColors.getOrNull(filter.flagFilter - 1)?.first ?: "Flag ${filter.flagFilter}"} flag"
+                        InputChip(
+                            selected = true,
+                            onClick = { onUpdateFilter { it.copy(flagFilter = null) } },
+                            label = { Text(fLabel) },
+                            trailingIcon = { Icon(Icons.Rounded.Close, contentDescription = "Clear flag filter", modifier = Modifier.size(16.dp)) },
+                            shape = QBankTheme.shapes.pill,
+                        )
+                    }
+                    if (filter.duplicatesOnly) {
+                        InputChip(
+                            selected = true,
+                            onClick = { onUpdateFilter { it.copy(duplicatesOnly = false) } },
+                            label = { Text("Duplicates only") },
+                            trailingIcon = { Icon(Icons.Rounded.Close, contentDescription = "Clear duplicates filter", modifier = Modifier.size(16.dp)) },
+                            shape = QBankTheme.shapes.pill,
+                        )
+                    }
+                }
+            }
+
+            // Subject + Sort + Select toggle
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
                     AssistChip(
                         onClick = { showSubjectSheet = true },
                         label = {
@@ -175,11 +327,24 @@ fun CardsBrowserScreen(
                     )
                     AssistChip(
                         onClick = { showSortSheet = true },
-                        label = { Text(filter.sort.label) },
+                        label = { Text(filter.sort.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingIcon = { Icon(Icons.Outlined.Sort, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         shape = CircleShape,
                         modifier = Modifier.testTag("cards_sort_chip"),
                     )
+                }
+                TextButton(
+                    onClick = {
+                        if (selecting) {
+                            selecting = false
+                            selectedIds = emptySet()
+                        } else {
+                            selecting = true
+                        }
+                    },
+                    modifier = Modifier.testTag("cards_select_mode_button"),
+                ) {
+                    Text(if (selecting) "Done" else "Select")
                 }
             }
 
@@ -189,11 +354,12 @@ fun CardsBrowserScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "${nf.format(filteredCards.size)} cards",
+                    text = if (selecting) "${selectedIds.size} of ${nf.format(filteredCards.size)} selected"
+                    else "${nf.format(filteredCards.size)} cards",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (filteredCards.isNotEmpty()) {
+                if (filteredCards.isNotEmpty() && !selecting) {
                     TextButton(
                         onClick = {
                             val title = filter.subjectArea ?: filter.boardGroup ?: filter.preset.label
@@ -206,6 +372,31 @@ fun CardsBrowserScreen(
                         Spacer(Modifier.width(4.dp))
                         Text("Study these")
                     }
+                } else if (selecting && filteredCards.isNotEmpty()) {
+                    TextButton(
+                        onClick = {
+                            selectedIds = if (selectedIds.size == filteredCards.size) emptySet()
+                            else filteredCards.mapTo(LinkedHashSet()) { it.id }
+                        },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                    ) {
+                        Text(if (selectedIds.size == filteredCards.size) "Clear all" else "Select all")
+                    }
+                }
+            }
+
+            if (filteredCards.isNotEmpty() && !selecting) {
+                FilledTonalButton(
+                    onClick = { showMakeSetDialog = true },
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 44.dp)
+                        .testTag("cards_make_set_button"),
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Make a review set from these ${nf.format(filteredCards.size)} cards", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -225,13 +416,14 @@ fun CardsBrowserScreen(
             }
         } else {
             val navContextIds = remember(filteredCards) { filteredCards.take(200).map { it.id } }
+            val extraBottom = if (selecting) 88.dp else 24.dp
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     end = 16.dp,
                     top = 4.dp,
-                    bottom = contentPadding.calculateBottomPadding() + 24.dp,
+                    bottom = contentPadding.calculateBottomPadding() + extraBottom,
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -244,80 +436,286 @@ fun CardsBrowserScreen(
                     val att = attemptMap[card.id]
                     val isBm = card.id in bookmarks
                     val flagIdx = (st?.flagColor ?: 0) - 1
+                    val isSelected = card.id in selectedIds
 
                     Surface(
-                        onClick = { onOpenDetail(card.id, navContextIds) },
                         shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier.fillMaxWidth(),
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        },
+                        border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .combinedClickable(
+                                onClick = {
+                                    if (selecting) {
+                                        selectedIds = if (isSelected) selectedIds - card.id else selectedIds + card.id
+                                    } else {
+                                        onOpenDetail(card.id, navContextIds)
+                                    }
+                                },
+                                onLongClick = {
+                                    selecting = true
+                                    selectedIds = selectedIds + card.id
+                                },
+                            )
+                            .testTag("card_row_${card.id}"),
                     ) {
-                        Column(
+                        Row(
                             modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Top,
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                            if (selecting) {
+                                Icon(
+                                    imageVector = if (isSelected) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
+                                    contentDescription = if (isSelected) "Selected" else "Not selected",
+                                    tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.weight(1f),
                                 ) {
-                                    Text(
-                                        text = "${card.group} · ${card.subjectArea}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    if (card.edited) {
-                                        StatusPill("Edited", extras.infoContainer, extras.info)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text(
+                                            text = "${card.group} · ${card.subjectArea}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        if (card.edited) {
+                                            StatusPill("Edited", extras.infoContainer, extras.info)
+                                        }
+                                    }
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        if (flagIdx in AnkiFlagColors.indices) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Flag,
+                                                contentDescription = AnkiFlagColors[flagIdx].first,
+                                                tint = AnkiFlagColors[flagIdx].second,
+                                                modifier = Modifier.size(14.dp),
+                                            )
+                                        }
+                                        if (isBm) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Bookmark,
+                                                contentDescription = "Bookmarked",
+                                                tint = extras.warn,
+                                                modifier = Modifier.size(14.dp),
+                                            )
+                                        }
+                                        val badge = SpacedRepetitionEngine.dueBadgeText(st, now)
+                                        val (bBg, bFg) = when {
+                                            badge == "Due" -> extras.warnContainer to extras.warn
+                                            badge == "Suspended" || badge == "Buried" -> MaterialTheme.colorScheme.surfaceContainerHighest to MaterialTheme.colorScheme.onSurfaceVariant
+                                            att != null && !att.lastCorrect -> extras.badContainer to extras.bad
+                                            att != null && att.lastCorrect -> extras.goodContainer to extras.good
+                                            else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                        StatusPill(badge, bBg, bFg)
                                     }
                                 }
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    if (flagIdx in AnkiFlagColors.indices) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Flag,
-                                            contentDescription = AnkiFlagColors[flagIdx].first,
-                                            tint = AnkiFlagColors[flagIdx].second,
-                                            modifier = Modifier.size(14.dp),
-                                        )
-                                    }
-                                    if (isBm) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Bookmark,
-                                            contentDescription = "Bookmarked",
-                                            tint = extras.warn,
-                                            modifier = Modifier.size(14.dp),
-                                        )
-                                    }
-                                    val badge = SpacedRepetitionEngine.dueBadgeText(st, now)
-                                    val (bBg, bFg) = when {
-                                        badge == "Due" -> extras.warnContainer to extras.warn
-                                        att != null && !att.lastCorrect -> extras.badContainer to extras.bad
-                                        att != null && att.lastCorrect -> extras.goodContainer to extras.good
-                                        else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                    StatusPill(badge, bBg, bFg)
-                                }
+                                Text(
+                                    text = card.q,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
-                            Text(
-                                text = card.q,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
                     }
                 }
             }
         }
+        }
+
+        // Bottom Bulk Action Bar when multi-selecting
+        if (selecting) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 4.dp,
+                shape = QBankTheme.shapes.dockTop,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(bottom = contentPadding.calculateBottomPadding())
+                    .testTag("cards_bulk_bar"),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BulkBarButton(
+                        icon = Icons.Outlined.DriveFileMove,
+                        label = "Move",
+                        enabled = selectedIds.isNotEmpty(),
+                        onClick = { showBulkMoveSheet = true },
+                        testTag = "bulk_btn_move",
+                    )
+                    BulkBarButton(
+                        icon = Icons.Rounded.Flag,
+                        label = "Flag",
+                        enabled = selectedIds.isNotEmpty(),
+                        onClick = { showBulkFlagSheet = true },
+                        testTag = "bulk_btn_flag",
+                    )
+                    BulkBarButton(
+                        icon = Icons.Rounded.Block,
+                        label = if (allSelectedSuspended) "Unsuspend" else "Suspend",
+                        enabled = selectedIds.isNotEmpty(),
+                        onClick = { onBulkSetSuspended(selectedList, !allSelectedSuspended) },
+                        testTag = "bulk_btn_suspend",
+                    )
+                    BulkBarButton(
+                        icon = Icons.Rounded.MoreVert,
+                        label = "More",
+                        enabled = true,
+                        onClick = { showBulkMoreSheet = true },
+                        testTag = "bulk_btn_more",
+                    )
+                }
+            }
+        }
+    }
+
+    if (showMakeSetDialog) {
+        MakeReviewSetDialog(
+            cardCount = filteredCards.size,
+            defaultName = defaultSetName,
+            onDismiss = { showMakeSetDialog = false },
+            onConfirm = { chosenName ->
+                onMakeReviewSet(chosenName, filteredCards.map { it.id })
+                showMakeSetDialog = false
+            },
+        )
+    }
+
+    if (showOptionsSheet) {
+        BrowserOptionsSheet(
+            filter = filter,
+            savedSearchCount = savedSearches.size,
+            onDismiss = { showOptionsSheet = false },
+            onOpenSavedSearches = { showSavedSearchesSheet = true },
+            onOpenSearchTips = { showSearchTipsSheet = true },
+            onSetFlagFilter = { flag -> onUpdateFilter { it.copy(flagFilter = flag) } },
+            onToggleDuplicates = { enabled -> onUpdateFilter { it.copy(duplicatesOnly = enabled) } },
+            onResetAll = { onUpdateFilter { BrowserFilterState() } },
+        )
+    }
+
+    if (showSavedSearchesSheet) {
+        SavedSearchesSheet(
+            savedSearches = savedSearches,
+            currentFilter = filter,
+            onDismiss = { showSavedSearchesSheet = false },
+            onSaveCurrent = onSaveBrowserSearch,
+            onApply = onApplyBrowserSearch,
+            onDelete = onDeleteBrowserSearch,
+        )
+    }
+
+    if (showSearchTipsSheet) {
+        SearchTipsSheet(
+            onDismiss = { showSearchTipsSheet = false },
+            onInsertToken = { token ->
+                onUpdateFilter { cur ->
+                    val next = if (cur.query.isBlank()) token else "${cur.query.trimEnd()} $token"
+                    cur.copy(query = next)
+                }
+            },
+        )
+    }
+
+    if (showBulkFlagSheet) {
+        BulkFlagSheet(
+            selectedCount = selectedIds.size,
+            onDismiss = { showBulkFlagSheet = false },
+            onSelectFlag = { code -> onBulkSetFlag(selectedList, code) },
+        )
+    }
+
+    if (showBulkMoveSheet) {
+        val firstCard = selectedCards.firstOrNull()
+        BulkMoveTopicSheet(
+            selectedCount = selectedIds.size,
+            subjects = subjects,
+            topicTree = topicTree,
+            initialArea = firstCard?.subjectArea.orEmpty(),
+            initialTopic = firstCard?.topic.orEmpty(),
+            onDismiss = { showBulkMoveSheet = false },
+            onApply = { area, topic, sub, ss ->
+                onBulkMoveToTopic(selectedList, area, topic, sub, ss)
+            },
+        )
+    }
+
+    if (showBulkMoreSheet) {
+        BulkMoreActionsSheet(
+            selectedCount = selectedIds.size,
+            totalVisibleCount = filteredCards.size,
+            onDismiss = { showBulkMoreSheet = false },
+            onSelectAllVisible = { selectedIds = filteredCards.mapTo(LinkedHashSet()) { it.id } },
+            onClearSelection = {
+                selecting = false
+                selectedIds = emptySet()
+            },
+            onBury = { onBulkSetBuried(selectedList, true) },
+            onUnbury = { onBulkSetBuried(selectedList, false) },
+            onOpenSetDue = { if (selectedIds.isNotEmpty()) showBulkDueSheet = true },
+            onForget = { onBulkForgetSrs(selectedList) },
+            onOpenChangeType = { if (selectedIds.isNotEmpty()) showBulkTypeSheet = true },
+            onOpenFindReplace = { if (selectedIds.isNotEmpty()) showBulkReplaceSheet = true },
+            onBookmarkAll = { onBulkSetBookmarks(selectedList, true) },
+            onUnbookmarkAll = { onBulkSetBookmarks(selectedList, false) },
+        )
+    }
+
+    if (showBulkDueSheet) {
+        BulkDueDateSheet(
+            selectedCount = selectedIds.size,
+            onDismiss = { showBulkDueSheet = false },
+            onApply = { range -> onBulkSetDueRange(selectedList, range) },
+        )
+    }
+
+    if (showBulkTypeSheet) {
+        BulkCardTypeSheet(
+            selectedCount = selectedIds.size,
+            onDismiss = { showBulkTypeSheet = false },
+            onApply = { type -> onBulkChangeCardType(selectedList, type) },
+        )
+    }
+
+    if (showBulkReplaceSheet) {
+        BulkFindReplaceSheet(
+            selectedCards = selectedCards,
+            onDismiss = { showBulkReplaceSheet = false },
+            onApply = { find, rep, scope, matchCase ->
+                onBulkFindAndReplace(selectedList, find, rep, scope, matchCase)
+            },
+        )
     }
 
     if (showSubjectSheet) {
@@ -425,6 +823,30 @@ fun CardsBrowserScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BulkBarButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    testTag: String,
+) {
+    val contentColor = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+    Column(
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .clickable(enabled = enabled, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .testTag(testTag),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(imageVector = icon, contentDescription = label, tint = contentColor, modifier = Modifier.size(20.dp))
+        Text(text = label, style = MaterialTheme.typography.labelSmall, color = contentColor)
     }
 }
 
@@ -601,6 +1023,22 @@ fun QuestionDetailScreen(
             }
 
             if (showAnswer) {
+                val hint = remember(card, settings.shuffleOptions, settings.shuffleSeed) {
+                    printedHintText(
+                        card = card,
+                        shuffleOptions = settings.shuffleOptions,
+                        shuffleSeed = settings.shuffleSeed,
+                        choicesShown = card.choices.isNotEmpty(),
+                    )
+                }
+                val answerLine = remember(card, settings.shuffleOptions, settings.shuffleSeed) {
+                    formatRevealedAnswerLine(
+                        card = card,
+                        shuffleOptions = settings.shuffleOptions,
+                        shuffleSeed = settings.shuffleSeed,
+                        choicesShown = card.choices.isNotEmpty(),
+                    )
+                }
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -608,10 +1046,16 @@ fun QuestionDetailScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "Answer: ${card.answer.ifBlank { card.answerText }}",
+                            text = answerLine,
                             style = MaterialTheme.typography.titleSmall,
                             color = extras.good,
                         )
+                        if (hint != null) {
+                            PrintedHintBanner(
+                                hint = hint,
+                                modifier = Modifier.testTag("detail_printed_hint"),
+                            )
+                        }
                         if (card.basis.isNotBlank()) {
                             Text(card.basis, style = MaterialTheme.typography.bodyMedium)
                         }
@@ -622,6 +1066,22 @@ fun QuestionDetailScreen(
                             Text("Note: ${card.correction}", style = MaterialTheme.typography.bodySmall, color = extras.warn)
                         }
                     }
+                }
+
+                LookupAnswerButton(
+                    card = card,
+                    compact = false,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("detail_lookup_button"),
+                )
+
+                if (card.flag.isNotBlank()) {
+                    VerificationNoteSection(
+                        flag = card.flag,
+                        cardId = card.id,
+                        modifier = Modifier.testTag("detail_verification_note"),
+                    )
                 }
             }
 

@@ -29,7 +29,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -38,11 +41,10 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,8 +55,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -66,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,50 +76,49 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.AppSettings
 import com.example.domain.OptionShuffler
 import com.example.domain.QuestionCard
+import com.example.domain.ReviewSetEngine
 import com.example.domain.SavedReviewSet
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
-import com.example.domain.SubjectBankMeta
 import com.example.ui.components.CardActionBottomSheet
 import com.example.ui.components.EmptyStateBlock
 import com.example.ui.components.HeroCardContainer
+import com.example.ui.components.LookupAnswerButton
+import com.example.ui.components.PrintedHintBanner
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
+import com.example.ui.components.VerificationNoteBody
+import com.example.ui.components.VerificationNoteToggle
+import com.example.ui.components.printedHintText
 import com.example.ui.theme.AnkiFlagColors
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
 import com.example.viewmodel.StudySessionState
 import com.example.viewmodel.TodayMetrics
+import java.text.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ReviewHubScreen(
     metrics: TodayMetrics,
-    subjects: List<SubjectBankMeta>,
     savedSets: List<SavedReviewSet>,
+    matchingCountForSet: (SavedReviewSet) -> Int,
     contentPadding: PaddingValues,
     onStartDueReview: () -> Unit,
     onStartQuickQuiz: (Int, String?, String) -> Unit,
     onStartBookmarks: () -> Unit,
     onStartMistakes: () -> Unit,
     onBrowseTopics: () -> Unit,
-    onRunSavedSet: (SavedReviewSet) -> Unit,
+    onOpenSetEditor: (String?) -> Unit,
+    onContinueOrStartSet: (SavedReviewSet) -> Unit,
+    onRestartSet: (SavedReviewSet) -> Unit,
+    onRedealRestSet: (SavedReviewSet) -> Unit,
     onDeleteSavedSet: (String) -> Unit,
-    onCreateSavedSet: (
-        name: String,
-        boardGroup: String?,
-        subjectArea: String?,
-        topic: String?,
-        includeMcq: Boolean,
-        includeOpen: Boolean,
-        includeVerified: Boolean,
-        includeSourceOnly: Boolean,
-        includeWarned: Boolean,
-        bookmarksOnly: Boolean,
-    ) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showCreateSheet by remember { mutableStateOf(false) }
+    val nf = remember { NumberFormat.getIntegerInstance() }
+    var menuSet by remember { mutableStateOf<SavedReviewSet?>(null) }
+    var deleteConfirmSet by remember { mutableStateOf<SavedReviewSet?>(null) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -206,7 +208,7 @@ fun ReviewHubScreen(
             SectionHeader(
                 title = "Your Custom Sets (${savedSets.size})",
                 actionLabel = "+ New set",
-                onAction = { showCreateSheet = true },
+                onAction = { onOpenSetEditor(null) },
             )
         }
 
@@ -215,10 +217,10 @@ fun ReviewHubScreen(
                 EmptyStateBlock(
                     icon = Icons.Rounded.Style,
                     title = "No custom review sets yet",
-                    subtitle = "Filter by board group, subject area, verification status, or bookmarks to build focused exam sets.",
+                    subtitle = "Pick topics from the outline, filter by verification or bookmarks, or save any filtered list from the Cards tab.",
                 ) {
                     FilledTonalButton(
-                        onClick = { showCreateSheet = true },
+                        onClick = { onOpenSetEditor(null) },
                         shape = CircleShape,
                         modifier = Modifier.testTag("review_new_set_button"),
                     ) {
@@ -230,40 +232,115 @@ fun ReviewHubScreen(
             }
         } else {
             items(savedSets, key = { it.id }) { set ->
+                val matchCount = matchingCountForSet(set)
+                val extras = QBankTheme.extras
                 Surface(
-                    onClick = { onRunSavedSet(set) },
+                    onClick = { onContinueOrStartSet(set) },
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(set.name, style = MaterialTheme.typography.titleMedium)
-                            val desc = buildList {
-                                set.boardGroup?.let { add(it) }
-                                set.subjectArea?.let { add(it) }
-                                if (set.bookmarksOnly) add("Bookmarks only")
-                                if (set.includeVerified && !set.includeSourceOnly) add("Fact-verified")
-                            }.ifEmpty { listOf("All subjects") }.joinToString(" · ")
-                            Text(
-                                text = desc,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(set.name, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    text = "${nf.format(matchCount)} cards · ${ReviewSetEngine.describeSet(set)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            IconButton(
+                                onClick = { menuSet = set },
+                                modifier = Modifier.testTag("set_menu_${set.id}"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.MoreVert,
+                                    contentDescription = "Options for ${set.name}",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
-                        IconButton(onClick = { onDeleteSavedSet(set.id) }) {
-                            Icon(
-                                imageVector = Icons.Outlined.Delete,
-                                contentDescription = "Delete ${set.name}",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+
+                        if (set.hasActiveRun) {
+                            val totalInRun = set.runQueue.size.coerceAtLeast(1)
+                            val done = set.runDoneCount
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(
+                                        text = "$done/$totalInRun done",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    if (set.runResults.isNotEmpty()) {
+                                        Text(
+                                            text = "${set.runRightCount} right",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = extras.good,
+                                        )
+                                    }
+                                }
+                                LinearProgressIndicator(
+                                    progress = { (done.toFloat() / totalInRun.toFloat()).coerceIn(0f, 1f) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp)
+                                        .clip(CircleShape),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Button(
+                                onClick = { onContinueOrStartSet(set) },
+                                enabled = matchCount > 0 || set.hasActiveRun,
+                                shape = CircleShape,
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                modifier = Modifier
+                                    .heightIn(min = 44.dp)
+                                    .testTag("set_primary_${set.id}"),
+                            ) {
+                                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (set.hasActiveRun) "Continue" else "Start")
+                            }
+                            if (set.hasActiveRun) {
+                                OutlinedButton(
+                                    onClick = { onRestartSet(set) },
+                                    shape = CircleShape,
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                    modifier = Modifier.heightIn(min = 44.dp),
+                                ) {
+                                    Text("Restart")
+                                }
+                            }
+                            Spacer(Modifier.weight(1f))
+                            TextButton(
+                                onClick = { onOpenSetEditor(set.id) },
+                                modifier = Modifier.testTag("set_edit_${set.id}"),
+                            ) {
+                                Text("Edit")
+                            }
                         }
                     }
                 }
@@ -271,13 +348,48 @@ fun ReviewHubScreen(
         }
     }
 
-    if (showCreateSheet) {
-        CreateReviewSetSheet(
-            subjects = subjects,
-            onDismiss = { showCreateSheet = false },
-            onSave = { name, grp, area, topic, mcq, open, ver, src, warn, bms ->
-                onCreateSavedSet(name, grp, area, topic, mcq, open, ver, src, warn, bms)
-                showCreateSheet = false
+    menuSet?.let { activeSet ->
+        SetOptionsSheet(
+            set = activeSet,
+            onDismiss = { menuSet = null },
+            onContinue = {
+                menuSet = null
+                onContinueOrStartSet(activeSet)
+            },
+            onEdit = {
+                menuSet = null
+                onOpenSetEditor(activeSet.id)
+            },
+            onRedealRest = {
+                menuSet = null
+                onRedealRestSet(activeSet)
+            },
+            onRestart = {
+                menuSet = null
+                onRestartSet(activeSet)
+            },
+            onDelete = {
+                menuSet = null
+                deleteConfirmSet = activeSet
+            },
+        )
+    }
+
+    deleteConfirmSet?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deleteConfirmSet = null },
+            title = { Text("Delete \"${target.name}\"?") },
+            text = { Text("Your card study history stays safe — only this saved review set will be removed.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteSavedSet(target.id)
+                        deleteConfirmSet = null
+                    },
+                ) { Text("Delete", color = QBankTheme.extras.bad) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteConfirmSet = null }) { Text("Cancel") }
             },
         )
     }
@@ -312,28 +424,18 @@ private fun QuickDeckRow(title: String, subtitle: String, badge: String, onClick
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CreateReviewSetSheet(
-    subjects: List<SubjectBankMeta>,
+private fun SetOptionsSheet(
+    set: SavedReviewSet,
     onDismiss: () -> Unit,
-    onSave: (String, String?, String?, String?, Boolean, Boolean, Boolean, Boolean, Boolean, Boolean) -> Unit,
+    onContinue: () -> Unit,
+    onEdit: () -> Unit,
+    onRedealRest: () -> Unit,
+    onRestart: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var name by remember { mutableStateOf("") }
-    var boardGroup by remember { mutableStateOf<String?>(null) }
-    var subjectArea by remember { mutableStateOf<String?>(null) }
-    var includeMcq by remember { mutableStateOf(true) }
-    var includeOpen by remember { mutableStateOf(true) }
-    var includeVerified by remember { mutableStateOf(true) }
-    var includeSourceOnly by remember { mutableStateOf(true) }
-    var includeWarned by remember { mutableStateOf(false) }
-    var bookmarksOnly by remember { mutableStateOf(false) }
-
-    val availableSubjects = remember(subjects, boardGroup) {
-        subjects.filter { boardGroup == null || it.group.equals(boardGroup, ignoreCase = true) }
-    }
-
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -343,95 +445,81 @@ private fun CreateReviewSetSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("New Review Set", style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Set name") },
-                placeholder = { Text("e.g. Thermo Fact-Verified") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("new_set_name_input"),
-                shape = MaterialTheme.shapes.medium,
+            Text(set.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = ReviewSetEngine.describeSet(set),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(8.dp))
 
-            Text("BOARD GROUP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = boardGroup == null,
-                    onClick = { boardGroup = null; subjectArea = null },
-                    label = { Text("All") },
-                    shape = QBankTheme.shapes.pill,
-                    colors = QBankDefaults.filterChipColors(),
+            if (set.hasActiveRun) {
+                SetSheetActionRow(
+                    icon = Icons.Rounded.PlayArrow,
+                    title = "Continue (${set.runDoneCount}/${set.runQueue.size} done)",
+                    subtitle = "Pick up at card ${set.runDoneCount + 1}",
+                    onClick = onContinue,
                 )
-                listOf("MESL", "PIPE", "MDSP").forEach { g ->
-                    FilterChip(
-                        selected = boardGroup == g,
-                        onClick = { boardGroup = g; subjectArea = null },
-                        label = { Text(g) },
-                        shape = QBankTheme.shapes.pill,
-                        colors = QBankDefaults.filterChipColors(),
-                    )
-                }
             }
-
-            Text("SUBJECT AREA (OPTIONAL)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                FilterChip(
-                    selected = subjectArea == null,
-                    onClick = { subjectArea = null },
-                    label = { Text("Any subject") },
-                    shape = QBankTheme.shapes.pill,
-                    colors = QBankDefaults.filterChipColors(),
+            SetSheetActionRow(
+                icon = Icons.Outlined.Edit,
+                title = "Edit set",
+                subtitle = if (set.hasActiveRun) "Change topics or filters — keeps your run progress" else "Pick topics, card types, quality, and limits",
+                onClick = onEdit,
+            )
+            if (set.hasActiveRun && set.runDoneCount > 0) {
+                SetSheetActionRow(
+                    icon = Icons.Outlined.Shuffle,
+                    title = "Redeal the rest",
+                    subtitle = "Keep your ${set.runDoneCount} answered cards and reshuffle the rest",
+                    onClick = onRedealRest,
                 )
-                availableSubjects.take(12).forEach { s ->
-                    FilterChip(
-                        selected = subjectArea == s.subject,
-                        onClick = { subjectArea = if (subjectArea == s.subject) null else s.subject },
-                        label = { Text(s.subject, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        shape = QBankTheme.shapes.pill,
-                        colors = QBankDefaults.filterChipColors(),
-                    )
-                }
             }
-
-            ToggleRow("Multiple choice (MCQ)", includeMcq) { includeMcq = it }
-            ToggleRow("Problem solving / Open", includeOpen) { includeOpen = it }
-            ToggleRow("Fact-verified answers", includeVerified) { includeVerified = it }
-            ToggleRow("Source-only answers", includeSourceOnly) { includeSourceOnly = it }
-            ToggleRow("Include flagged/warned keys", includeWarned) { includeWarned = it }
-            ToggleRow("Bookmarked cards only", bookmarksOnly) { bookmarksOnly = it }
-
-            Button(
-                onClick = {
-                    val autoName = name.ifBlank { subjectArea ?: boardGroup ?: "Custom ME Set" }
-                    onSave(autoName, boardGroup, subjectArea, null, includeMcq, includeOpen, includeVerified, includeSourceOnly, includeWarned, bookmarksOnly)
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("save_review_set_button"),
-                shape = CircleShape,
-            ) {
-                Text("Save Review Set")
-            }
+            SetSheetActionRow(
+                icon = Icons.Outlined.Replay,
+                title = if (set.hasActiveRun) "Restart from scratch" else "Start fresh run",
+                subtitle = "Deal a new queue from matching cards",
+                onClick = onRestart,
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            SetSheetActionRow(
+                icon = Icons.Outlined.Delete,
+                title = "Delete review set",
+                subtitle = "Removes this saved set (keeps card progress)",
+                tint = QBankTheme.extras.bad,
+                onClick = onDelete,
+            )
         }
     }
 }
 
 @Composable
-private fun ToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun SetSheetActionRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick)
+            .heightIn(min = 54.dp)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Icon(imageVector = icon, contentDescription = title, tint = tint, modifier = Modifier.size(22.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = if (tint == QBankTheme.extras.bad) tint else MaterialTheme.colorScheme.onSurface)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -449,6 +537,7 @@ fun StudySessionScreen(
     onRevealAnswer: () -> Unit,
     onGradeSrs: (Int) -> Unit,
     onNextQuiz: () -> Unit,
+    onRetryMissed: () -> Unit,
     onToggleBookmark: (String) -> Unit,
     onSaveUserNote: (String, String) -> Unit,
     onSetFlag: (String, Int) -> Unit,
@@ -462,6 +551,7 @@ fun StudySessionScreen(
     val extras = QBankTheme.extras
     var showCardSheet by remember { mutableStateOf(false) }
     var showNoteBox by remember(card?.id) { mutableStateOf(false) }
+    var showVerificationNote by remember(card?.id) { mutableStateOf(false) }
     var noteDraft by remember(card?.id, userNote) { mutableStateOf(userNote) }
 
     Scaffold(
@@ -567,6 +657,7 @@ fun StudySessionScreen(
     ) { innerPadding ->
         if (session.completed) {
             val pct = if (session.answeredCount > 0) (session.correctCount * 100) / session.answeredCount else 100
+            val missedCount = session.missedCardIds.size
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -590,12 +681,41 @@ fun StudySessionScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(20.dp))
-                    Button(
-                        onClick = onBack,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("session_done_button"),
-                        shape = CircleShape,
-                    ) {
-                        Text("Back to QBank")
+                    if (missedCount > 0) {
+                        Button(
+                            onClick = onRetryMissed,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 52.dp)
+                                .testTag("session_retry_missed_button"),
+                            shape = CircleShape,
+                        ) {
+                            Icon(Icons.Outlined.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Go over the $missedCount I missed")
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        FilledTonalButton(
+                            onClick = onBack,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 50.dp)
+                                .testTag("session_done_button"),
+                            shape = CircleShape,
+                        ) {
+                            Text("Back to QBank")
+                        }
+                    } else {
+                        Button(
+                            onClick = onBack,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 52.dp)
+                                .testTag("session_done_button"),
+                            shape = CircleShape,
+                        ) {
+                            Text("Back to QBank")
+                        }
                     }
                 }
             }
@@ -785,6 +905,9 @@ fun StudySessionScreen(
                                 val ansDisp = card.acceptedKeys.mapNotNull {
                                     OptionShuffler.displayLetter(card, it, settings.shuffleOptions, settings.shuffleSeed) ?: it
                                 }.joinToString(", ")
+                                val hint = remember(card, settings.shuffleOptions, settings.shuffleSeed) {
+                                    printedHintText(card, settings.shuffleOptions, settings.shuffleSeed)
+                                }
                                 Text(
                                     text = buildString {
                                         append("Answer: ")
@@ -797,6 +920,12 @@ fun StudySessionScreen(
                                     style = MaterialTheme.typography.titleSmall,
                                     color = extras.good,
                                 )
+                                if (hint != null) {
+                                    PrintedHintBanner(
+                                        hint = hint,
+                                        modifier = Modifier.testTag("session_printed_hint"),
+                                    )
+                                }
                                 if (card.basis.isNotBlank()) {
                                     Text(
                                         text = card.basis,
@@ -815,15 +944,42 @@ fun StudySessionScreen(
                             }
                         }
 
-                        // Personal Note Toggle
-                        OutlinedButton(
-                            onClick = { showNoteBox = !showNoteBox },
-                            shape = CircleShape,
-                            modifier = Modifier.testTag("session_personal_note_toggle"),
+                        // Session tools: personal note, compact Look up, folded Verification note
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Icon(Icons.Outlined.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(if (userNote.isBlank()) "Add personal note" else "Edit personal note")
+                            OutlinedButton(
+                                onClick = { showNoteBox = !showNoteBox },
+                                shape = CircleShape,
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("session_personal_note_toggle"),
+                            ) {
+                                Icon(Icons.Outlined.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (userNote.isBlank()) "Add personal note" else "Edit personal note")
+                            }
+                            LookupAnswerButton(
+                                card = card,
+                                compact = true,
+                                modifier = Modifier.testTag("session_lookup_button"),
+                            )
+                            if (card.flag.isNotBlank()) {
+                                VerificationNoteToggle(
+                                    expanded = showVerificationNote,
+                                    onToggle = { showVerificationNote = !showVerificationNote },
+                                    modifier = Modifier.testTag("session_verification_note_toggle"),
+                                )
+                            }
+                        }
+
+                        if (card.flag.isNotBlank()) {
+                            VerificationNoteBody(
+                                flag = card.flag,
+                                expanded = showVerificationNote,
+                                modifier = Modifier.testTag("session_verification_note_body"),
+                            )
                         }
 
                         AnimatedVisibility(visible = showNoteBox) {

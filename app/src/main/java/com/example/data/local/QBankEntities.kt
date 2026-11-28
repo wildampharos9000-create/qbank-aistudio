@@ -71,6 +71,14 @@ data class SavedSetEntity(
     val bookmarksOnly: Boolean,
     val createdAt: Long,
     val lastUsedAt: Long,
+    val cardIdsJson: String? = null,
+    val taxSelJson: String? = null,
+    val mistakesOnly: Boolean = false,
+    val maxNew: Int = 20,
+    val maxRev: Int = 100,
+    val runQueueJson: String? = null,
+    val runIndex: Int = 0,
+    val runResultsJson: String? = null,
 )
 
 @Entity(tableName = "recent_items")

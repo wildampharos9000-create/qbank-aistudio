@@ -9,6 +9,7 @@ import com.example.domain.AttemptSummary
 import com.example.domain.BuiltInDrills
 import com.example.domain.CardEditOverride
 import com.example.domain.CardFilterPreset
+import com.example.domain.CardQuery
 import com.example.domain.CardSortOption
 import com.example.domain.DrillGradeResult
 import com.example.domain.DrillMathEngine
@@ -19,6 +20,8 @@ import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
 import com.example.domain.RecentEntry
+import com.example.domain.ReviewSetEngine
+import com.example.domain.SavedBrowserSearch
 import com.example.domain.SavedReviewSet
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
@@ -72,6 +75,9 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap(),
         )
     val savedSets: StateFlow<List<SavedReviewSet>> = repo.savedSetsFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
+    )
+    val savedSearches: StateFlow<List<SavedBrowserSearch>> = repo.savedSearchesFlow.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
     )
     val recents: StateFlow<List<RecentEntry>> = repo.recentItemsFlow.stateIn(
@@ -199,6 +205,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     private val _browserFilter = MutableStateFlow(BrowserFilterState())
     val browserFilter: StateFlow<BrowserFilterState> = _browserFilter.asStateFlow()
 
+    val browserQueryErrors: StateFlow<List<String>> = _browserFilter
+        .map { CardQuery.parseQuery(it.query).errors }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val filteredBrowserCards: StateFlow<List<QuestionCard>> = combine(
         allCards,
         _browserFilter.debounce(120),
@@ -207,48 +217,63 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         bookmarks,
     ) { cards, filter, srs, attempts, bms ->
         val now = System.currentTimeMillis()
-        val q = filter.query.trim().lowercase()
-        val matched = cards.asSequence().filter { card ->
+        val parsed = CardQuery.parseQuery(filter.query)
+        val evalCtx = CardQuery.CardEvalContext(
+            srsMap = srs,
+            attemptMap = attempts,
+            bookmarks = bms,
+            now = now,
+        )
+        val baseMatched = cards.asSequence().filter { card ->
             if (filter.boardGroup != null && !card.group.equals(filter.boardGroup, ignoreCase = true)) return@filter false
             if (filter.subjectArea != null && !card.subjectArea.equals(filter.subjectArea, ignoreCase = true)) return@filter false
             val st = srs[card.id]
             val att = attempts[card.id]
             if (filter.flagFilter != null && (st?.flagColor ?: 0) != filter.flagFilter) return@filter false
-            when (filter.preset) {
+            val presetOk = when (filter.preset) {
                 CardFilterPreset.ALL -> true
                 CardFilterPreset.DUE -> SpacedRepetitionEngine.isDue(st, now)
                 CardFilterPreset.ROTATION -> st != null && !SpacedRepetitionEngine.isNew(st) && !SpacedRepetitionEngine.isHidden(st, now)
+                CardFilterPreset.NEW -> SpacedRepetitionEngine.isNew(st) && !SpacedRepetitionEngine.isHidden(st, now)
                 CardFilterPreset.BOOKMARKED -> card.id in bms
                 CardFilterPreset.MISTAKES -> att != null && !att.lastCorrect
                 CardFilterPreset.FLAGGED -> (st?.flagColor ?: 0) > 0
                 CardFilterPreset.EDITED -> card.edited
+                CardFilterPreset.SUSPENDED -> st?.suspended == true
+                CardFilterPreset.BURIED -> st != null && st.buriedUntil > now
             }
-        }.filter { card ->
-            if (q.isEmpty()) true
-            else card.q.lowercase().contains(q) ||
-                card.subjectArea.lowercase().contains(q) ||
-                card.topic.lowercase().contains(q) ||
-                card.id.lowercase().contains(q) ||
-                card.choices.values.any { it.lowercase().contains(q) }
+            if (!presetOk) return@filter false
+            parsed.matches(card, evalCtx)
         }.toList()
 
-        when (filter.sort) {
-            CardSortOption.BANK -> matched
-            CardSortOption.AZ -> matched.sortedBy { it.q.lowercase() }
-            CardSortOption.WRONG -> matched.sortedByDescending { c ->
-                val a = attempts[c.id]
-                when {
-                    a != null && !a.lastCorrect -> 2
-                    a != null -> 1
-                    else -> 0
+        val matched = if (filter.duplicatesOnly) {
+            val dupKeys = CardQuery.duplicateKeys(baseMatched)
+            baseMatched.filter { CardQuery.dupKey(it) in dupKeys }
+        } else {
+            baseMatched
+        }
+
+        if (filter.duplicatesOnly && filter.sort == CardSortOption.BANK) {
+            matched.sortedBy { CardQuery.dupKey(it) }
+        } else {
+            when (filter.sort) {
+                CardSortOption.BANK -> matched
+                CardSortOption.AZ -> matched.sortedBy { it.q.lowercase() }
+                CardSortOption.WRONG -> matched.sortedByDescending { c ->
+                    val a = attempts[c.id]
+                    when {
+                        a != null && !a.lastCorrect -> 2
+                        a != null -> 1
+                        else -> 0
+                    }
                 }
+                CardSortOption.UNTRIED -> matched.sortedBy { c -> attempts[c.id]?.totalAttempts ?: 0 }
+                CardSortOption.DUE -> matched.sortedBy { c ->
+                    val st = srs[c.id]
+                    if (st == null || SpacedRepetitionEngine.isNew(st)) Long.MAX_VALUE else st.due
+                }
+                CardSortOption.AREA -> matched.sortedBy { "${it.group}|${it.subjectArea}|${it.topic}" }
             }
-            CardSortOption.UNTRIED -> matched.sortedBy { c -> attempts[c.id]?.totalAttempts ?: 0 }
-            CardSortOption.DUE -> matched.sortedBy { c ->
-                val st = srs[c.id]
-                if (st == null || SpacedRepetitionEngine.isNew(st)) Long.MAX_VALUE else st.due
-            }
-            CardSortOption.AREA -> matched.sortedBy { "${it.group}|${it.subjectArea}|${it.topic}" }
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -338,6 +363,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openTopicBrowser() {
         _overlay.value = ActiveOverlay.TopicBrowser
+    }
+
+    fun openSetEditor(setId: String? = null) {
+        _overlay.value = ActiveOverlay.SetEditor(setId)
     }
 
     /** Study the cards under one outline node: due cards first, then cards never tried, then the rest. */
@@ -466,45 +495,105 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         launchStudySession("Problem-Solving Bank ($count)", "practice", pool.shuffled().take(count).map { it.id })
     }
 
-    fun startReviewSet(set: SavedReviewSet) {
-        val cards = cardsMatchingSet(set)
-        if (cards.isEmpty()) {
+    fun startReviewSet(set: SavedReviewSet) = continueOrStartReviewSet(set)
+
+    fun continueOrStartReviewSet(set: SavedReviewSet) {
+        if (set.hasActiveRun) {
+            val byId = cardsById.value
+            val doneIds = set.runQueue.take(set.runIndex).filter { it in byId }
+            val restIds = set.runQueue.drop(set.runIndex).filter { it in byId }
+            val fullQueue = doneIds + restIds
+            if (restIds.isNotEmpty()) {
+                val now = System.currentTimeMillis()
+                val keptResults = set.runResults.filterKeys { it in fullQueue }
+                val updated = set.copy(
+                    runQueue = fullQueue,
+                    runIndex = doneIds.size,
+                    runResults = keptResults,
+                    lastUsedAt = now,
+                )
+                viewModelScope.launch {
+                    repo.saveReviewSet(updated)
+                    repo.touchRecent("Review set", set.name, "set", set.id)
+                }
+                _studySession.value = StudySessionState(
+                    title = set.name,
+                    mode = "srs",
+                    cardIds = fullQueue,
+                    currentIndex = doneIds.size,
+                    correctCount = keptResults.values.count { it },
+                    answeredCount = keptResults.size,
+                    setId = set.id,
+                    results = keptResults,
+                )
+                _overlay.value = ActiveOverlay.StudySession
+                return
+            }
+        }
+        restartReviewSet(set)
+    }
+
+    fun restartReviewSet(set: SavedReviewSet) {
+        val now = System.currentTimeMillis()
+        val matching = cardsMatchingSet(set, excludeHidden = false)
+        val queue = ReviewSetEngine.dealQueue(
+            set = set,
+            matching = matching,
+            srsMap = srsMap.value,
+            now = now,
+        )
+        if (queue.isEmpty()) {
             emitToast("No cards match \"${set.name}\".")
             return
         }
-        val now = System.currentTimeMillis()
-        val srs = srsMap.value
-        val dueFirst = cards.filter { SpacedRepetitionEngine.isDue(srs[it.id], now) }.map { it.id }
-        val others = cards.filter { !SpacedRepetitionEngine.isDue(srs[it.id], now) }.shuffled().map { it.id }
-        val queue = (dueFirst + others).take(maxOf(25, settings.value.newPerDay))
+        val resetSet = set.copy(
+            runQueue = queue,
+            runIndex = 0,
+            runResults = emptyMap(),
+            lastUsedAt = now,
+        )
         viewModelScope.launch {
-            repo.saveReviewSet(set.copy(lastUsedAt = now))
+            repo.saveReviewSet(resetSet)
             repo.touchRecent("Review set", set.name, "set", set.id)
         }
-        launchStudySession(set.name, "srs", queue)
+        _studySession.value = StudySessionState(
+            title = set.name,
+            mode = "srs",
+            cardIds = queue,
+            currentIndex = 0,
+            setId = set.id,
+            results = emptyMap(),
+        )
+        _overlay.value = ActiveOverlay.StudySession
     }
 
-    fun cardsMatchingSet(set: SavedReviewSet): List<QuestionCard> {
-        val bms = bookmarks.value
-        val srs = srsMap.value
+    fun redealRestOfReviewSet(set: SavedReviewSet) {
         val now = System.currentTimeMillis()
-        return allCards.value.filter { c ->
-            if (SpacedRepetitionEngine.isHidden(srs[c.id], now)) return@filter false
-            if (set.boardGroup != null && !c.group.equals(set.boardGroup, ignoreCase = true)) return@filter false
-            if (set.subjectArea != null && !c.subjectArea.equals(set.subjectArea, ignoreCase = true)) return@filter false
-            if (!set.topic.isNullOrBlank() && !c.topic.contains(set.topic, ignoreCase = true)) return@filter false
-            if (c.isMcq && !set.includeMcq) return@filter false
-            if (!c.isMcq && !set.includeOpen) return@filter false
-            if (set.bookmarksOnly && c.id !in bms) return@filter false
-            val isWarned = c.warningHeadline != null
-            if (isWarned && !set.includeWarned) return@filter false
-            when (c.status) {
-                "confirmed" -> set.includeVerified
-                "unchecked" -> set.includeSourceOnly
-                else -> set.includeWarned || set.includeSourceOnly
-            }
+        val matching = cardsMatchingSet(set, excludeHidden = false)
+        val updated = ReviewSetEngine.redealRest(
+            set = set,
+            matching = matching,
+            srsMap = srsMap.value,
+            now = now,
+        )
+        viewModelScope.launch {
+            repo.saveReviewSet(updated)
+            emitToast("Redeal complete — ${updated.runDoneCount}/${updated.runQueue.size} done")
         }
     }
+
+    fun cardsMatchingSet(set: SavedReviewSet, excludeHidden: Boolean = false): List<QuestionCard> =
+        ReviewSetEngine.matchingCards(
+            set = set,
+            allCards = allCards.value,
+            cardsById = cardsById.value,
+            topicTree = topicTree.value,
+            srsMap = srsMap.value,
+            attemptMap = attemptMap.value,
+            bookmarks = bookmarks.value,
+            now = System.currentTimeMillis(),
+            excludeHidden = excludeHidden,
+        )
 
     fun startPracticeIds(title: String, ids: List<String>, mode: String = "srs") {
         if (ids.isEmpty()) {
@@ -514,12 +603,14 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         launchStudySession(title, mode, ids.take(50))
     }
 
-    private fun launchStudySession(title: String, mode: String, ids: List<String>) {
+    private fun launchStudySession(title: String, mode: String, ids: List<String>, setId: String? = null) {
         _studySession.value = StudySessionState(
             title = title,
             mode = mode,
             cardIds = ids,
             currentIndex = 0,
+            setId = setId,
+            results = emptyMap(),
         )
         _overlay.value = ActiveOverlay.StudySession
     }
@@ -535,6 +626,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             isRevealed = true,
             answeredCount = sess.answeredCount + 1,
             correctCount = sess.correctCount + if (isCorrect) 1 else 0,
+            results = sess.results + (cardId to isCorrect),
         )
         viewModelScope.launch {
             repo.recordAttempt(cardId, isCorrect, sess.mode)
@@ -553,19 +645,35 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val currentState = srsMap.value[cardId] ?: SpacedRepetitionEngine.newState(cardId)
         val nextState = SpacedRepetitionEngine.grade(currentState, grade)
         val wasMcqAnswered = sess.selectedSourceLetter != null
+        val addAnswered = if (!wasMcqAnswered) 1 else 0
+        val addCorrect = if (!wasMcqAnswered && grade >= 2) 1 else 0
+        val nextResults = if (!wasMcqAnswered) sess.results + (cardId to (grade >= 2)) else sess.results
+        val nextIdx = sess.currentIndex + 1
+
         viewModelScope.launch {
             repo.saveSrs(nextState)
             if (!wasMcqAnswered) {
                 repo.recordAttempt(cardId, grade >= 2, sess.mode)
             }
+            sess.setId?.let { sid ->
+                val existing = savedSets.value.firstOrNull { it.id == sid }
+                if (existing != null) {
+                    repo.saveReviewSet(
+                        existing.copy(
+                            runQueue = sess.cardIds,
+                            runIndex = nextIdx.coerceAtMost(sess.cardIds.size),
+                            runResults = nextResults,
+                            lastUsedAt = System.currentTimeMillis(),
+                        ),
+                    )
+                }
+            }
         }
-        val addAnswered = if (!wasMcqAnswered) 1 else 0
-        val addCorrect = if (!wasMcqAnswered && grade >= 2) 1 else 0
-        val nextIdx = sess.currentIndex + 1
         if (nextIdx >= sess.cardIds.size) {
             _studySession.value = sess.copy(
                 answeredCount = sess.answeredCount + addAnswered,
                 correctCount = sess.correctCount + addCorrect,
+                results = nextResults,
                 completed = true,
             )
         } else {
@@ -575,6 +683,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 isRevealed = false,
                 answeredCount = sess.answeredCount + addAnswered,
                 correctCount = sess.correctCount + addCorrect,
+                results = nextResults,
             )
         }
     }
@@ -591,6 +700,18 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 isRevealed = false,
             )
         }
+    }
+
+    fun retryMissedInSession() {
+        val sess = _studySession.value ?: return
+        val missed = sess.missedCardIds
+        if (missed.isEmpty()) return
+        launchStudySession(
+            title = "Missed — ${sess.title}",
+            mode = sess.mode,
+            ids = missed,
+            setId = null,
+        )
     }
 
     // ---- Card Actions (Bookmark, Note, Anki Flag, Bury, Suspend, Due, Reset, Edit) ----
@@ -717,10 +838,278 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun createReviewSetFromCards(name: String, cardIds: List<String>) {
+        val distinctIds = cardIds.distinct()
+        if (distinctIds.isEmpty()) {
+            emitToast("No cards to save in a review set.")
+            return
+        }
+        val cleanName = name.trim().ifEmpty { "Picked cards (${distinctIds.size})" }
+        val set = SavedReviewSet(
+            id = UUID.randomUUID().toString().take(8),
+            name = cleanName,
+            includeMcq = true,
+            includeOpen = true,
+            includeVerified = true,
+            includeSourceOnly = true,
+            includeWarned = true,
+            bookmarksOnly = false,
+            mistakesOnly = false,
+            cardIds = distinctIds,
+            maxNew = maxOf(20, distinctIds.size),
+            maxRev = maxOf(100, distinctIds.size),
+        )
+        viewModelScope.launch {
+            repo.saveReviewSet(set)
+            emitToast("Saved review set \"$cleanName\" (${distinctIds.size} cards)")
+        }
+    }
+
+    fun saveReviewSetFromEditor(edited: SavedReviewSet, startImmediately: Boolean) {
+        val cleanName = edited.name.trim().ifEmpty { "Custom Review Set" }
+        val existing = savedSets.value.firstOrNull { it.id == edited.id }
+        val base = edited.copy(name = cleanName)
+        val finalSet = if (existing != null && existing.hasActiveRun) {
+            // Preserve answered progress in the active run and redeal the remainder against new rules.
+            val withRun = base.copy(
+                runQueue = existing.runQueue,
+                runIndex = existing.runIndex,
+                runResults = existing.runResults,
+                createdAt = existing.createdAt,
+                lastUsedAt = existing.lastUsedAt,
+            )
+            val matching = cardsMatchingSet(withRun, excludeHidden = false)
+            ReviewSetEngine.redealRest(withRun, matching, srsMap.value, System.currentTimeMillis())
+        } else {
+            base
+        }
+        viewModelScope.launch {
+            repo.saveReviewSet(finalSet)
+        }
+        if (startImmediately) {
+            continueOrStartReviewSet(finalSet)
+        } else {
+            closeOverlay()
+            emitToast("Saved \"${finalSet.name}\"")
+        }
+    }
+
     fun deleteReviewSet(id: String) {
         viewModelScope.launch {
             repo.deleteReviewSet(id)
             emitToast("Review set deleted")
+        }
+    }
+
+    // ---- Saved Browser Searches & Bulk Actions (Phase 4) ----
+    fun saveCurrentBrowserSearch(name: String) {
+        val cleanName = name.trim()
+        if (cleanName.isEmpty()) {
+            emitToast("Give this search a name first.")
+            return
+        }
+        val f = _browserFilter.value
+        val entry = SavedBrowserSearch(
+            id = UUID.randomUUID().toString().take(8),
+            name = cleanName,
+            query = f.query,
+            boardGroup = f.boardGroup,
+            subjectArea = f.subjectArea,
+            preset = f.preset,
+            sort = f.sort,
+            flagFilter = f.flagFilter,
+            duplicatesOnly = f.duplicatesOnly,
+        )
+        viewModelScope.launch {
+            repo.saveBrowserSearch(entry)
+            emitToast("Saved search \"$cleanName\"")
+        }
+    }
+
+    fun applySavedBrowserSearch(entry: SavedBrowserSearch) {
+        _browserFilter.value = BrowserFilterState(
+            query = entry.query,
+            boardGroup = entry.boardGroup,
+            subjectArea = entry.subjectArea,
+            preset = entry.preset,
+            sort = entry.sort,
+            flagFilter = entry.flagFilter,
+            duplicatesOnly = entry.duplicatesOnly,
+        )
+        emitToast("Loaded \"${entry.name}\"")
+    }
+
+    fun deleteSavedBrowserSearch(id: String) {
+        viewModelScope.launch {
+            repo.deleteBrowserSearch(id)
+            emitToast("Removed saved search")
+        }
+    }
+
+    fun bulkSetFlag(cardIds: List<String>, flagColor: Int) {
+        if (cardIds.isEmpty()) return
+        val srs = srsMap.value
+        val updates = cardIds.distinct().map { id ->
+            val base = srs[id] ?: SpacedRepetitionEngine.newState(id)
+            base.copy(flagColor = flagColor)
+        }
+        viewModelScope.launch {
+            repo.saveAllSrs(updates)
+            val msg = if (flagColor == 0) "Cleared flag on ${updates.size} cards"
+            else "Flagged ${updates.size} cards"
+            emitToast(msg)
+        }
+    }
+
+    fun bulkSetSuspended(cardIds: List<String>, suspended: Boolean) {
+        if (cardIds.isEmpty()) return
+        val srs = srsMap.value
+        val updates = cardIds.distinct().map { id ->
+            val base = srs[id] ?: SpacedRepetitionEngine.newState(id)
+            base.copy(suspended = suspended)
+        }
+        viewModelScope.launch {
+            repo.saveAllSrs(updates)
+            emitToast(if (suspended) "Suspended ${updates.size} cards" else "Unsuspended ${updates.size} cards")
+        }
+    }
+
+    fun bulkSetBuried(cardIds: List<String>, buried: Boolean) {
+        if (cardIds.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val until = if (buried) SpacedRepetitionEngine.nextDayStart(now) else 0L
+        val srs = srsMap.value
+        val updates = cardIds.distinct().map { id ->
+            val base = srs[id] ?: SpacedRepetitionEngine.newState(id)
+            base.copy(buriedUntil = until)
+        }
+        viewModelScope.launch {
+            repo.saveAllSrs(updates)
+            emitToast(if (buried) "Buried ${updates.size} cards until tomorrow" else "Unburied ${updates.size} cards")
+        }
+    }
+
+    fun bulkSetDueRange(cardIds: List<String>, range: IntRange) {
+        if (cardIds.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val srs = srsMap.value
+        val updates = cardIds.distinct().map { id ->
+            val days = CardQuery.pickDayInRange(range).coerceAtLeast(0)
+            val base = srs[id] ?: SpacedRepetitionEngine.newState(id)
+            base.copy(
+                reps = maxOf(1, base.reps),
+                ivl = maxOf(1, days),
+                due = now + days * SpacedRepetitionEngine.DAY_MS,
+                last = if (base.last == 0L) now else base.last,
+                buriedUntil = 0L,
+                suspended = false,
+            )
+        }
+        viewModelScope.launch {
+            repo.saveAllSrs(updates)
+            val span = if (range.first == range.last) {
+                if (range.first == 0) "today" else "in ${range.first}d"
+            } else "in ${range.first}–${range.last}d"
+            emitToast("Scheduled ${updates.size} cards due $span")
+        }
+    }
+
+    fun bulkForgetSrs(cardIds: List<String>) {
+        if (cardIds.isEmpty()) return
+        val srs = srsMap.value
+        val updates = cardIds.distinct().map { id ->
+            val base = srs[id] ?: SpacedRepetitionEngine.newState(id)
+            // Keep flag colour and suspended state; reset scheduling back to New.
+            base.copy(
+                ef = 2.5,
+                ivl = 0,
+                reps = 0,
+                lapses = 0,
+                due = 0L,
+                last = 0L,
+                buriedUntil = 0L,
+            )
+        }
+        viewModelScope.launch {
+            repo.saveAllSrs(updates)
+            emitToast("Reset ${updates.size} cards to New")
+        }
+    }
+
+    fun bulkSetBookmarks(cardIds: List<String>, bookmarked: Boolean) {
+        if (cardIds.isEmpty()) return
+        val distinct = cardIds.distinct()
+        viewModelScope.launch {
+            repo.setBookmarksBulk(distinct, bookmarked)
+            emitToast(if (bookmarked) "Bookmarked ${distinct.size} cards" else "Removed bookmarks from ${distinct.size} cards")
+        }
+    }
+
+    fun bulkChangeCardType(cardIds: List<String>, newType: String) {
+        if (cardIds.isEmpty()) return
+        val rawById = _rawCards.value.associateBy { it.id }
+        val edits = cardIds.distinct().mapNotNull { id ->
+            rawById[id]?.let { raw -> raw to mapOf("type" to newType) }
+        }
+        if (edits.isEmpty()) return
+        viewModelScope.launch {
+            repo.saveCardEditsBulk(edits)
+            emitToast("Changed type on ${edits.size} cards")
+        }
+    }
+
+    fun bulkMoveToTopic(
+        cardIds: List<String>,
+        subjectArea: String,
+        topic: String,
+        subtopic: String,
+        subsubtopic: String,
+    ) {
+        if (cardIds.isEmpty()) return
+        val cleanArea = subjectArea.trim()
+        if (cleanArea.isEmpty()) {
+            emitToast("Choose a subject area first.")
+            return
+        }
+        val fields = mapOf(
+            "subjectArea" to cleanArea,
+            "topic" to topic.trim(),
+            "subtopic" to subtopic.trim(),
+            "subsubtopic" to subsubtopic.trim(),
+        )
+        val rawById = _rawCards.value.associateBy { it.id }
+        val edits = cardIds.distinct().mapNotNull { id ->
+            rawById[id]?.let { raw -> raw to fields }
+        }
+        if (edits.isEmpty()) return
+        viewModelScope.launch {
+            repo.saveCardEditsBulk(edits)
+            emitToast("Moved ${edits.size} cards to $cleanArea")
+        }
+    }
+
+    fun bulkFindAndReplace(
+        cardIds: List<String>,
+        find: String,
+        replaceWith: String,
+        scope: CardQuery.ReplaceScope,
+        matchCase: Boolean,
+    ) {
+        if (cardIds.isEmpty() || find.isEmpty()) return
+        val currentById = cardsById.value
+        val selectedCards = cardIds.distinct().mapNotNull { currentById[it] }
+        val plan = CardQuery.buildFindReplacePlan(selectedCards, find, replaceWith, scope, matchCase)
+        if (plan.isEmpty()) {
+            emitToast("Nothing matched \"$find\".")
+            return
+        }
+        val rawById = _rawCards.value.associateBy { it.id }
+        val edits = plan.entries.mapNotNull { (id, changes) ->
+            rawById[id]?.let { raw -> raw to changes }
+        }
+        viewModelScope.launch {
+            repo.saveCardEditsBulk(edits)
+            emitToast("Updated ${edits.size} cards")
         }
     }
 

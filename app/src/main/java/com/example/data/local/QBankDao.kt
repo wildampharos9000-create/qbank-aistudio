@@ -47,8 +47,14 @@ interface QBankDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBookmark(entity: BookmarkEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertBookmarks(entities: List<BookmarkEntity>)
+
     @Query("DELETE FROM bookmarks WHERE cardId = :cardId")
     suspend fun deleteBookmark(cardId: String)
+
+    @Query("DELETE FROM bookmarks WHERE cardId IN (:cardIds)")
+    suspend fun deleteBookmarks(cardIds: List<String>)
 
     @Query("DELETE FROM bookmarks")
     suspend fun clearBookmarks()
@@ -76,11 +82,20 @@ interface QBankDao {
     @Query("SELECT * FROM card_edits")
     suspend fun getAllCardEditsOnce(): List<CardEditEntity>
 
+    @Query("SELECT * FROM card_edits WHERE cardId = :cardId LIMIT 1")
+    suspend fun getCardEditById(cardId: String): CardEditEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertCardEdit(entity: CardEditEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAllCardEdits(entities: List<CardEditEntity>)
+
     @Query("DELETE FROM card_edits WHERE cardId = :cardId")
     suspend fun deleteCardEdit(cardId: String)
+
+    @Query("DELETE FROM card_edits WHERE cardId IN (:cardIds)")
+    suspend fun deleteCardEdits(cardIds: List<String>)
 
     // Drill progress
     @Query("SELECT * FROM drill_progress")
@@ -98,6 +113,9 @@ interface QBankDao {
     // Saved review sets
     @Query("SELECT * FROM saved_sets ORDER BY lastUsedAt DESC, createdAt DESC")
     fun observeSavedSets(): Flow<List<SavedSetEntity>>
+
+    @Query("SELECT * FROM saved_sets WHERE id = :id LIMIT 1")
+    suspend fun getSavedSetById(id: String): SavedSetEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSavedSet(entity: SavedSetEntity)
