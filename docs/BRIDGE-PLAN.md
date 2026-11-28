@@ -9,7 +9,7 @@ This plan is written for Google AI Studio (or any coding agent) to carry out **o
 
 ## Ground rules (apply to every phase)
 
-0. **Read [CORRECTIONS-1.md](CORRECTIONS-1.md) first.** It says what each tab is for (Cards, Review, Drill, Library) and how cards are filed (board group › subject › topic › subtopic › sub-subtopic). Every phase keeps to it.
+0. **Read [AGENTS.md](../AGENTS.md) and [CORRECTIONS-1.md](CORRECTIONS-1.md) first.** It says what each tab is for (Cards, Review, Drill, Library) and how cards are filed (board group › subject › topic › subtopic › sub-subtopic). Every phase keeps to it.
 
 1. **Do only the phase you were asked for.** When it is done, stop and give a short summary: what changed, which files changed, and how to check it on the phone.
 2. **Never remove or hide an existing feature, screen, button or setting.** This applies even if it looks redundant or unused. If something has to move, keep it reachable and say where it went.
@@ -154,10 +154,10 @@ Each phase lists the files to touch and what the owner should see on the phone w
 - Add saved searches (DataStore or Room), opened from an Options sheet.
 - Add multi-select mode (long-press a row) with bulk actions: flag, suspend, bury, set due, forget, change type, move to topic, and find and replace in question/choices. Every bulk edit goes through the existing card-edit overlay, so it syncs and can be reverted.
 - Add a duplicate finder (same normalised question text).
-- **Phone check:** type `is:due area:"Machine Design 1"` and only due cards from that subject show. Long-press, select 3 cards, flag them red, and the red flag filter shows those 3.
+- **Phone check:** type `is:due subject:"Machine Design 1"` and only due cards from that subject show. Long-press, select 3 cards, flag them red, and the red flag filter shows those 3.
 
 ### Phase 5: Filed-under editing
-- Parse `assets/topic_outline.md` into an outline tree (this needs a unit test).
+- Use the outline already parsed by `Taxonomy.parseOutline` in `domain/Taxonomy.kt` (it has unit tests). Don't write a second parser.
 - In `CardEditorBottomSheet`, replace the free-text topic fields with pickers: subject → topic → subtopic → sub-subtopic, using `domain/Taxonomy.kt`. Each level has search and an "add new" option. Card type becomes a segmented control (Multiple choice / Problem / Identification).
 - Add "Rename topic" (applies to every card with that topic, as card edits).
 - **Phone check:** move a card to another topic. It shows up there in Browse by topic, and the change is included in the next GitHub upload.
