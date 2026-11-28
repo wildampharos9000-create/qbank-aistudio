@@ -39,11 +39,11 @@ All paths are under `app/src/main/java/com/example/` unless they start with `app
 
 ## Where the work stands (update this line when you finish a phase)
 - Done: Phases 1 to 4 of [docs/BRIDGE-PLAN.md](docs/BRIDGE-PLAN.md). The board-group data fix is done too (see CORRECTIONS-1).
-- **Next: [docs/CORRECTIONS-1.md](docs/CORRECTIONS-1.md), Fix 1 to Fix 5, one per request.** Then Phase 5 of the plan.
+- **Next: [docs/CORRECTIONS-1.md](docs/CORRECTIONS-1.md), Fix 1 to Fix 5, one per request.** Then Phases 5 to 9, following [docs/PHASE-GUIDE.md](docs/PHASE-GUIDE.md).
 - Until Fix 2 is done, card sets and quick decks are still on the Review tab.
 
 ## How to do a phase
-1. Read this file, then the phase in `docs/BRIDGE-PLAN.md`, then the files it names. Check how the feature works now before you change it.
+1. Read this file, then the phase in `docs/PHASE-GUIDE.md` (for Phases 5 to 9, including its "Lessons so far" list) or the fix in `docs/CORRECTIONS-1.md`, then the files it names. Check how the feature works now before you change it.
 2. Before writing code, say in a few lines what you will change and in which files.
 3. Do only that phase. **Never remove or hide a feature, button or setting.** If something seems to need that, stop and ask.
 4. Rules that always apply:

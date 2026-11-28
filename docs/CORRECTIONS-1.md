@@ -146,4 +146,4 @@ List subjects, topics and subtopics in outline order, not alphabetically.
 
 ---
 
-After Fix 5, update the "Where the work stands" section of [AGENTS.md](../AGENTS.md) and go on to Phase 5 of [BRIDGE-PLAN.md](BRIDGE-PLAN.md).
+After Fix 5, update the "Where the work stands" section of [AGENTS.md](../AGENTS.md) and go on to Phase 5 in [PHASE-GUIDE.md](PHASE-GUIDE.md).
