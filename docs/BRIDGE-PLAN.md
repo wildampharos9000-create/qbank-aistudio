@@ -122,7 +122,7 @@ Do the design work **in Phase 7, after the core features**, one screen at a time
 
 ## 3. Phases (in priority order)
 
-Each phase lists the files to touch and what the owner should see on the phone when it is done.
+Each phase lists the files to touch and what the owner should see on the phone when it is done. **For Phases 5 to 9, the detailed how-to (and what to avoid) is in [PHASE-GUIDE.md](PHASE-GUIDE.md); where the two differ, the guide wins.**
 
 ### Phase 0: Baseline (no code changes)
 - Build and run. Note the app's current tabs and overlays in the summary.
