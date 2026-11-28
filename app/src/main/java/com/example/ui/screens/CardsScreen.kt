@@ -92,6 +92,7 @@ import com.example.domain.SavedBrowserSearch
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
 import com.example.domain.SubjectBankMeta
+import com.example.domain.Taxonomy
 import com.example.domain.TopicNode
 import com.example.ui.components.BrowserOptionsSheet
 import com.example.ui.components.BulkCardTypeSheet
@@ -184,7 +185,8 @@ fun CardsBrowserScreen(
 
     val defaultSetName = remember(filter, filteredCards.size) {
         buildList {
-            filter.subjectArea?.let { add(it) } ?: filter.boardGroup?.let { add(it) }
+            Taxonomy.summarize(filter.taxSel).takeIf { it.isNotEmpty() }?.let { add(it) }
+                ?: filter.subjectArea?.let { add(it) } ?: filter.boardGroup?.let { add(it) }
             if (filter.preset != CardFilterPreset.ALL) add(filter.preset.label)
             if (filter.flagFilter != null) {
                 val lbl = if (filter.flagFilter == 0) "Unflagged"
@@ -222,7 +224,7 @@ fun CardsBrowserScreen(
                     modifier = Modifier
                         .weight(1f)
                         .testTag("cards_search_input"),
-                    placeholder = { Text("Search or is:due area:\"…\"", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    placeholder = { Text("Search or is:due subject:\"…\"", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = "Search cards") },
                     trailingIcon = {
                         if (filter.query.isNotEmpty()) {
@@ -316,7 +318,7 @@ fun CardsBrowserScreen(
                         onClick = { showSubjectSheet = true },
                         label = {
                             Text(
-                                text = filter.subjectArea ?: filter.boardGroup ?: "All subjects",
+                                text = Taxonomy.summarize(filter.taxSel).ifEmpty { filter.subjectArea ?: filter.boardGroup ?: "All subjects" },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -362,7 +364,7 @@ fun CardsBrowserScreen(
                 if (filteredCards.isNotEmpty() && !selecting) {
                     TextButton(
                         onClick = {
-                            val title = filter.subjectArea ?: filter.boardGroup ?: filter.preset.label
+                            val title = Taxonomy.summarize(filter.taxSel).ifEmpty { filter.subjectArea ?: filter.boardGroup ?: filter.preset.label }
                             onPracticeFiltered(title, filteredCards.take(40).map { it.id })
                         },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
@@ -724,61 +726,13 @@ fun CardsBrowserScreen(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = QBankTheme.shapes.bottomSheet,
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text("Filter by Subject", style = MaterialTheme.typography.titleLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = filter.boardGroup == null && filter.subjectArea == null,
-                        onClick = {
-                            onUpdateFilter { it.copy(boardGroup = null, subjectArea = null) }
-                            showSubjectSheet = false
-                        },
-                        label = { Text("All") },
-                        shape = QBankTheme.shapes.pill,
-                        colors = QBankDefaults.filterChipColors(),
-                    )
-                    listOf("MESL", "PIPE", "MDSP").forEach { g ->
-                        FilterChip(
-                            selected = filter.boardGroup == g && filter.subjectArea == null,
-                            onClick = {
-                                onUpdateFilter { it.copy(boardGroup = g, subjectArea = null) }
-                                showSubjectSheet = false
-                            },
-                            label = { Text(g) },
-                            shape = QBankTheme.shapes.pill,
-                            colors = QBankDefaults.filterChipColors(),
-                        )
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                subjects.forEach { s ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onUpdateFilter { it.copy(boardGroup = null, subjectArea = s.subject) }
-                                showSubjectSheet = false
-                            }
-                            .heightIn(min = 48.dp)
-                            .padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(s.subject, style = MaterialTheme.typography.titleSmall)
-                            Text(s.group, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text("${s.count}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            }
+            FilingFilterSheetContent(
+                tree = topicTree,
+                chosen = filter.taxSel,
+                matchingCount = filteredCards.size,
+                onChange = { next -> onUpdateFilter { it.copy(taxSel = next, boardGroup = null, subjectArea = null) } },
+                onDone = { showSubjectSheet = false },
+            )
         }
     }
 
@@ -1204,6 +1158,92 @@ fun CardEditorBottomSheet(
             ) {
                 Text("Save Local Edits")
             }
+        }
+    }
+}
+
+/**
+ * Board group › subject › topic › subtopic › sub-subtopic, one row of chips per level.
+ * Several chips can be on at every level, and each level only offers what sits under the
+ * chips picked above it.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FilingFilterSheetContent(
+    tree: List<TopicNode>,
+    chosen: Set<String>,
+    matchingCount: Int,
+    onChange: (Set<String>) -> Unit,
+    onDone: () -> Unit,
+) {
+    val nf = remember { NumberFormat.getIntegerInstance() }
+    val levels = remember(tree, chosen) { Taxonomy.levelOptions(tree, chosen) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Filter by filing", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "${nf.format(matchingCount)} cards",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (chosen.isNotEmpty()) {
+                TextButton(onClick = { onChange(emptySet()) }, modifier = Modifier.testTag("filing_clear_button")) { Text("Clear") }
+            }
+            TextButton(onClick = onDone, modifier = Modifier.testTag("filing_done_button")) { Text("Done") }
+        }
+        if (tree.isEmpty()) {
+            Text("Loading the outline…", style = MaterialTheme.typography.bodyMedium)
+        }
+        levels.forEachIndexed { depth, options ->
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = Taxonomy.LEVEL_NAMES.getOrElse(depth) { "Level ${depth + 1}" }.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    options.forEach { node ->
+                        val key = Taxonomy.key(node)
+                        FilterChip(
+                            selected = key in chosen,
+                            onClick = { onChange(Taxonomy.toggle(chosen, node)) },
+                            label = {
+                                Text(
+                                    "${node.name}  ${nf.format(node.cardIds.size)}",
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            shape = QBankTheme.shapes.pill,
+                            colors = QBankDefaults.filterChipColors(),
+                            modifier = Modifier.testTag("filing_chip_${depth}_${node.name}"),
+                        )
+                    }
+                }
+            }
+        }
+        if (levels.size in 2..4) {
+            Text(
+                text = "Pick a ${Taxonomy.LEVEL_NAMES[levels.size - 1].lowercase()} to see its ${Taxonomy.LEVEL_NAMES[levels.size].lowercase()}s.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

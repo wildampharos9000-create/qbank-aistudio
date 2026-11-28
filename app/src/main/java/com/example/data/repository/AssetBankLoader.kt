@@ -127,6 +127,14 @@ class AssetBankLoader(private val context: Context) {
         }
     }
 
+    suspend fun loadTopicOutline(): String = withContext(Dispatchers.IO) {
+        try {
+            context.assets.open("topic_outline.md").bufferedReader().use { it.readText() }
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
     suspend fun loadNoteBody(relativePath: String): String = withContext(Dispatchers.IO) {
         val raw = context.assets.open("notes/$relativePath").bufferedReader().use { it.readText() }
         stripFrontmatter(raw)

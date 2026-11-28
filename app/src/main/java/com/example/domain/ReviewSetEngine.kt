@@ -37,7 +37,7 @@ object ReviewSetEngine {
         }
         collectLive(tree)
 
-        val pruned = rawKeys.filterTo(HashSet()) { it in live }
+        val pruned = Taxonomy.upgradeKeys(tree, rawKeys).filterTo(HashSet()) { it in live }
         val expanded = LinkedHashSet<String>()
         fun addSubtree(n: TopicNode) {
             expanded.add(nodeKey(n))
@@ -306,7 +306,7 @@ object ReviewSetEngine {
         if (set.subjectArea != null) bits.add(set.subjectArea)
         if (!set.topic.isNullOrBlank()) bits.add(set.topic)
         if (set.cardIds != null) bits.add("${set.cardIds.size} picked cards")
-        if (bits.isEmpty()) bits.add("All subject areas")
+        if (bits.isEmpty()) bits.add("All subjects")
         if (!set.includeMcq && set.includeOpen) bits.add("Problem-solving only")
         if (!set.includeOpen && set.includeMcq) bits.add("Multiple choice only")
         if (set.bookmarksOnly) bits.add("Bookmarks only")

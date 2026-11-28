@@ -547,7 +547,7 @@ private fun TabContentHost(
                 onOpenBookmarks = { viewModel.openBrowserWithPreset(CardFilterPreset.BOOKMARKED) },
                 onOpenMistakes = { viewModel.openBrowserWithPreset(CardFilterPreset.MISTAKES) },
                 onOpenGroupCards = { grp ->
-                    viewModel.updateBrowserFilter { com.example.viewmodel.BrowserFilterState(boardGroup = grp) }
+                    viewModel.updateBrowserFilter { com.example.viewmodel.BrowserFilterState(taxSel = setOf(grp)) }
                     viewModel.selectTab(MainTab.CARDS)
                 },
                 onOpenRecent = viewModel::openRecent,

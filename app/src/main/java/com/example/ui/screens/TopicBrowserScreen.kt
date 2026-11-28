@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.domain.AttemptSummary
+import com.example.domain.Taxonomy
 import com.example.domain.TopicNode
 import com.example.ui.components.EmptyStateBlock
 import com.example.ui.components.MakeReviewSetDialog
@@ -56,7 +57,7 @@ import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
 
 /**
- * Walk the topic outline (subject area, topic, subtopic) and study the cards filed at any
+ * Walk the filing tree (board group, subject, topic, subtopic, sub-subtopic) and study the cards filed at any
  * level. Each row shows how many cards sit there and how many have been tried.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,10 +102,10 @@ fun TopicBrowserScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(current?.name ?: "Browse by topic", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(current?.name ?: "Browse by subject", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             text = if (trail.size > 1) trail.dropLast(1).joinToString(" › ") { it.name }
-                            else if (current == null) "${tree.size} subject areas" else "Topics",
+                            else if (current == null) "Board groups" else Taxonomy.LEVEL_NAMES.getOrElse(trail.size) { "" } + "s",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

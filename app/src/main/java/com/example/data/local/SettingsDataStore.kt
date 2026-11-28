@@ -102,6 +102,7 @@ class SettingsDataStore(private val context: Context) {
                             flagFilter = if (o.has("flagFilter") && !o.isNull("flagFilter")) o.optInt("flagFilter") else null,
                             duplicatesOnly = o.optBoolean("duplicatesOnly", false),
                             createdAt = o.optLong("createdAt", 0L),
+                            taxSel = o.optJSONArray("taxSel")?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty(),
                         ),
                     )
                 }
@@ -126,6 +127,7 @@ class SettingsDataStore(private val context: Context) {
                     if (s.flagFilter != null) put("flagFilter", s.flagFilter)
                     put("duplicatesOnly", s.duplicatesOnly)
                     put("createdAt", s.createdAt)
+                    if (s.taxSel.isNotEmpty()) put("taxSel", JSONArray(s.taxSel))
                 },
             )
         }

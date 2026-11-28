@@ -201,7 +201,7 @@ fun BrowserOptionsSheet(
             OptionRow(
                 icon = Icons.Outlined.HelpOutline,
                 title = "Search tips & operators",
-                subtitle = "Try is:due, area:\"Machine Design 1\", flag:red, prop:ivl>10",
+                subtitle = "Try is:due, subject:\"Machine Design 1\", flag:red, prop:ivl>10",
                 onClick = {
                     onDismiss()
                     onOpenSearchTips()
@@ -720,7 +720,7 @@ fun BulkMoveTopicSheet(
             OutlinedTextField(
                 value = area,
                 onValueChange = { area = it },
-                label = { Text("Subject area") },
+                label = { Text("Subject") },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier

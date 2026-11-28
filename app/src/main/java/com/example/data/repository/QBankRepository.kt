@@ -125,6 +125,7 @@ class QBankRepository(context: Context) {
     suspend fun loadAllQuestions(subjects: List<SubjectBankMeta>): List<QuestionCard> = assetLoader.loadAllQuestions(subjects)
     suspend fun loadNotesIndex(): List<PrimerNoteMeta> = assetLoader.loadNotesIndex()
     suspend fun loadNoteBody(relativePath: String): String = assetLoader.loadNoteBody(relativePath)
+    suspend fun loadTopicOutline(): String = assetLoader.loadTopicOutline()
     suspend fun loadDrillPacks(): List<DrillPack> = drillLoader.loadPacks()
 
     fun applyEditOverlay(card: QuestionCard, edit: CardEditOverride?): QuestionCard {

@@ -27,6 +27,7 @@ import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
 import com.example.domain.SubjectBankMeta
 import com.example.domain.ThemeMode
+import com.example.domain.Taxonomy
 import com.example.domain.TopicNode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -161,26 +162,14 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TodayMetrics())
 
-    /** Subject area -> topic -> subtopic, built from the cards' filing. */
-    val topicTree: StateFlow<List<TopicNode>> = allCards
-        .map { cards -> buildTopicTree(cards) }
-        .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        private val _outline = MutableStateFlow<Map<String, Taxonomy.OutlineSubject>>(emptyMap())
 
-    private fun buildTopicTree(cards: List<QuestionCard>): List<TopicNode> {
-        fun label(raw: String, fallback: String) = raw.trim().ifEmpty { fallback }
-        return cards.groupBy { label(it.subjectArea, "Unfiled") }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
-            .map { (area, inArea) ->
-                val topics = inArea.groupBy { label(it.topic, "No topic yet") }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
-                    .map { (topic, inTopic) ->
-                        val subs = inTopic.groupBy { label(it.subtopic, "General") }
-                        val children = if (subs.size <= 1) emptyList() else subs.toSortedMap(String.CASE_INSENSITIVE_ORDER)
-                            .map { (sub, inSub) -> TopicNode(sub, listOf(area, topic, sub), inSub.map { it.id }) }
-                        TopicNode(topic, listOf(area, topic), inTopic.map { it.id }, children)
-                    }
-                TopicNode(area, listOf(area), inArea.map { it.id }, topics)
-            }
+    /** Board group › subject › topic › subtopic › sub-subtopic, in curriculum order. */
+    val topicTree: StateFlow<List<TopicNode>> = combine(allCards, _outline) { cards, outline ->
+        Taxonomy.buildTree(cards, outline)
     }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     // Navigation & overlays
     private val _currentTab = MutableStateFlow(MainTab.TODAY)
@@ -210,14 +199,15 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val filteredBrowserCards: StateFlow<List<QuestionCard>> = combine(
-        allCards,
+        combine(allCards, topicTree) { c, t -> c to t },
         _browserFilter.debounce(120),
         srsMap,
         attemptMap,
         bookmarks,
-    ) { cards, filter, srs, attempts, bms ->
+    ) { (cards, tree), filter, srs, attempts, bms ->
         val now = System.currentTimeMillis()
         val parsed = CardQuery.parseQuery(filter.query)
+        val taxIds = Taxonomy.cascadeCardIds(tree, Taxonomy.upgradeKeys(tree, filter.taxSel))
         val evalCtx = CardQuery.CardEvalContext(
             srsMap = srs,
             attemptMap = attempts,
@@ -225,6 +215,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             now = now,
         )
         val baseMatched = cards.asSequence().filter { card ->
+            if (taxIds != null && card.id !in taxIds) return@filter false
             if (filter.boardGroup != null && !card.group.equals(filter.boardGroup, ignoreCase = true)) return@filter false
             if (filter.subjectArea != null && !card.subjectArea.equals(filter.subjectArea, ignoreCase = true)) return@filter false
             val st = srs[card.id]
@@ -332,6 +323,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             _isLoadingBank.value = true
             val (_, subjList) = repo.loadBankIndex()
             _subjects.value = subjList
+            _outline.value = Taxonomy.parseOutline(repo.loadTopicOutline())
             _notes.value = repo.loadNotesIndex()
             _drillPacks.value = repo.loadDrillPacks() + BuiltInDrills.packs
             val questions = repo.loadAllQuestions(subjList)
@@ -919,6 +911,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             sort = f.sort,
             flagFilter = f.flagFilter,
             duplicatesOnly = f.duplicatesOnly,
+            taxSel = f.taxSel.toList(),
         )
         viewModelScope.launch {
             repo.saveBrowserSearch(entry)
@@ -935,6 +928,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             sort = entry.sort,
             flagFilter = entry.flagFilter,
             duplicatesOnly = entry.duplicatesOnly,
+            taxSel = entry.taxSel.toSet(),
         )
         emitToast("Loaded \"${entry.name}\"")
     }
@@ -1068,7 +1062,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         if (cardIds.isEmpty()) return
         val cleanArea = subjectArea.trim()
         if (cleanArea.isEmpty()) {
-            emitToast("Choose a subject area first.")
+            emitToast("Choose a subject first.")
             return
         }
         val fields = mapOf(
