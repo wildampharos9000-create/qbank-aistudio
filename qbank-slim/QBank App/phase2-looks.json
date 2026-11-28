@@ -1,0 +1,35 @@
+{
+ "_about": "Sources whose kind was settled by looking at real pages (Phase 2, pipeline run 1). Read by tools\\phase2.py confirm; each entry overrides the share rule for that one source. Keys are paths under SOURCES\\To extract.",
+ "For reading packs\\MDSP\\AERC Handouts\\AERC Day 32.pdf": {
+  "kind": "BOTH",
+  "note": "2026-11-20, page 8 opened: a full page of 9 board problems (flywheel, bolts, power screws) after 7 lesson pages; same layout as the ALCO handouts"
+ },
+ "For reading packs\\MDSP\\AERC Handouts\\AERC Day 33.pdf": {
+  "kind": "BOTH",
+  "note": "2026-11-20, same AERC day-handout layout as Days 32 and 35 (lesson pages, then one PROBLEMS page on worm, helical and bevel gears, per Gemini's map)"
+ },
+ "For reading packs\\MDSP\\AERC Handouts\\AERC Day 34.pdf": {
+  "kind": "BOTH",
+  "note": "2026-11-20, same AERC day-handout layout as Days 32 and 35 (lesson pages, then one PROBLEMS page on chains, belts and bearings, per Gemini's map)"
+ },
+ "For reading packs\\MDSP\\AERC Handouts\\AERC Day 35.pdf": {
+  "kind": "BOTH",
+  "note": "2026-11-20, page 8 opened: a full page of 7 board problems (brakes, clutches, welded and riveted joints) after 7 lesson pages"
+ },
+ "Textbooks\\Textbooks\\MDSP\\Solution to Problems on Design of Machine Elements (Faires)-4th-edition.pdf": {
+  "kind": "REVIEW",
+  "note": "2026-11-20, real pages 539 and 817 opened (two of the 12 pages Gemini called MIXED): numbered problems with worked solutions only, no teaching text; a problem book, so cards only"
+ },
+ "For reading packs\\PIPE\\From PIPE Reviewer\\Lesson\\day 6 - Industrial Plant.pdf": {
+  "kind": "BOTH",
+  "note": "2026-11-20, pages 3, 9 and 12 opened: lesson classification list, a PROBLEMS page of 5 numbered pump problems with answers in red, and a formula page; Gemini map has 3 problem pages (9, 15, 18), same layout as the other PIPE Reviewer day files"
+ },
+ "Textbooks\\385297565-Engineering-Mathematics-Sciences-by-Mandawe-and-capote.pdf": {
+  "kind": "BOTH",
+  "note": "2026-11-20, John: the book has example items to extract. Scans 40 and 120 opened: each scan holds two pocket-book pages (book pp. 57-58 on scan 40), and the lesson pages carry worked 'Example' items with full solutions (e.g. log 1.2 in terms of log 2 and log 3; triangle angles in radians and mils). Gemini filed those pages as LESSON/FORMULAS because the examples sit inside the lessons. Cards come from the worked examples; formulas and lessons go to the writer."
+ },
+ "For reading packs\\PIPE\\From PIPE Reviewer\\Lesson\\day 8 - Heat Transfer, Diesel Power Plant, Geothermal Power Plant, Hydro Power Plant.pdf": {
+  "kind": "BOTH",
+  "note": "2026-11-20 scanner audit: the text layer shows worked 'Example' slides on 9 pages (22-25, 35-36, 70-72); page 22 opened: 'Example 1', a diesel engine efficiency problem with the answer in red. Same layout as the other PIPE Reviewer day lessons (all BOTH); the share rule missed it because the examples are a small part of 72 slides."
+ }
+}

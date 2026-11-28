@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QBank Editor</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icon.svg" alt=""><span>QBank Editor</span></div>
+  <div id="savePill" class="pill">Loading the workbook…</div>
+  <div class="spacer"></div>
+  <button class="tbtn" id="btnHistory" title="Every change made in this editor">History</button>
+  <button class="tbtn" id="btnImport" title="Bring in notes and edits exported from the phone app">Import from phone</button>
+  <button class="tbtn accent" id="btnRebuild" title="Rebuild the phone app's data from the workbook">Update phone app</button>
+  <button class="tbtn" id="btnTheme" title="Switch between light and dark">Theme</button>
+</header>
+<div id="notice" class="notice" hidden><span></span><button class="x" title="Dismiss">×</button></div>
+
+<main class="shell">
+  <aside class="filters" id="filters">
+    <input id="fSearch" class="search" type="search" placeholder="Search text or card ID   ( / )" autocomplete="off">
+
+    <div class="fgroup">
+      <label>Subject area</label>
+      <select id="fArea"></select>
+      <label>Topic</label>
+      <select id="fTopic"></select>
+      <label>Subtopic</label>
+      <select id="fSub"></select>
+    </div>
+
+    <div class="fgroup">
+      <label>Source</label>
+      <select id="fGroup"></select>
+      <select id="fSheet"></select>
+    </div>
+
+    <div class="fgroup">
+      <label>Answer status</label>
+      <div class="chips" id="fStatus">
+        <button data-v="CONFIRMED" class="on">Fact verified</button>
+        <button data-v="UNCHECKED" class="on">Source only</button>
+        <button data-v="UNKNOWN" class="on">Unknown</button>
+      </div>
+      <label>Warning</label>
+      <select id="fWarn"></select>
+    </div>
+
+    <div class="fgroup two">
+      <div><label>Type</label><select id="fType"></select></div>
+      <div><label>Format</label><select id="fFormat">
+        <option value="">Any</option><option value="mcq">Multiple choice</option><option value="open">Open-ended</option>
+      </select></div>
+    </div>
+
+    <div class="fgroup">
+      <label class="check"><input type="checkbox" id="fNotes"> Has MY NOTES</label>
+      <label class="check"><input type="checkbox" id="fChanged"> Changed in this editor</label>
+    </div>
+    <button class="linkbtn" id="fReset">Reset filters</button>
+  </aside>
+
+  <section class="list">
+    <div class="listhead">
+      <label class="check" title="Select every card in the list"><input type="checkbox" id="selAll"></label>
+      <span id="count">–</span>
+      <span class="spacer"></span>
+      <span class="muted small" id="selInfo"></span>
+    </div>
+    <div class="vscroll" id="vscroll" tabindex="0"><div class="vspace" id="vspace"></div></div>
+  </section>
+
+  <section class="editor" id="editor">
+    <div class="empty" id="emptyState">
+      <h2>Pick a card</h2>
+      <p>Filter on the left, then click a card. Saves go straight into <b>MASTER Question Bank.xlsx</b>.</p>
+      <p class="muted small">Ctrl+S saves · Alt+↓ / Alt+↑ next and previous card · / jumps to search · tick several cards to change them together</p>
+    </div>
+    <form id="form" hidden autocomplete="off"></form>
+    <div id="bulk" hidden></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="dialog"><div class="mhead"><h3></h3><button class="x">×</button></div><div class="mbody"></div><div class="mfoot"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<script src="editor.js"></script>
+</body>
+</html>

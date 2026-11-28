@@ -1,0 +1,436 @@
+{
+ "generated": "2026-07-19",
+ "skill": "article-page-creator",
+ "articles": [
+  {
+   "area": "Calculus 1",
+   "file": "wiki/_articles/Calculus 1.md",
+   "status": "approved",
+   "words": 2974,
+   "headings": 10,
+   "bankQuestions": 53,
+   "lint": "0 FAIL 0 WARN (self-awareness rules active)",
+   "coverage": "1 topic / 3 subtopics; map: Differential calculus -> The derivative",
+   "sources": [
+    "CHED CMO 97 s.2017 via vault Course Overview",
+    "MIT OCW 18.01",
+    "Leithold TC7 ToC",
+    "PRC MELE weights"
+   ]
+  },
+  {
+   "area": "General Mathematics",
+   "file": "wiki/_articles/General Mathematics.md",
+   "status": "complete",
+   "words": 3016,
+   "headings": 20,
+   "bankQuestions": 312,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Calculus 2",
+   "file": "wiki/_articles/Calculus 2.md",
+   "status": "complete",
+   "words": 1672,
+   "headings": 13,
+   "bankQuestions": 10,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "map: Integral calculus -> Techniques of integration; fundamentals -> The indefinite integral"
+  },
+  {
+   "area": "Thermodynamics 1",
+   "file": "wiki/_articles/Thermodynamics 1.md",
+   "status": "complete",
+   "words": 3176,
+   "headings": 25,
+   "bankQuestions": 893,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "5 topics / 19 subtopics; 7 merges declared in thermodynamics-1.map.json"
+  },
+  {
+   "area": "Refrigeration Systems",
+   "file": "wiki/_articles/Refrigeration Systems.md",
+   "status": "complete",
+   "words": 2750,
+   "headings": 30,
+   "bankQuestions": 827,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "2 merges in refrigeration-systems.map.json"
+  },
+  {
+   "area": "Machine Shop Theory",
+   "file": "wiki/_articles/Machine Shop Theory.md",
+   "status": "complete",
+   "words": 1990,
+   "headings": 18,
+   "bankQuestions": 594,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Materials Science and Engineering for ME",
+   "file": "wiki/_articles/Materials Science and Engineering for ME.md",
+   "status": "complete",
+   "words": 2180,
+   "headings": 20,
+   "bankQuestions": 524,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Power Plant Design with Renewable Energy",
+   "file": "wiki/_articles/Power Plant Design with Renewable Energy.md",
+   "status": "complete",
+   "words": 3473,
+   "headings": 44,
+   "bankQuestions": 990,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "9 topics / 38 subtopics; 2 merges in map.json"
+  },
+  {
+   "area": "Machine Design 1",
+   "file": "wiki/_articles/Machine Design 1.md",
+   "status": "complete",
+   "words": 1927,
+   "headings": 21,
+   "bankQuestions": 489,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "1 merge in machine-design-1.map.json"
+  },
+  {
+   "area": "Machine Design 2",
+   "file": "wiki/_articles/Machine Design 2.md",
+   "status": "complete",
+   "words": 2344,
+   "headings": 20,
+   "bankQuestions": 461,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "4 merges in machine-design-2.map.json"
+  },
+  {
+   "area": "Fluid Mechanics",
+   "file": "wiki/_articles/Fluid Mechanics.md",
+   "status": "complete",
+   "words": 1802,
+   "headings": 22,
+   "bankQuestions": 442,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Combustion Engineering",
+   "file": "wiki/_articles/Combustion Engineering.md",
+   "status": "complete",
+   "words": 1532,
+   "headings": 14,
+   "bankQuestions": 387,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Fluid Machineries",
+   "file": "wiki/_articles/Fluid Machineries.md",
+   "status": "complete",
+   "words": 1500,
+   "headings": 13,
+   "bankQuestions": 321,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "3 fan merges in map.json"
+  },
+  {
+   "area": "Air-conditioning and Ventilation Systems",
+   "file": "wiki/_articles/Air-conditioning and Ventilation Systems.md",
+   "status": "complete",
+   "words": 1519,
+   "headings": 14,
+   "bankQuestions": 319,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Industrial Plant Engineering",
+   "file": "wiki/_articles/Industrial Plant Engineering.md",
+   "status": "complete",
+   "words": 1517,
+   "headings": 16,
+   "bankQuestions": 294,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "6 merges in map.json"
+  },
+  {
+   "area": "Heat Transfer",
+   "file": "wiki/_articles/Heat Transfer.md",
+   "status": "complete",
+   "words": 1752,
+   "headings": 14,
+   "bankQuestions": 228,
+   "lint": "0 FAIL 0 WARN",
+   "note": "mass-transfer section added per cross-reference"
+  },
+  {
+   "area": "Chemistry for Engineers",
+   "file": "wiki/_articles/Chemistry for Engineers.md",
+   "status": "complete",
+   "words": 1506,
+   "headings": 9,
+   "bankQuestions": 184,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Thermodynamics 2",
+   "file": "wiki/_articles/Thermodynamics 2.md",
+   "status": "complete",
+   "words": 1503,
+   "headings": 8,
+   "bankQuestions": 154,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Manufacturing and Industrial Processes",
+   "file": "wiki/_articles/Manufacturing and Industrial Processes.md",
+   "status": "complete",
+   "words": 1652,
+   "headings": 13,
+   "bankQuestions": 137,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "2 merges"
+  },
+  {
+   "area": "Mechanics of Deformable Bodies",
+   "file": "wiki/_articles/Mechanics of Deformable Bodies.md",
+   "status": "complete",
+   "words": 1502,
+   "headings": 10,
+   "bankQuestions": 126,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Workshop Theory and Practice",
+   "file": "wiki/_articles/Workshop Theory and Practice.md",
+   "status": "complete",
+   "words": 1501,
+   "headings": 7,
+   "bankQuestions": 109,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "1 merge"
+  },
+  {
+   "area": "Machine Elements",
+   "file": "wiki/_articles/Machine Elements.md",
+   "status": "complete",
+   "words": 1503,
+   "headings": 9,
+   "bankQuestions": 94,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Statics of Rigid Bodies",
+   "file": "wiki/_articles/Statics of Rigid Bodies.md",
+   "status": "complete",
+   "words": 1501,
+   "headings": 8,
+   "bankQuestions": 86,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "1 merge"
+  },
+  {
+   "area": "Dynamics of Rigid Bodies",
+   "file": "wiki/_articles/Dynamics of Rigid Bodies.md",
+   "status": "complete",
+   "words": 1501,
+   "headings": 10,
+   "bankQuestions": 74,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Physics for Engineers 1",
+   "file": "wiki/_articles/Physics for Engineers 1.md",
+   "status": "complete",
+   "words": 1505,
+   "headings": 7,
+   "bankQuestions": 70,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "DC and AC Machinery",
+   "file": "wiki/_articles/DC and AC Machinery.md",
+   "status": "complete",
+   "words": 1500,
+   "headings": 8,
+   "bankQuestions": 70,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Basic Electrical Engineering",
+   "file": "wiki/_articles/Basic Electrical Engineering.md",
+   "status": "complete",
+   "words": 1500,
+   "headings": 8,
+   "bankQuestions": 59,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Engineering Economics",
+   "file": "wiki/_articles/Engineering Economics.md",
+   "status": "complete",
+   "words": 1502,
+   "headings": 10,
+   "bankQuestions": 51,
+   "lint": "0 FAIL 0 WARN",
+   "coverage": "4 merges"
+  },
+  {
+   "area": "Engineering Management",
+   "file": "wiki/_articles/Engineering Management.md",
+   "status": "complete",
+   "words": 1500,
+   "headings": 8,
+   "bankQuestions": 44,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Engineering Data Analysis",
+   "file": "wiki/_articles/Engineering Data Analysis.md",
+   "status": "complete",
+   "words": 1501,
+   "headings": 8,
+   "bankQuestions": 37,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Basic Occupational Safety and Health",
+   "file": "wiki/_articles/Basic Occupational Safety and Health.md",
+   "status": "complete",
+   "words": 1500,
+   "headings": 6,
+   "bankQuestions": 35,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Physics for Engineers 2",
+   "file": "wiki/_articles/Physics for Engineers 2.md",
+   "status": "complete",
+   "words": 1501,
+   "headings": 7,
+   "bankQuestions": 26,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "ME Laws, Ethics, Codes and Standards",
+   "file": "wiki/_articles/ME Laws, Ethics, Codes and Standards.md",
+   "status": "complete",
+   "words": 1501,
+   "headings": 7,
+   "bankQuestions": 16,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Basic Electronics",
+   "file": "wiki/_articles/Basic Electronics.md",
+   "status": "complete",
+   "words": 1502,
+   "headings": 8,
+   "bankQuestions": 15,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Advanced Mathematics for ME",
+   "file": "wiki/_articles/Advanced Mathematics for ME.md",
+   "status": "complete",
+   "words": 1500,
+   "headings": 7,
+   "bankQuestions": 12,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Engineering Drawing",
+   "file": "wiki/_articles/Engineering Drawing.md",
+   "status": "complete",
+   "words": 1502,
+   "headings": 8,
+   "bankQuestions": 11,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Control Engineering",
+   "file": "wiki/_articles/Control Engineering.md",
+   "status": "complete",
+   "words": 1501,
+   "headings": 8,
+   "bankQuestions": 6,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Computer Fundamentals and Programming",
+   "file": "wiki/_articles/Computer Fundamentals and Programming.md",
+   "status": "complete",
+   "words": 1509,
+   "headings": 9,
+   "bankQuestions": 6,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Vibration Engineering",
+   "file": "wiki/_articles/Vibration Engineering.md",
+   "status": "complete",
+   "words": 1500,
+   "headings": 8,
+   "bankQuestions": 5,
+   "lint": "0 FAIL 0 WARN"
+  },
+  {
+   "area": "Numerical Methods",
+   "file": "wiki/_articles/Numerical Methods.md",
+   "status": "complete",
+   "words": 1554,
+   "headings": 10,
+   "bankQuestions": 0,
+   "lint": "0 FAIL 0 WARN",
+   "note": "supplementary \u2014 inserted after Advanced Mathematics for ME per cross-reference"
+  },
+  {
+   "area": "Mechatronics",
+   "file": "wiki/_articles/Mechatronics.md",
+   "status": "complete",
+   "words": 1500,
+   "headings": 6,
+   "bankQuestions": 0,
+   "lint": "0 FAIL 0 WARN",
+   "note": "supplementary \u2014 inserted after Control Engineering per cross-reference"
+  }
+ ],
+ "retired": [
+  "wiki/Calculus 1 -> backups/retired-wiki/Calculus 1 (21 notes, absorbed by General Mathematics + Calculus 1 articles)",
+  "wiki/Refrigeration Systems (30 notes)",
+  "wiki/Machine Shop Theory",
+  "wiki/Materials Science and Engineering for ME",
+  "wiki/Power Plant Design with Renewable Energy (48 notes)",
+  "wiki/Machine Design 1",
+  "wiki/Machine Design 2",
+  "wiki/Fluid Mechanics",
+  "wiki/Combustion Engineering",
+  "wiki/Fluid Machineries",
+  "wiki/Air-conditioning and Ventilation Systems",
+  "wiki/Industrial Plant Engineering",
+  "wiki/Heat Transfer",
+  "wiki/Chemistry for Engineers",
+  "wiki/Thermodynamics 2",
+  "wiki/Manufacturing and Industrial Processes",
+  "wiki/Mechanics of Deformable Bodies",
+  "wiki/Workshop Theory and Practice",
+  "wiki/Machine Elements",
+  "wiki/Dynamics of Rigid Bodies",
+  "wiki/Calculus 2 (straggler)",
+  "wiki/Physics for Engineers 1",
+  "wiki/DC and AC Machinery",
+  "wiki/Basic Electrical Engineering",
+  "wiki/Engineering Economics",
+  "wiki/Engineering Management",
+  "wiki/Engineering Data Analysis",
+  "wiki/Basic Occupational Safety and Health",
+  "wiki/Physics for Engineers 2",
+  "wiki/ME Laws, Ethics, Codes and Standards",
+  "wiki/Basic Electronics",
+  "wiki/Advanced Mathematics for ME",
+  "wiki/Engineering Drawing",
+  "wiki/Control Engineering",
+  "wiki/Computer Fundamentals and Programming",
+  "wiki/Vibration Engineering"
+ ],
+ "status": "COMPLETE + 2 supplementary areas (41 articles); cross-reference gaps closed"
+}

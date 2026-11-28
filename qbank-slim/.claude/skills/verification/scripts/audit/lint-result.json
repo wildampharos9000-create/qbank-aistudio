@@ -1,0 +1,2566 @@
+{
+"rows": 20826,
+"status": {
+"CONFIRMED": 20233,
+"UNCHECKED": 577,
+"UNKNOWN": 16
+},
+"hard": [],
+"warn": [
+[
+"MATH|MATH|126",
+"OPTIONS_IN_ANSWER",
+"Evaluating over different time periods a), b) and "
+],
+[
+"MATH|MATH|131",
+"OPTIONS_IN_ANSWER",
+"a) or c) above"
+],
+[
+"MATH|MATH|162",
+"DUP_OPTIONS",
+"repeated: 180 π x"
+],
+[
+"MATH|MATH|248",
+"OPTIONS_IN_ANSWER",
+"a) or c) above"
+],
+[
+"MATH|MATH|284",
+"DUP_OPTIONS",
+"repeated: 180 π x"
+],
+[
+"MD|MD Elements & MCQ|48",
+"DUP_OPTIONS",
+"repeated: cam"
+],
+[
+"MD|MD Elements & MCQ|256",
+"DUP_OPTIONS",
+"repeated: roughen material"
+],
+[
+"MD|MD Elements & MCQ|274",
+"STEM_TRUNC_SOFT",
+"starts 'when filling a piece of '"
+],
+[
+"MD|MD Elements & MCQ|284",
+"STEM_TRUNC_SOFT",
+"starts 'when cutting a long thin'"
+],
+[
+"MD|MD Elements & MCQ|674",
+"STEM_TRUNC_SOFT",
+"starts 'the point angle of twist'"
+],
+[
+"MD|MD Elements & MCQ|722",
+"STEM_TRUNC_SOFT",
+"starts 'in _______ the tool is r'"
+],
+[
+"MD|MD Elements & MCQ|738",
+"DUP_OPTIONS",
+"repeated: 0"
+],
+[
+"MD|MD Elements & MCQ|760",
+"DUP_OPTIONS",
+"repeated: seal"
+],
+[
+"MD|MD Elements & MCQ|1037",
+"STEM_TRUNC_SOFT",
+"starts 'hard water is water, whi'"
+],
+[
+"MD|MD Elements & MCQ|1047",
+"BASIS_NO_GRADE",
+"source: option D and key restored from source (274-341.pdf #"
+],
+[
+"MD|MD Elements & MCQ|1057",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (750-817.pptx)"
+],
+[
+"MD|MD Elements & MCQ|1058",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (750-817.pptx)"
+],
+[
+"MD|MD Elements & MCQ|1059",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (750-817.pptx)"
+],
+[
+"MD|MD Elements & MCQ|1062",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (750-817.pptx)"
+],
+[
+"MD|MD Elements & MCQ|1063",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (750-817.pptx)"
+],
+[
+"MD|MD Elements & MCQ|1064",
+"BASIS_NO_GRADE",
+"SOURCE-CONFIRMED stem and options restored from 750-817.pptx"
+],
+[
+"MD|MD Elements & MCQ|1065",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (750-817.pptx)"
+],
+[
+"MD|MD Elements & MCQ|1066",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (750-817.pptx)"
+],
+[
+"MD|MD Elements & MCQ|1067",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (750-817.pptx)"
+],
+[
+"MD|MDSL Problems|25",
+"DUP_OPTIONS",
+"repeated: 75.12 lb"
+],
+[
+"MD|MDSL Problems|41",
+"DUP_OPTIONS",
+"repeated: 662 n"
+],
+[
+"MD|MDSP IBONG|173",
+"DUP_OPTIONS",
+"repeated: 26.67 tons"
+],
+[
+"MD|MDSP IBONG|184",
+"DUP_OPTIONS",
+"repeated: 247.05 lb"
+],
+[
+"MD|MDSP IBONG|190",
+"DUP_OPTIONS",
+"repeated: 0.00758 inch"
+],
+[
+"MD|MDSP IBONG|263",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (IBONG TIRIRIT"
+],
+[
+"MD|MDSP IBONG|272",
+"DUP_OPTIONS",
+"repeated: 6.15 m s2"
+],
+[
+"MD|MDSP IBONG|276",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (IBONG TIRIRIT"
+],
+[
+"MD|MDSP IBONG|304",
+"DUP_OPTIONS",
+"repeated: 1150 yards"
+],
+[
+"MD|MDSP IBONG|451",
+"DUP_OPTIONS",
+"repeated: spring clamps"
+],
+[
+"MD|MDSP IBONG|528",
+"DUP_OPTIONS",
+"repeated: fluctuating load"
+],
+[
+"MD|MDSP IBONG|573",
+"OPTIONS_IN_ANSWER",
+"O.D. of the valve stem to the I.D. of the packing "
+],
+[
+"MD|MDSP IBONG|706",
+"DUP_OPTIONS",
+"repeated: negative allowance"
+],
+[
+"MD|MDSP IBONG|817",
+"BASIS_NO_GRADE",
+"source: options restored from source (IBONG TIRIRIT (MDSP 6)"
+],
+[
+"MD|MDSP IBONG|828",
+"DUP_OPTIONS",
+"repeated: nominal and upper limit"
+],
+[
+"MD|MDSP IBONG|832",
+"STEM_TRUNC_SOFT",
+"starts 'in internal cylindrical '"
+],
+[
+"MD|MDSP IBONG|1080",
+"OPTION_BLEED",
+"opt D: 35. 659 hp"
+],
+[
+"MD|MDSP IBONG|1085",
+"STEM_TRUNC_SOFT",
+"starts 'a flange coupling is to '"
+],
+[
+"MD|MDSP IBONG|1174",
+"FEW_OPTIONS",
+"3 options"
+],
+[
+"MD|MDSP IBONG|1182",
+"DUP_OPTIONS",
+"repeated: 14 800 lbs"
+],
+[
+"MD|MDSP IBONG|1225",
+"DUP_OPTIONS",
+"repeated: 69"
+],
+[
+"MD|MDSP IBONG|1285",
+"FEW_OPTIONS",
+"3 options"
+],
+[
+"MD|MDSP IBONG|1293",
+"DUP_OPTIONS",
+"repeated: 14 800 lbs"
+],
+[
+"MD|MDSP IBONG|1379",
+"DUP_OPTIONS",
+"repeated: 69"
+],
+[
+"MD|MDSP Practice|2",
+"DUP_OPTIONS",
+"repeated: 75.12 lb"
+],
+[
+"MD|MDSP Practice|7",
+"DUP_OPTIONS",
+"repeated: 662 n"
+],
+[
+"PIPE|PIPE Bank 1-2399|109",
+"STEM_TRUNC_SOFT",
+"starts 'a type of coal formed af'"
+],
+[
+"PIPE|PIPE Bank 1-2399|291",
+"STEM_TRUNC_SOFT",
+"starts 'the sum of energies of a'"
+],
+[
+"PIPE|PIPE Bank 1-2399|292",
+"STEM_TRUNC_SOFT",
+"starts 'a system that is complet'"
+],
+[
+"PIPE|PIPE Bank 1-2399|293",
+"STEM_TRUNC_SOFT",
+"starts 'a device used to measure'"
+],
+[
+"PIPE|PIPE Bank 1-2399|294",
+"STEM_TRUNC_SOFT",
+"starts 'a vapor having a tempera'"
+],
+[
+"PIPE|PIPE Bank 1-2399|295",
+"STEM_TRUNC_SOFT",
+"starts 'the energy or stored cap'"
+],
+[
+"PIPE|PIPE Bank 1-2399|296",
+"STEM_TRUNC_SOFT",
+"starts 'the thermodynamic proces'"
+],
+[
+"PIPE|PIPE Bank 1-2399|297",
+"STEM_TRUNC_SOFT",
+"starts 'the function of a pump a'"
+],
+[
+"PIPE|PIPE Bank 1-2399|298",
+"STEM_TRUNC_SOFT",
+"starts 'this law states that ‘al'"
+],
+[
+"PIPE|PIPE Bank 1-2399|299",
+"STEM_TRUNC_SOFT",
+"starts 'the intensity of pressur'"
+],
+[
+"PIPE|PIPE Bank 1-2399|300",
+"STEM_TRUNC_SOFT",
+"starts 'this is the ratio of the'"
+],
+[
+"PIPE|PIPE Bank 1-2399|301",
+"STEM_TRUNC_SOFT",
+"starts 'flow work is equal to pr'"
+],
+[
+"PIPE|PIPE Bank 1-2399|302",
+"STEM_TRUNC_SOFT",
+"starts 'this form of energy is d'"
+],
+[
+"PIPE|PIPE Bank 1-2399|303",
+"STEM_TRUNC_SOFT",
+"starts 'another term for constan'"
+],
+[
+"PIPE|PIPE Bank 1-2399|304",
+"STEM_TRUNC_SOFT",
+"starts 'work done by the steam d'"
+],
+[
+"PIPE|PIPE Bank 1-2399|305",
+"STEM_TRUNC_SOFT",
+"starts 'the efficiency of carnot'"
+],
+[
+"PIPE|PIPE Bank 1-2399|306",
+"STEM_TRUNC_SOFT",
+"starts 'is the heat required in '"
+],
+[
+"PIPE|PIPE Bank 1-2399|307",
+"STEM_TRUNC_SOFT",
+"starts 'it is a commonly used de'"
+],
+[
+"PIPE|PIPE Bank 1-2399|308",
+"STEM_TRUNC_SOFT",
+"starts 'the science and technolo'"
+],
+[
+"PIPE|PIPE Bank 1-2399|309",
+"STEM_TRUNC_SOFT",
+"starts 'the rate of doing work p'"
+],
+[
+"PIPE|PIPE Bank 1-2399|310",
+"STEM_TRUNC_SOFT",
+"starts 'it an ideal rankine cycl'"
+],
+[
+"PIPE|PIPE Bank 1-2399|311",
+"STEM_TRUNC_SOFT",
+"starts 'a vapor having a tempera'"
+],
+[
+"PIPE|PIPE Bank 1-2399|312",
+"STEM_TRUNC_SOFT",
+"starts 'it is the work done in p'"
+],
+[
+"PIPE|PIPE Bank 1-2399|313",
+"STEM_TRUNC_SOFT",
+"starts 'a liquid that has a temp'"
+],
+[
+"PIPE|PIPE Bank 1-2399|315",
+"STEM_TRUNC_SOFT",
+"starts 'it prevents damage to th'"
+],
+[
+"PIPE|PIPE Bank 1-2399|316",
+"STEM_TRUNC_SOFT",
+"starts 'it has several functions'"
+],
+[
+"PIPE|PIPE Bank 1-2399|317",
+"STEM_TRUNC_SOFT",
+"starts 'is a feedwater preheatin'"
+],
+[
+"PIPE|PIPE Bank 1-2399|318",
+"STEM_TRUNC_SOFT",
+"starts 'it is a heat exchanger w'"
+],
+[
+"PIPE|PIPE Bank 1-2399|319",
+"STEM_TRUNC_SOFT",
+"starts 'it is a system of furnac'"
+],
+[
+"PIPE|PIPE Bank 1-2399|320",
+"STEM_TRUNC_SOFT",
+"starts 'it is based on the gener'"
+],
+[
+"PIPE|PIPE Bank 1-2399|321",
+"STEM_TRUNC_SOFT",
+"starts 'it prevents boiler press'"
+],
+[
+"PIPE|PIPE Bank 1-2399|322",
+"STEM_TRUNC_SOFT",
+"starts 'in a water tube boiler, '"
+],
+[
+"PIPE|PIPE Bank 1-2399|323",
+"STEM_TRUNC_SOFT",
+"starts 'it is the temperature to'"
+],
+[
+"PIPE|PIPE Bank 1-2399|324",
+"STEM_TRUNC_SOFT",
+"starts 'in a ______ cooling towe'"
+],
+[
+"PIPE|PIPE Bank 1-2399|325",
+"STEM_TRUNC_SOFT",
+"starts 'it is the subject that d'"
+],
+[
+"PIPE|PIPE Bank 1-2399|326",
+"STEM_TRUNC_SOFT",
+"starts 'it is the ration of the '"
+],
+[
+"PIPE|PIPE Bank 1-2399|327",
+"STEM_TRUNC_SOFT",
+"starts 'air whose condition is s'"
+],
+[
+"PIPE|PIPE Bank 1-2399|328",
+"STEM_TRUNC_SOFT",
+"starts 'it is the warm water tem'"
+],
+[
+"PIPE|PIPE Bank 1-2399|329",
+"STEM_TRUNC_SOFT",
+"starts 'the temperature where th'"
+],
+[
+"PIPE|PIPE Bank 1-2399|330",
+"STEM_TRUNC_SOFT",
+"starts 'the surrounding air ____'"
+],
+[
+"PIPE|PIPE Bank 1-2399|331",
+"STEM_TRUNC_SOFT",
+"starts 'which is not a major par'"
+],
+[
+"PIPE|PIPE Bank 1-2399|332",
+"STEM_TRUNC_SOFT",
+"starts 'this refers to the rate '"
+],
+[
+"PIPE|PIPE Bank 1-2399|333",
+"STEM_TRUNC_SOFT",
+"starts 'it is a binary mixture o'"
+],
+[
+"PIPE|PIPE Bank 1-2399|334",
+"STEM_TRUNC_SOFT",
+"starts 'the temperature measured'"
+],
+[
+"PIPE|PIPE Bank 1-2399|335",
+"STEM_TRUNC_SOFT",
+"starts 'the mass of water inters'"
+],
+[
+"PIPE|PIPE Bank 1-2399|336",
+"STEM_TRUNC_SOFT",
+"starts 'this system combines two'"
+],
+[
+"PIPE|PIPE Bank 1-2399|337",
+"STEM_TRUNC_SOFT",
+"starts 'a process of increasing '"
+],
+[
+"PIPE|PIPE Bank 1-2399|338",
+"STEM_TRUNC_SOFT",
+"starts 'the ratio of the partial'"
+],
+[
+"PIPE|PIPE Bank 1-2399|339",
+"STEM_TRUNC_SOFT",
+"starts 'in an air conditioning p'"
+],
+[
+"PIPE|PIPE Bank 1-2399|340",
+"STEM_TRUNC_SOFT",
+"starts 'it is an air conditionin'"
+],
+[
+"PIPE|PIPE Bank 1-2399|341",
+"STEM_TRUNC_SOFT",
+"starts 'the temperature at which'"
+],
+[
+"PIPE|PIPE Bank 1-2399|342",
+"STEM_TRUNC_SOFT",
+"starts 'it is the index of perfo'"
+],
+[
+"PIPE|PIPE Bank 1-2399|343",
+"STEM_TRUNC_SOFT",
+"starts 'it is simply the compres'"
+],
+[
+"PIPE|PIPE Bank 1-2399|344",
+"STEM_TRUNC_SOFT",
+"starts 'the transfer of energy f'"
+],
+[
+"PIPE|PIPE Bank 1-2399|345",
+"STEM_TRUNC_SOFT",
+"starts 'what is the simultaneous'"
+],
+[
+"PIPE|PIPE Bank 1-2399|346",
+"STEM_TRUNC_SOFT",
+"starts 'the non condensing compo'"
+],
+[
+"PIPE|PIPE Bank 1-2399|347",
+"STEM_TRUNC_SOFT",
+"starts 'the substance used for h'"
+],
+[
+"PIPE|PIPE Bank 1-2399|348",
+"STEM_TRUNC_SOFT",
+"starts 'what is the pressure of '"
+],
+[
+"PIPE|PIPE Bank 1-2399|351",
+"STEM_TRUNC_SOFT",
+"starts 'what is the first law of'"
+],
+[
+"PIPE|PIPE Bank 1-2399|355",
+"STEM_TRUNC_SOFT",
+"starts 'what is the SI unit of p'"
+],
+[
+"PIPE|PIPE Bank 1-2399|356",
+"STEM_TRUNC_SOFT",
+"starts 'the equation Cp = Cv + R'"
+],
+[
+"PIPE|PIPE Bank 1-2399|357",
+"STEM_TRUNC_SOFT",
+"starts 'in the flow process, neg'"
+],
+[
+"PIPE|PIPE Bank 1-2399|360",
+"STEM_TRUNC_SOFT",
+"starts 'average pressure on a su'"
+],
+[
+"PIPE|PIPE Bank 1-2399|361",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following c'"
+],
+[
+"PIPE|PIPE Bank 1-2399|362",
+"STEM_TRUNC_SOFT",
+"starts 'a control volume refers '"
+],
+[
+"PIPE|PIPE Bank 1-2399|363",
+"STEM_TRUNC_SOFT",
+"starts 'in the polytropic proces'"
+],
+[
+"PIPE|PIPE Bank 1-2399|364",
+"STEM_TRUNC_SOFT",
+"starts 'if the temperature is he'"
+],
+[
+"PIPE|PIPE Bank 1-2399|365",
+"STEM_TRUNC_SOFT",
+"starts 'is one whose temperature'"
+],
+[
+"PIPE|PIPE Bank 1-2399|366",
+"STEM_TRUNC_SOFT",
+"starts 'number of molecules in a'"
+],
+[
+"PIPE|PIPE Bank 1-2399|367",
+"STEM_TRUNC_SOFT",
+"starts 'if the pressure of a gas'"
+],
+[
+"PIPE|PIPE Bank 1-2399|368",
+"STEM_TRUNC_SOFT",
+"starts 'the number of protons in'"
+],
+[
+"PIPE|PIPE Bank 1-2399|369",
+"STEM_TRUNC_SOFT",
+"starts 'in a p-t diagram of a pu'"
+],
+[
+"PIPE|PIPE Bank 1-2399|370",
+"STEM_TRUNC_SOFT",
+"starts 'a water temperature of 1'"
+],
+[
+"PIPE|PIPE Bank 1-2399|371",
+"STEM_TRUNC_SOFT",
+"starts 'the latent heat of vapor'"
+],
+[
+"PIPE|PIPE Bank 1-2399|372",
+"STEM_TRUNC_SOFT",
+"starts 'form of energy associate'"
+],
+[
+"PIPE|PIPE Bank 1-2399|373",
+"STEM_TRUNC_SOFT",
+"starts 'is the condition of pres'"
+],
+[
+"PIPE|PIPE Bank 1-2399|374",
+"STEM_TRUNC_SOFT",
+"starts 'when a substance in gase'"
+],
+[
+"PIPE|PIPE Bank 1-2399|375",
+"STEM_TRUNC_SOFT",
+"starts 'superheated vapor behave'"
+],
+[
+"PIPE|PIPE Bank 1-2399|376",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following p'"
+],
+[
+"PIPE|PIPE Bank 1-2399|377",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|378",
+"STEM_TRUNC_SOFT",
+"starts 'mechanism design to lowe'"
+],
+[
+"PIPE|PIPE Bank 1-2399|379",
+"STEM_TRUNC_SOFT",
+"starts 'a device for measuring t'"
+],
+[
+"PIPE|PIPE Bank 1-2399|380",
+"STEM_TRUNC_SOFT",
+"starts 'heat normally flowing fr'"
+],
+[
+"PIPE|PIPE Bank 1-2399|381",
+"STEM_TRUNC_SOFT",
+"starts 'the temperature at which'"
+],
+[
+"PIPE|PIPE Bank 1-2399|382",
+"STEM_TRUNC_SOFT",
+"starts 'a nozzle is used to'"
+],
+[
+"PIPE|PIPE Bank 1-2399|383",
+"STEM_TRUNC_SOFT",
+"starts 'the sum of the energies '"
+],
+[
+"PIPE|PIPE Bank 1-2399|384",
+"STEM_TRUNC_SOFT",
+"starts 'the total energy in a co'"
+],
+[
+"PIPE|PIPE Bank 1-2399|385",
+"STEM_TRUNC_SOFT",
+"starts 'the ratio of the density'"
+],
+[
+"PIPE|PIPE Bank 1-2399|386",
+"STEM_TRUNC_SOFT",
+"starts 'is one whose pressure is'"
+],
+[
+"PIPE|PIPE Bank 1-2399|387",
+"STEM_TRUNC_SOFT",
+"starts 'the changing of solid di'"
+],
+[
+"PIPE|PIPE Bank 1-2399|388",
+"STEM_TRUNC_SOFT",
+"starts 'weight per unit volume i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|389",
+"STEM_TRUNC_SOFT",
+"starts 'what is the SI unit of f'"
+],
+[
+"PIPE|PIPE Bank 1-2399|390",
+"STEM_TRUNC_SOFT",
+"starts 'the volume of fluid pass'"
+],
+[
+"PIPE|PIPE Bank 1-2399|391",
+"STEM_TRUNC_SOFT",
+"starts 'what equation applies in'"
+],
+[
+"PIPE|PIPE Bank 1-2399|392",
+"STEM_TRUNC_SOFT",
+"starts 'a pressure of 1 millibar'"
+],
+[
+"PIPE|PIPE Bank 1-2399|393",
+"STEM_TRUNC_SOFT",
+"starts 'when a system deviates i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|394",
+"STEM_TRUNC_SOFT",
+"starts 'what is the force which '"
+],
+[
+"PIPE|PIPE Bank 1-2399|395",
+"STEM_TRUNC_SOFT",
+"starts 'what is the process that'"
+],
+[
+"PIPE|PIPE Bank 1-2399|396",
+"STEM_TRUNC_SOFT",
+"starts 'which of the engine is u'"
+],
+[
+"PIPE|PIPE Bank 1-2399|397",
+"STEM_TRUNC_SOFT",
+"starts 'exhaust gases from an en'"
+],
+[
+"PIPE|PIPE Bank 1-2399|398",
+"STEM_TRUNC_SOFT",
+"starts 'at critical point the la'"
+],
+[
+"PIPE|PIPE Bank 1-2399|399",
+"STEM_TRUNC_SOFT",
+"starts 'work done per unit charg'"
+],
+[
+"PIPE|PIPE Bank 1-2399|400",
+"STEM_TRUNC_SOFT",
+"starts 'how many independent pro'"
+],
+[
+"PIPE|PIPE Bank 1-2399|401",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following r'"
+],
+[
+"PIPE|PIPE Bank 1-2399|402",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|403",
+"STEM_TRUNC_SOFT",
+"starts 'on what plane is the Mol'"
+],
+[
+"PIPE|PIPE Bank 1-2399|404",
+"STEM_TRUNC_SOFT",
+"starts 'the compressibility fact'"
+],
+[
+"PIPE|PIPE Bank 1-2399|405",
+"STEM_TRUNC_SOFT",
+"starts 'how is the quality x of '"
+],
+[
+"PIPE|PIPE Bank 1-2399|406",
+"STEM_TRUNC_SOFT",
+"starts 'what Is the expression f'"
+],
+[
+"PIPE|PIPE Bank 1-2399|407",
+"STEM_TRUNC_SOFT",
+"starts 'what is the value of the'"
+],
+[
+"PIPE|PIPE Bank 1-2399|408",
+"STEM_TRUNC_SOFT",
+"starts 'what is the equation for'"
+],
+[
+"PIPE|PIPE Bank 1-2399|409",
+"STEM_TRUNC_SOFT",
+"starts 'what is the true about t'"
+],
+[
+"PIPE|PIPE Bank 1-2399|409",
+"DUP_OPTIONS",
+"repeated: n 0"
+],
+[
+"PIPE|PIPE Bank 1-2399|410",
+"STEM_TRUNC_SOFT",
+"starts 'how does an adiabatic pr'"
+],
+[
+"PIPE|PIPE Bank 1-2399|411",
+"STEM_TRUNC_SOFT",
+"starts 'during an adiabatic, int'"
+],
+[
+"PIPE|PIPE Bank 1-2399|412",
+"STEM_TRUNC_SOFT",
+"starts 'for an irreversible proc'"
+],
+[
+"PIPE|PIPE Bank 1-2399|412",
+"DUP_OPTIONS",
+"repeated: ds 0"
+],
+[
+"PIPE|PIPE Bank 1-2399|413",
+"STEM_TRUNC_SOFT",
+"starts 'for which type of proces'"
+],
+[
+"PIPE|PIPE Bank 1-2399|414",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|414",
+"DUP_OPTIONS",
+"repeated: s surrounding s system 0"
+],
+[
+"PIPE|PIPE Bank 1-2399|416",
+"STEM_TRUNC_SOFT",
+"starts 'the ideal reversible car'"
+],
+[
+"PIPE|PIPE Bank 1-2399|417",
+"STEM_TRUNC_SOFT",
+"starts 'what is the temperature '"
+],
+[
+"PIPE|PIPE Bank 1-2399|418",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|420",
+"STEM_TRUNC_SOFT",
+"starts 'which one of the followi'"
+],
+[
+"PIPE|PIPE Bank 1-2399|421",
+"STEM_TRUNC_SOFT",
+"starts 'a substance is oxidized '"
+],
+[
+"PIPE|PIPE Bank 1-2399|422",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|423",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|424",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|425",
+"STEM_TRUNC_SOFT",
+"starts 'equation of state for a '"
+],
+[
+"PIPE|PIPE Bank 1-2399|426",
+"STEM_TRUNC_SOFT",
+"starts 'the state of a thermodyn'"
+],
+[
+"PIPE|PIPE Bank 1-2399|427",
+"STEM_TRUNC_SOFT",
+"starts 'in any non quasi – stati'"
+],
+[
+"PIPE|PIPE Bank 1-2399|428",
+"STEM_TRUNC_SOFT",
+"starts 'entropy is the measure o'"
+],
+[
+"PIPE|PIPE Bank 1-2399|429",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following s'"
+],
+[
+"PIPE|PIPE Bank 1-2399|430",
+"STEM_TRUNC_SOFT",
+"starts 'work or energy can be fu'"
+],
+[
+"PIPE|PIPE Bank 1-2399|431",
+"STEM_TRUNC_SOFT",
+"starts 'energy changes are repre'"
+],
+[
+"PIPE|PIPE Bank 1-2399|433",
+"STEM_TRUNC_SOFT",
+"starts 'in flow process, neglect'"
+],
+[
+"PIPE|PIPE Bank 1-2399|434",
+"STEM_TRUNC_SOFT",
+"starts 'power may be expressed i'"
+],
+[
+"PIPE|PIPE Bank 1-2399|436",
+"STEM_TRUNC_SOFT",
+"starts 'in a closed system(with '"
+],
+[
+"PIPE|PIPE Bank 1-2399|437",
+"STEM_TRUNC_SOFT",
+"starts 'a substance that exists '"
+],
+[
+"PIPE|PIPE Bank 1-2399|438",
+"STEM_TRUNC_SOFT",
+"starts 'a substance that is homo'"
+],
+[
+"PIPE|PIPE Bank 1-2399|439",
+"STEM_TRUNC_SOFT",
+"starts 'a substance whose state '"
+],
+[
+"PIPE|PIPE Bank 1-2399|440",
+"STEM_TRUNC_SOFT",
+"starts 'a system in which there '"
+],
+[
+"PIPE|PIPE Bank 1-2399|441",
+"STEM_TRUNC_SOFT",
+"starts 'a system in which there '"
+],
+[
+"PIPE|PIPE Bank 1-2399|442",
+"STEM_TRUNC_SOFT",
+"starts 'the properties that are '"
+],
+[
+"PIPE|PIPE Bank 1-2399|443",
+"STEM_TRUNC_SOFT",
+"starts 'the properties that are '"
+],
+[
+"PIPE|PIPE Bank 1-2399|444",
+"STEM_TRUNC_SOFT",
+"starts 'the properties for a uni'"
+],
+[
+"PIPE|PIPE Bank 1-2399|446",
+"BASIS_NO_GRADE",
+"[SI] the kilogram is the only SI BASE unit whose name alread"
+],
+[
+"PIPE|PIPE Bank 1-2399|455",
+"DUP_OPTIONS",
+"repeated: -273.15 degree c"
+],
+[
+"PIPE|PIPE Bank 1-2399|461",
+"DUP_OPTIONS",
+"repeated: 197.82 c"
+],
+[
+"PIPE|PIPE Bank 1-2399|462",
+"STEM_TRUNC_SOFT",
+"starts 'the solid – liquid equil'"
+],
+[
+"PIPE|PIPE Bank 1-2399|463",
+"DUP_OPTIONS",
+"repeated: 231.9 c"
+],
+[
+"PIPE|PIPE Bank 1-2399|477",
+"STEM_TRUNC_SOFT",
+"starts 'when a certain mass of f'"
+],
+[
+"PIPE|PIPE Bank 1-2399|488",
+"STEM_TRUNC_SOFT",
+"starts 'it is the energy stored '"
+],
+[
+"PIPE|PIPE Bank 1-2399|499",
+"DUP_OPTIONS",
+"repeated: 2.7797 x 10 10 cm s"
+],
+[
+"PIPE|PIPE Bank 1-2399|502",
+"STEM_TRUNC_SOFT",
+"starts 'for the same heat input '"
+],
+[
+"PIPE|PIPE Bank 1-2399|503",
+"STEM_TRUNC_SOFT",
+"starts 'heat exchange process wh'"
+],
+[
+"PIPE|PIPE Bank 1-2399|504",
+"BASIS_NO_GRADE",
+"[SI] one watt is one joule per second, i.e. 1 N-m/s."
+],
+[
+"PIPE|PIPE Bank 1-2399|509",
+"STEM_TRUNC_SOFT",
+"starts 'according to Clausius st'"
+],
+[
+"PIPE|PIPE Bank 1-2399|570",
+"STEM_TRUNC_SOFT",
+"starts 'a specific property'"
+],
+[
+"PIPE|PIPE Bank 1-2399|572",
+"STEM_TRUNC_SOFT",
+"starts 'if a substance temperatu'"
+],
+[
+"PIPE|PIPE Bank 1-2399|574",
+"STEM_TRUNC_SOFT",
+"starts 'for a saturated vapor, t'"
+],
+[
+"PIPE|PIPE Bank 1-2399|585",
+"STEM_TRUNC_SOFT",
+"starts 'all of the following pro'"
+],
+[
+"PIPE|PIPE Bank 1-2399|614",
+"BASIS_NO_GRADE",
+"[SI] duplicate of card 504: one watt is one newton-metre per"
+],
+[
+"PIPE|PIPE Bank 1-2399|620",
+"STEM_TRUNC_SOFT",
+"starts 'which of the following g'"
+],
+[
+"PIPE|PIPE Bank 1-2399|625",
+"BASIS_NO_GRADE",
+"[SI] specific heat capacity is energy per unit mass per degr"
+],
+[
+"PIPE|PIPE Bank 1-2399|653",
+"BASIS_NO_GRADE",
+"[SI] one newton-metre is one joule - the same fact as card 4"
+],
+[
+"PIPE|PIPE Bank 1-2399|659",
+"STEM_TRUNC_SOFT",
+"starts 'if an initial volume of '"
+],
+[
+"PIPE|PIPE Bank 1-2399|668",
+"DUP_OPTIONS",
+"repeated: 1 mol carbon dioxide"
+],
+[
+"PIPE|PIPE Bank 1-2399|1220",
+"DUP_OPTIONS",
+"repeated: adsorbent substance"
+],
+[
+"PIPE|PIPE Bank 1-2399|1232",
+"STEM_TRUNC_SOFT",
+"starts 'when a solvent has disso'"
+],
+[
+"PIPE|PIPE Bank 1-2399|1300",
+"STEM_TRUNC_SOFT",
+"starts 'which of the ff paramete'"
+],
+[
+"PIPE|PIPE Bank 1-2399|1353",
+"STEM_TRUNC_SOFT",
+"starts 'what is the difference b'"
+],
+[
+"PIPE|PIPE Bank 1-2399|1362",
+"DUP_OPTIONS",
+"repeated: m 1"
+],
+[
+"PIPE|PIPE Bank 1-2399|1418",
+"DUP_OPTIONS",
+"repeated: cd 1"
+],
+[
+"PIPE|PIPE Bank 1-2399|1429",
+"DUP_OPTIONS",
+"repeated: q1 q2"
+],
+[
+"PIPE|PIPE Bank 1-2399|1930",
+"DUP_OPTIONS",
+"repeated: 4.75 cop"
+],
+[
+"PIPE|PIPE Bank 1-2399|2051",
+"DUP_OPTIONS",
+"repeated: o3"
+],
+[
+"PIPE|PIPE Bank 1-2399|2218",
+"DUP_OPTIONS",
+"repeated: h2 h1"
+],
+[
+"PIPE|PIPE Bank 1-2399|2250",
+"BASIS_NO_GRADE",
+"[SI] the newton is the force giving 1 kg an acceleration of "
+],
+[
+"PIPE|PIPE Bank 1-2399|2253",
+"DUP_OPTIONS",
+"repeated: dead-weight valve"
+],
+[
+"PIPE|PIPE Bank 1-2399|2300",
+"DUP_OPTIONS",
+"repeated: hp is inversely proporti | hp is directly proportio"
+],
+[
+"PIPE|PIPE Bank 1-2399|2329",
+"DUP_OPTIONS",
+"repeated: ds 0"
+],
+[
+"PIPE|PIPE Bank 1-2399|2344",
+"DUP_OPTIONS",
+"repeated: 2.9979 x 1010 cm s"
+],
+[
+"PIPE|PIPE Bank 1-2399|2346",
+"BASIS_NO_GRADE",
+"[SI] duplicate of cards 504 and 614: one watt is one newton-"
+],
+[
+"PIPE|PIPE Bank 1-2399|2548",
+"BASIS_NO_GRADE",
+"[SI] specific heat capacity is J/kg-K - card 625."
+],
+[
+"PIPE|PIPE Bank 1-2399|2598",
+"DUP_OPTIONS",
+"repeated: cooing coil evaporator"
+],
+[
+"PIPE|PIPE Bank 1-2399|2599",
+"DUP_OPTIONS",
+"repeated: expansion valve"
+],
+[
+"PIPE|PIPE Bank 1-2399|2606",
+"DUP_OPTIONS",
+"repeated: thermostatic"
+],
+[
+"PIPE|PIPE Bank 1-2399|2646",
+"DUP_OPTIONS",
+"repeated: installation npsh pump n"
+],
+[
+"PIPE|PIPE Bank 1-2399|2684",
+"DUP_OPTIONS",
+"repeated: sonic velocity"
+],
+[
+"PIPE|PIPE Bank 1-2399|2689",
+"DUP_OPTIONS",
+"repeated: ph 6 to ph 10"
+],
+[
+"PIPE|PIPE Bank 1-2399|2691",
+"DUP_OPTIONS",
+"repeated: oil-fired boiler"
+],
+[
+"PIPE|PIPE Bank 1-2399|2717",
+"DUP_OPTIONS",
+"repeated: rk re"
+],
+[
+"PIPE|PIPE Bank 1-2399|2736",
+"DUP_OPTIONS",
+"repeated: internal energy"
+],
+[
+"PIPE|PIPE Bank 1-2399|2737",
+"DUP_OPTIONS",
+"repeated: mixed flow centrifugal f"
+],
+[
+"PIPE|PIPE Bank 1-2399|2752",
+"DUP_OPTIONS",
+"repeated: a certified plant mechan"
+],
+[
+"PIPE|PIPE Bank 1-2399|2758",
+"DUP_OPTIONS",
+"repeated: cooler"
+],
+[
+"PIPE|PIPE Bank 1-2399|2763",
+"DUP_OPTIONS",
+"repeated: visually check the sight"
+],
+[
+"PIPE|PIPE Bank 1-2399|2789",
+"DUP_OPTIONS",
+"repeated: the formation of sludge"
+],
+[
+"PIPE|PIPE Bank 1-2399|2803",
+"DUP_OPTIONS",
+"repeated: 2 to 4 times the machine"
+],
+[
+"PIPE|PIPE Bank 1-2399|2811",
+"DUP_OPTIONS",
+"repeated: recuperator"
+],
+[
+"PIPE|PIPE Bank 1-2399|2812",
+"DUP_OPTIONS",
+"repeated: equal to the heat absorb"
+],
+[
+"PIPE|PIPE Bank 1-2399|2973",
+"FEW_OPTIONS",
+"3 options"
+],
+[
+"PIPE|PIPE Bank 1-2399|3085",
+"DUP_OPTIONS",
+"repeated: burning combustion"
+],
+[
+"PIPE|PIPE Bank 1-2399|3200",
+"DUP_OPTIONS",
+"repeated: the pressure which corre"
+],
+[
+"PIPE|PIPE Bank 1-2399|3203",
+"DUP_OPTIONS",
+"repeated: the pressure which corre"
+],
+[
+"PIPE|PIPE Bank 1-2399|3230",
+"STEM_TRUNC_SOFT",
+"starts 'in an air conditioning p'"
+],
+[
+"PIPE|PIPE Bank 1-2399|3282",
+"STEM_TRUNC_SOFT",
+"starts 'how many independent pro'"
+],
+[
+"PIPE|PIPE Bank 1-2399|3285",
+"FEW_OPTIONS",
+"2 options"
+],
+[
+"PIPE|PIPE Bank 1-2399|3305",
+"OPTION_BLEED",
+"opt A: 1. 1"
+],
+[
+"PIPE|PIPE Bank 1-2399|3309",
+"DUP_OPTIONS",
+"repeated: 400"
+],
+[
+"PIPE|IBONG PIPE|2",
+"DUP_OPTIONS",
+"repeated: ethane"
+],
+[
+"PIPE|IBONG PIPE|81",
+"STEM_TRUNC_SOFT",
+"starts 'an air standard engine h'"
+],
+[
+"PIPE|IBONG PIPE|82",
+"STEM_TRUNC_SOFT",
+"starts 'determine the air standa'"
+],
+[
+"PIPE|IBONG PIPE|83",
+"STEM_TRUNC_SOFT",
+"starts 'steam at 2Mpa and 250deg'"
+],
+[
+"PIPE|IBONG PIPE|158",
+"OPTION_BLEED",
+"opt C: 115. 27 deg. C"
+],
+[
+"PIPE|IBONG PIPE|244",
+"DUP_OPTIONS",
+"repeated: 424 ft sec"
+],
+[
+"PIPE|IBONG PIPE|270",
+"OPTION_BLEED",
+"opt D: 422. 31 Pa"
+],
+[
+"PIPE|IBONG PIPE|296",
+"DUP_OPTIONS",
+"repeated: 2.00 n"
+],
+[
+"PIPE|IBONG PIPE|335",
+"DUP_OPTIONS",
+"repeated: 16.38"
+],
+[
+"PIPE|IBONG PIPE|466",
+"DUP_OPTIONS",
+"repeated: 37.28 lb hr"
+],
+[
+"PIPE|IBONG PIPE|503",
+"DUP_OPTIONS",
+"repeated: 0.643 0.534"
+],
+[
+"PIPE|IBONG PIPE|512",
+"DUP_OPTIONS",
+"repeated: 1831"
+],
+[
+"PIPE|IBONG PIPE|515",
+"STEM_TRUNC_SOFT",
+"starts 'covered pipe [kasb = 0.2'"
+],
+[
+"PIPE|IBONG PIPE|534",
+"STEM_TRUNC_SOFT",
+"starts 'maintained at 27 oC DB a'"
+],
+[
+"PIPE|IBONG PIPE|535",
+"STEM_TRUNC_SOFT",
+"starts 'tank or a single drum (a'"
+],
+[
+"PIPE|IBONG PIPE|538",
+"STEM_TRUNC_SOFT",
+"starts 'be represented by C14H30'"
+],
+[
+"PIPE|IBONG PIPE|557",
+"STEM_TRUNC_SOFT",
+"starts 'grams of butane, C4H10, '"
+],
+[
+"PIPE|IBONG PIPE|568",
+"STEM_TRUNC_SOFT",
+"starts 'system?'"
+],
+[
+"PIPE|IBONG PIPE|581",
+"STEM_TRUNC_SOFT",
+"starts 'steam consumption?'"
+],
+[
+"PIPE|IBONG PIPE|586",
+"STEM_TRUNC_SOFT",
+"starts 'injection?'"
+],
+[
+"PIPE|IBONG PIPE|593",
+"BASIS_NO_GRADE",
+"source: stem and options restored from source (IBONG TIRIRIT"
+],
+[
+"PIPE|IBONG PIPE|600",
+"STEM_TRUNC_SOFT",
+"starts 'ethane (C2H6) have parti'"
+],
+[
+"PIPE|IBONG PIPE|610",
+"STEM_TRUNC_SOFT",
+"starts 'in the combustion of die'"
+],
+[
+"PIPE|IBONG PIPE|620",
+"STEM_TRUNC_SOFT",
+"starts 'following is true?'"
+],
+[
+"PIPE|IBONG PIPE|620",
+"DUP_OPTIONS",
+"repeated: installation npsh pump n"
+],
+[
+"PIPE|IBONG PIPE|624",
+"STEM_TRUNC_SOFT",
+"starts 'atmospheric deaerator?'"
+],
+[
+"PIPE|IBONG PIPE|635",
+"STEM_TRUNC_SOFT",
+"starts 'burn when ignited.'"
+],
+[
+"PIPE|IBONG PIPE|651",
+"STEM_TRUNC_SOFT",
+"starts 'easily from the oil.'"
+],
+[
+"PIPE|IBONG PIPE|653",
+"STEM_TRUNC_SOFT",
+"starts 'the earth is harnessed?'"
+],
+[
+"PIPE|IBONG PIPE|689",
+"STEM_TRUNC_SOFT",
+"starts 'for spark-ignition engin'"
+],
+[
+"PIPE|IBONG PIPE|689",
+"DUP_OPTIONS",
+"repeated: rk re"
+],
+[
+"PIPE|IBONG PIPE|699",
+"STEM_TRUNC_SOFT",
+"starts 'food at 5 oC using ambie'"
+],
+[
+"PIPE|IBONG PIPE|700",
+"STEM_TRUNC_SOFT",
+"starts 'pipe section?'"
+],
+[
+"PIPE|IBONG PIPE|703",
+"BASIS_NO_GRADE",
+"source: stem restored from source (IBONG TIRIRIT (PIPE 2).pd"
+],
+[
+"PIPE|IBONG PIPE|706",
+"STEM_TRUNC_SOFT",
+"starts 'following?'"
+],
+[
+"PIPE|IBONG PIPE|710",
+"STEM_TRUNC_SOFT",
+"starts 'to the fan axis?'"
+],
+[
+"PIPE|IBONG PIPE|718",
+"STEM_TRUNC_SOFT",
+"starts 'fire prevention program?'"
+],
+[
+"PIPE|IBONG PIPE|721",
+"BASIS_NO_GRADE",
+"source: stem RESTORED from source IBONG TIRIRIT (PIPE 2).pdf"
+],
+[
+"PIPE|IBONG PIPE|731",
+"STEM_TRUNC_SOFT",
+"starts 'high suction pressure?'"
+],
+[
+"PIPE|IBONG PIPE|734",
+"STEM_TRUNC_SOFT",
+"starts 'in the flue gases is:'"
+],
+[
+"PIPE|IBONG PIPE|736",
+"STEM_TRUNC_SOFT",
+"starts 'temperature:'"
+],
+[
+"PIPE|IBONG PIPE|738",
+"STEM_TRUNC_SOFT",
+"starts 'transfer of heat to or f'"
+],
+[
+"PIPE|IBONG PIPE|755",
+"STEM_TRUNC_SOFT",
+"starts 'external one?'"
+],
+[
+"PIPE|IBONG PIPE|759",
+"STEM_TRUNC_SOFT",
+"starts 'distribution manifold?'"
+],
+[
+"PIPE|IBONG PIPE|769",
+"STEM_TRUNC_SOFT",
+"starts 'scale forming?'"
+],
+[
+"PIPE|IBONG PIPE|770",
+"STEM_TRUNC_SOFT",
+"starts 'sulphates?'"
+],
+[
+"PIPE|IBONG PIPE|772",
+"STEM_TRUNC_SOFT",
+"starts 'considered as fuel for i'"
+],
+[
+"PIPE|IBONG PIPE|778",
+"STEM_TRUNC_SOFT",
+"starts 'valve.'"
+],
+[
+"PIPE|IBONG PIPE|781",
+"DUP_OPTIONS",
+"repeated: 2 to 4 times the machine"
+],
+[
+"PIPE|IBONG PIPE|833",
+"DUP_OPTIONS",
+"repeated: 1831"
+],
+[
+"PIPE|IBONG PIPE|839",
+"DUP_OPTIONS",
+"repeated: 12.4"
+],
+[
+"PIPE|IBONG PIPE|1067",
+"BASIS_NO_GRADE",
+"RESTORED from IBONG TIRIRIT (PIPE 8).pdf p6 (page rasterised"
+],
+[
+"PIPE|IBONG PIPE|1068",
+"BASIS_NO_GRADE",
+"RESTORED from IBONG TIRIRIT (PIPE 8).pdf p6 (page rasterised"
+],
+[
+"PIPE|IBONG PIPE|1069",
+"BASIS_NO_GRADE",
+"RESTORED from IBONG TIRIRIT (PIPE 8).pdf p6 (page rasterised"
+],
+[
+"PIPE|IBONG PIPE|1102",
+"BASIS_NO_GRADE",
+"RESTORED from IBONG TIRIRIT (PIPE 8).pdf p8 (page rasterised"
+],
+[
+"PIPE|IBONG PIPE|1169",
+"BASIS_NO_GRADE",
+"RESTORED from IBONG TIRIRIT (PIPE 8).pdf p11: stem was cut, "
+],
+[
+"PIPE|IBONG PIPE|1232",
+"BASIS_NO_GRADE",
+"RESTORED from IBONG TIRIRIT (PIPE 8).pdf p14: stem was cut, "
+],
+[
+"PIPE|IBONG PIPE|1374",
+"STEM_TRUNC_SOFT",
+"starts 'the mass of carbon per k'"
+],
+[
+"PIPE|IBONG PIPE|1392",
+"STEM_TAIL_IN_ANSWER",
+"...in the capillary tube due to | fractional resistance offere"
+],
+[
+"PIPE|Bluebook|42",
+"DUP_OPTIONS",
+"repeated: 424 ft s"
+],
+[
+"PIPE|Bluebook|89",
+"DUP_OPTIONS",
+"repeated: 37.28 lbm hr"
+],
+[
+"PIPE|Pinoybix REFRI|2",
+"DUP_OPTIONS",
+"repeated: dense yellow smoke"
+],
+[
+"PIPE|Pinoybix REFRI|13",
+"DUP_OPTIONS",
+"repeated: f"
+],
+[
+"PIPE|ALCO Problem Sets|12",
+"DUP_OPTIONS",
+"repeated: 0.00124"
+],
+[
+"PIPE|ALCO Problem Sets|49",
+"DUP_OPTIONS",
+"repeated: -5.89 kj"
+],
+[
+"PIPE|ALCO Problem Sets|116",
+"STEM_TRUNC_SOFT",
+"starts 'internal energy of the s'"
+],
+[
+"PIPE|Ref Prob|94",
+"OPTIONS_IN_ANSWER",
+"a) COP = 5.74   b) 0.82 Hp per TR"
+],
+[
+"PIPE|Ref Prob|95",
+"OPTIONS_IN_ANSWER",
+"a) COP = 5.12   b) 9.6 Hp"
+],
+[
+"PIPE|Ref Prob|95",
+"BASIS_NO_GRADE",
+"source: stem and full answer restored from the source (Copy "
+],
+[
+"PIPE|Ref Prob|97",
+"OPTIONS_IN_ANSWER",
+"a) 1062.2 kJ/kg   b) 1129.64 kJ/kg"
+],
+[
+"PIPE|Ref Prob|97",
+"BASIS_NO_GRADE",
+"source: stem and full answer restored from the source (Copy "
+],
+[
+"PIPE|Ref Prob|98",
+"OPTIONS_IN_ANSWER",
+"a) 0.1923 kg/min per TR   b) 269.85 kJ/kg   c) COP"
+],
+[
+"PIPE|Ref Prob|98",
+"BASIS_NO_GRADE",
+"source: stem and full answer restored from the source (Copy "
+],
+[
+"PIPE|Ref Prob|100",
+"OPTIONS_IN_ANSWER",
+"a) x = 0.202   b) 128 kJ/kg   c) 2.75 kg/s (100 TR"
+],
+[
+"PIPE|Ref Prob|101",
+"OPTIONS_IN_ANSWER",
+"a) x = 0.119   b) 1145.9 kJ/kg   c) 13.8 kg/min to"
+],
+[
+"PIPE|Ref Prob|102",
+"OPTIONS_IN_ANSWER",
+"a) 1.06 kW   b) 30.7 oC"
+],
+[
+"PIPE|Ref Prob|103",
+"OPTIONS_IN_ANSWER",
+"a) -90.3 oC (182.9 K)   b) 111.8 kW   c) 101.7 kW "
+],
+[
+"PIPE|Ref Prob|104",
+"OPTIONS_IN_ANSWER",
+"a) 94 %   b) 87 %"
+],
+[
+"PIPE|Ref Prob|104",
+"BASIS_NO_GRADE",
+"source: stem and full answer restored from the source (Copy "
+],
+[
+"PIPE|Ref Prob|105",
+"OPTIONS_IN_ANSWER",
+"a) COP = 4.28   b) QH = 86.75 kW   c) W = 16.43 kW"
+],
+[
+"PIPE|Ref Prob|106",
+"OPTIONS_IN_ANSWER",
+"a) W = 1686 kJ/min (28.1 kW)   b) 20.4 TR"
+],
+[
+"PIPE|Ref Prob|107",
+"OPTIONS_IN_ANSWER",
+"a) Tmax/Tmin = 1.25   b) 1440 kJ/min = 6.83 TR"
+],
+[
+"PIPE|Ref Prob|109",
+"OPTIONS_IN_ANSWER",
+"a) COP = 5.74   b) 0.82 Hp per TR"
+],
+[
+"PIPE|Ref Prob|110",
+"OPTIONS_IN_ANSWER",
+"a) COP = 5.12   b) 9.6 Hp"
+],
+[
+"PIPE|Ref Prob|110",
+"BASIS_NO_GRADE",
+"source: stem and full answer restored from the source (Copy "
+],
+[
+"PIPE|Ref Prob|112",
+"OPTIONS_IN_ANSWER",
+"a) 1062.2 kJ/kg   b) 1129.64 kJ/kg"
+],
+[
+"PIPE|Ref Prob|112",
+"BASIS_NO_GRADE",
+"source: stem and full answer restored from the source (Copy "
+],
+[
+"PIPE|Ref Prob|113",
+"OPTIONS_IN_ANSWER",
+"a) 0.1923 kg/min per TR   b) 269.85 kJ/kg   c) COP"
+],
+[
+"PIPE|Ref Prob|113",
+"BASIS_NO_GRADE",
+"source: stem and full answer restored from the source (Copy "
+],
+[
+"PIPE|Ref Prob|114",
+"OPTIONS_IN_ANSWER",
+"a) 1.06 kW   b) 30.7 oC"
+],
+[
+"PIPE|Ref Prob|115",
+"OPTIONS_IN_ANSWER",
+"a) -90.3 oC (182.9 K)   b) 111.8 kW   c) 101.7 kW "
+],
+[
+"PIPE|Ref Prob|116",
+"OPTIONS_IN_ANSWER",
+"a) 36.6 Hp   b) 20.7 TR"
+],
+[
+"PIPE|Ref Prob|117",
+"OPTIONS_IN_ANSWER",
+"a) QH = 11.99 kW   b) 4.00 Hp   c) heat-pump COP ="
+],
+[
+"PIPE|More Practice Solving|116",
+"STEM_TAIL_IN_ANSWER",
+"...may be expressed in units of | energy per unit time: W (J/s"
+],
+[
+"PIPE|More Practice Solving|137",
+"STEM_TAIL_IN_ANSWER",
+"...hat is impervious to heat is | adiabatic surface/wall"
+],
+[
+"PIPE|More Practice Solving|138",
+"STEM_TAIL_IN_ANSWER",
+"...s with no work being done is | throttling process"
+],
+[
+"PIPE|More Practice Solving|142",
+"STEM_TAIL_IN_ANSWER",
+"...he heating value is known as | higher heating value (HHV)"
+],
+[
+"PIPE|More Practice Solving|146",
+"STEM_TAIL_IN_ANSWER",
+"... enthalpy of vaporization is | zero"
+],
+[
+"MESL|MESL Elements|67",
+"DUP_OPTIONS",
+"repeated: square integer"
+],
+[
+"MESL|MESL Elements|120",
+"DUP_OPTIONS",
+"repeated: b²-4ac | b² 4ac"
+],
+[
+"MESL|MESL Elements|125",
+"DUP_OPTIONS",
+"repeated: arrangement"
+],
+[
+"MESL|MESL Elements|157",
+"DUP_OPTIONS",
+"repeated: m n"
+],
+[
+"MESL|MESL Elements|164",
+"DUP_OPTIONS",
+"repeated: pa pb"
+],
+[
+"MESL|MESL Elements|165",
+"DUP_OPTIONS",
+"repeated: p q"
+],
+[
+"MESL|MESL Elements|166",
+"DUP_OPTIONS",
+"repeated: 1 pa"
+],
+[
+"MESL|MESL Elements|173",
+"DUP_OPTIONS",
+"repeated: relative error"
+],
+[
+"MESL|MESL Elements|191",
+"DUP_OPTIONS",
+"repeated: a b"
+],
+[
+"MESL|MESL Elements|210",
+"DUP_OPTIONS",
+"repeated: n 1"
+],
+[
+"MESL|MESL Elements|296",
+"DUP_OPTIONS",
+"repeated: y 0"
+],
+[
+"MESL|MESL Elements|341",
+"DUP_OPTIONS",
+"repeated: 2 | 3"
+],
+[
+"MESL|MESL Elements|437",
+"DUP_OPTIONS",
+"repeated: 75"
+],
+[
+"MESL|MESL Elements|443",
+"DUP_OPTIONS",
+"repeated: 2"
+],
+[
+"MESL|MESL Elements|501",
+"STEM_TRUNC_SOFT",
+"starts 'sin A cos B – cos A sin '"
+],
+[
+"MESL|MESL Elements|503",
+"STEM_TRUNC_SOFT",
+"starts 'csc 520° is equal to'"
+],
+[
+"MESL|MESL Elements|510",
+"STEM_TRUNC_SOFT",
+"starts 'sin (270° + β) is equal '"
+],
+[
+"MESL|MESL Elements|511",
+"STEM_TRUNC_SOFT",
+"starts 'log M – log N is equal t'"
+],
+[
+"MESL|MESL Elements|520",
+"STEM_TRUNC_SOFT",
+"starts 'log x = ____ ln x'"
+],
+[
+"MESL|MESL Elements|521",
+"STEM_TRUNC_SOFT",
+"starts 'ln x = ____ log x'"
+],
+[
+"MESL|MESL Elements|572",
+"STEM_TRUNC_SOFT",
+"starts 'mil is a unit of'"
+],
+[
+"MESL|MESL Elements|618",
+"DUP_OPTIONS",
+"repeated: n 2 180"
+],
+[
+"MESL|MESL Elements|676",
+"DUP_OPTIONS",
+"repeated: relative maximum"
+],
+[
+"MESL|MESL Elements|1072",
+"DUP_OPTIONS",
+"repeated: dc dp 1"
+],
+[
+"MESL|MESL Elements|1110",
+"STEM_TRUNC_SOFT",
+"starts 'is accomplished by placi'"
+],
+[
+"MESL|MESL Elements|1241",
+"DUP_OPTIONS",
+"repeated: discount"
+],
+[
+"MESL|MESL Elements|1308",
+"DUP_OPTIONS",
+"repeated: 20"
+],
+[
+"MESL|MESL Elements|1401",
+"DUP_OPTIONS",
+"repeated: have a vector sum of mag"
+],
+[
+"MESL|MESL Elements|1434",
+"DUP_OPTIONS",
+"repeated: μₛ μd"
+],
+[
+"MESL|MESL Elements|1483",
+"STEM_TRUNC_SOFT",
+"starts 'what is the mass moment '"
+],
+[
+"MESL|MESL Elements|1484",
+"STEM_TRUNC_SOFT",
+"starts 'when the total kinetic e'"
+],
+[
+"MESL|MESL Elements|1617",
+"DUP_OPTIONS",
+"repeated: denary number system"
+],
+[
+"MESL|MESL Elements 01|66",
+"DUP_OPTIONS",
+"repeated: f a 0"
+],
+[
+"MESL|MESL ECON Elements|18",
+"DUP_OPTIONS",
+"repeated: total cost"
+],
+[
+"MESL|MESL ECON Elements|67",
+"DUP_OPTIONS",
+"repeated: par value flat value"
+],
+[
+"MESL|ME LAWS 101 (KTC)|9",
+"DUP_OPTIONS",
+"repeated: february 12 1998"
+],
+[
+"MESL|MESL Mastery NO.2|18",
+"DUP_OPTIONS",
+"repeated: 60 sq. in"
+],
+[
+"MESL|MESL Prime Coaching Compiled|48",
+"DUP_OPTIONS",
+"repeated: php447 000"
+],
+[
+"MESL|MESL Prime Coaching Compiled|83",
+"DUP_OPTIONS",
+"repeated: 447 000"
+],
+[
+"MESL|MESL Prime Coaching Compiled|212",
+"DUP_OPTIONS",
+"repeated: p₂ p₁ v₁ v₂"
+],
+[
+"MESL|MESL Problem 3|26",
+"DUP_OPTIONS",
+"repeated: π 5"
+],
+[
+"MESL|MESL Problem 3|34",
+"STEM_TRUNC_SOFT",
+"starts 'if the columns (or rows)'"
+],
+[
+"MESL|MESL Problem 3|35",
+"STEM_TRUNC_SOFT",
+"starts 'what is I (raised to pow'"
+],
+[
+"MESL|MESL Problem 3|42",
+"OPTION_BLEED",
+"opt D: 12. 28 ft/s"
+],
+[
+"MESL|MESL Problem 3|52",
+"DUP_OPTIONS",
+"repeated: r 2"
+],
+[
+"MESL|MESL Problem 3|53",
+"DUP_OPTIONS",
+"repeated: 20800"
+],
+[
+"MESL|MESL Problem 3|63",
+"DUP_OPTIONS",
+"repeated: 3a 5"
+],
+[
+"MESL|MESL Problem 4|4",
+"OPTION_BLEED",
+"opt A: 0. 0025"
+],
+[
+"MESL|MESL Problem 4|6",
+"OPTION_BLEED",
+"opt D: 0. 156"
+],
+[
+"MESL|MESL Problem 4|7",
+"DUP_OPTIONS",
+"repeated: 1.06m"
+],
+[
+"MESL|MESL Problem 4|73",
+"OPTION_BLEED",
+"opt B: 8. 45"
+],
+[
+"MESL|MESL Problem 4|81",
+"DUP_OPTIONS",
+"repeated: 9.8 m"
+],
+[
+"MESL|MESL Problem 4|113",
+"DUP_OPTIONS",
+"repeated: 4"
+],
+[
+"MESL|MESL Problem 4|133",
+"DUP_OPTIONS",
+"repeated: 5 cm"
+],
+[
+"MESL|MESL Problem 4|145",
+"DUP_OPTIONS",
+"repeated: 0.066"
+],
+[
+"MESL|MESL Problem 4|203",
+"DUP_OPTIONS",
+"repeated: 5.94 u sec"
+],
+[
+"MESL|MESL Problem 4|299",
+"DUP_OPTIONS",
+"repeated: y x²-3x 2"
+],
+[
+"MESL|MESL Elements 02|7",
+"DUP_OPTIONS",
+"repeated: two"
+],
+[
+"MESL|MESL Elements 02|11",
+"DUP_OPTIONS",
+"repeated: m1 m2 1"
+],
+[
+"MESL|MESL Problem 1|11",
+"DUP_OPTIONS",
+"repeated: 45"
+],
+[
+"MESL|MESL Problem 1|12",
+"DUP_OPTIONS",
+"repeated: 36 450"
+],
+[
+"MESL|MESL Problem 1|42",
+"DUP_OPTIONS",
+"repeated: -2187"
+],
+[
+"MESL|MESL Problem 1|48",
+"DUP_OPTIONS",
+"repeated: 840 ft"
+],
+[
+"MESL|MESL Problem 1|82",
+"DUP_OPTIONS",
+"repeated: a m n"
+],
+[
+"MESL|MESL Problem 5|2",
+"DUP_OPTIONS",
+"repeated: 3"
+],
+[
+"MESL|MESL Problem 6|30",
+"DUP_OPTIONS",
+"repeated: φ x f x dx c"
+],
+[
+"MESL|MESL 5|12",
+"DUP_OPTIONS",
+"repeated: sin b 0 and cos b 0"
+],
+[
+"MESL|MESL 5|21",
+"DUP_OPTIONS",
+"repeated: x² y² z² 6x-4y-8z 36"
+],
+[
+"MESL|MESL 5|31",
+"DUP_OPTIONS",
+"repeated: wx 2 x-2 kg"
+],
+[
+"MESL|MESL Foundation 3|18",
+"DUP_OPTIONS",
+"repeated: 2.15 miles"
+],
+[
+"MESL|MESL Foundation 3|30",
+"DUP_OPTIONS",
+"repeated: 189.5"
+],
+[
+"MESL|MESL Day Problems|2",
+"DUP_OPTIONS",
+"repeated: -70"
+],
+[
+"MESL|MESL Day Problems|267",
+"DUP_OPTIONS",
+"repeated: x-2 ² y-2 ² 8"
+],
+[
+"MESL|MESL Day Problems|367",
+"DUP_OPTIONS",
+"repeated: π 2"
+],
+[
+"MESL|MESL Day Problems|414",
+"DUP_OPTIONS",
+"repeated: y x 1 xy x 0"
+],
+[
+"MESL|MESL Day Problems|551",
+"DUP_OPTIONS",
+"repeated: machine x because euac x | machine y because euac x"
+],
+[
+"MESL|MESL Day Problems|591",
+"DUP_OPTIONS",
+"repeated: 0.360 | 0.310"
+],
+[
+"MESL|MESL Day Problems|620",
+"DUP_OPTIONS",
+"repeated: 1 x 1"
+],
+[
+"MESL|MESL Day Problems|624",
+"DUP_OPTIONS",
+"repeated: x 5"
+],
+[
+"MESL|MESL Day Problems|659",
+"STEM_TRUNC_SOFT",
+"starts 'x = √(1 − √(1 − √(1 − …)'"
+],
+[
+"MESL|MESL Day Problems|804",
+"DUP_OPTIONS",
+"repeated: 20 m s"
+],
+[
+"MESL|MESL Day Problems|855",
+"DUP_OPTIONS",
+"repeated: 5"
+],
+[
+"MESL|MESL Day Problems|936",
+"DUP_OPTIONS",
+"repeated: 5 7"
+],
+[
+"MESL|MESL Day Problems|982",
+"DUP_OPTIONS",
+"repeated: 5 32768"
+],
+[
+"MESL|MESL Day Problems|1014",
+"DUP_OPTIONS",
+"repeated: 74 degrees"
+],
+[
+"MESL|MESL Day Problems|1034",
+"DUP_OPTIONS",
+"repeated: 100"
+],
+[
+"MESL|MESL Day Problems|1139",
+"DUP_OPTIONS",
+"repeated: 7"
+],
+[
+"MESL|MESL Day Problems|1174",
+"DUP_OPTIONS",
+"repeated: 2x-3y 12"
+],
+[
+"MESL|MESL Day Problems|1195",
+"DUP_OPTIONS",
+"repeated: 3x²-3y² 26x-28y-95 0"
+],
+[
+"MESL|MESL Day Problems|1231",
+"DUP_OPTIONS",
+"repeated: y² 900x"
+],
+[
+"MESL|MESL Day Problems|1271",
+"DUP_OPTIONS",
+"repeated: 2"
+],
+[
+"MESL|MESL Day Problems|1280",
+"DUP_OPTIONS",
+"repeated: 3 2 | 2 3"
+],
+[
+"MESL|MESL Day Problems|1281",
+"DUP_OPTIONS",
+"repeated: x-2 ² 227 y-1 ² 228 1"
+],
+[
+"MESL|MESL Day Problems|1292",
+"DUP_OPTIONS",
+"repeated: 2 | 3"
+],
+[
+"MESL|MESL Day Problems|1320",
+"DUP_OPTIONS",
+"repeated: eˣ cos x²-2x sin x²"
+],
+[
+"MESL|MESL Day Problems|1321",
+"DUP_OPTIONS",
+"repeated: x ln x"
+],
+[
+"MESL|MESL Day Problems|1459",
+"STEM_TRUNC_SOFT",
+"starts 'y = x³ − 3x. Find the ma'"
+],
+[
+"MESL|MESL Day Problems|1512",
+"DUP_OPTIONS",
+"repeated: 24 2"
+],
+[
+"MESL|MESL Day Problems|1537",
+"DUP_OPTIONS",
+"repeated: 3 2 x 3 2 c"
+],
+[
+"MESL|MESL Day Problems|1573",
+"DUP_OPTIONS",
+"repeated: y 0"
+],
+[
+"MESL|MESL Day Problems|1592",
+"STEM_TRUNC_SOFT",
+"starts 'dQ/dt = kQ, then Q is eq'"
+],
+[
+"MESL|MESL Day Problems|1600",
+"DUP_OPTIONS",
+"repeated: 0"
+],
+[
+"MESL|MESL Day Problems|1602",
+"DUP_OPTIONS",
+"repeated: 0"
+],
+[
+"MESL|MESL Day Problems|1665",
+"DUP_OPTIONS",
+"repeated: y eˣ c₁ cos 2x c₂ sin 2x | y e ˣ c₁ cos 3x c₂ sin 3"
+],
+[
+"MESL|MESL Day Problems|1668",
+"DUP_OPTIONS",
+"repeated: y 0"
+],
+[
+"MESL|MESL Day Problems|1687",
+"DUP_OPTIONS",
+"repeated: y c sec x tan x"
+],
+[
+"MESL|MESL Day Problems|1722",
+"DUP_OPTIONS",
+"repeated: 6 9"
+],
+[
+"MESL|MESL Day Problems|1746",
+"DUP_OPTIONS",
+"repeated: 3"
+],
+[
+"MESL|MESL Day Problems|1871",
+"DUP_OPTIONS",
+"repeated: p 28 500"
+],
+[
+"MESL|MESL Day Problems|1912",
+"OPTION_BLEED",
+"opt D: 234. 67 m"
+],
+[
+"MESL|MESL Day Problems|1964",
+"DUP_OPTIONS",
+"repeated: v dx dt"
+],
+[
+"MESL|MESL Day Problems|1973",
+"STEM_TRUNC_SOFT",
+"starts 'projectile is fired an a'"
+],
+[
+"MESL|AERC Problem Sets|17",
+"STEM_TRUNC_SOFT",
+"starts 'i²³ is equal to'"
+],
+[
+"MESL|AERC Problem Sets|54",
+"DUP_OPTIONS",
+"repeated: 8 ½ min"
+],
+[
+"MESL|AERC Problem Sets|458",
+"DUP_OPTIONS",
+"repeated: x t 10 cos2t"
+],
+[
+"MESL|AERC Problem Sets|654",
+"DUP_OPTIONS",
+"repeated: 66.70 m"
+],
+[
+"MESL|AERC Problem Sets|660",
+"DUP_OPTIONS",
+"repeated: 4.35 ft s²"
+],
+[
+"MESL|AERC Problem Sets|679",
+"DUP_OPTIONS",
+"repeated: 32 ft"
+],
+[
+"MESL|AERC Day Exams|33",
+"DUP_OPTIONS",
+"repeated: 3 2 0-1"
+],
+[
+"MESL|AERC Day Exams|78",
+"DUP_OPTIONS",
+"repeated: 8"
+],
+[
+"MESL|AERC Day Exams|269",
+"DUP_OPTIONS",
+"repeated: aᵘ ln a du dx"
+],
+[
+"MESL|MESL App Screenshots|2",
+"DUP_OPTIONS",
+"repeated: 2.718 xy"
+],
+[
+"PIPE|PIPE Elements 101|10",
+"STEM_TAIL_IN_ANSWER",
+"...maximum flame temperature of | about 3,000 to 3,600 deg. F"
+],
+[
+"PIPE|PIPE Elements 101|54",
+"STEM_TAIL_IN_ANSWER",
+"...ioning unit consists of a/an | return air damper, relief ai"
+],
+[
+"PIPE|PIPE Elements 12|168",
+"DUP_OPTIONS",
+"repeated: compound turbine"
+],
+[
+"PIPE|PIPE Elements 5|198",
+"DUP_OPTIONS",
+"repeated: compressor"
+],
+[
+"PIPE|PIPE 2HVAC 1|87",
+"DUP_OPTIONS",
+"repeated: 0.52 air changes hr"
+],
+[
+"PIPE|PIPE Problems 1|14",
+"DUP_OPTIONS",
+"repeated: 0.307"
+],
+[
+"PIPE|PIPE 2HVAC 2|20",
+"OPTION_BLEED",
+"opt C: 1043. 25 kJ/kg"
+],
+[
+"PIPE|PIPE PPE|10",
+"DUP_OPTIONS",
+"repeated: 25.83"
+],
+[
+"PIPE|PIPE Exam 1|67",
+"OPTION_BLEED",
+"opt A: 6. HP"
+],
+[
+"PIPE|ALCO PIPE Refresher|200",
+"OPTION_BLEED",
+"opt A: 14. 1 bar"
+],
+[
+"PIPE|PIPE Problems 4|41",
+"DUP_OPTIONS",
+"repeated: 25.06 psi"
+],
+[
+"PIPE|Feb 2020 Board Exam|6",
+"FEW_OPTIONS",
+"3 options"
+],
+[
+"MESL|Feb 2022 Board Exam|15",
+"DUP_OPTIONS",
+"repeated: p11 830"
+],
+[
+"MD|Feb 2022 Board Exam|4",
+"DUP_OPTIONS",
+"repeated: 2.5 hp"
+],
+[
+"MD|PRIME Supplementary Enhancers|19",
+"DUP_OPTIONS",
+"repeated: 12 500 ft-lb"
+],
+[
+"MD|PRIME Supplementary Enhancers|26",
+"DUP_OPTIONS",
+"repeated: 32.5 in.2"
+],
+[
+"MD|PRIME Supplementary Enhancers|26",
+"FEW_OPTIONS",
+"3 options"
+],
+[
+"MD|Machine Elements Past Board|153",
+"DUP_OPTIONS",
+"repeated: 7 x 25 iwrc"
+],
+[
+"MD|MD Terms Refresher|184",
+"DUP_OPTIONS",
+"repeated: sr sh constant"
+],
+[
+"MD|MD Problems 3|238",
+"OPTION_BLEED",
+"opt B: 10347. 70 kg"
+],
+[
+"MD|MD Problems 3|292",
+"STEM_TRUNC_SOFT",
+"starts 'in a band clutch, the ra'"
+],
+[
+"MD|MD Problems 3|398",
+"DUP_OPTIONS",
+"repeated: 2 000 kn-m"
+],
+[
+"MD|MD Problems 3|405",
+"OPTION_BLEED",
+"opt A: 64. 02 m"
+],
+[
+"MD|MD Problems 3|448",
+"STEM_TRUNC_SOFT",
+"starts 'a car starting from rest'"
+],
+[
+"MD|MD Problems 3|456",
+"STEM_TRUNC_SOFT",
+"starts 'a truck weighing 3 kips '"
+],
+[
+"MESL|Weekly Exam 1|16",
+"DUP_OPTIONS",
+"repeated: 2 2"
+],
+[
+"MESL|Weekly Exam 1|52",
+"DUP_OPTIONS",
+"repeated: a 6"
+],
+[
+"MD|AERC Day Exams 2|132",
+"DUP_OPTIONS",
+"repeated: 6991 psi"
+],
+[
+"MD|AERC Day Exams 2|137",
+"DUP_OPTIONS",
+"repeated: 1"
+],
+[
+"MD|AERC Day Exams 2|192",
+"DUP_OPTIONS",
+"repeated: in"
+]
+]
+}

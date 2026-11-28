@@ -1,0 +1,3590 @@
+{
+ "rules": [
+  {
+   "topic": "Vapor-compression cycle",
+   "patterns": [
+    "vapor.?compression",
+    "refrigerating (effect|capacity|cop)",
+    "ton[s]? of refrigeration",
+    "refrigeration (cycle|system) operat",
+    "subcool",
+    "superheat.*(suction|vapor)",
+    "flash gas"
+   ]
+  },
+  {
+   "topic": "Compressors & components (refrigeration)",
+   "patterns": [
+    "refrigerant.*compressor|compressor.*refrigerant",
+    "(evaporator|condensing) (pressure|temperature).*(compressor|piston|bore|stroke)",
+    "volumetric efficiency.*(refriger|ammonia|freon|r-?12|r-?22)",
+    "(ammonia|freon|r-?12|r-?22).*(compressor|piston displacement)"
+   ]
+  },
+  {
+   "topic": "Refrigerant controls & accessories",
+   "patterns": [
+    "expansion valve",
+    "king valve",
+    "capillary tube",
+    "purge|purging",
+    "refrigerant control",
+    "thermostat",
+    "solenoid.*refriger",
+    "suction line|liquid line|discharge line.*refriger",
+    "receiver.*refriger|liquid receiver|dehydrat|drier|oil separator|sight glass|accumulator.*refriger|strainer",
+    "(high|low|too high|too low) suction pressure|suction pressure.*(caused|expansion|solenoid)"
+   ]
+  },
+  {
+   "topic": "Absorption & special systems",
+   "patterns": [
+    "absorption (refrigeration|system|cycle)",
+    "lithium bromide",
+    "aqua.?ammonia",
+    "steam jet refrigeration",
+    "thermoelectric (cooling|refrigeration)",
+    "cascade (system|refrigeration)",
+    "cryogenic",
+    "(vapor|ammonia).*leaving the generator|generator.*(absorber|absorption)"
+   ]
+  },
+  {
+   "topic": "Cold storage & ice plants",
+   "patterns": [
+    "ice (plant|making|cans?|harvest)",
+    "cold (storage|room)",
+    "brine",
+    "freezing (time|point of (food|vegetable|meat|fish))",
+    "(chill|freez|stor).*(meat|fish|vegetable|beef|food|eggs?|fruit)",
+    "(vegetable|beef|meat|fish|food).*(cool|chill|freez|refriger|stor)"
+   ]
+  },
+  {
+   "topic": "Psychrometrics",
+   "patterns": [
+    "psychrometr",
+    "wet.?bulb",
+    "dry.?bulb",
+    "dew.?point",
+    "(relative|specific|absolute) humidity",
+    "humidity ratio",
+    "sensible heat (factor|ratio)",
+    "by.?pass factor",
+    "adiabatic saturation",
+    "sensible (heating|cooling)",
+    "moist air|air.?vapor mixture",
+    "saturated air|air.*(saturat|becomes saturated)|moist air|mass of (water.?vapor|air)"
+   ]
+  },
+  {
+   "topic": "Air conditioning systems & loads",
+   "patterns": [
+    "air.?condition",
+    "cooling load",
+    "comfort (zone|condition)",
+    "conditioned (space|air)",
+    "window (type|unit)|package[d]? (unit|type)|split (type|system)",
+    "chilled water.*(coil|ahu)|ahu\\b",
+    "control of temperature.*humidity",
+    "temperature, humidity",
+    "energy efficiency ratio|\\beer\\b"
+   ]
+  },
+  {
+   "topic": "Ventilation & air distribution",
+   "patterns": [
+    "ventilat",
+    "\\bduct(s|work|ing)?\\b",
+    "diffuser",
+    "grille",
+    "register\\b",
+    "damper",
+    "air change",
+    "infiltration",
+    "exhaust (air|fan)",
+    "supply air|return air|outdoor air|fresh air"
+   ]
+  },
+  {
+   "topic": "Refrigeration fundamentals & refrigerants",
+   "patterns": [
+    "refrigerant",
+    "refrigerat",
+    "r-?(11|12|22|134|500|502|717)\\b",
+    "freon",
+    "halide|halocarbon",
+    "ozone depletion|montreal",
+    "heat pump"
+   ]
+  },
+  {
+   "topic": "Fuels & their properties",
+   "patterns": [
+    "octane|cetane",
+    "heating value|hhv|lhv|calorific",
+    "proximate|ultimate analysis",
+    "flash point|pour point|fire point|cloud point",
+    "fuel oil|bunker|kerosene|gasoline|lpg|natural gas\\b",
+    "coal\\b|anthracite|bituminous|lignite|peat|coke\\b",
+    "api gravity|degrees? api|specific gravity of (fuel|oil)",
+    "viscosity.*(fuel|oil.*(ssu|saybolt))|saybolt"
+   ]
+  },
+  {
+   "topic": "Combustion & flue gas analysis",
+   "patterns": [
+    "combustion(?!\\s+(engine|chamber|products.{0,30}reaction))",
+    "stoichiometr",
+    "excess air",
+    "air.?fuel ratio|fuel.?air ratio",
+    "orsat",
+    "flue gas",
+    "combustion(?!\\s+(engine|chamber|products.{0,30}reaction))",
+    "theoretical air",
+    "co2.*(flue|products)|(flue|products).*co2",
+    "burn(ing|ed|s)?\\b.*(fuel|carbon|hydrogen|coal|oil)",
+    "(mol|kg|lb).*(oxygen|air).*(carbon|fuel|combusti)",
+    "air pollutant|pollution.*burn|by.?products? of (reaction|combustion)"
+   ]
+  },
+  {
+   "topic": "Conduction",
+   "patterns": [
+    "conduction",
+    "thermal conductivity",
+    "fourier",
+    "composite wall|furnace wall|plane wall",
+    "insulat(ion|ing|ed).*(wall|pipe|thickness|brick)|(wall|pipe|brick).*insulat",
+    "firebrick|refractory",
+    "critical (radius|thickness)"
+   ]
+  },
+  {
+   "topic": "Convection, radiation & combined heat transfer",
+   "patterns": [
+    "convection",
+    "radiat(ion|ing|e)",
+    "emissivity",
+    "stefan|boltzmann",
+    "black.?body|gray body",
+    "film (coefficient|conductance)",
+    "nusselt|prandtl|grashof",
+    "surface (transfer )?coefficient",
+    "combined coefficient"
+   ]
+  },
+  {
+   "topic": "Heat exchangers",
+   "patterns": [
+    "heat exchanger",
+    "lmtd|log.?mean",
+    "counter.?flow|parallel.?flow.*(exchanger|heat)",
+    "overall.*coefficient|u.?value",
+    "fouling",
+    "shell.?and.?tube(?!.*condenser.*type)",
+    "ntu\\b|effectiveness.*exchanger"
+   ]
+  },
+  {
+   "topic": "Hydraulic turbines",
+   "patterns": [
+    "pelton",
+    "francis",
+    "kaplan",
+    "draft tube",
+    "penstock",
+    "tail.?race|head.?race|tailwater",
+    "hydraulic turbine",
+    "water turbine",
+    "impulse wheel",
+    "bucket.*(jet|wheel)|jet.*bucket",
+    "specific speed.*(turbine|runner)|runner"
+   ]
+  },
+  {
+   "topic": "Pumps",
+   "patterns": [
+    "pump",
+    "npsh",
+    "suction (head|lift|pressure)(?!.*compressor)",
+    "total (dynamic )?head",
+    "impeller",
+    "priming(?!.*boiler)",
+    "water hammer|waterhammer",
+    "cavitation"
+   ]
+  },
+  {
+   "topic": "Fans & blowers",
+   "patterns": [
+    "\\bfan[s]?\\b",
+    "blower",
+    "static pressure.*(air|fan)|(air|fan).*static pressure",
+    "air horsepower"
+   ]
+  },
+  {
+   "topic": "Flow measurement",
+   "patterns": [
+    "orifice",
+    "venturi",
+    "pitot",
+    "weir",
+    "nozzle.*(coefficient|discharge|flow meas)",
+    "flow ?meter",
+    "coefficient of (discharge|velocity|contraction)"
+   ]
+  },
+  {
+   "topic": "Fluid properties",
+   "patterns": [
+    "viscosity(?!.*(oil|lubric|sae|index))",
+    "surface tension",
+    "capillar",
+    "specific gravity(?!.*(fuel|oil))",
+    "density of (water|fluid|liquid|air)",
+    "compressibility|bulk modulus",
+    "newtonian"
+   ]
+  },
+  {
+   "topic": "Fluid statics & pressure",
+   "patterns": [
+    "buoyan|archimedes|submerged|float",
+    "hydrostatic",
+    "manometer|barometer",
+    "gauge pressure|absolute pressure.*(kpa|psi)",
+    "pressure.*(depth|bottom of|tank|dam)|(depth|bottom of tank).*pressure",
+    "center of pressure",
+    "atmospheric pressure"
+   ]
+  },
+  {
+   "topic": "Pipe flow & losses",
+   "patterns": [
+    "reynolds",
+    "laminar|turbulent",
+    "friction (factor|loss|head)",
+    "darcy|hazen|manning",
+    "head loss",
+    "hydraulic (radius|diameter|gradient)",
+    "pipe.*(flow|velocity|discharge|diameter.*flow)|flow.*pipe",
+    "boundary layer"
+   ]
+  },
+  {
+   "topic": "Fluid flow & energy equations",
+   "patterns": [
+    "bernoulli",
+    "continuity equation",
+    "flow (rate|of water|energy)",
+    "velocity head|pressure head|elevation head",
+    "torricelli",
+    "jet.*(velocity|force)|force.*jet",
+    "drag|lift\\b|terminal velocity",
+    "froude|mach number|sonic|supersonic|acoustic velocity"
+   ]
+  },
+  {
+   "topic": "Boilers & steam generators",
+   "patterns": [
+    "boiler",
+    "steam generator",
+    "superheater|economizer|air preheater",
+    "water.?tube|fire.?tube",
+    "fusible plug",
+    "safety valve",
+    "blow.?(down|off)",
+    "water level|gage glass|try.?cocks?",
+    "steam drum|mud drum",
+    "grate|furnace(?!.*wall)",
+    "scale|hardness.*(water|feed)|feed.?water.*(treatment|hardness|ph)|water treatment",
+    "carryover|priming.*boiler|foaming",
+    "(developed|rated) boiler|boiler (horsepower|efficiency|rating)",
+    "heating surface"
+   ]
+  },
+  {
+   "topic": "Steam engines & turbines",
+   "patterns": [
+    "steam turbine",
+    "steam engine",
+    "impulse.*reaction|reaction.*(turbine|blading)",
+    "(extraction|condensing|back.?pressure|bleeder).*(turbine)|turbine.*(extraction|condensing)",
+    "curtis|rateau|de ?laval|parsons",
+    "velocity compound|pressure compound",
+    "steam rate|water rate|willans",
+    "turbine.*(steam|stage|blade|nozzle|governing)|governing",
+    "steam nozzle",
+    "reheat factor|stage efficiency",
+    "unit speed|utilized speed"
+   ]
+  },
+  {
+   "topic": "Diesel & gas engine power plants",
+   "patterns": [
+    "diesel (engine|power|plant|cycle.*engine)",
+    "internal combustion|i\\.?c\\.? engine",
+    "spark.?ignition|compression.?ignition",
+    "two.?stroke|four.?stroke",
+    "scavenging|supercharg|turbocharg",
+    "carburetor|spark plug|injector|injection (pump|nozzle)|ignition",
+    "(mean effective|indicated|brake).*(pressure|power|efficiency|thermal)|bmep|imep|bhp|ihp",
+    "piston (displacement|speed)",
+    "crankcase|crankshaft.*engine|connecting rod|camshaft",
+    "cooling (system|water).*engine|engine.*(cooling|jacket)",
+    "air.?start|starting (air|motor|current)",
+    "idling|misfir|knock|detonation",
+    "morse test|heat balance.*engine",
+    "push.?rod|rocker arm|tappet|valve train"
+   ]
+  },
+  {
+   "topic": "Gas turbine plants",
+   "patterns": [
+    "gas turbine",
+    "combustion (chamber|turbine)",
+    "regenerator.*(gas turbine|brayton)|(gas turbine|brayton).*regenerat",
+    "open cycle|closed cycle.*(gas|turbine)"
+   ]
+  },
+  {
+   "topic": "Hydroelectric power plants",
+   "patterns": [
+    "hydro.?electric|hydro.?power|hydro plant",
+    "gross head|net head|effective head.*(plant|turbine|hydro|water)",
+    "spillway|surge tank|forebay|weir.*dam|dam\\b",
+    "run.?of.?river|pondage|storage.*reservoir|reservoir",
+    "mini.?hydro|micro.?hydro"
+   ]
+  },
+  {
+   "topic": "Nonconventional & nuclear energy",
+   "patterns": [
+    "nuclear|reactor|uranium|fission|fusion(?!.*latent)|radioactiv",
+    "solar",
+    "wind (power|mill|turbine|energy)",
+    "tidal|wave energy|ocean.?thermal|otec",
+    "geothermal",
+    "biomass|biogas|dendro",
+    "fuel cell",
+    "renewable|non.?conventional",
+    "magnetohydro|mhd",
+    "satellite"
+   ]
+  },
+  {
+   "topic": "Condensers, feedwater & cooling towers",
+   "patterns": [
+    "(surface|jet|barometric|evaporative) condenser",
+    "condenser(?!.*(refriger|unit|evaporator|air.?cool))",
+    "cooling tower",
+    "cooling pond|spray pond",
+    "deaerator",
+    "feed.?water heater",
+    "(circulating|condensing|make.?up) water",
+    "approach\\b|drift|bleed.?off",
+    "vacuum.*(condenser|pump)|condensate"
+   ]
+  },
+  {
+   "topic": "Plant load, capacity & economics",
+   "patterns": [
+    "load factor|capacity factor|use factor|utilization factor|demand factor|diversity factor|plant factor",
+    "peak load|base load|average load|variable load",
+    "spinning (reserve|reverse)",
+    "load (curve|duration)",
+    "power plant.*(cost|economics|selection)|cost of (power|energy|electricity)",
+    "plant capacity|installed capacity",
+    "energy (produced|generated|output).*(plant|year|annual)|kw.?hr? (produced|generated)"
+   ]
+  },
+  {
+   "topic": "Machine foundations & installation",
+   "patterns": [
+    "foundation",
+    "anchor bolt",
+    "grout",
+    "sole.?plate|bed.?plate",
+    "pile|caisson|coffer.?dam|cofferdam",
+    "soil bearing",
+    "vibration isolat"
+   ]
+  },
+  {
+   "topic": "Steam distribution, piping & steam traps",
+   "patterns": [
+    "steam trap",
+    "(thermodynamic|thermostatic|float|bucket|impulse).*(trap)",
+    "pipe (identification|color|schedule|sleeve)",
+    "nominal pipe|schedule (40|80)",
+    "pipe (fitting|thread|joint|flange)|flange",
+    "valve(?!.*(safety|expansion|king))",
+    "steam (line|main|distribution|header)",
+    "pipe covering|lagging",
+    "expansion (joint|loop|bend)"
+   ]
+  },
+  {
+   "topic": "Compressed air & gas compressors",
+   "patterns": [
+    "air compressor",
+    "compressed air",
+    "(single|two|multi).?stage.*(compress|intercool)|intercool",
+    "reciprocating compressor|rotary compressor|centrifugal compressor",
+    "free air|piston displacement.*compressor|compressor.*(clearance|displacement|capacity|work|power|efficiency)",
+    "aftercooler",
+    "receiver.*(air|tank)",
+    "vacuum pump",
+    "air dryer|desiccant"
+   ]
+  },
+  {
+   "topic": "Materials handling & industrial equipment",
+   "patterns": [
+    "conveyor",
+    "bucket elevator",
+    "crane|hoist|derrick",
+    "materials? handling",
+    "chute|hopper",
+    "forklift",
+    "escalator|elevator(?!.*bucket)"
+   ]
+  },
+  {
+   "topic": "Fire protection & industrial safety",
+   "patterns": [
+    "fire (wall|escape|exit|shield|protection|fighting|extinguish|hydrant|sprinkler)",
+    "safety (?!valve|factor)",
+    "accident",
+    "personal protective|ppe\\b",
+    "first aid",
+    "hazard",
+    "occupational|osh\\b"
+   ]
+  },
+  {
+   "topic": "DC & AC machinery",
+   "patterns": [
+    "\\bmotor\\b(?!.*starting air)",
+    "(?<!re)generator(?!.*steam)",
+    "alternator",
+    "transformer",
+    "synchronous|induction motor",
+    "armature|commutator|slip ring|field wind",
+    "kva|power factor",
+    "three.?phase|single.?phase",
+    "frequency.*(hz|cycles).*(generator|motor|system)|60 (hz|cycles)"
+   ]
+  },
+  {
+   "topic": "Power transmission & distribution",
+   "patterns": [
+    "transmission (line|voltage)",
+    "distribution (line|system|voltage)",
+    "conductor|acsr|cadmium copper",
+    "insulator.*(string|pin|suspension)|string efficiency",
+    "corona",
+    "skin effect",
+    "substation|switchgear|circuit breaker|fuse\\b|relay",
+    "grounding|lightning"
+   ]
+  },
+  {
+   "topic": "Electrical fundamentals & circuits",
+   "patterns": [
+    "ohm'?s law",
+    "resistan(ce|t).*(circuit|ohm|series|parallel)|(series|parallel).*(resistance|circuit)",
+    "volt(age|s)?\\b",
+    "ampere|current.*(flow|circuit|electric)",
+    "capacit(or|ance)|inductor|inductance",
+    "kirchhoff",
+    "electric(al)? (power|energy|charge|circuit)",
+    "battery|cell.*(dry|storage)|batteries",
+    "rms|effective value",
+    "watt.?hour|kilowatt.?hour.*(meter|consum)"
+   ]
+  },
+  {
+   "topic": "Electronics & instrumentation devices",
+   "patterns": [
+    "diode|transistor|rectifier|semiconductor|thyristor",
+    "amplifier|oscillator",
+    "cathode|anode.*(tube|ray)",
+    "electron(ics)?\\b"
+   ]
+  },
+  {
+   "topic": "Gas power cycles",
+   "patterns": [
+    "otto",
+    "diesel cycle",
+    "dual (combustion )?cycle",
+    "brayton",
+    "stirling|ericsson|atkinson|lenoir",
+    "air.?standard",
+    "compression ratio(?!.*engine speed)",
+    "cut.?off ratio",
+    "cold air standard"
+   ]
+  },
+  {
+   "topic": "Vapor power cycles",
+   "patterns": [
+    "rankine",
+    "reheat(?!.*factor)",
+    "regenerative (cycle|feed)",
+    "cogeneration|combined cycle|topping|binary (vapor|cycle)",
+    "cycle efficiency.*(steam|vapor|rankine)|(steam|vapor).*cycle efficiency",
+    "extraction.*(cycle|feedwater)"
+   ]
+  },
+  {
+   "topic": "Second law, entropy & availability",
+   "patterns": [
+    "second law",
+    "entropy",
+    "carnot",
+    "clausius|kelvin.?planck",
+    "available energy|availability|exergy|unavailable",
+    "irreversib|reversib",
+    "perpetual motion|pmm",
+    "heat engine.*(efficiency|source|sink)|thermal efficiency.*(engine|cycle)(?!.*(otto|diesel|brayton|rankine))",
+    "refrigerator.*(carnot|reversed)|reversed carnot"
+   ]
+  },
+  {
+   "topic": "First law & energy analysis",
+   "patterns": [
+    "first law",
+    "energy balance",
+    "flow work|shaft work",
+    "steady.?flow|control volume|open system|closed system",
+    "heat (added|rejected|supplied|transfer).*(process|system|kj|btu)(?!.*(condenser|boiler|exchanger))",
+    "conservation of (energy|mass)",
+    "throttling|joule.?thomson",
+    "turbine work|compressor work|pump work(?!.*rankine)",
+    "nonflow|non.?flow"
+   ]
+  },
+  {
+   "topic": "Ideal gases & processes",
+   "patterns": [
+    "ideal gas|perfect gas",
+    "boyle|charles|gay.?lussac|avogadro",
+    "gas constant",
+    "isothermal|isobaric|isochoric|isometric|isentropic|polytropic|adiabatic",
+    "pv.?diagram|p.?v.?t\\b",
+    "universal gas",
+    "gas (mixture|is compressed|is heated|is expanded)|(compress|expand|heat).*ideal gas",
+    "dalton|amagat|partial pressure",
+    "mole (fraction|of (gas|air|oxygen|nitrogen))(?!.*combusti)"
+   ]
+  },
+  {
+   "topic": "Pure substances & steam properties",
+   "patterns": [
+    "saturat(ed|ion)",
+    "quality|dryness",
+    "superheated (steam|vapor)",
+    "critical (point|pressure|temperature)",
+    "triple point",
+    "steam table",
+    "latent heat",
+    "wet (steam|vapor)",
+    "sublim",
+    "vaporiz|evaporat(?!or)",
+    "moisture content(?!.*fuel)",
+    "phase (change|diagram)",
+    "compressed liquid|subcooled liquid",
+    "enthalpy of (steam|vaporization|liquid)"
+   ]
+  },
+  {
+   "topic": "Thermodynamic fundamentals & properties",
+   "patterns": [
+    "thermodynamic",
+    "temperature scale|celsius|fahrenheit|kelvin|rankine scale",
+    "absolute (zero|temperature)",
+    "specific heat|heat capacity",
+    "enthalpy",
+    "internal energy",
+    "sensible heat",
+    "intensive|extensive",
+    "property.*(system|state)|state.*(property|point)",
+    "zeroth law",
+    "energy.*(form|type|kind|classification)|(kinetic|potential) energy(?!.*(velocity|height|mass|kg|lb))",
+    "btu|calorie(?!.*food)",
+    "heat.*(defined|definition|form of energy)|work.*(defined|thermodynamic)"
+   ]
+  },
+  {
+   "topic": "Tolerances, fits & standards",
+   "patterns": [
+    "tolerance",
+    "allowance",
+    "clearance fit|interference|transition fit|fits?\\b.*(hole|shaft|basis)",
+    "basic size|limit(s)? of size|upper deviation|lower deviation",
+    "interchangeab",
+    "press fit|force fit|shrink fit|hole.*(smaller|larger).*shaft"
+   ]
+  },
+  {
+   "topic": "Design stress, factor of safety & fatigue",
+   "patterns": [
+    "factor of safety|safety factor",
+    "design (stress|factor)|working stress|allowable stress",
+    "endurance (limit|strength)",
+    "soderberg|goodman|gerber",
+    "fatigue",
+    "stress concentration",
+    "variable (load|stress)|repeated|reversed (stress|load)",
+    "margin of safety"
+   ]
+  },
+  {
+   "topic": "Couplings",
+   "patterns": [
+    "coupling",
+    "flexible.*(coupling)|rigid coupling|oldham|universal joint"
+   ]
+  },
+  {
+   "topic": "Mechanisms & kinematics of machinery",
+   "patterns": [
+    "mechanism",
+    "linkage|four.?bar|grashof",
+    "cam\\b|follower",
+    "crank|rocker|coupler",
+    "slider.?crank",
+    "quick.?return",
+    "instantaneous center",
+    "kinematic (pair|chain)",
+    "degrees? of freedom",
+    "scotch yoke|geneva|ratchet|pawl",
+    "pantograph|toggle"
+   ]
+  },
+  {
+   "topic": "Shafts & keys",
+   "patterns": [
+    "(?<!cam)(?<!crank)shaft(?!.*(turbine|propeller|gear|pinion))",
+    "\\bkey\\b|keyway|keyseat|spline",
+    "polar section modulus",
+    "line shaft|main shaft|countershaft",
+    "torsional (deflection|stress).*(shaft)?|shaft.*torsion"
+   ]
+  },
+  {
+   "topic": "Bolts, screws & power screws",
+   "patterns": [
+    "power screw|lead screw|acme|square thread.*screw|screw jack",
+    "bolt|stud\\b",
+    "screw(?!.*(compressor|conveyor|propeller))",
+    "nut\\b",
+    "thread(?!.*pipe)",
+    "unc|unf|metric thread",
+    "proof (load|strength)",
+    "tap bolt|cap screw|set.?screw"
+   ]
+  },
+  {
+   "topic": "Springs",
+   "patterns": [
+    "spring",
+    "wahl",
+    "helical.*(coil|compression|tension)",
+    "leaf spring|torsion bar",
+    "solid (length|height)|free length",
+    "spring (index|rate|constant|scale)"
+   ]
+  },
+  {
+   "topic": "Belts, chains & wire ropes",
+   "patterns": [
+    "belt",
+    "pulley|sheave",
+    "chain(?!.*reaction)",
+    "sprocket",
+    "wire rope|rope(?!.*wire)?\\b",
+    "v.?belt|flat belt",
+    "idler",
+    "center distance.*(belt|pulley|sprocket)|(belt|chain).*(center distance|length|tension|speed)"
+   ]
+  },
+  {
+   "topic": "Gears",
+   "patterns": [
+    "gear",
+    "pinion",
+    "pitch (circle|diameter|point|line)(?!.*screw)",
+    "module\\b",
+    "diametral pitch|circular pitch",
+    "involute|cycloid",
+    "backlash",
+    "addendum|dedendum",
+    "worm\\b",
+    "helical|herringbone|bevel|spur|hypoid|rack\\b",
+    "pressure angle",
+    "(tooth|teeth).{0,40}(gear|pinion|pitch|involute|module|profile|proportion)|gear.{0,20}(tooth|teeth)",
+    "lewis|dynamic load.*(tooth|gear)|(gear|tooth).*(dynamic|wear) load",
+    "train value|gear (train|ratio)"
+   ]
+  },
+  {
+   "topic": "Bearings & lubrication",
+   "patterns": [
+    "bearing",
+    "lubric",
+    "journal",
+    "babbitt",
+    "bushing",
+    "viscosity index|sae (number|10|20|30|40)|oil.*(viscosity|grade)",
+    "petroff|sommerfeld",
+    "ball|roller.*(bearing)?",
+    "radial load.*(bearing)|(bearing).*(life|load rating)",
+    "oiliness|film.*(lubric|thickness)|hydrodynamic|boundary lubric",
+    "grease",
+    "collar.*(friction|thrust)|thrust.*(collar|bearing)"
+   ]
+  },
+  {
+   "topic": "Clutches & brakes",
+   "patterns": [
+    "clutch",
+    "brake",
+    "band brake|block brake|disc brake|drum",
+    "friction.*(torque|surface|disk|plate|cone)|cone.*(clutch|friction)",
+    "stopping (distance|time)|braking"
+   ]
+  },
+  {
+   "topic": "Flywheels & governors",
+   "patterns": [
+    "flywheel",
+    "coefficient of fluctuation",
+    "rim (speed|velocity|weight)",
+    "punch(ing|er)?.*(press|hole)|press.*punch",
+    "governor(?!.*turbine)",
+    "energy.*(fluctuation|stored.*rotat)"
+   ]
+  },
+  {
+   "topic": "Pressure vessels & thick cylinders",
+   "patterns": [
+    "pressure vessel",
+    "thin.?wall|thick.?wall",
+    "lame",
+    "cylinder.*(internal pressure|stress)|(hoop|circumferential|tangential|longitudinal) stress",
+    "shell.*(pressure|stress|thickness)|drum.*(pressure|thickness)",
+    "bursting|autofrettage",
+    "tank.*(pressure|thickness|stress)"
+   ]
+  },
+  {
+   "topic": "Welded & riveted joints",
+   "patterns": [
+    "weld(ed)? (joint|strength|size|stress|length)|fillet weld|butt weld(?!.*process)",
+    "rivet",
+    "lap joint|butt joint(?!.*weld.*process)",
+    "joint efficiency",
+    "caulk|fuller",
+    "eccentric.*(weld|riveted|connection)"
+   ]
+  },
+  {
+   "topic": "Machine element fundamentals",
+   "patterns": [
+    "machine (element|member|part)s?\\b",
+    "machine design.*(defined|definition|is the)",
+    "machinery(?!.*shop)"
+   ]
+  },
+  {
+   "topic": "Simple stress & strain",
+   "patterns": [
+    "simple (stress|strain)",
+    "(tensile|compressive|shear(ing)?|bearing) stress",
+    "axial (stress|load|deformation)",
+    "elongation|deformation.*(rod|bar|axial|length)",
+    "strain\\b",
+    "hooke",
+    "poisson",
+    "modulus of (elasticity|rigidity)|young'?s modulus|elastic (limit|modulus)",
+    "proportional limit|yield (point|strength|stress)",
+    "ultimate (strength|stress)",
+    "stress.?strain (diagram|curve)",
+    "thermal (stress|expansion|deformation)|expansion.*(temperature|thermal)"
+   ]
+  },
+  {
+   "topic": "Torsion",
+   "patterns": [
+    "torsion(?!.*bar.*spring)",
+    "twist(ing)?\\b",
+    "torque.*(shaft|solid|hollow|circular)(?!.*engine)"
+   ]
+  },
+  {
+   "topic": "Beams & bending",
+   "patterns": [
+    "beam",
+    "bending (moment|stress)",
+    "shear (diagram|force diagram)|moment diagram",
+    "deflection(?!.*spring)",
+    "cantilever|simply supported|overhang",
+    "flexur",
+    "section modulus(?!.*polar)",
+    "neutral axis"
+   ]
+  },
+  {
+   "topic": "Columns & combined loading",
+   "patterns": [
+    "column|strut",
+    "euler|slenderness",
+    "buckl",
+    "radius of gyration.*column|combined (stress|load|bending|axial)",
+    "eccentric load"
+   ]
+  },
+  {
+   "topic": "Machine tools & operations",
+   "patterns": [
+    "lathe",
+    "milling(?!.*flour)",
+    "drill(ing|ed)?\\b",
+    "boring|reaming|reamer",
+    "shaper|planer|slotter",
+    "grinding|grinder",
+    "broach",
+    "tapping|tap\\b(?!.*bolt)",
+    "turning|facing|knurling|chamfer|counterbor|countersink|spot.?fac",
+    "tool (post|bit|life)|cutting (tool|speed|fluid)",
+    "chuck|collet|mandrel|arbor|spindle|tailstock|headstock|carriage|apron",
+    "jig|fixture|bush(es|ing).*(jig|drill)",
+    "feed.*(speed|rate|cutting)|depth of cut",
+    "gear (cutting|hobbing|shaping)|hob"
+   ]
+  },
+  {
+   "topic": "Hand tools & bench work",
+   "patterns": [
+    "hand tool",
+    "file[sd]?\\b|filing",
+    "hacksaw|chisel|scraper",
+    "vise|bench",
+    "wrench|spanner|screw.?driver|plier",
+    "hammer|mallet",
+    "punch\\b(?!.*press)",
+    "combination set|dead center|center head"
+   ]
+  },
+  {
+   "topic": "Measuring tools & metrology",
+   "patterns": [
+    "micrometer|vernier|caliper",
+    "dial (indicator|gauge)",
+    "surface (plate|gauge)",
+    "gauge block|go.?no.?go|plug gauge|ring gauge|snap gauge",
+    "sine bar|protractor|straight.?edge",
+    "least count",
+    "steel rule|scale.*measure"
+   ]
+  },
+  {
+   "topic": "Heat treatment",
+   "patterns": [
+    "heat treat",
+    "anneal",
+    "normaliz",
+    "quench",
+    "temper(ing|ed)?\\b",
+    "harden(ing|ed|ability)",
+    "carburiz|nitrid|cyanid|case.?harden",
+    "austenite|martensite|pearlite|ferrite|cementite|bainite",
+    "critical temperature.*steel|iron.?carbon"
+   ]
+  },
+  {
+   "topic": "Material properties & testing",
+   "patterns": [
+    "hardness (test|number)|brinell|rockwell|vickers|shore|scleroscope",
+    "tensile test|impact test|charpy|izod",
+    "ductility|malleability|brittleness|toughness|resilience|stiffness|plasticity|elasticity(?!.*modulus)",
+    "creep|fracture",
+    "non.?destructive|magnaflux|x.?ray.*(test|inspect)",
+    "fatigue test",
+    "specimen"
+   ]
+  },
+  {
+   "topic": "Casting & foundry",
+   "patterns": [
+    "cast(ing)?\\b(?!.*iron)",
+    "mold|mould",
+    "foundry",
+    "pattern(?!.*flow)",
+    "core\\b.*(sand|print)|sand.*(core|mold|cast)",
+    "sprue|riser|gate.*(mold|casting)",
+    "die.?cast|centrifugal cast|investment"
+   ]
+  },
+  {
+   "topic": "Forming, forging & other processes",
+   "patterns": [
+    "forg(e|ing)",
+    "extrusion|extrud",
+    "rolling(?!.*element)",
+    "drawing.*(wire|deep|tube)|wire drawing",
+    "stamping|blanking|piercing(?!.*punch.*flywheel)",
+    "press work|sheet metal",
+    "powder metallurgy|sintering",
+    "spinning|swaging|coining|embossing"
+   ]
+  },
+  {
+   "topic": "Welding & joining processes",
+   "patterns": [
+    "(arc|gas|spot|seam|resistance|tig|mig|thermit|projection|flash) weld",
+    "welding (process|electrode|rod|machine|current)",
+    "electrode",
+    "oxy.?acetylene",
+    "brazing|solder",
+    "flux(?!.*magnetic)"
+   ]
+  },
+  {
+   "topic": "Metals, alloys & steel classification",
+   "patterns": [
+    "alloy",
+    "steel(?!.*(shaft|beam|column|plate.*boiler))",
+    "cast iron|gray iron|malleable|ductile iron|wrought iron",
+    "brass|bronze|babbitt.*composition",
+    "aluminum|copper(?!.*(loss|conductor|wire))|magnesium|titanium|nickel|chromium|tungsten|zinc|tin\\b|lead\\b(?!.*screw)",
+    "sae.?\\d{4}|aisi",
+    "carbon (content|steel)",
+    "stainless",
+    "pig iron|ingot|billet"
+   ]
+  },
+  {
+   "topic": "Nonmetallic & engineering materials",
+   "patterns": [
+    "plastic(s)?\\b|polymer|thermoset|thermoplastic",
+    "ceramic|glass\\b|rubber|composite|carbide(?!.*iron)",
+    "wood|timber",
+    "concrete(?!.*foundation)",
+    "abrasive|corrosion|galvaniz|electroplat|coating|paint"
+   ]
+  },
+  {
+   "topic": "Engineering drawing & standards",
+   "patterns": [
+    "drawing(?!.*wire)",
+    "sheet (size|layout)",
+    "orthographic|isometric|oblique|perspective",
+    "projection(?!.*welding)",
+    "dimension(ing)?\\b",
+    "line (convention|type|weight)|hidden line|center line(?!.*shaft)",
+    "title block",
+    "scale.*(drawing|1:)|drawing.*scale",
+    "blueprint",
+    "lettering",
+    "sectional view|auxiliary view"
+   ]
+  },
+  {
+   "topic": "Vibrations",
+   "patterns": [
+    "vibrat(?!ion isolat)",
+    "natural frequency",
+    "simple harmonic|shm\\b",
+    "damp(ing|ed|er)(?!.*air)",
+    "resonance",
+    "amplitude.*(motion|vibrat)|period of (oscillation|vibration|pendulum)|pendulum"
+   ]
+  },
+  {
+   "topic": "Control systems",
+   "patterns": [
+    "control (system|engineering|valve.*modulat)",
+    "feedback",
+    "servo",
+    "plc\\b|automation",
+    "transfer function",
+    "open.?loop|closed.?loop"
+   ]
+  },
+  {
+   "topic": "Statics: force systems & equilibrium",
+   "patterns": [
+    "resultant",
+    "equilibrium|equilibrant",
+    "concurrent|coplanar",
+    "moment (of|about).*(force|point|axis)(?!.*inertia)",
+    "couple\\b",
+    "truss|cable.*(tension|sag)|catenary",
+    "free.?body"
+   ]
+  },
+  {
+   "topic": "Friction (statics)",
+   "patterns": [
+    "friction(?!.*(factor|loss|head|clutch|brake|belt|bearing|collar))",
+    "angle of (repose|friction)",
+    "impending|inclined? plane.*(block|friction)|block.*(plane|friction)",
+    "ladder",
+    "wedge(?!.*mechanic)"
+   ]
+  },
+  {
+   "topic": "Centroids & moments of inertia",
+   "patterns": [
+    "centroid",
+    "center of (gravity|mass)",
+    "moment of inertia",
+    "radius of gyration(?!.*column)",
+    "first moment|second moment"
+   ]
+  },
+  {
+   "topic": "Kinematics of particles",
+   "patterns": [
+    "projectile",
+    "free(ly)? fall|dropped|falling body",
+    "initial velocity|final velocity",
+    "uniformly accelerated|constant acceleration",
+    "rectilinear|curvilinear",
+    "displacement.*(time|velocity)|(velocity|acceleration).*(time|distance)(?!.*fluid)",
+    "train.*(speed|travel)|car.*(accelerat|speed.*km)|stone.*(thrown|dropped)|ball.*(thrown|dropped)"
+   ]
+  },
+  {
+   "topic": "Kinetics, work-energy & momentum",
+   "patterns": [
+    "newton'?s (law|second)",
+    "impulse|momentum",
+    "collision|impact(?!.*test)",
+    "work.?energy",
+    "kinetic energy.*(velocity|mass|kg|lb|body)|potential energy.*(height|mass|elevat)",
+    "centrifugal|centripetal",
+    "banking.*(curve|road)|superelevation",
+    "d'?alembert",
+    "restitution"
+   ]
+  },
+  {
+   "topic": "Rotation & rigid-body dynamics",
+   "patterns": [
+    "angular (velocity|acceleration|momentum|displacement)",
+    "rotation(al)?\\b(?!.*(pump|compressor|engine))",
+    "rpm(?!.*(shaft|gear|pulley|engine|motor|compressor|pump|turbine))",
+    "gyroscop",
+    "rolling.*(wheel|disk|cylinder.*incline)"
+   ]
+  },
+  {
+   "topic": "Interest & time value of money",
+   "patterns": [
+    "simple interest|compound interest",
+    "nominal.*(rate|interest)|effective.*(rate|interest)",
+    "present (worth|value)",
+    "future (worth|value|amount)",
+    "discount(?!.*factor.*psychro)",
+    "rate of return|interest rate",
+    "cash flow",
+    "compounded (annually|monthly|quarterly|continuous)"
+   ]
+  },
+  {
+   "topic": "Annuities, depreciation & valuation",
+   "patterns": [
+    "annuity|annuities",
+    "amortiz",
+    "sinking fund",
+    "depreciat",
+    "salvage|scrap value",
+    "book value",
+    "straight.?line.*(method|depreciation)",
+    "declining balance|sum.?of.?the.?years|soyd",
+    "capitaliz(ed|ation)",
+    "perpetuity",
+    "bond(s)?\\b.*(value|price|interest)|obligation"
+   ]
+  },
+  {
+   "topic": "Engineering economy: costs & decisions",
+   "patterns": [
+    "break.?even",
+    "fixed cost|variable cost|unit cost|first cost",
+    "economic (order|life|study)|payback|payout",
+    "benefit.?cost",
+    "replacement (study|analysis)",
+    "profit|revenue|income(?!.*tax.*law)",
+    "marginal|demand.*supply|law of (supply|demand| diminishing)",
+    "investment|capital(?!.*ized)"
+   ]
+  },
+  {
+   "topic": "Management & organization",
+   "patterns": [
+    "management",
+    "organization(al)?\\b",
+    "planning|organizing|directing|controlling.*(function|management)",
+    "leadership|motivat",
+    "gantt|pert|cpm\\b",
+    "inventory.*(control|management)|economic lot",
+    "quality control|tqm|iso ?9000",
+    "marketing|entrepreneur"
+   ]
+  },
+  {
+   "topic": "ME laws, codes & professional practice",
+   "patterns": [
+    "psme",
+    "ra ?8495|republic act",
+    "board of mechanical|prc\\b|licensure",
+    "code(?!.*color)",
+    "professional (mechanical )?engineer|certified plant mechanic",
+    "ethic",
+    "contract",
+    "specification(?!.*fuel)",
+    "registration.*(engineer|law)|practice of mechanical"
+   ]
+  },
+  {
+   "topic": "Probability & statistics",
+   "patterns": [
+    "probability",
+    "permutation",
+    "combination(?!.*set)",
+    "dice|coin.*(toss|flip)|cards.*(deck|drawn)",
+    "mean|median|mode\\b",
+    "standard deviation|variance",
+    "normal (distribution|curve)",
+    "expected value",
+    "sample|statistic"
+   ]
+  },
+  {
+   "topic": "Differential equations",
+   "patterns": [
+    "differential equation",
+    "order.*(degree|equation).*(differential)|general solution|particular solution",
+    "variable separable|homogeneous.*(equation|de)|exact.*(equation|de)|integrating factor",
+    "laplace",
+    "growth.*decay|half.?life.*(decay)|radium|bacteria"
+   ]
+  },
+  {
+   "topic": "Advanced math: matrices, vectors & complex numbers",
+   "patterns": [
+    "matrix|matrices|determinant",
+    "complex number|imaginary|argand",
+    "\\bvector(s)?\\b",
+    "cis\\b|de ?moivre",
+    "eigen",
+    "cross product|dot product"
+   ]
+  },
+  {
+   "topic": "Differential calculus",
+   "patterns": [
+    "derivative|differentiat",
+    "dy/dx|slope of.*(curve|tangent)",
+    "maxim(um|a)|minim(um|a)(?!.*point of y)|inflection",
+    "rate of change|related rate",
+    "limit.*(approach|x.*0|infinity)|l'?hopital",
+    "curvature|tangent.*(curve|line.*curve)|normal line",
+    "partial derivative"
+   ]
+  },
+  {
+   "topic": "Integral calculus",
+   "patterns": [
+    "integral|integrat",
+    "area (bounded|under|enclosed|between)",
+    "volume.*(revolution|solid|generated)",
+    "centroid.*(area.*curve|bounded)",
+    "arc length",
+    "pappus",
+    "work.*(spring.*stretch|tank.*pump)"
+   ]
+  },
+  {
+   "topic": "Analytic geometry",
+   "patterns": [
+    "parabola|ellipse|hyperbola",
+    "conic",
+    "circle.*(equation|center|radius.*equation)|equation.*circle",
+    "slope(?!.*curve)",
+    "distance (between|from).*(point|line)",
+    "midpoint",
+    "locus",
+    "directrix|focus|foci|eccentricity|latus",
+    "asymptote",
+    "x.?axis|y.?axis|ordinate|abscissa|coordinate"
+   ]
+  },
+  {
+   "topic": "Plane & solid geometry (mensuration)",
+   "patterns": [
+    "polygon|pentagon|hexagon|octagon|decagon",
+    "triangle.*(area|side|angle)|area.*triangle",
+    "quadrilateral|rhombus|trapezoid|parallelogram",
+    "sphere|cone|frustum|prism|pyramid|tetrahedron|dodeca|icosa",
+    "circle.*(area|circumference|arc|chord|sector|segment)|(area|circumference).*circle",
+    "cylinder.*(volume|surface)|volume.*(cylinder|tank.*(gallon|liter)(?!.*oil))",
+    "diagonal",
+    "inscribed|circumscribed",
+    "radius.*(sphere|cone)|surface area|lateral (area|surface)|volume of"
+   ]
+  },
+  {
+   "topic": "Trigonometry",
+   "patterns": [
+    "sine?\\b|cosine|cos\\b|tangent(?!.*(line|curve))|cotangent|secant|cosecant",
+    "trigonometr",
+    "radian|degree.*(minute|second|angle)|angle.*(measure|elevation|depression)",
+    "identity|identities",
+    "triangle.*(solve|oblique|right)",
+    "bearing.*(n\\d|s\\d|degrees)",
+    "spherical (triangle|trigonometry|excess)"
+   ]
+  },
+  {
+   "topic": "Sequences, series & progressions",
+   "patterns": [
+    "progression",
+    "arithmetic (mean|sequence|series)",
+    "geometric (mean|sequence|series)",
+    "harmonic",
+    "fibonacci",
+    "sequence|series(?!.*(circuit|parallel))",
+    "sum of.*(terms|integers|numbers)",
+    "nth term"
+   ]
+  },
+  {
+   "topic": "Algebra & equations",
+   "patterns": [
+    "quadratic|polynomial|binomial",
+    "logarithm|log\\b|ln\\b|antilog",
+    "exponent|radical|surd",
+    "roots? of.*(equation)|equation.*roots?",
+    "simultaneous|system of equation",
+    "partial fraction",
+    "remainder theorem|factor theorem|synthetic",
+    "inequality",
+    "ratio|proportion|percent(age)?(?!.*efficiency)",
+    "mixture problem|work problem|age (problem|of)|clock problem|digit problem|number problem|rate problem|motion problem",
+    "variation.*(direct|inverse|joint)|varies",
+    "venn|set(s)?\\b.*(union|intersection)",
+    "significant (figure|digit)|scientific notation|rounding"
+   ]
+  },
+  {
+   "topic": "Units, dimensions & conversions",
+   "patterns": [
+    "si unit|english unit|metric|cgs|mks",
+    "unit of|units? (for|used)",
+    "conversion|convert\\b",
+    "dimension(al|less)? (analysis|homogeneity|unit)",
+    "prefix|giga|mega(?!.*watt.*plant)|nano|pico|micro\\b",
+    "standard (acceleration|gravity)|acceleration due to gravity",
+    "kilogram.*(pound|slug)|pound.*(newton|kg)",
+    "fundamental (quantit|unit)|derived unit"
+   ]
+  },
+  {
+   "topic": "Chemistry",
+   "patterns": [
+    "chemical|chemistry",
+    "atom(ic)?\\b|molecul|electron(?!ics)|proton|neutron",
+    "element(?!.*(machine|heating))|chemical (compound|formula)|compound.{0,25}(chemical|organic|element)",
+    "acid|base\\b|alkal|salt(?!.*water.*brine)|ph\\b",
+    "oxidation|reduction(?!.*gear|.*ratio)|oxide|reaction(?!.*turbine)",
+    "periodic table|valence|isotope|isomer",
+    "solution|solvent|solute|concentration|molar",
+    "organic|hydrocarbon(?!.*fuel)",
+    "gas.*(hydrogen|oxygen|nitrogen|helium|chlorine)(?!.*(combust|fuel|flue))"
+   ]
+  },
+  {
+   "topic": "Waves, sound, optics & modern physics",
+   "patterns": [
+    "light\\b|optic|lens|mirror|refract|reflect(?!.*radiat)",
+    "sound(?!.*velocity.*acoustic)|decibel|doppler",
+    "wave(?!.*energy.*ocean)|wavelength|photon",
+    "magnet(?!.*flux.*weld)",
+    "quantum|relativity|einstein|planck",
+    "x.?ray(?!.*test)|laser",
+    "radio(?!activ)|electromagnetic"
+   ]
+  },
+  {
+   "topic": "Plant utilities & water systems",
+   "patterns": [
+    "per capita|water (supply|consumption|works)|sewage|sewer|waste water|potable"
+   ]
+  },
+  {
+   "topic": "Levers, crankshafts & engine parts",
+   "patterns": [
+    "\\blever\\b|bell.?crank",
+    "crankshaft|crank pin|crank web",
+    "connecting rod|piston pin|gudgeon|cylinder liner|engine (cylinder|piston)"
+   ]
+  },
+  {
+   "topic": "Solar energy engineering",
+   "patterns": [
+    "solar pv",
+    "photovoltaic",
+    "mppt",
+    "solar thermal",
+    "concentrated solar",
+    "pyranometer",
+    "solar collector",
+    "solar irradiance"
+   ]
+  },
+  {
+   "topic": "Wind energy engineering",
+   "patterns": [
+    "wind turbine",
+    "betz limit",
+    "tip.?speed ratio",
+    "hawt|vawt",
+    "wind shear",
+    "weibull.*wind"
+   ]
+  },
+  {
+   "topic": "Energy management & auditing",
+   "patterns": [
+    "iso 50001",
+    "ra 11285",
+    "energy audit",
+    "energy use intensity",
+    "psvare",
+    "ashrae 90\\.1",
+    "designated establishment"
+   ]
+  },
+  {
+   "topic": "Mechatronic architecture & interfacing",
+   "patterns": [
+    "mechatronic",
+    "reflected inertia",
+    "lead.?screw.*resolution",
+    "ball.?screw.*step"
+   ]
+  },
+  {
+   "topic": "Sensors, encoders & signal conditioning",
+   "patterns": [
+    "quadrature encoder",
+    "incremental encoder",
+    "absolute encoder",
+    "lvdt",
+    "wheatstone bridge",
+    "nyquist.*sampling",
+    "anti.?aliasing"
+   ]
+  },
+  {
+   "topic": "Actuators, power electronics & drives",
+   "patterns": [
+    "h.?bridge",
+    "pulse.?width modulation|\\bpwm\\b",
+    "stepper motor",
+    "bldc",
+    "servomotor"
+   ]
+  },
+  {
+   "topic": "Digital logic, microcontrollers & PLCs",
+   "patterns": [
+    "ladder logic",
+    "\\bplc\\b.*scan",
+    "programmable logic controller",
+    "scada",
+    "modbus",
+    "profibus",
+    "iec 61131"
+   ]
+  },
+  {
+   "topic": "Robotics kinematics, dynamics & control",
+   "patterns": [
+    "denavit.?hartenberg",
+    "manipulator jacobian",
+    "forward kinematics",
+    "inverse kinematics",
+    "scara robot",
+    "computed.?torque"
+   ]
+  },
+  {
+   "topic": "2D CAD fundamentals",
+   "patterns": [
+    "\\bautocad\\b",
+    "world coordinate system",
+    "osnap",
+    "dimstyle",
+    "xref",
+    "model space.*paper space"
+   ]
+  },
+  {
+   "topic": "3D parametric & assembly modeling",
+   "patterns": [
+    "parametric.*modeling",
+    "feature.?based modeling",
+    "assembly mate",
+    "solidworks",
+    "loft.*sweep.*extrude"
+   ]
+  },
+  {
+   "topic": "Specialized CAD & GD&T",
+   "patterns": [
+    "asme y14\\.5",
+    "datum reference frame",
+    "feature control frame",
+    "maximum material condition",
+    "step.*iges.*stl"
+   ]
+  }
+ ],
+ "overrides": [],
+ "sweepers": [
+  {
+   "topic": "Trigonometry",
+   "patterns": [
+    "\\bmils?\\b|angle"
+   ],
+   "prefix": "MATH"
+  },
+  {
+   "topic": "Boilers & steam generators",
+   "patterns": [
+    "draft(?!.*tube)|stoker|chimney|stack\\b|grate|furnace|feed.?water"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Diesel & gas engine power plants",
+   "patterns": [
+    "engine|\\bhp\\b|horsepower|cylinder.*(bore|stroke)|piston|crank"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Steam engines & turbines",
+   "patterns": [
+    "nozzle|turbine|blade"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Vapor power cycles",
+   "patterns": [
+    "vapor (power )?cycle|steam (cycle|plant)"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Air conditioning systems & loads",
+   "patterns": [
+    "dehumidif|humidif|conditioned|comfort"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Refrigeration fundamentals & refrigerants",
+   "patterns": [
+    "refriger|cool(ing|ed)?\\b|chill|freez|\\bice\\b|heat sink.*food|evaporator"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Welding & joining processes",
+   "patterns": [
+    "weld|solder|braz"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Measuring tools & metrology",
+   "patterns": [
+    "layout|surface (finish|roughness|irregular|texture)|gauge|measur"
+   ],
+   "prefix": "MD"
+  },
+  {
+   "topic": "Machine tools & operations",
+   "patterns": [
+    "machin|tool|cutting|sharpen|grind"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Plant utilities & water systems",
+   "patterns": [
+    "water"
+   ],
+   "prefix": "PIPE"
+  },
+  {
+   "topic": "Pumps",
+   "patterns": [
+    "pump|suction|discharge head"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Conduction",
+   "patterns": [
+    "sutherland|thermal.*conduct|insulat"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Fluid flow & energy equations",
+   "patterns": [
+    "flow|velocity|stagnation|v ?2/2|stream|channel|discharge"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Pure substances & steam properties",
+   "patterns": [
+    "vapor|condens|boil|saturat|steam|ammonia|moisture"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Ideal gases & processes",
+   "patterns": [
+    "\\bgas(es)?\\b|compress|expand|pressure.*volume|volume.*pressure|\\bair\\b.*(kpa|psi|kg|lb|heated|cooled)"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Simple stress & strain",
+   "patterns": [
+    "stress|strain|strength|elastic|rigidity|brittle|ductil"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Shafts & keys",
+   "patterns": [
+    "shaft"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Gears",
+   "patterns": [
+    "gear|pinion"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Bearings & lubrication",
+   "patterns": [
+    "bearing|oil\\b|lubric|friction"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Interest & time value of money",
+   "patterns": [
+    "interest|worth|invest|deposit|loan|money|peso|php|\\bp ?[0-9,]{4,}"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Engineering economy: costs & decisions",
+   "patterns": [
+    "cost|price|sell|expense|profit|econom"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Fire protection & industrial safety",
+   "patterns": [
+    "safety|fire|accident|protect"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Metals, alloys & steel classification",
+   "patterns": [
+    "metal|steel|iron|alloy|copper|brass"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "ME laws, codes & professional practice",
+   "patterns": [
+    "law|board|engineer.*(practice|registered)|permit"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Management & organization",
+   "patterns": [
+    "manage|business|company|industr.*organiz"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Plant load, capacity & economics",
+   "patterns": [
+    "plant|load|peak|power (produced|output|demand|developed)|megawatt|\\bkw\\b|kilowatt"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Thermodynamic fundamentals & properties",
+   "patterns": [
+    "heat|temperature|energy|enthalpy|thermal|work\\b|btu|entropy"
+   ],
+   "prefix": null
+  },
+  {
+   "topic": "Algebra & equations",
+   "patterns": [
+    "number|equation|find the value|\\bx\\b|solve|fraction|integer|digit"
+   ],
+   "prefix": "MATH"
+  },
+  {
+   "topic": "Plane & solid geometry (mensuration)",
+   "patterns": [
+    "area|volume|side|radius|perimeter"
+   ],
+   "prefix": "MATH"
+  },
+  {
+   "topic": "Machine element fundamentals",
+   "patterns": [
+    "design|machine|element"
+   ],
+   "prefix": "MD"
+  },
+  {
+   "topic": "Kinematics of particles",
+   "patterns": [
+    "speed|distance|travel|km/h|mph|m/s"
+   ],
+   "prefix": null
+  }
+ ],
+ "areas": {
+  "Calculus 1": [
+   "Differential calculus"
+  ],
+  "Calculus 2": [
+   "Integral calculus"
+  ],
+  "Differential Equations": [
+   "Differential equations"
+  ],
+  "Advanced Mathematics for ME": [
+   "Advanced math: matrices, vectors & complex numbers"
+  ],
+  "Engineering Data Analysis": [
+   "Probability & statistics"
+  ],
+  "Chemistry for Engineers": [
+   "Chemistry"
+  ],
+  "Physics for Engineers 1": [
+   "Units, dimensions & conversions"
+  ],
+  "Physics for Engineers 2": [
+   "Physics: waves, light, sound & modern physics"
+  ],
+  "Engineering Drawing": [
+   "Engineering drawing & standards"
+  ],
+  "Statics of Rigid Bodies": [
+   "Statics: force systems & equilibrium",
+   "Friction (statics)",
+   "Centroids & moments of inertia"
+  ],
+  "Dynamics of Rigid Bodies": [
+   "Kinematics of particles",
+   "Kinetics, work-energy & momentum",
+   "Rotation & rigid-body dynamics"
+  ],
+  "Vibration Engineering": [
+   "Vibrations"
+  ],
+  "Mechanics of Deformable Bodies": [
+   "Simple stress & strain",
+   "Torsion",
+   "Beams & bending",
+   "Columns & combined loading"
+  ],
+  "Materials Science and Engineering for ME": [
+   "Material properties & testing",
+   "Metals, alloys & steel classification",
+   "Heat treatment",
+   "Nonmetallic & engineering materials"
+  ],
+  "Basic Electrical Engineering": [
+   "Electrical fundamentals & circuits"
+  ],
+  "DC and AC Machinery": [
+   "DC & AC machinery",
+   "Power transmission & distribution"
+  ],
+  "Basic Electronics": [
+   "Electronics & instrumentation devices"
+  ],
+  "Control Engineering": [
+   "Control systems"
+  ],
+  "Computer Fundamentals and Programming": [
+   "Computer fundamentals"
+  ],
+  "Engineering Economics": [
+   "Interest & time value of money",
+   "Annuities, depreciation & valuation",
+   "Engineering economy: costs & decisions"
+  ],
+  "Engineering Management": [
+   "Management & organization"
+  ],
+  "Thermodynamics 1": [
+   "Thermodynamic fundamentals & properties",
+   "Pure substances & steam properties",
+   "Ideal gases & processes",
+   "First law & energy analysis",
+   "Second law, entropy & availability"
+  ],
+  "Thermodynamics 2": [
+   "Gas power cycles",
+   "Vapor power cycles"
+  ],
+  "Combustion Engineering": [
+   "Fuels & their properties",
+   "Combustion & flue gas analysis"
+  ],
+  "Fluid Mechanics": [
+   "Fluid properties",
+   "Fluid statics & pressure",
+   "Fluid flow & energy equations",
+   "Pipe flow & losses",
+   "Flow measurement"
+  ],
+  "Fluid Machineries": [
+   "Pumps",
+   "Fans & blowers",
+   "Hydraulic turbines"
+  ],
+  "Heat Transfer": [
+   "Conduction",
+   "Convection, radiation & combined heat transfer",
+   "Heat exchangers"
+  ],
+  "Refrigeration Systems": [
+   "Refrigeration fundamentals & refrigerants",
+   "Vapor-compression cycle",
+   "Compressors & components (refrigeration)",
+   "Refrigerant controls & accessories",
+   "Absorption & special systems",
+   "Cold storage & ice plants"
+  ],
+  "Air-conditioning and Ventilation Systems": [
+   "Psychrometrics",
+   "Air conditioning systems & loads",
+   "Ventilation & air distribution"
+  ],
+  "Machine Elements": [
+   "Machine element fundamentals",
+   "Mechanisms & kinematics of machinery"
+  ],
+  "Machine Design 1": [
+   "Design stress, factor of safety & fatigue",
+   "Shafts & keys",
+   "Couplings",
+   "Bolts, screws & power screws",
+   "Springs"
+  ],
+  "Machine Design 2": [
+   "Belts, chains & wire ropes",
+   "Gears",
+   "Bearings & lubrication",
+   "Clutches & brakes",
+   "Flywheels & governors",
+   "Pressure vessels & thick cylinders",
+   "Welded & riveted joints",
+   "Levers, crankshafts & engine parts"
+  ],
+  "Workshop Theory and Practice": [
+   "Hand tools & bench work"
+  ],
+  "Machine Shop Theory": [
+   "Measuring tools & metrology",
+   "Tolerances, fits & standards",
+   "Machine tools & operations"
+  ],
+  "Manufacturing and Industrial Processes": [
+   "Casting & foundry",
+   "Forming, forging & other processes",
+   "Welding & joining processes"
+  ],
+  "Power Plant Design with Renewable Energy": [
+   "Plant load, capacity & economics",
+   "Boilers & steam generators",
+   "Steam engines & turbines",
+   "Condensers, feedwater & cooling towers",
+   "Diesel & gas engine power plants",
+   "Gas turbine plants",
+   "Hydroelectric power plants",
+   "Nonconventional & nuclear energy",
+   "Machine foundations & installation"
+  ],
+  "Industrial Plant Engineering": [
+   "Steam distribution, piping & steam traps",
+   "Compressed air & gas compressors",
+   "Plant utilities & water systems",
+   "Materials handling & industrial equipment"
+  ],
+  "Basic Occupational Safety and Health": [
+   "Fire protection & industrial safety"
+  ],
+  "ME Laws, Ethics, Codes and Standards": [
+   "ME laws, codes & professional practice"
+  ],
+  "General Mathematics": [
+   "Algebra & equations",
+   "Sequences, series & progressions",
+   "Trigonometry",
+   "Plane & solid geometry (mensuration)",
+   "Analytic geometry"
+  ]
+ },
+ "semesters": {
+  "1st Year - 1st Semester": [
+   "Calculus 1",
+   "Chemistry for Engineers",
+   "General Mathematics",
+   "ME Orientation",
+   "Physics for Engineers 1"
+  ],
+  "1st Year - 2nd Semester": [
+   "Calculus 2",
+   "Engineering Drawing",
+   "Physics for Engineers 2"
+  ],
+  "2nd Year - 1st Semester": [
+   "Differential Equations",
+   "Thermodynamics 1"
+  ],
+  "2nd Year - 2nd Semester": [
+   "Advanced Mathematics for ME",
+   "Basic Electrical Engineering",
+   "Computer Fundamentals and Programming",
+   "Engineering Data Analysis",
+   "Engineering Management",
+   "Statics of Rigid Bodies",
+   "Thermodynamics 2",
+   "Workshop Theory and Practice"
+  ],
+  "3rd Year - 1st Semester": [
+   "Basic Electronics",
+   "DC and AC Machinery",
+   "Dynamics of Rigid Bodies",
+   "Engineering Economics",
+   "Fluid Mechanics",
+   "Heat Transfer",
+   "Machine Shop Theory",
+   "Mechanics of Deformable Bodies",
+   "Vibration Engineering"
+  ],
+  "3rd Year - 2nd Semester": [
+   "Combustion Engineering",
+   "Fluid Machineries",
+   "Machine Elements",
+   "Materials Science and Engineering for ME",
+   "Refrigeration Systems"
+  ],
+  "4th Year - 1st Semester": [
+   "Air-conditioning and Ventilation Systems",
+   "Control Engineering",
+   "Machine Design 1",
+   "Power Plant Design with Renewable Energy"
+  ],
+  "4th Year - 2nd Semester": [
+   "Basic Occupational Safety and Health",
+   "Industrial Plant Engineering",
+   "ME Laws, Ethics, Codes and Standards",
+   "Machine Design 2",
+   "Manufacturing and Industrial Processes"
+  ]
+ },
+ "subtopic_rules": {
+  "Machine tools & operations": [
+   [
+    "Lathe & turning",
+    [
+     "lathe|turning|tailstock|headstock|carriage|apron|compound rest|tool post|facing|knurling|center.*(dead|live)|taper.*(turn|stock|attachment)|cross.?feed|chuck|mandrel|collet"
+    ]
+   ],
+   [
+    "Milling & indexing",
+    [
+     "milling|dividing head|index|arbor|cutter(?!.*grind)|slab|end mill"
+    ]
+   ],
+   [
+    "Drilling, boring & reaming",
+    [
+     "drill|boring|ream|tap(ping)?\\b|counterbor|countersink|spot.?fac"
+    ]
+   ],
+   [
+    "Grinding & surface finishing",
+    [
+     "grind|abrasive|wheel.*(grade|grain|bond)|resinoid|lapping|laps|honing|polishing|buffing|superfinish"
+    ]
+   ],
+   [
+    "Shaping, planing & broaching",
+    [
+     "shaper|planer|slotter|broach"
+    ]
+   ],
+   [
+    "Cutting tools & tool geometry",
+    [
+     "tool.*(angle|geometry|life|material|signature)|rake|clearance angle|relief|high.?speed steel|carbide|cutting fluid|coolant"
+    ]
+   ],
+   [
+    "Speeds, feeds & machining time",
+    [
+     "cutting speed|surface speed|feed|depth of cut|machining time|time required|rpm.*(cutter|work|job)"
+    ]
+   ],
+   [
+    "Jigs, fixtures & gear cutting",
+    [
+     "jig|fixture|bush(ing|es)|gear (cutting|hobbing|shaping)|hob"
+    ]
+   ]
+  ],
+  "Refrigeration fundamentals & refrigerants": [
+   [
+    "Refrigerant properties & numbering",
+    [
+     "r-?\\d{2,3}|refrigerant.*(number|designat|properties|boiling|miscib|azeotrop)|ammonia.*(propert|refrigerant)|freon|halocarbon|halide"
+    ]
+   ],
+   [
+    "Refrigerant safety, handling & environment",
+    [
+     "toxic|flammab|leak|halide torch|sulfur (candle|stick)|ozone|montreal|global warming|cylinder.*(color|storage)|safety.*refrigerant"
+    ]
+   ],
+   [
+    "Heat pumps & reversed cycles",
+    [
+     "heat pump|reversed.*(cycle|carnot)"
+    ]
+   ],
+   [
+    "Terms, definitions & history",
+    [
+     "defin|termed?|called|refers|history|father of|first.*(refrigerat|ice)"
+    ]
+   ],
+   [
+    "System components & accessories",
+    [
+     "receiver|dehydrat|drier|separator|accumulator|strainer|sight glass|liquid line|suction line"
+    ]
+   ],
+   [
+    "Cooling performance & effects",
+    [
+     "cooling|heat absorbed|evaporator|refrigerating effect|efficiency"
+    ]
+   ],
+   [
+    "Systems & applications",
+    [
+     "system|cycle|marine|household|domestic|industrial|waste"
+    ]
+   ]
+  ],
+  "Fuels & their properties": [
+   [
+    "Fuel classification & types",
+    [
+     "classif|types? of fuel|fossil|petroleum|crude|distillat|bunker|residual|kerosene|gasoline|gasohol|ethanol|alcohol"
+    ]
+   ],
+   [
+    "Gravity, density & API/Baume",
+    [
+     "api|baume|specific gravity|density"
+    ]
+   ],
+   [
+    "Heating value",
+    [
+     "heating value|hhv|lhv|calorific|dulong"
+    ]
+   ],
+   [
+    "Fuel oil tests & properties",
+    [
+     "viscosity|saybolt|ssu|flash point|pour point|fire point|cloud point|octane|cetane|sulfur|carbon residue|conradson"
+    ]
+   ],
+   [
+    "Coal & solid fuels",
+    [
+     "coal|anthracite|bituminous|lignite|peat|coke|proximate|wood|bagasse"
+    ]
+   ],
+   [
+    "Gaseous fuels",
+    [
+     "natural gas|lpg|propane|butane|methane|producer gas|blast furnace gas"
+    ]
+   ]
+  ],
+  "Boilers & steam generators": [
+   [
+    "Boiler types & construction",
+    [
+     "water.?tube|fire.?tube|types? of boiler|scotch|cochran|lancashire|babcock|package[d]? boiler|drum|shell|tube.*(arrange|bank)|header"
+    ]
+   ],
+   [
+    "Fittings & safety devices",
+    [
+     "safety valve|gauge glass|gage glass|try.?cock|fusible plug|water column|pressure gauge|stop valve|check valve.*boiler|seats and discs"
+    ]
+   ],
+   [
+    "Feedwater & water treatment",
+    [
+     "feed.?water|water treatment|hardness|scale|ph\\b|deaerat|softening|zeolite|blowdown|blow.?down|carryover|priming|foaming"
+    ]
+   ],
+   [
+    "Performance & rating",
+    [
+     "boiler (horsepower|hp|efficiency|rating)|equivalent evaporation|factor of evaporation|heating surface|developed|rated|steam (generated|output|rate.*boiler)|test pressure|hydrostatic test"
+    ]
+   ],
+   [
+    "Draft, stacks & firing",
+    [
+     "draft|stack|chimney|guy(s|ed)|stoker|burner|furnace|grate|fluidized|pulverized|cyclone"
+    ]
+   ],
+   [
+    "Superheaters, economizers & accessories",
+    [
+     "superheater|attemperator|atemporator|desuperheat|economizer|air (pre)?heater|soot blower"
+    ]
+   ],
+   [
+    "Operation, inspection & practice",
+    [
+     "inspect|operat|start|shut|pressure drop|gauge|burst|explosion|accident|placed in"
+    ]
+   ]
+  ],
+  "Thermodynamic fundamentals & properties": [
+   [
+    "Temperature & temperature scales",
+    [
+     "temperature scale|celsius|fahrenheit|kelvin|rankine|absolute (zero|temperature)|thermometer|hotness"
+    ]
+   ],
+   [
+    "Pressure concepts",
+    [
+     "pressure"
+    ]
+   ],
+   [
+    "Heat, work & energy forms",
+    [
+     "heat.*(form|transfer|defined|unit)|work\\b|energy.*(form|kind|type|classif)|kinetic|potential|btu|calorie|joule"
+    ]
+   ],
+   [
+    "Specific heat & calorimetry",
+    [
+     "specific heat|heat capacity|calorimet|sensible"
+    ]
+   ],
+   [
+    "Properties, state & systems",
+    [
+     "propert|state|system|intensive|extensive|equilibrium|process|cycle\\b|enthalpy|internal energy|zeroth"
+    ]
+   ]
+  ],
+  "Pumps": [
+   [
+    "Pump types & selection",
+    [
+     "types? of pump|classif|rotary|gear pump|vane|screw pump|diaphragm|jet pump|airlift|positive displacement|selection"
+    ]
+   ],
+   [
+    "Centrifugal pumps",
+    [
+     "centrifugal|impeller|volute|casing|specific speed.*pump|affinity"
+    ]
+   ],
+   [
+    "Reciprocating pumps",
+    [
+     "reciprocating|piston pump|plunger|slip|duplex|triplex"
+    ]
+   ],
+   [
+    "Head, power & efficiency",
+    [
+     "head|power|efficiency|horsepower|kw|discharge.*(rate|capacity)|capacity"
+    ]
+   ],
+   [
+    "NPSH, cavitation & suction",
+    [
+     "npsh|cavitat|suction|priming|vapor pressure|water hammer|waterhammer"
+    ]
+   ]
+  ],
+  "Metals, alloys & steel classification": [
+   [
+    "Steel grades & classification",
+    [
+     "sae|aisi|carbon (steel|content)|classif|stainless|tool steel|alloy steel|mild steel|structural"
+    ]
+   ],
+   [
+    "Cast & wrought irons",
+    [
+     "cast iron|gray|malleable|ductile iron|nodular|white iron|wrought|pig iron|chilled"
+    ]
+   ],
+   [
+    "Nonferrous metals & alloys",
+    [
+     "brass|bronze|babbitt|aluminum|copper|magnesium|titanium|zinc|tin|lead|nickel|monel|solder.*composition|bearing metal"
+    ]
+   ],
+   [
+    "Alloying elements & effects",
+    [
+     "alloying|chromium|tungsten|vanadium|molybdenum|manganese|silicon|sulfur|phosphorus|effect of"
+    ]
+   ]
+  ],
+  "Ideal gases & processes": [
+   [
+    "Gas laws & equation of state",
+    [
+     "boyle|charles|gay.?lussac|avogadro|gas constant|pv ?=|equation of state|ideal gas law|universal"
+    ]
+   ],
+   [
+    "Gas processes",
+    [
+     "isothermal|isobaric|isochoric|isometric|isentropic|polytropic|adiabatic|constant (pressure|volume|temperature)|pv.?n|compress|expan"
+    ]
+   ],
+   [
+    "Gas mixtures",
+    [
+     "mixture|dalton|amagat|partial pressure|mole fraction|gravimetric|volumetric.*(analysis|fraction)|air contains"
+    ]
+   ],
+   [
+    "Gas property calculations",
+    [
+     "mass of|weight of|find|determine|compute|work"
+    ]
+   ]
+  ],
+  "Bolts, screws & power screws": [
+   [
+    "Thread forms & standards",
+    [
+     "thread.*(form|series|angle|standard|designation)|unc|unf|acme(?!.*power)|whitworth|metric.*thread|pitch.*thread|n\\.?c\\.?\\b|n\\.?f\\.?\\b|major diameter|minor diameter"
+    ]
+   ],
+   [
+    "Bolted joints & preload",
+    [
+     "bolt.*(load|stress|tension|preload|torque)|initial (tension|torque)|proof|stud|gasket.*joint|elastic constant"
+    ]
+   ],
+   [
+    "Power screws & jacks",
+    [
+     "power screw|screw jack|lead screw|square thread|acme.*(screw|thread.*power)|self.?locking|lead\\b|torque.*(raise|lower|lift)"
+    ]
+   ],
+   [
+    "Fastener types & hardware",
+    [
+     "set.?screw|cap screw|machine screw|nut|washer|stud|tap bolt|lag|eye bolt|u.?bolt|types? of (bolt|screw)"
+    ]
+   ],
+   [
+    "Cotter & knuckle joints",
+    [
+     "cotter|knuckle joint|\\bgib\\b"
+    ]
+   ]
+  ],
+  "Psychrometrics": [
+   [
+    "Psychrometric properties",
+    [
+     "dry.?bulb|wet.?bulb|dew.?point|relative humidity|humidity ratio|specific humidity|degree of saturation|enthalpy.*air|vapor pressure.*air|hygrometer|psychrometer|sling"
+    ]
+   ],
+   [
+    "Psychrometric processes",
+    [
+     "sensible (heating|cooling)|dehumidif|humidif|mixing.*air|adiabatic saturation|evaporative cooling|by.?pass|apparatus dew"
+    ]
+   ],
+   [
+    "Chart & calculations",
+    [
+     "chart|calculate|determine|compute|kg of (air|moisture)|mass of (air|vapor|moisture)"
+    ]
+   ]
+  ],
+  "Shafts & keys": [
+   [
+    "Shaft power & torque",
+    [
+     "power|torque|horsepower|hp|kw|p ?= ?d|diameter.*(transmit|power)|transmit"
+    ]
+   ],
+   [
+    "Shaft stress & deflection",
+    [
+     "stress|deflection|twist|critical speed|whirling|polar|section modulus|moment",
+     "hollow|solid shaft|equal.*strength"
+    ]
+   ],
+   [
+    "Keys & splines",
+    [
+     "key|spline|feather|gib|woodruff|kennedy|saddle"
+    ]
+   ],
+   [
+    "Shafting practice",
+    [
+     "line shaft|main shaft|countershaft|jack shaft|axle|spindle|shafting"
+    ]
+   ]
+  ],
+  "Second law, entropy & availability": [
+   [
+    "Second-law statements & PMM",
+    [
+     "second law|clausius|kelvin.?planck|perpetual|pmm|statement"
+    ]
+   ],
+   [
+    "Carnot cycles",
+    [
+     "carnot"
+    ]
+   ],
+   [
+    "Entropy & availability",
+    [
+     "entropy|availab|exergy|irreversib|unavailable"
+    ]
+   ],
+   [
+    "Heat engines & thermal efficiency",
+    [
+     "heat engine|thermal efficiency|source|sink|reservoir|efficiency"
+    ]
+   ]
+  ],
+  "Diesel & gas engine power plants": [
+   [
+    "Engine types & construction",
+    [
+     "two.?stroke|four.?stroke|types? of engine|cylinder.*(arrange|number)|crank|piston(?!.*displacement)|valve.*(timing|arrange)|classif"
+    ]
+   ],
+   [
+    "Performance: MEP, power & efficiency",
+    [
+     "mean effective|mep|indicated|brake|friction (power|hp)|thermal efficiency|mechanical efficiency|displacement|heat balance|morse|fuel (rate|consumption)|specific fuel"
+    ]
+   ],
+   [
+    "Fuel injection & ignition",
+    [
+     "injection|injector|carburetor|spark|ignition|knock|detonation|misfire|air.?start|starting|cold weather|cartridge"
+    ]
+   ],
+   [
+    "Engine auxiliaries & systems",
+    [
+     "cooling|jacket|radiator|lubricat.*engine|scaveng|supercharg|turbocharg|muffler|exhaust|governor"
+    ]
+   ],
+   [
+    "Automotive & vehicle",
+    [
+     "automobile|vehicle|car\\b|steering|king pin|clutch pedal|gear box|transmission.*vehicle|wheel|tire|brake.*vehicle"
+    ]
+   ]
+  ],
+  "Refrigerant controls & accessories": [
+   [
+    "Expansion devices",
+    [
+     "expansion valve|capillary|float valve|orifice.*refriger|txv|thermostatic expansion"
+    ]
+   ],
+   [
+    "Valves & piping accessories",
+    [
+     "king valve|service valve|check valve|solenoid|receiver|accumulator|drier|strainer|sight glass|oil separator|piping"
+    ]
+   ],
+   [
+    "Controls & switches",
+    [
+     "thermostat|pressure (control|switch)|low.?pressure|high.?pressure.*(cut|switch|control)|defrost|motor control|overload"
+    ]
+   ],
+   [
+    "System practice & servicing",
+    [
+     "purg|charg|evacuat|moisture|dehydrat|pump.?down|leak test|vacuum"
+    ]
+   ]
+  ],
+  "Pure substances & steam properties": [
+   [
+    "Saturation & phase change",
+    [
+     "saturat|boiling|condens|melting|freezing|fusion|vaporiz|sublim|phase|latent"
+    ]
+   ],
+   [
+    "Steam quality & properties",
+    [
+     "quality|dryness|wet steam|moisture|steam table|enthalpy|mollier|superheated"
+    ]
+   ],
+   [
+    "Critical & triple point",
+    [
+     "critical|triple"
+    ]
+   ]
+  ],
+  "Combustion & flue gas analysis": [
+   [
+    "Combustion chemistry & air requirements",
+    [
+     "theoretical air|stoichiometr|air.?fuel|combustion of|kg of air|mol.*(air|oxygen)|oxygen required|complete combustion"
+    ]
+   ],
+   [
+    "Flue gas analysis",
+    [
+     "orsat|flue gas|products of combustion|co2|analysis|exhaust gas"
+    ]
+   ],
+   [
+    "Excess air & losses",
+    [
+     "excess air|dilution|heat loss|dry gas loss|smoke|incomplete"
+    ]
+   ],
+   [
+    "Combustion products & pollution",
+    [
+     "pollut|smog|acid|by.?product|monoxide|soot|ash"
+    ]
+   ],
+   [
+    "Ignition & burning",
+    [
+     "burn|ignit|flame|combustible|spontaneous"
+    ]
+   ]
+  ],
+  "Vapor-compression cycle": [
+   [
+    "Cycle analysis & COP",
+    [
+     "cop|coefficient of performance|work of compression|compressor work|cycle"
+    ]
+   ],
+   [
+    "Refrigerating effect & capacity",
+    [
+     "refrigerating (effect|capacity)|tons? of refrigeration|capacity|mass flow|circulat"
+    ]
+   ],
+   [
+    "Cycle modifications",
+    [
+     "subcool|superheat|flash|intercool.*refriger|multi.?stage|liquid.?suction"
+    ]
+   ]
+  ],
+  "Fluid statics & pressure": [
+   [
+    "Manometers & pressure measurement",
+    [
+     "manometer|barometer|piezometer|bourdon|gauge|mmhg|mm hg|torr|millibar|vacuum"
+    ]
+   ],
+   [
+    "Hydrostatic force & buoyancy",
+    [
+     "buoyan|archimedes|float|submerg|hydrostatic|force.*(gate|dam|wall|plane|bottom)|center of pressure"
+    ]
+   ],
+   [
+    "Pressure-depth relations",
+    [
+     "depth|column|head.*pressure|pressure.*head|atmospheric"
+    ]
+   ]
+  ],
+  "Gears": [
+   [
+    "Gear types & terminology",
+    [
+     "types? of gear|spur|helical|herringbone|bevel|worm|hypoid|rack|internal gear|terminolog|defin"
+    ]
+   ],
+   [
+    "Gear geometry & tooth proportions",
+    [
+     "module|diametral pitch|circular pitch|addendum|dedendum|pitch (circle|diameter)|pressure angle|involute|backlash|face width|tooth (thickness|depth|proportion)|center distance"
+    ]
+   ],
+   [
+    "Gear strength & dynamics",
+    [
+     "lewis|dynamic load|wear load|beam strength|endurance.*gear|stress.*tooth|force.*gear|tangential"
+    ]
+   ],
+   [
+    "Gear trains & ratios",
+    [
+     "train|ratio|speed.*gear|rpm.*gear|idler|planetary|epicyclic"
+    ]
+   ],
+   [
+    "Gear manufacturing & finishing",
+    [
+     "abrasive|lapping|shav|burnish|hobbing|generat|run with"
+    ]
+   ]
+  ],
+  "Gas power cycles": [
+   [
+    "Otto cycle",
+    [
+     "otto|spark.?ignition.*cycle"
+    ]
+   ],
+   [
+    "Diesel & dual cycles",
+    [
+     "diesel cycle|dual|cut.?off"
+    ]
+   ],
+   [
+    "Brayton & other cycles",
+    [
+     "brayton|stirling|ericsson|atkinson|lenoir|joule cycle"
+    ]
+   ],
+   [
+    "Air-standard analysis",
+    [
+     "air.?standard|compression ratio|clearance|cold air"
+    ]
+   ]
+  ],
+  "Algebra & equations": [
+   [
+    "Equations, roots & polynomials",
+    [
+     "quadratic|roots?|polynomial|binomial|remainder|factor|synthetic|discriminant|coefficient"
+    ]
+   ],
+   [
+    "Logarithms & exponents",
+    [
+     "log|ln\\b|exponent|radical|surd"
+    ]
+   ],
+   [
+    "Word problems",
+    [
+     "age|work.*(together|fill|days|hours)|mixture|clock|digit|coin|rate.*(travel|current|wind)|upstream|motion"
+    ]
+   ],
+   [
+    "Ratio, proportion & variation",
+    [
+     "ratio|proportion|percent|varies|variation|inversely|directly"
+    ]
+   ]
+  ],
+  "Fluid flow & energy equations": [
+   [
+    "Continuity & Bernoulli",
+    [
+     "bernoulli|continuity|velocity head|total head|energy (equation|line)|grade line"
+    ]
+   ],
+   [
+    "Jets, momentum & forces",
+    [
+     "jet|momentum|force.*(flow|bend|plate)|thrust|torricelli|orifice.*velocity"
+    ]
+   ],
+   [
+    "Drag, lift & compressible flow",
+    [
+     "drag|lift|terminal|mach|sonic|acoustic|compressible|froude|weber"
+    ]
+   ]
+  ],
+  "Bearings & lubrication": [
+   [
+    "Bearing types & selection",
+    [
+     "types? of bearing|classif|thrust|guide|radial.*bearing|pivot|collar|selection"
+    ]
+   ],
+   [
+    "Journal bearings & hydrodynamics",
+    [
+     "journal|sommerfeld|petroff|hydrodynamic|film|clearance.*bearing|bearing.*(pressure|modulus)"
+    ]
+   ],
+   [
+    "Rolling-element bearings",
+    [
+     "ball|roller|race|rolling|life|rating|b-?10"
+    ]
+   ],
+   [
+    "Lubricants & lubrication",
+    [
+     "lubric|oil|grease|viscosity|sae|additive|oiliness"
+    ]
+   ]
+  ],
+  "Belts, chains & wire ropes": [
+   [
+    "Flat & V-belts",
+    [
+     "belt|pulley|sheave|crown|creep|initial tension|arc of contact|v.?belt"
+    ]
+   ],
+   [
+    "Chains & sprockets",
+    [
+     "chain|sprocket|chordal|silent"
+    ]
+   ],
+   [
+    "Wire ropes",
+    [
+     "wire rope|rope|strand|drum.*rope|sheave.*rope"
+    ]
+   ]
+  ],
+  "Chemistry": [
+   [
+    "Atomic structure & elements",
+    [
+     "atom|electron|proton|neutron|element|periodic|isotope|valence|molecul"
+    ]
+   ],
+   [
+    "Reactions & stoichiometry",
+    [
+     "reaction|oxidation|reduction|combustion.*chem|stoichiometr|equation.*balance|mole"
+    ]
+   ],
+   [
+    "Solutions, acids & bases",
+    [
+     "acid|base|salt|ph\\b|solution|solvent|concentration|molar|electrolyte"
+    ]
+   ],
+   [
+    "Organic & applied chemistry",
+    [
+     "organic|hydrocarbon|isomer|polymer.*chem|alcohol|benzene|paraffin"
+    ]
+   ],
+   [
+    "Gases & formulas",
+    [
+     "formula|gas|hydrogen|oxygen|nitrogen|helium|diatomic"
+    ]
+   ]
+  ],
+  "Nonconventional & nuclear energy": [
+   [
+    "Nuclear power",
+    [
+     "nuclear|reactor|uranium|fission|fusion|radioactiv|gamma|isotope"
+    ]
+   ],
+   [
+    "Solar energy",
+    [
+     "solar|collector|photovoltaic"
+    ]
+   ],
+   [
+    "Wind, tidal & ocean",
+    [
+     "wind|tidal|wave|ocean|otec"
+    ]
+   ],
+   [
+    "Geothermal & biomass",
+    [
+     "geothermal|biomass|biogas|dendro|waste.*energy"
+    ]
+   ]
+  ],
+  "Conduction": [
+   [
+    "Plane & composite walls",
+    [
+     "wall|composite|slab|brick|layer"
+    ]
+   ],
+   [
+    "Cylinders & insulation",
+    [
+     "pipe|cylind|insulat|critical (radius|thickness)|lagging"
+    ]
+   ],
+   [
+    "Conductivity concepts",
+    [
+     "conductivity|conductor|fourier|resistance.*thermal|sutherland",
+     "heat loss|thermal|conduct"
+    ]
+   ],
+   [
+    "Transient conduction",
+    [
+     "transient|lumped|biot|fourier number|unsteady.*(conduct|heat)"
+    ]
+   ],
+   [
+    "Fins & extended surfaces",
+    [
+     "\\bfins?\\b|extended surface|fin efficiency"
+    ]
+   ]
+  ],
+  "Hydraulic turbines": [
+   [
+    "Turbine types & selection",
+    [
+     "types?|classif|selection|impulse.*reaction|comparison"
+    ]
+   ],
+   [
+    "Pelton wheels",
+    [
+     "pelton|bucket|jet.*wheel|needle"
+    ]
+   ],
+   [
+    "Reaction turbines",
+    [
+     "francis|kaplan|propeller|draft tube|runner|wicket|guide vane"
+    ]
+   ],
+   [
+    "Head, power & specific speed",
+    [
+     "head|power|efficiency|specific speed|speed factor|penstock|discharge"
+    ]
+   ]
+  ],
+  "Steam distribution, piping & steam traps": [
+   [
+    "Steam traps",
+    [
+     "trap"
+    ]
+   ],
+   [
+    "Pipes & fittings",
+    [
+     "pipe|fitting|schedule|nominal|sleeve|color|identification|flange|joint|union|nipple"
+    ]
+   ],
+   [
+    "Valves",
+    [
+     "valve|packing|gland|seal.*valve|stem|disc"
+    ]
+   ],
+   [
+    "Insulation & expansion",
+    [
+     "insulat|covering|lagging|expansion (joint|loop|bend)"
+    ]
+   ]
+  ],
+  "Convection, radiation & combined heat transfer": [
+   [
+    "Convection & film coefficients",
+    [
+     "convection|film|nusselt|prandtl|grashof|reynolds.*heat|coefficient.*(convection|surface|transfer)"
+    ]
+   ],
+   [
+    "Radiation",
+    [
+     "radiat|emissiv|black.?body|gray|stefan|boltzmann|view factor|absorptiv|transmissiv|reflectiv"
+    ]
+   ],
+   [
+    "Overall coefficient & combined",
+    [
+     "overall|combined|u.?value|series.*resistance"
+    ]
+   ],
+   [
+    "Boiling & condensation",
+    [
+     "boiling|condens(ation|ing) (heat|coefficient|on)|film condensation|nucleate"
+    ]
+   ]
+  ],
+  "Heat treatment": [
+   [
+    "Annealing & normalizing",
+    [
+     "anneal|normaliz|stress reliev|spheroidiz|soft"
+    ]
+   ],
+   [
+    "Hardening & quenching",
+    [
+     "harden|quench|martensite|critical temperature|austenit"
+    ]
+   ],
+   [
+    "Tempering & case hardening",
+    [
+     "temper|case|carburiz|nitrid|cyanid|flame|induction"
+    ]
+   ],
+   [
+    "Structures & phase transformations",
+    [
+     "pearlite|ferrite|cementite|bainite|eutectoid|iron.?carbon|grain"
+    ]
+   ]
+  ],
+  "Fluid properties": [
+   [
+    "Density & specific gravity",
+    [
+     "density|specific (gravity|weight|volume)|weight per unit"
+    ]
+   ],
+   [
+    "Viscosity",
+    [
+     "viscosity|viscous|newtonian|poise|stoke"
+    ]
+   ],
+   [
+    "Surface tension & other properties",
+    [
+     "surface tension|capillar|compressib|bulk modulus|vapor pressure|cohesion|adhesion|permeab"
+    ]
+   ]
+  ],
+  "Condensers, feedwater & cooling towers": [
+   [
+    "Condensers",
+    [
+     "condenser|vacuum|condensate|air ejector|surface|jet|barometric"
+    ]
+   ],
+   [
+    "Cooling towers & ponds",
+    [
+     "cooling (tower|pond)|spray|approach|range|drift|bleed|makeup|make.?up"
+    ]
+   ],
+   [
+    "Feedwater heaters & deaerators",
+    [
+     "feed.?water heater|deaerat|open heater|closed heater|economizer.*feed"
+    ]
+   ]
+  ],
+  "Steam engines & turbines": [
+   [
+    "Turbine types & staging",
+    [
+     "types?|classif|impulse|reaction|curtis|rateau|de ?laval|parsons|compound|extraction|condensing|back.?pressure|bleeder",
+     "compound"
+    ]
+   ],
+   [
+    "Nozzles & blading",
+    [
+     "nozzle|blade|bucket|velocity diagram|whirl"
+    ]
+   ],
+   [
+    "Performance & testing",
+    [
+     "steam rate|water rate|willans|efficiency|reheat factor|stage efficiency|diagram factor|unit speed|utilized"
+    ]
+   ],
+   [
+    "Steam engines",
+    [
+     "steam engine|indicator|slide valve|eccentric|flywheel.*engine|cylinder.*steam"
+    ]
+   ],
+   [
+    "Governing & control",
+    [
+     "govern|throttl.*control|speed control"
+    ]
+   ]
+  ],
+  "DC & AC machinery": [
+   [
+    "DC machines",
+    [
+     "dc |direct current|commutator|armature|shunt|series (motor|field)|compound (motor|generator)"
+    ]
+   ],
+   [
+    "AC machines",
+    [
+     "induction|synchronous|alternator|slip|squirrel|rotor|stator|single.?phase|three.?phase.*motor"
+    ]
+   ],
+   [
+    "Transformers",
+    [
+     "transformer|primary|secondary|turns ratio|kva"
+    ]
+   ],
+   [
+    "Motor application & performance",
+    [
+     "motor.*(power|efficiency|speed|torque|starting|rating)|horsepower.*motor|power factor"
+    ]
+   ]
+  ],
+  "Electrical fundamentals & circuits": [
+   [
+    "Ohm's law & resistance",
+    [
+     "ohm|resistan|conductor.*(size|area)|wire.*(gauge|size)"
+    ]
+   ],
+   [
+    "Circuits & network laws",
+    [
+     "circuit|series|parallel|kirchhoff|node|mesh"
+    ]
+   ],
+   [
+    "Capacitance, inductance & AC basics",
+    [
+     "capacit|induct|reactance|impedance|frequency|rms|effective value"
+    ]
+   ],
+   [
+    "Electrical power & energy",
+    [
+     "power|energy|watt|kilowatt|battery|cell|charge"
+    ]
+   ],
+   [
+    "Electrostatics & magnetism",
+    [
+     "coulomb|electric field|electrostatic|magnetic (flux|field|circuit)|reluctance|permeab"
+    ]
+   ],
+   [
+    "Three-phase circuits",
+    [
+     "three.?phase|3.?phase|line (voltage|current)|wye|delta connect"
+    ]
+   ]
+  ],
+  "Compressors & components (refrigeration)": [
+   [
+    "Compressor types",
+    [
+     "types?|reciprocating|rotary|centrifugal|screw|scroll|hermetic|open type"
+    ]
+   ],
+   [
+    "Capacity & displacement",
+    [
+     "displacement|capacity|volumetric|clearance|bore|stroke|size"
+    ]
+   ],
+   [
+    "Power & performance",
+    [
+     "power|work|horsepower|hp|kw|efficiency"
+    ]
+   ],
+   [
+    "Parts, valves & service",
+    [
+     "valve|head|plate|part|directs|noisy|causes|trouble|oil"
+    ]
+   ]
+  ],
+  "Air conditioning systems & loads": [
+   [
+    "AC system types & equipment",
+    [
+     "types?|window|split|package|central|chiller|ahu|fan coil|unitary"
+    ]
+   ],
+   [
+    "Cooling loads & comfort",
+    [
+     "load|comfort|heat gain|occupant|infiltration|u.?factor|clo|met\\b"
+    ]
+   ],
+   [
+    "AC processes & control",
+    [
+     "control|thermostat.*ac|zone|vav|refrigerant.*ac"
+    ]
+   ],
+   [
+    "AC fundamentals & definitions",
+    [
+     "air.?condition|process of|moisture|device|simultaneous"
+    ]
+   ]
+  ],
+  "Casting & foundry": [
+   [
+    "Sand casting & molds",
+    [
+     "sand|mold|mould|flask|cope|drag|core|gate|sprue|riser|vent"
+    ]
+   ],
+   [
+    "Patterns",
+    [
+     "pattern"
+    ]
+   ],
+   [
+    "Special casting processes",
+    [
+     "die.?cast|investment|centrifugal|shell|permanent|continuous|lost wax"
+    ]
+   ],
+   [
+    "Casting defects & practice",
+    [
+     "defect|blow|shrinkage|porosity|fettling|cleaning"
+    ]
+   ],
+   [
+    "Foundry practice & equipment",
+    [
+     "foundry|cupola|ladle|shakeout|snag|tumbl|fettl|gates|fins|wood"
+    ]
+   ]
+  ],
+  "Pipe flow & losses": [
+   [
+    "Reynolds number & flow regimes",
+    [
+     "reynolds|laminar|turbulent|transition|velocity (profile|distribution)"
+    ]
+   ],
+   [
+    "Friction & head losses",
+    [
+     "friction|head loss|darcy|hazen|manning|minor loss|equivalent length|roughness"
+    ]
+   ],
+   [
+    "Pipe networks & channels",
+    [
+     "parallel.*pipe|series.*pipe|network|open channel|hydraulic (radius|diameter|gradient)"
+    ]
+   ]
+  ],
+  "Compressed air & gas compressors": [
+   [
+    "Compression work & staging",
+    [
+     "work|power|stage|intercool|isothermal.*compress|adiabatic.*compress|polytropic.*compress|heat rejected"
+    ]
+   ],
+   [
+    "Capacity, displacement & efficiency",
+    [
+     "displacement|capacity|volumetric|clearance|free air|bore|stroke"
+    ]
+   ],
+   [
+    "System components & practice",
+    [
+     "receiver|aftercooler|dryer|desiccant|unloader|pressure switch|piping.*air|vacuum pump"
+    ]
+   ]
+  ],
+  "Simple stress & strain": [
+   [
+    "Axial stress & deformation",
+    [
+     "axial|tensile|compressive|elongation|deformation|cross.?section"
+    ]
+   ],
+   [
+    "Shear & bearing stress",
+    [
+     "shear|bearing|punch|rivet.*stress|pin"
+    ]
+   ],
+   [
+    "Elastic constants & material response",
+    [
+     "modulus|hooke|poisson|elastic|proportional|yield|ultimate|stress.?strain"
+    ]
+   ],
+   [
+    "Thermal stress",
+    [
+     "thermal|temperature|expansion"
+    ]
+   ]
+  ],
+  "Plane & solid geometry (mensuration)": [
+   [
+    "Plane figures",
+    [
+     "triangle|polygon|pentagon|hexagon|octagon|quadrilateral|rhombus|trapezoid|parallelogram|circle|sector|segment|chord"
+    ]
+   ],
+   [
+    "Solids & volumes",
+    [
+     "sphere|cone|cylinder|prism|pyramid|frustum|cube|tetrahedron|volume|surface area|lateral"
+    ]
+   ]
+  ],
+  "Hand tools & bench work": [
+   [
+    "Files, saws & cutting tools",
+    [
+     "file|hacksaw|chisel|scraper|saw"
+    ]
+   ],
+   [
+    "Wrenches, hammers & holding",
+    [
+     "wrench|spanner|hammer|mallet|vise|vice|plier|screw.?driver|clamp"
+    ]
+   ],
+   [
+    "Layout & bench practice",
+    [
+     "layout|scriber|punch|surface plate|bench|combination set|center head|dead center"
+    ]
+   ]
+  ],
+  "First law & energy analysis": [
+   [
+    "Closed systems",
+    [
+     "closed|nonflow|non.?flow|piston.*cylinder|rigid (tank|vessel)"
+    ]
+   ],
+   [
+    "Open systems & steady flow",
+    [
+     "open|steady|control volume|flow work|nozzle|turbine|compressor|throttl"
+    ]
+   ],
+   [
+    "Energy balance concepts",
+    [
+     "first law|balance|conservation",
+     "energy|heat|work"
+    ]
+   ]
+  ],
+  "Springs": [
+   [
+    "Helical spring design",
+    [
+     "wahl|stress.*spring|deflection|spring (index|rate|constant|scale)|coil|wire diameter|solid|free length"
+    ]
+   ],
+   [
+    "Spring types & applications",
+    [
+     "leaf|torsion|belleville|types?|series.*spring|parallel.*spring"
+    ]
+   ]
+  ],
+  "Heat exchangers": [
+   [
+    "LMTD & effectiveness",
+    [
+     "lmtd|log.?mean|effectiveness|ntu"
+    ]
+   ],
+   [
+    "Types & configuration",
+    [
+     "counter|parallel|cross.?flow|shell.?and.?tube|plate|regenerat|recuperat|matrix"
+    ]
+   ],
+   [
+    "Sizing & performance",
+    [
+     "area|surface|overall|coefficient|fouling|duty",
+     "heat exchanger|transfer|cooler"
+    ]
+   ]
+  ],
+  "Flow measurement": [
+   [
+    "Differential-pressure meters",
+    [
+     "orifice|venturi|nozzle.*meter"
+    ]
+   ],
+   [
+    "Velocity & open-channel measurement",
+    [
+     "pitot|weir|current meter|float"
+    ]
+   ],
+   [
+    "Meter coefficients",
+    [
+     "coefficient|discharge|contraction|vena"
+    ]
+   ]
+  ],
+  "Nonmetallic & engineering materials": [
+   [
+    "Plastics & polymers",
+    [
+     "plastic|polymer|thermoset|thermoplastic|nylon|polypropylene|pvc|teflon|bakelite"
+    ]
+   ],
+   [
+    "Ceramics, glass & composites",
+    [
+     "ceramic|glass|composite|carbide|abrasive.*material"
+    ]
+   ],
+   [
+    "Corrosion & protection",
+    [
+     "corrosion|galvaniz|electroplat|coating|paint|rust"
+    ]
+   ],
+   [
+    "Wood, rubber & others",
+    [
+     "wood|timber|rubber|concrete|leather|asbestos"
+    ]
+   ]
+  ],
+  "Design stress, factor of safety & fatigue": [
+   [
+    "Factor of safety & design stress",
+    [
+     "factor of safety|safety factor|design|working|allowable|margin"
+    ]
+   ],
+   [
+    "Fatigue & endurance",
+    [
+     "fatigue|endurance|soderberg|goodman|gerber|reversed|repeated|variable|fluctuat"
+    ]
+   ],
+   [
+    "Stress concentration",
+    [
+     "concentration|notch|fillet.*stress|discontinuit"
+    ]
+   ]
+  ],
+  "Cold storage & ice plants": [
+   [
+    "Ice making",
+    [
+     "ice"
+    ]
+   ],
+   [
+    "Cold storage & food preservation",
+    [
+     "storage|preserv|vegetable|meat|fish|food|freezing.*(time|point)|chill"
+    ]
+   ],
+   [
+    "Brines & secondary refrigerants",
+    [
+     "brine|calcium chloride|sodium|secondary"
+    ]
+   ]
+  ],
+  "Material properties & testing": [
+   [
+    "Mechanical properties",
+    [
+     "ductility|malleability|brittle|toughness|resilience|stiffness|plasticity|elasticity|strength|hardness(?!.*test)"
+    ]
+   ],
+   [
+    "Hardness & destructive testing",
+    [
+     "brinell|rockwell|vickers|shore|scleroscope|charpy|izod|tensile test|impact|specimen|creep|fatigue test"
+    ]
+   ],
+   [
+    "Non-destructive testing",
+    [
+     "non.?destructive|magnaflux|x.?ray|ultrasonic|dye|penetrant|radiograph"
+    ]
+   ]
+  ],
+  "Ventilation & air distribution": [
+   [
+    "Ventilation requirements",
+    [
+     "air change|ventilation.*(rate|requirement)|fresh air|outdoor|exhaust"
+    ]
+   ],
+   [
+    "Ducts & outlets",
+    [
+     "duct|diffuser|grille|register|damper|outlet|plenum"
+    ]
+   ]
+  ],
+  "Forming, forging & other processes": [
+   [
+    "Forging",
+    [
+     "forg|upset|drop|smith"
+    ]
+   ],
+   [
+    "Rolling, extrusion & drawing",
+    [
+     "roll|extru|drawing|wire|tube.*form"
+    ]
+   ],
+   [
+    "Sheet-metal & press work",
+    [
+     "sheet|stamp|blank|pierc|shear|punch.*press|bend|spinning|deep draw|emboss|coin"
+    ]
+   ],
+   [
+    "Powder metallurgy & special",
+    [
+     "powder|sinter|swag"
+    ]
+   ]
+  ],
+  "Hydroelectric power plants": [
+   [
+    "Plant components & layout",
+    [
+     "penstock|surge|forebay|spillway|dam|intake|tailrace|draft"
+    ]
+   ],
+   [
+    "Head, flow & power",
+    [
+     "head|flow|discharge|power|energy|efficiency|capacity"
+    ]
+   ],
+   [
+    "Types & schemes",
+    [
+     "run.?of.?river|pondage|storage|pumped|mini|micro"
+    ]
+   ]
+  ],
+  "Units, dimensions & conversions": [
+   [
+    "SI & English units",
+    [
+     "si\\b|english|metric|unit of|fundamental|derived|prefix"
+    ]
+   ],
+   [
+    "Conversions",
+    [
+     "convert|equivalent|how many|fathom|barrel|furlong|gallon|mil\\b|bushel|micron|mmhg"
+    ]
+   ],
+   [
+    "Mass, force & gravity",
+    [
+     "mass|weight|force|gravity|slug|newton|pound|moon"
+    ]
+   ]
+  ],
+  "Statics: force systems & equilibrium": [
+   [
+    "Resultants & components",
+    [
+     "resultant|component|concurrent|coplanar|vector"
+    ]
+   ],
+   [
+    "Equilibrium & supports",
+    [
+     "equilibrium|reaction|support|truss|frame|cable|tension.*rope"
+    ]
+   ],
+   [
+    "Moments & couples",
+    [
+     "moment|couple|torque.*static"
+    ]
+   ]
+  ],
+  "Fans & blowers": [
+   [
+    "Fan types & laws",
+    [
+     "types?|centrifugal|axial|propeller|vane|law"
+    ]
+   ],
+   [
+    "Fan performance",
+    [
+     "static|total pressure|power|efficiency|air horsepower|capacity|cfm"
+    ]
+   ]
+  ],
+  "Plant utilities & water systems": [
+   [
+    "Water supply & consumption",
+    [
+     "per capita|supply|consumption|demand.*water",
+     "water"
+    ]
+   ],
+   [
+    "Water quality & treatment",
+    [
+     "treatment|turbid|hardness|softening|potable|impurit"
+    ]
+   ],
+   [
+    "Sewage & waste",
+    [
+     "sewage|sewer|waste"
+    ]
+   ]
+  ],
+  "Differential calculus": [
+   [
+    "Derivatives & rules",
+    [
+     "derivative|differentiat|dy/dx|slope"
+    ]
+   ],
+   [
+    "Maxima, minima & applications",
+    [
+     "maxim|minim|inflection|rate of change|related rate|optimiz|largest|smallest"
+    ]
+   ],
+   [
+    "Limits",
+    [
+     "limit|approach|infinity|hopital"
+    ]
+   ]
+  ],
+  "Mechanisms & kinematics of machinery": [
+   [
+    "Linkages",
+    [
+     "linkage|four.?bar|grashof|crank|rocker|coupler|slider|toggle|pantograph"
+    ]
+   ],
+   [
+    "Cams & followers",
+    [
+     "cam|follower"
+    ]
+   ],
+   [
+    "Intermittent & special mechanisms",
+    [
+     "geneva|ratchet|pawl|scotch|quick.?return|intermittent"
+    ]
+   ],
+   [
+    "Kinematic fundamentals",
+    [
+     "kinematic|pair|chain|degrees? of freedom|instantaneous|inversion"
+    ]
+   ]
+  ],
+  "Machine foundations & installation": [
+   [
+    "Foundation design & materials",
+    [
+     "concrete|mixture|proportion|soil|bearing|weight.*foundation|depth"
+    ]
+   ],
+   [
+    "Anchoring & installation",
+    [
+     "anchor|bolt|sleeve|grout|sole|bed|embed|level"
+    ]
+   ],
+   [
+    "Vibration & isolation",
+    [
+     "vibration|isolat|damp"
+    ]
+   ]
+  ],
+  "Plant load, capacity & economics": [
+   [
+    "Load & capacity factors",
+    [
+     "load factor|capacity factor|use factor|utilization|demand factor|diversity|plant factor|connected"
+    ]
+   ],
+   [
+    "Load curves & operation",
+    [
+     "peak|base|average load|curve|duration|spinning|reserve|hours.*service"
+    ]
+   ],
+   [
+    "Power economics",
+    [
+     "cost|econom|rate|tariff|energy.*(produced|generated|sales)"
+    ]
+   ]
+  ],
+  "Interest & time value of money": [
+   [
+    "Simple & compound interest",
+    [
+     "simple|compound|nominal|effective"
+    ]
+   ],
+   [
+    "Present & future worth",
+    [
+     "present|future|worth|value|discount"
+    ]
+   ]
+  ],
+  "Trigonometry": [
+   [
+    "Functions & identities",
+    [
+     "sin|cos|tan|cot|sec|csc|identit"
+    ]
+   ],
+   [
+    "Angles & measure",
+    [
+     "angle|radian|degree|mil|elevation|depression|bearing"
+    ]
+   ],
+   [
+    "Triangle solutions",
+    [
+     "triangle|law of|oblique|spherical"
+    ]
+   ]
+  ],
+  "Torsion": [
+   [
+    "Torsion of shafts",
+    [
+     ".*"
+    ]
+   ]
+  ],
+  "Kinematics of particles": [
+   [
+    "Rectilinear motion & free fall",
+    [
+     "fall|drop|rectilinear|accelerat|velocity|stone|ball|train|car"
+    ]
+   ],
+   [
+    "Projectiles & curvilinear",
+    [
+     "projectile|trajectory|angle.*(fired|thrown)|curvilinear"
+    ]
+   ]
+  ]
+ }
+}

@@ -1,0 +1,4540 @@
+{
+"counts": {
+"OK": 7659,
+"WRONG_SUBJECT": 906,
+"PENDING": 0,
+"UNKNOWN_TOPIC": 0
+},
+"rows": {
+"MATH|MATH|7": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Thermodynamic fundamentals & properties",
+"group": "MATH"
+},
+"MATH|MATH|20": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "MATH"
+},
+"MATH|MATH|22": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "MATH"
+},
+"MATH|MATH|23": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "MATH"
+},
+"MATH|MATH|24": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "MATH"
+},
+"MATH|MATH|26": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "MATH"
+},
+"MATH|MATH|40": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "MATH"
+},
+"MATH|MATH|87": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fluid statics & pressure",
+"group": "MATH"
+},
+"MATH|MATH|106": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "MATH"
+},
+"MATH|MATH|111": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Material properties & testing",
+"group": "MATH"
+},
+"MATH|MATH|117": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Thermodynamic fundamentals & properties",
+"group": "MATH"
+},
+"MATH|MATH|119": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "MATH"
+},
+"MATH|MATH|135": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fluid statics & pressure",
+"group": "MATH"
+},
+"MATH|MATH|141": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Material properties & testing",
+"group": "MATH"
+},
+"MATH|MATH|145": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Material properties & testing",
+"group": "MATH"
+},
+"MATH|MATH|146": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Material properties & testing",
+"group": "MATH"
+},
+"MATH|MATH|252": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "MATH"
+},
+"MATH|MATH|253": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "MATH"
+},
+"MATH|MATH|254": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fluid statics & pressure",
+"group": "MATH"
+},
+"MATH|MATH|293": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Material properties & testing",
+"group": "MATH"
+},
+"MATH|MATH|298": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fluid flow & energy equations",
+"group": "MATH"
+},
+"MD|MD Elements & MCQ|35": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|99": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|118": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|151": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|154": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|305": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|317": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|318": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|330": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|360": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Pumps",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|381": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|553": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fluid statics & pressure",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|559": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|585": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|594": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|730": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|731": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|783": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|810": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|827": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Boilers & steam generators",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|835": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|852": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|1010": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|1018": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|1025": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|1040": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Refrigerant controls & accessories",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|1043": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Refrigerant controls & accessories",
+"group": "MD"
+},
+"MD|MD Elements & MCQ|1049": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSL Problems|8": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSL Problems|14": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Compressed air & gas compressors",
+"group": "MD"
+},
+"MD|MDSL Problems|28": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSL Problems|29": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|13": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|38": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|76": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|100": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|130": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|191": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|247": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|252": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|253": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|262": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|291": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|302": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "MD"
+},
+"MD|MDSP IBONG|303": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "MD"
+},
+"MD|MDSP IBONG|304": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "MD"
+},
+"MD|MDSP IBONG|308": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|312": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|332": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Compressed air & gas compressors",
+"group": "MD"
+},
+"MD|MDSP IBONG|349": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|364": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|373": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|379": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|463": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|475": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|487": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "MD"
+},
+"MD|MDSP IBONG|551": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|553": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fluid statics & pressure",
+"group": "MD"
+},
+"MD|MDSP IBONG|554": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Pumps",
+"group": "MD"
+},
+"MD|MDSP IBONG|555": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Pumps",
+"group": "MD"
+},
+"MD|MDSP IBONG|557": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Refrigerant controls & accessories",
+"group": "MD"
+},
+"MD|MDSP IBONG|558": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Refrigerant controls & accessories",
+"group": "MD"
+},
+"MD|MDSP IBONG|559": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|560": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|574": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|575": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|581": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|590": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|591": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|592": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|597": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Steam distribution, piping & steam traps",
+"group": "MD"
+},
+"MD|MDSP IBONG|605": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|626": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|633": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Psychrometrics",
+"group": "MD"
+},
+"MD|MDSP IBONG|687": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|698": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|733": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|854": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|857": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|870": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|874": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|877": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|881": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|882": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|889": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|892": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|893": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|894": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|895": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|896": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|921": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|923": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|932": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|1030": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|1068": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|1073": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1081": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1082": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1114": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|1126": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1141": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1155": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1162": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1164": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1214": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|1219": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1224": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1242": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1256": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1263": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1265": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1282": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Materials handling & industrial equipment",
+"group": "MD"
+},
+"MD|MDSP IBONG|1325": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|1330": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1366": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"MD|MDSP IBONG|1378": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1396": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1410": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1417": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1419": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP IBONG|1432": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Refrigerant controls & accessories",
+"group": "MD"
+},
+"MD|MDSP Practice|14": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Compressed air & gas compressors",
+"group": "MD"
+},
+"MD|MDSP Practice|17": {
+"verdict": "WRONG_SUBJECT",
+"topic": "DC & AC machinery",
+"group": "MD"
+},
+"MD|MDSP Practice|18": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Fire protection & industrial safety",
+"group": "MD"
+},
+"PIPE|PIPE Bank 1-2399|1": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|20": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|43": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|46": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|47": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|92": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|100": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|101": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|107": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|108": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|112": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|116": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|120": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|121": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|122": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|123": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|125": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|139": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|140": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|144": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|146": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|147": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|148": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|151": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|161": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|167": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|168": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|174": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|183": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|184": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|185": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|187": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|191": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|192": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|193": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|194": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|223": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|227": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|247": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|260": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|266": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|273": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|287": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|291": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|292": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|307": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|355": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|366": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|368": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|380": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|383": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|385": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|389": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|390": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|392": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|393": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|394": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|400": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|408": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|414": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|421": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|422": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|423": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|435": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|437": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|438": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|440": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|442": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|443": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|445": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|446": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|448": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|459": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|460": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|461": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|462": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|463": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|464": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|465": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|466": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|467": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|468": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|469": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|470": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|471": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|472": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|473": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|474": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|476": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|477": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Sequences, series & progressions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|478": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|479": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|480": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|482": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|483": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|486": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|491": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|492": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|493": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|494": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|495": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Sequences, series & progressions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|499": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Sequences, series & progressions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|504": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|519": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|522": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|524": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|527": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|537": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|542": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|546": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|547": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|563": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|570": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|573": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|577": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|580": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|596": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|606": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|611": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|614": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|620": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|640": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|642": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|643": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|649": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|657": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|663": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|667": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|669": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|670": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|673": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|678": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|679": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|680": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|682": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|688": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|694": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|696": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|697": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|698": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|700": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|706": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|725": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|726": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|744": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|745": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|746": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|747": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|753": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|758": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|797": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|814": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|825": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|830": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|833": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|844": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|863": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|864": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|866": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|867": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|870": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|871": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|872": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|876": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|880": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|889": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|907": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|909": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|910": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|911": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|912": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|923": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|924": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|925": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|926": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|927": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|928": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|929": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|930": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|931": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|933": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|934": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|935": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|936": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|937": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1095": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1097": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1098": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1100": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1113": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1114": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1123": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1124": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1127": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Sequences, series & progressions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1150": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1156": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1160": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1161": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1162": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1164": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1167": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1169": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1170": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1173": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1175": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1176": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1178": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1180": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1181": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1183": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1184": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1185": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Pressure vessels & thick cylinders",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1187": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1188": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1189": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1191": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1192": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1196": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1197": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1203": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1207": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1208": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1209": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1210": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1211": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1212": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1215": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1216": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1217": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1218": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1220": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1222": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1225": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1226": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1228": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1229": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1230": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1231": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1232": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1234": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1238": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1239": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1240": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1243": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1245": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1246": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1247": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1248": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1249": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1252": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1253": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1254": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1258": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1259": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1265": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1270": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1271": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1293": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1295": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1301": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1303": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1306": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1310": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1312": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1321": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1323": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1328": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1329": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1332": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1333": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1340": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1356": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1357": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1358": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1371": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1380": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1403": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1448": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1449": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1473": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1474": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1489": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1492": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1498": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1511": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1514": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Sequences, series & progressions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1515": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1519": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1524": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1546": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1548": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1560": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1561": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1567": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1576": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1588": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1591": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1671": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1681": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1698": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1722": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1740": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1741": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1761": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1790": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1799": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1841": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1848": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1879": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1893": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1937": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1946": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Welding & joining processes",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1954": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1958": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1959": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|1989": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2000": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2010": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2026": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2028": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2050": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2051": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2052": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2053": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2062": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2075": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2076": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2084": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2090": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2092": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2094": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2157": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2160": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2161": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2172": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2174": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2176": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2177": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2181": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2182": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2183": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2184": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2191": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2204": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2207": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2209": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2211": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2214": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2217": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2225": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2229": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2234": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2235": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2239": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2250": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2278": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2291": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2312": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2318": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2333": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2337": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2338": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2339": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2340": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2341": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2343": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2344": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Sequences, series & progressions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2346": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2351": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2352": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2355": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2357": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2358": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2362": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2367": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2369": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2376": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2380": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2387": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2407": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2430": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2431": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2432": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2435": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2436": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2447": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2451": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2452": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2454": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2466": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2474": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2477": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2478": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2499": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2528": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2532": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2542": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2543": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2545": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2555": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2564": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2579": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Measuring tools & metrology",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2580": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Casting & foundry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2581": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Metals, alloys & steel classification",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2582": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2592": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2593": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2613": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2625": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2626": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2628": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2629": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2641": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2645": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2665": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2668": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2669": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2671": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2672": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2673": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2675": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2676": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2678": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2679": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2680": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2683": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2684": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2685": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2687": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2725": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2728": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2736": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2738": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2745": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2746": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2749": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2775": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Design stress, factor of safety & fatigue",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2783": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2786": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2788": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2789": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2799": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2819": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2821": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2833": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2836": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2843": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2853": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2854": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2865": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2881": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2882": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2886": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2887": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2888": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2890": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2891": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2905": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2907": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2908": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2909": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2913": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2918": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2920": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2933": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2934": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2936": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2943": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2945": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2954": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2956": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|2961": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3028": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3035": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3052": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Computer fundamentals",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3058": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3072": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3074": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3075": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3078": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3096": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3101": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3102": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3112": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3119": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3122": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3131": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3144": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3164": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3165": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3172": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3173": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3226": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3228": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3235": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3236": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3240": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3247": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3264": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3266": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3271": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3275": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3282": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3285": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Sequences, series & progressions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3288": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3291": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3296": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3306": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3315": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3316": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3317": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3318": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3319": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3320": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3321": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3323": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electronics & instrumentation devices",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3328": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3337": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3345": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3357": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3358": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3359": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3366": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3369": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3370": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3371": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3373": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3375": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3381": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3394": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3395": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3396": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3397": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3398": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3399": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3400": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3401": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3402": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3403": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3412": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3413": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3414": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3424": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3428": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|PIPE Bank 1-2399|3429": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|2": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|24": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|113": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|151": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|152": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|163": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|167": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|173": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|211": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|218": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|222": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|223": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|226": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|228": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|229": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|231": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|234": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|239": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|244": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|246": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|254": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Rotation & rigid-body dynamics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|268": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|287": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|290": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|294": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|295": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|310": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|312": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|320": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|324": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|334": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|345": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|371": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Rotation & rigid-body dynamics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|383": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|385": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|388": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|389": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|390": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|392": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|394": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|440": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|459": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|465": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|476": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|514": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|523": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|525": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|546": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Rotation & rigid-body dynamics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|567": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|587": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|591": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|592": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|593": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Nonmetallic & engineering materials",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|596": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|604": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|616": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Rotation & rigid-body dynamics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|618": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|637": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|640": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|641": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|643": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|644": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|645": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|647": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|651": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|652": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|654": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|655": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|657": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Physics: waves, light, sound & modern physics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|659": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|661": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|665": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|668": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Pressure vessels & thick cylinders",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|700": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|703": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|705": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Rotation & rigid-body dynamics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|709": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|711": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|715": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Material properties & testing",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|730": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|753": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Design stress, factor of safety & fatigue",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|761": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|764": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|766": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|777": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|785": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|791": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Computer fundamentals",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|792": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|807": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|814": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|840": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinematics of particles",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|865": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|874": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|875": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|879": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|893": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|900": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|912": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|919": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|976": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|979": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|990": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|991": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1006": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1020": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1024": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1033": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1047": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1050": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1060": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1068": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1085": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1102": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Computer fundamentals",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1112": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1117": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Management & organization",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1121": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1130": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1145": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1160": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1163": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1164": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1165": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1172": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1183": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1190": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1191": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1199": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1211": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1214": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1221": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Bearings & lubrication",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1227": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1235": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1246": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1262": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1263": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1267": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1268": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1269": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1271": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1272": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1286": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1288": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1289": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1290": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1299": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1301": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1314": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1315": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1317": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1324": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1326": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1338": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1342": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1353": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1355": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1359": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1367": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1372": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|IBONG PIPE|1398": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|Bluebook|38": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|Bluebook|39": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|Bluebook|40": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|Bluebook|41": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|Bluebook|42": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|Bluebook|55": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|Bluebook|60": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|Pinoybix REFRI|16": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|Pinoybix REFRI|18": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|Pinoybix REFRI|24": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|6": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|23": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|26": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|27": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|38": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|45": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|53": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|68": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|80": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|91": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|92": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|102": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|145": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Differential calculus",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|238": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Rotation & rigid-body dynamics",
+"group": "PIPE"
+},
+"PIPE|ALCO Problem Sets|273": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|Ref Prob|21": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|Ref Prob|28": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|Ref Prob|30": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|Ref Prob|65": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|2": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|20": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|28": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|29": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|37": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Friction (statics)",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|41": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|49": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|55": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Kinetics, work-energy & momentum",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|59": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|68": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|77": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|79": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|96": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|116": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Units, dimensions & conversions",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|130": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|131": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Chemistry",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|135": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|139": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|140": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Probability & statistics",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|145": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|147": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|155": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|157": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Electrical fundamentals & circuits",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|158": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Statics: force systems & equilibrium",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|177": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Algebra & equations",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|178": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|180": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+},
+"PIPE|More Practice Solving|187": {
+"verdict": "WRONG_SUBJECT",
+"topic": "Plane & solid geometry (mensuration)",
+"group": "PIPE"
+}
+}
+}

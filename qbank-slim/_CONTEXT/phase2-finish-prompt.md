@@ -1,0 +1,22 @@
+# Phase 2 finish check-up (scheduled Claude runs, 2026-11-20)
+
+John asked on 2026-11-20 at 02:45: "line up all the work for phase 2 until it finishes... we're not moving until it's done". He is away; do not stop to ask him questions. Follow `C:\Users\mqrkd\Desktop\ME REVIEW\CLAUDE.md` (plain words, never delete, back up before changing config, never open `gemini-key.txt` or `publish-token.txt`, stay inside Gemini's free limits, never a paid model, never raise the cap, never write the master workbook, never run SYNC.bat).
+
+What runs by itself: the Windows task "QBank Phase 2 Finish" (every 30 minutes; `QBank App\tools\phase2-finish.ps1`): confirm, PowerPoint copies, missing Gemini maps, confirm, one status line in `QBank App\sync\phase2-rounds.log` (full last round in `sync\last-phase2.log`). When nothing is pending it writes `SOURCES\To extract\_READ\PHASE2-DONE.txt` and stops working. The reading program ("QBank Read Reviewers", every 30 minutes) reads the photo sets and slide decks.
+
+## Each check-up
+1. If `_CONTEXT\logs\tools.md` already has an entry headed "Phase 2 closed", an earlier check-up finished the job: stop and say so in one line.
+2. Read the last lines of `sync\phase2-rounds.log` and `sync\last-phase2.log`, and the progress of the reading program (`SOURCES\To extract\_READ\progress.log`, last lines; `sync\last-read.log`).
+3. If `PHASE2-DONE.txt` does not exist yet:
+   - Still moving (the pending count fell in the last rounds, or the reading program is still reading): write nothing big. Add one line under "Still to do for Phase 2" in `_CONTEXT\PIPELINE-RUN-2026-11-19.md` with the time and the status line, and stop. A later check-up carries on.
+   - Stuck (same pending list for 3+ rounds): find why from the logs (a Gemini job failing the same way every time, a file the reading program set aside, a source no step can reach) and fix it the cheapest free way: for example `py gemini_parse.py <file> --map-only --tag <tag from _READ\phase2_gemini_jobs.json> --pages-per-call 10`, or a two-page look at the real pages and an entry in `QBank App\phase2-looks.json` (back it up first to `QBank App\backups`; format: path under To extract -> {"kind": REVIEW|LESSON|BOTH, "note": "date, which pages were opened, what they show"}). Then `py phase2.py confirm` and `py phase2.py status` from `QBank App\tools`. If the cap for Google's day is reached (the day turns at 16:00 Philippine time), leave Gemini work for the 17:00 check-up.
+4. When `PHASE2-DONE.txt` exists (or step 3 made nothing pending), close Phase 2:
+   - Borderline sources in `_READ\PHASE2.md`: settle each by a two-page look at the real pages against Gemini's `MAP.md` (folders under `_READ\gemini`; for samples, the real page numbers are in `_READ\phase2_gemini_jobs.json`, field `sample`), record it in `phase2-looks.json`, then confirm and status again.
+   - Spot-check 3 sources confirmed since 2026-11-20 03:00 (for example a Weekly Exam set, a PIPE Reviewer day lesson, a Capote and Mandawe book): open 2 real pages each and compare with the map or the reading program's counts. If one does not hold, settle it by a look as above.
+   - Phase 1 guesses never route work. Read only the summary, the Rerouted table, the Borderline list and the Phase 3 jobs section of `PHASE2.md`.
+   - In `_CONTEXT\PIPELINE-RUN-2026-11-19.md`: tick 2c and 2d, update "Phase 2 result" with the final counts (confirmed by kind, rerouted, borderline settled, pending 0) and notable reroutes, replace "Still to do for Phase 2" with one line "done <date>", and rebuild the short "Phase 3 job list" from CONFIRMED sources only (mapper first, extractor batches by folder, writer).
+   - Disable the Windows task: `Disable-ScheduledTask -TaskName 'QBank Phase 2 Finish'` (do not delete it).
+   - Log entry headed "## <date> - Pipeline run 1: Phase 2 closed" in `_CONTEXT\logs\tools.md` (what was done, checks, what is left); update `OPEN.md` (Phase 2 line -> next step is Phase 3a, the mapper) and `START-HERE.md` ("Current batches").
+   - Save: from `QBANK`, PowerShell with Git on PATH (`$env:PATH = "C:\Program Files\Git\cmd;" + $env:PATH`), run `& ".\QBank App\tools\git-save.ps1" -Message "Pipeline run 1: Phase 2 closed (...)"`.
+   - Do not start Phase 3 (no mapper, extractor or writer), do not write the master workbook.
+5. Finish with a short plain report for John (under 12 lines): confirmed / rerouted / borderline settled, notable reroutes, what Phase 3 starts with, anything that needed a fix.

@@ -1,0 +1,239 @@
+{
+  "totalCards": 24537,
+  "subjects": [
+    {
+      "file": "Advanced Mathematics for ME.json",
+      "subject": "Advanced Mathematics for ME",
+      "group": "MESL",
+      "count": 279
+    },
+    {
+      "file": "Air-conditioning and Ventilation Systems.json",
+      "subject": "Air-conditioning and Ventilation Systems",
+      "group": "MESL",
+      "count": 599
+    },
+    {
+      "file": "Basic Electrical Engineering.json",
+      "subject": "Basic Electrical Engineering",
+      "group": "MESL",
+      "count": 86
+    },
+    {
+      "file": "Basic Electronics.json",
+      "subject": "Basic Electronics",
+      "group": "PIPE",
+      "count": 31
+    },
+    {
+      "file": "Basic Occupational Safety and Health.json",
+      "subject": "Basic Occupational Safety and Health",
+      "group": "MD",
+      "count": 87
+    },
+    {
+      "file": "Calculus 1.json",
+      "subject": "Calculus 1",
+      "group": "MESL",
+      "count": 860
+    },
+    {
+      "file": "Calculus 2.json",
+      "subject": "Calculus 2",
+      "group": "MESL",
+      "count": 318
+    },
+    {
+      "file": "Chemistry for Engineers.json",
+      "subject": "Chemistry for Engineers",
+      "group": "MESL",
+      "count": 198
+    },
+    {
+      "file": "Combustion Engineering.json",
+      "subject": "Combustion Engineering",
+      "group": "MD",
+      "count": 488
+    },
+    {
+      "file": "Computer Fundamentals and Programming.json",
+      "subject": "Computer Fundamentals and Programming",
+      "group": "MESL",
+      "count": 5
+    },
+    {
+      "file": "Control Engineering.json",
+      "subject": "Control Engineering",
+      "group": "PIPE",
+      "count": 7
+    },
+    {
+      "file": "DC and AC Machinery.json",
+      "subject": "DC and AC Machinery",
+      "group": "MESL",
+      "count": 68
+    },
+    {
+      "file": "Differential Equations.json",
+      "subject": "Differential Equations",
+      "group": "MESL",
+      "count": 301
+    },
+    {
+      "file": "Dynamics of Rigid Bodies.json",
+      "subject": "Dynamics of Rigid Bodies",
+      "group": "MESL",
+      "count": 730
+    },
+    {
+      "file": "Engineering Data Analysis.json",
+      "subject": "Engineering Data Analysis",
+      "group": "MESL",
+      "count": 503
+    },
+    {
+      "file": "Engineering Drawing.json",
+      "subject": "Engineering Drawing",
+      "group": "MD",
+      "count": 10
+    },
+    {
+      "file": "Engineering Economics.json",
+      "subject": "Engineering Economics",
+      "group": "MESL",
+      "count": 1014
+    },
+    {
+      "file": "Engineering Management.json",
+      "subject": "Engineering Management",
+      "group": "MESL",
+      "count": 232
+    },
+    {
+      "file": "Fluid Machineries.json",
+      "subject": "Fluid Machineries",
+      "group": "MD",
+      "count": 663
+    },
+    {
+      "file": "Fluid Mechanics.json",
+      "subject": "Fluid Mechanics",
+      "group": "MESL",
+      "count": 764
+    },
+    {
+      "file": "General Mathematics.json",
+      "subject": "General Mathematics",
+      "group": "MESL",
+      "count": 3041
+    },
+    {
+      "file": "Heat Transfer.json",
+      "subject": "Heat Transfer",
+      "group": "PIPE",
+      "count": 421
+    },
+    {
+      "file": "Industrial Plant Engineering.json",
+      "subject": "Industrial Plant Engineering",
+      "group": "MD",
+      "count": 511
+    },
+    {
+      "file": "ME Laws, Ethics, Codes and Standards.json",
+      "subject": "ME Laws, Ethics, Codes and Standards",
+      "group": "MESL",
+      "count": 175
+    },
+    {
+      "file": "Machine Design 1.json",
+      "subject": "Machine Design 1",
+      "group": "MD",
+      "count": 1558
+    },
+    {
+      "file": "Machine Design 2.json",
+      "subject": "Machine Design 2",
+      "group": "MD",
+      "count": 2276
+    },
+    {
+      "file": "Machine Elements.json",
+      "subject": "Machine Elements",
+      "group": "MD",
+      "count": 207
+    },
+    {
+      "file": "Machine Shop Theory.json",
+      "subject": "Machine Shop Theory",
+      "group": "MD",
+      "count": 829
+    },
+    {
+      "file": "Manufacturing and Industrial Processes.json",
+      "subject": "Manufacturing and Industrial Processes",
+      "group": "MD",
+      "count": 321
+    },
+    {
+      "file": "Materials Science and Engineering for ME.json",
+      "subject": "Materials Science and Engineering for ME",
+      "group": "MESL",
+      "count": 1103
+    },
+    {
+      "file": "Mechanics of Deformable Bodies.json",
+      "subject": "Mechanics of Deformable Bodies",
+      "group": "MESL",
+      "count": 881
+    },
+    {
+      "file": "Physics for Engineers.json",
+      "subject": "Physics for Engineers",
+      "group": "MESL",
+      "count": 154
+    },
+    {
+      "file": "Power Plant Design with Renewable Energy.json",
+      "subject": "Power Plant Design with Renewable Energy",
+      "group": "MD",
+      "count": 1860
+    },
+    {
+      "file": "Refrigeration Systems.json",
+      "subject": "Refrigeration Systems",
+      "group": "MD",
+      "count": 1383
+    },
+    {
+      "file": "Statics of Rigid Bodies.json",
+      "subject": "Statics of Rigid Bodies",
+      "group": "MD",
+      "count": 276
+    },
+    {
+      "file": "Thermodynamics 1.json",
+      "subject": "Thermodynamics 1",
+      "group": "MESL",
+      "count": 1719
+    },
+    {
+      "file": "Thermodynamics 2.json",
+      "subject": "Thermodynamics 2",
+      "group": "PIPE",
+      "count": 404
+    },
+    {
+      "file": "Vibration Engineering.json",
+      "subject": "Vibration Engineering",
+      "group": "MD",
+      "count": 35
+    },
+    {
+      "file": "Workshop Theory and Practice.json",
+      "subject": "Workshop Theory and Practice",
+      "group": "MD",
+      "count": 140
+    }
+  ]
+}

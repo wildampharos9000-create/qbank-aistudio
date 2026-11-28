@@ -1,0 +1,17 @@
+{
+  "_about": "Corrections to phase1_inventory.py's guesses, by path prefix under SOURCES\\To extract (first match wins, longest prefix first). Fields replace the guess: book, kind, route, note. Add a line when a guess is wrong; the next run keeps it. Written 2026-11-19.",
+  "rules": [
+    {"prefix": "_References\\", "book": "OWN-WORK", "route": "skip: the project's own earlier solution files, not a source", "note": "ME_Board_Computational_Solutions and cross-check were written by Claude in June"},
+    {"prefix": "ALL REVIEWERS\\_INVENTORY", "book": "OWN-WORK", "route": "skip: project record"},
+    {"prefix": "ALL REVIEWERS\\_MOVE LOG", "book": "OWN-WORK", "route": "skip: project record"},
+    {"prefix": "Reference books (from MD Reviewer)\\MACHINE DESIGN BOOK.pdf", "book": "TEXTBOOK", "note": "Faires, Design of Machine Elements (same file as Textbooks\\...\\Machine Design (Faires).pdf)"},
+    {"prefix": "Textbooks\\Textbooks\\MDSP\\Solution to Problems", "book": "TEXTBOOK", "note": "Faires problem solutions (companion book): worked problems; ask John whether they become cards"},
+    {"prefix": "PDF_BOOKS\\", "book": "TEXTBOOK"},
+    {"prefix": "PDF_BOOKS\\Thermodynamics-Processes-Table.pdf", "book": "HANDOUT", "kind": "LESSON", "route": "lessons: formula sheet source"},
+    {"prefix": "Textbooks\\Prime-s-Mechanical-Engineering-Pocket-Reference", "book": "HANDOUT", "kind": "LESSON", "route": "equations only (formula sheets); Gemini map of a scan; low priority", "note": "pocket reference manual: formulas and tables"},
+    {"prefix": "Textbooks\\385297565-Engineering-Mathematics-Sciences-by-Mandawe-and-capote", "book": "BOARD-REVIEW"},
+    {"prefix": "From vault 2026-11-19\\Machine design\\Machine Design 1\\", "book": "TEXTBOOK", "route": "already used for the Machine Design 1 packs: keep for gaps and drills, no new job", "note": "Source Chapters are textbook chapters (exercises at chapter ends)"},
+    {"prefix": "Tips, formulas and summaries\\General\\Calculator tech\\", "book": "HANDOUT", "kind": "LESSON", "route": "lessons: one calculator-techniques pack (low priority); its exercises are calculator drills, not board cards"},
+    {"prefix": "For reading packs\\PIPE\\From PIPE Reviewer\\REFRI\\Refrigeration System\\Notes", "book": "HANDOUT", "kind": "LESSON", "route": "lessons (writer)"}
+  ]
+}

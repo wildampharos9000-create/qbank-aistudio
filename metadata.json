@@ -1,0 +1,6 @@
+{
+  "name": "QBank",
+  "description": "Offline-first Mechanical Engineering Board Exam Question Bank with SM-2 spaced repetition, parametric numeric drills, scientific keypad, course notes, and GitHub sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

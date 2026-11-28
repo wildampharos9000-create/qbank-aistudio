@@ -1,0 +1,87 @@
+Global edits:
+- Make this project 'self updating', preserving important updates and revisions we do across sessions
+- Anki deck builder skill shall be renamed to "card builder", get updated based on what's latest on this Qbank, and get incorporated into this project's workflow (update the project files and context)
+- Answer verification skill shall be updated into what's token efficient and get incorporated into this project's workflow (update the project files and context)
+- Article page creator skill shall be merged and renamed with reading pack builder skill; take what's the best in two and combine it or ditch whichever is considerably worse and keep the other
+- Primer builder skill follow the same with article page creator skill
+- Question extraction skill shall get updated based on what's latest on this Qbank, and get incorporated into this project's workflow (update the project files and context) AS A SECONDARY filter for the free extraction program you developed
+- Reading pack builder skill shall get updated based on what's latest on this Qbank, and get incorporated into this project's workflow (update the project files and context)
+- Study material builder skill shall be renamed to "reviewer builder" and  get updated based on what's latest on this Qbank, and get incorporated into this project's workflow (update the project files and context)
+- Topic tagging skill shall get updated based on what's latest on this Qbank, and get incorporated into this project's workflow (update the project files and context) AS A SECONDARY filter for the free sorting program you developed
+- Edit all the document or file *generating* skills to always utilize /declauding skill when writing
+- The content of each reading pack shall be a mixture of Capote's and Mandawe's quick info bits highlighted in call out boxes (on top of existing call out boxes) and an in-depth discussion and examples like Agulan, Mallare, Cengel, Boles, Khurmi, and Gupta. Always add a diagram if possible
+
+On Design: Figure out what's best based on existing design philosophy trends
+
+Specific Qbank app edits:
+
+Library screen:
+-switch library and browse buttons at the bottom
+-reviewer
+	- at the top is nice but taking too much screen space.
+	- takes a lot of effort to scroll down
+	- make it a collapsible item perhaps or idk *
+-subjects
+	- too much scrolling in the subject section
+	- no sorting
+	- group it by year division
+	- apply /declauding in all the existing reading packs
+	- subject drop downs should be collapsed by default
+	- each subject bar should contain buttons/icon on the right end. idk which buttons/icons but im thinking open, pin, and edit as first three.
+		- clicking the subject bar expands the full list of topics and subtopics underneath it. 
+			- clicking the subject bar collapses it entirely
+			- clicking each topic/subtopic collapses its own.
+		- open button/icon opens the full page (right now it's a blue button underneath the subject bar if you expand it)
+		- edit button/icon edits the list of topics underneath it. editing the topics only edits their name/title
+		- these buttons/icons/ shall apply to the topic and subtopic bars too
+		- pin button pins the reading pack at the top of the subject section and at the the recents in today screen
+			- refer to my suggestions in Today screen regarding what's "recents"
+	- i see a "Numerical Methods" supplementary article but this should be under Advanced mathematics topic
+	- another supplementary article: mechatronics but this I will accept as its own topic because it's actually what was our Elective 2 (part of the curriculum)
+
+Drill screen
+- first off, looks to cluttered
+- again too much scrolling down
+- set creation is flawed
+	- the save button is too far down
+	- make the number of problems be user input dependent, 20 being max is too little for an easy drill
+	- add more variation in 'generating' given variables but keep it realistic (i.e. in measurements of power, temperature, etc. but still depends on context)
+	- topic and subtopic selection looks too cluttered
+	- the existing set up  is a result of my prior request i suppose, it lists three subjects MACHINE DESIGN, POWER PLANT ENGINEERING, AND UNITS AND DIMENSION on top of the whole subject list, make sure it's removed on the next update
+- "lesson drills" shall be a separate thing from these drills. custom drills (the ones i create in sets) are for what i want to study at any given time
+	- lesson drills are drills for preparing for quizzes and exams at university, i will usually ask for them every other week.
+	- move the "lesson drills" on the review screen
+- on the actual solving screen:
+	- keep proper math display in numerical fields
+		- that means also improving the number input screen
+	- allow more than one scratch screen
+	- add a button that reads like "read more on this topic"
+		- this should point to the reviewer (by default, to the reading pack if the reviewer doesn't exist)
+		- acts as 'refresher', if i realize im not ready to be answering drills yet or forgot certain aspects of the lesson/concept
+
+Review screen
+- This screen shall only contain two sections: reviewers and lesson drills
+- It's existing content shall be moved into the Browse screen
+- The reviewers are to be retrieved from my other claude project (PIPE TUTOR) which this project has access (through the linked folder)
+
+Browse screen
+- Rename this into Cards
+- It will have two sections: The card set reviewer (the existing one from review screen) and the card browser
+- The card browser
+	- The card browser shall offer more control in card browsing, editing, and organizing
+		- check how does Anki implement this
+		- if this requires a whole lot of reorganizing in UI, move it behind a new button (like Anki)
+			- you can put a hamburger menu beside the search icon at the top right or idk, figure out what's best
+- The actual card
+	- add a new dropdown on the front screen for classifying a card's type (mcq or solving)
+
+Today screen
+- Add a recents display
+	- shows my most recent activities across the app
+
+Setting screen
+- Unify the upload and updates section
+- Remove the unnecessary clutter
+
+
+

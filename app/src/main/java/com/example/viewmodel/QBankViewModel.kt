@@ -1,0 +1,1025 @@
+package com.example.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.data.repository.QBankRepository
+import com.example.domain.AppSettings
+import com.example.domain.AttemptSummary
+import com.example.domain.BuiltInDrills
+import com.example.domain.CardEditOverride
+import com.example.domain.CardFilterPreset
+import com.example.domain.CardSortOption
+import com.example.domain.DrillGradeResult
+import com.example.domain.DrillMathEngine
+import com.example.domain.DrillPack
+import com.example.domain.PaletteOption
+import com.example.domain.PrimerNoteMeta
+import com.example.domain.QuestionCard
+import com.example.domain.RecentEntry
+import com.example.domain.SavedReviewSet
+import com.example.domain.SpacedRepetitionEngine
+import com.example.domain.SrsState
+import com.example.domain.SubjectBankMeta
+import com.example.domain.ThemeMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+import kotlin.math.min
+
+@OptIn(FlowPreview::class)
+class QBankViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repo = QBankRepository(application.applicationContext)
+
+    val settings: StateFlow<AppSettings> = repo.settingsFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings(),
+    )
+    val srsMap: StateFlow<Map<String, SrsState>> = repo.srsMapFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap(),
+    )
+    val attemptMap: StateFlow<Map<String, AttemptSummary>> = repo.attemptSummaryMapFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap(),
+    )
+    val bookmarks: StateFlow<Set<String>> = repo.bookmarkSetFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet(),
+    )
+    val userNotes: StateFlow<Map<String, String>> = repo.userNotesMapFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap(),
+    )
+    val cardEdits: StateFlow<Map<String, CardEditOverride>> = repo.cardEditsMapFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap(),
+    )
+    val drillProgress: StateFlow<Map<String, Map<String, Pair<Boolean, Int>>>> =
+        repo.drillProgressFlow.stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap(),
+        )
+    val savedSets: StateFlow<List<SavedReviewSet>> = repo.savedSetsFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
+    )
+    val recents: StateFlow<List<RecentEntry>> = repo.recentItemsFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
+    )
+
+    private val _subjects = MutableStateFlow<List<SubjectBankMeta>>(emptyList())
+    val subjects: StateFlow<List<SubjectBankMeta>> = _subjects.asStateFlow()
+
+    private val _notes = MutableStateFlow<List<PrimerNoteMeta>>(emptyList())
+    val notes: StateFlow<List<PrimerNoteMeta>> = _notes.asStateFlow()
+
+    private val _rawCards = MutableStateFlow<List<QuestionCard>>(emptyList())
+    private val _isLoadingBank = MutableStateFlow(true)
+    val isLoadingBank: StateFlow<Boolean> = _isLoadingBank.asStateFlow()
+
+    val allCards: StateFlow<List<QuestionCard>> = combine(_rawCards, cardEdits) { raw, edits ->
+        if (edits.isEmpty()) raw else raw.map { repo.applyEditOverlay(it, edits[it.id]) }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val cardsById: StateFlow<Map<String, QuestionCard>> = allCards
+        .combine(MutableStateFlow(Unit)) { list, _ -> list.associateBy { it.id } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    val drillPacks: List<DrillPack> = BuiltInDrills.packs
+
+    val todayMetrics: StateFlow<TodayMetrics> = combine(
+        allCards, srsMap, attemptMap, bookmarks, cardEdits,
+    ) { cards, srs, attempts, bms, edits ->
+        val now = System.currentTimeMillis()
+        var due = 0
+        var inRotation = 0
+        var flagged = 0
+        for (st in srs.values) {
+            if (st.flagColor > 0) flagged++
+            if (!SpacedRepetitionEngine.isNew(st) && !SpacedRepetitionEngine.isHidden(st, now)) {
+                inRotation++
+                if (st.due <= now) due++
+            }
+        }
+        val mistakes = attempts.values.count { !it.lastCorrect }
+        val groupDefs = listOf(
+            "MESL" to "Math, Econ & Laws",
+            "PIPE" to "Power & Industrial Plant",
+            "MDSP" to "Machine Design & Shop",
+        )
+        val groupStats = groupDefs.map { (code, label) ->
+            val groupCards = cards.filter { it.group.equals(code, ignoreCase = true) }
+            var tried = 0
+            var totalAtt = 0
+            var totalCorr = 0
+            for (c in groupCards) {
+                val a = attempts[c.id]
+                if (a != null && a.totalAttempts > 0) {
+                    tried++
+                    totalAtt += a.totalAttempts
+                    totalCorr += a.correctAttempts
+                }
+            }
+            BoardGroupStat(
+                group = code,
+                label = label,
+                total = groupCards.size,
+                tried = tried,
+                accuracyPct = if (totalAtt > 0) ((totalCorr * 100.0) / totalAtt).toInt() else null,
+            )
+        }
+        TodayMetrics(
+            dueCount = due,
+            inRotationCount = inRotation,
+            bookmarkCount = bms.size,
+            mistakeCount = mistakes,
+            flaggedCount = flagged,
+            editedCount = edits.size,
+            totalCards = cards.size,
+            groupStats = groupStats,
+        )
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TodayMetrics())
+
+    // Navigation & overlays
+    private val _currentTab = MutableStateFlow(MainTab.TODAY)
+    val currentTab: StateFlow<MainTab> = _currentTab.asStateFlow()
+
+    private val _overlay = MutableStateFlow<ActiveOverlay>(ActiveOverlay.None)
+    val overlay: StateFlow<ActiveOverlay> = _overlay.asStateFlow()
+
+    // Study session
+    private val _studySession = MutableStateFlow<StudySessionState?>(null)
+    val studySession: StateFlow<StudySessionState?> = _studySession.asStateFlow()
+
+    // Drill session
+    private val _drillSession = MutableStateFlow<DrillSessionState?>(null)
+    val drillSession: StateFlow<DrillSessionState?> = _drillSession.asStateFlow()
+
+    // Note reader
+    private val _noteReader = MutableStateFlow(NoteReaderState())
+    val noteReader: StateFlow<NoteReaderState> = _noteReader.asStateFlow()
+
+    // Card browser filter & results (offloaded to Dispatchers.Default)
+    private val _browserFilter = MutableStateFlow(BrowserFilterState())
+    val browserFilter: StateFlow<BrowserFilterState> = _browserFilter.asStateFlow()
+
+    val filteredBrowserCards: StateFlow<List<QuestionCard>> = combine(
+        allCards,
+        _browserFilter.debounce(120),
+        srsMap,
+        attemptMap,
+        bookmarks,
+    ) { cards, filter, srs, attempts, bms ->
+        val now = System.currentTimeMillis()
+        val q = filter.query.trim().lowercase()
+        val matched = cards.asSequence().filter { card ->
+            if (filter.boardGroup != null && !card.group.equals(filter.boardGroup, ignoreCase = true)) return@filter false
+            if (filter.subjectArea != null && !card.subjectArea.equals(filter.subjectArea, ignoreCase = true)) return@filter false
+            val st = srs[card.id]
+            val att = attempts[card.id]
+            if (filter.flagFilter != null && (st?.flagColor ?: 0) != filter.flagFilter) return@filter false
+            when (filter.preset) {
+                CardFilterPreset.ALL -> true
+                CardFilterPreset.DUE -> SpacedRepetitionEngine.isDue(st, now)
+                CardFilterPreset.ROTATION -> st != null && !SpacedRepetitionEngine.isNew(st) && !SpacedRepetitionEngine.isHidden(st, now)
+                CardFilterPreset.BOOKMARKED -> card.id in bms
+                CardFilterPreset.MISTAKES -> att != null && !att.lastCorrect
+                CardFilterPreset.FLAGGED -> (st?.flagColor ?: 0) > 0
+                CardFilterPreset.EDITED -> card.edited
+            }
+        }.filter { card ->
+            if (q.isEmpty()) true
+            else card.q.lowercase().contains(q) ||
+                card.subjectArea.lowercase().contains(q) ||
+                card.topic.lowercase().contains(q) ||
+                card.id.lowercase().contains(q) ||
+                card.choices.values.any { it.lowercase().contains(q) }
+        }.toList()
+
+        when (filter.sort) {
+            CardSortOption.BANK -> matched
+            CardSortOption.AZ -> matched.sortedBy { it.q.lowercase() }
+            CardSortOption.WRONG -> matched.sortedByDescending { c ->
+                val a = attempts[c.id]
+                when {
+                    a != null && !a.lastCorrect -> 2
+                    a != null -> 1
+                    else -> 0
+                }
+            }
+            CardSortOption.UNTRIED -> matched.sortedBy { c -> attempts[c.id]?.totalAttempts ?: 0 }
+            CardSortOption.DUE -> matched.sortedBy { c ->
+                val st = srs[c.id]
+                if (st == null || SpacedRepetitionEngine.isNew(st)) Long.MAX_VALUE else st.due
+            }
+            CardSortOption.AREA -> matched.sortedBy { "${it.group}|${it.subjectArea}|${it.topic}" }
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // Global Search
+    private val _globalQuery = MutableStateFlow("")
+    val globalQuery: StateFlow<String> = _globalQuery.asStateFlow()
+
+    val globalSearchResult: StateFlow<GlobalSearchResult> = combine(
+        _globalQuery.debounce(150),
+        allCards,
+        _notes,
+    ) { query, cards, noteList ->
+        val q = query.trim().lowercase()
+        if (q.length < 2) {
+            GlobalSearchResult(query = query)
+        } else {
+            val matchedNotes = noteList.filter {
+                it.title.lowercase().contains(q) ||
+                    it.subject.lowercase().contains(q) ||
+                    it.boardGroup.lowercase().contains(q)
+            }.take(30)
+            var totalQ = 0
+            val topQ = ArrayList<QuestionCard>(80)
+            for (c in cards) {
+                if (c.q.lowercase().contains(q) ||
+                    c.subjectArea.lowercase().contains(q) ||
+                    c.topic.lowercase().contains(q) ||
+                    c.answerText.lowercase().contains(q)
+                ) {
+                    totalQ++
+                    if (topQ.size < 80) topQ.add(c)
+                }
+            }
+            GlobalSearchResult(
+                query = query,
+                questions = topQ,
+                totalQuestionMatches = totalQ,
+                notes = matchedNotes,
+            )
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GlobalSearchResult())
+
+    // Sync busy state & messages
+    private val _isSyncing = MutableStateFlow(false)
+    val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
+
+    private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val snackbarMessages: SharedFlow<String> = _snackbarMessages.asSharedFlow()
+
+    init {
+        loadBundledAssets()
+    }
+
+    private fun loadBundledAssets() {
+        viewModelScope.launch {
+            _isLoadingBank.value = true
+            val (_, subjList) = repo.loadBankIndex()
+            _subjects.value = subjList
+            _notes.value = repo.loadNotesIndex()
+            val questions = repo.loadAllQuestions(subjList)
+            _rawCards.value = questions
+            _isLoadingBank.value = false
+        }
+    }
+
+    fun getCardById(cardId: String): QuestionCard? = cardsById.value[cardId]
+
+    fun getRawCardById(cardId: String): QuestionCard? = _rawCards.value.firstOrNull { it.id == cardId }
+
+    fun selectTab(tab: MainTab) {
+        _currentTab.value = tab
+        _overlay.value = ActiveOverlay.None
+    }
+
+    fun closeOverlay() {
+        _overlay.value = ActiveOverlay.None
+    }
+
+    fun openGlobalSearch() {
+        _overlay.value = ActiveOverlay.GlobalSearch
+    }
+
+    fun openSettings() {
+        _overlay.value = ActiveOverlay.Settings
+    }
+
+    fun openQuestionDetail(cardId: String, contextIds: List<String> = listOf(cardId)) {
+        val card = getCardById(cardId)
+        if (card != null) {
+            viewModelScope.launch {
+                repo.touchRecent("Card", card.q.take(64), "question", card.id)
+            }
+        }
+        _overlay.value = ActiveOverlay.QuestionDetail(cardId, contextIds.ifEmpty { listOf(cardId) })
+    }
+
+    fun openNote(meta: PrimerNoteMeta) {
+        _overlay.value = ActiveOverlay.NoteReader(meta)
+        _noteReader.value = NoteReaderState(meta = meta, isLoading = true)
+        viewModelScope.launch {
+            repo.touchRecent("Note", meta.title, "note", meta.path)
+            val body = repo.loadNoteBody(meta.path)
+            val headings = parseNoteHeadings(body)
+            _noteReader.value = NoteReaderState(meta = meta, body = body, headings = headings, isLoading = false)
+        }
+    }
+
+    private fun parseNoteHeadings(markdown: String): List<NoteHeading> {
+        val result = mutableListOf<NoteHeading>()
+        markdown.lines().forEachIndexed { idx, line ->
+            val trimmed = line.trim()
+            val match = Regex("^(#{1,3})\\s+(.+)$").find(trimmed)
+            if (match != null) {
+                result.add(
+                    NoteHeading(
+                        level = match.groupValues[1].length,
+                        title = match.groupValues[2].replace(Regex("[*_`]"), "").trim(),
+                        lineIndex = idx,
+                    ),
+                )
+            }
+        }
+        return result
+    }
+
+    // ---- Browser & Search filters ----
+    fun updateBrowserFilter(transform: (BrowserFilterState) -> BrowserFilterState) {
+        _browserFilter.update(transform)
+    }
+
+    fun openBrowserWithPreset(preset: CardFilterPreset) {
+        _browserFilter.value = BrowserFilterState(preset = preset)
+        _currentTab.value = MainTab.CARDS
+        _overlay.value = ActiveOverlay.None
+    }
+
+    fun updateGlobalQuery(q: String) {
+        _globalQuery.value = q
+    }
+
+    // ---- Study Sessions (SRS, Quick 10, Custom Sets, Mistakes, Bookmarks) ----
+    fun startDueReview() {
+        val now = System.currentTimeMillis()
+        val srs = srsMap.value
+        val cards = allCards.value
+        if (cards.isEmpty()) {
+            emitToast("Question bank is still loading…")
+            return
+        }
+        val dueIds = cards.filter { SpacedRepetitionEngine.isDue(srs[it.id], now) }
+            .sortedBy { srs[it.id]?.due ?: 0L }
+            .map { it.id }
+        val newCap = settings.value.newPerDay.coerceIn(5, 100)
+        val queue = if (dueIds.isNotEmpty()) {
+            dueIds.take(60)
+        } else {
+            // Pull fresh unseen cards matching Anki daily new-cards limit
+            cards.asSequence()
+                .filter { SpacedRepetitionEngine.isNew(srs[it.id]) && !SpacedRepetitionEngine.isHidden(srs[it.id], now) }
+                .filter { it.isMcq && it.acceptedKeys.isNotEmpty() }
+                .shuffled()
+                .take(newCap)
+                .map { it.id }
+                .toList()
+        }
+        if (queue.isEmpty()) {
+            emitToast("All caught up — no cards available right now.")
+            return
+        }
+        val title = if (dueIds.isNotEmpty()) "Due Review" else "New Study Cards"
+        launchStudySession(title, "srs", queue)
+    }
+
+    fun startQuickQuiz(count: Int = 10, boardGroup: String? = null, subjectArea: String? = null, title: String = "Quick $count") {
+        val now = System.currentTimeMillis()
+        val srs = srsMap.value
+        val pool = allCards.value.filter { card ->
+            !SpacedRepetitionEngine.isHidden(srs[card.id], now) &&
+                card.isMcq && card.acceptedKeys.isNotEmpty() &&
+                (boardGroup == null || card.group.equals(boardGroup, ignoreCase = true)) &&
+                (subjectArea == null || card.subjectArea.equals(subjectArea, ignoreCase = true))
+        }
+        if (pool.isEmpty()) {
+            emitToast("No matching cards found.")
+            return
+        }
+        val picked = pool.shuffled().take(count).map { it.id }
+        launchStudySession(title, "quiz", picked)
+    }
+
+    fun startProblemSolvingDrill(count: Int = 10) {
+        val pool = allCards.value.filter { it.isProblemType }
+        if (pool.isEmpty()) {
+            emitToast("No problem-solving cards loaded yet.")
+            return
+        }
+        launchStudySession("Problem-Solving Bank ($count)", "practice", pool.shuffled().take(count).map { it.id })
+    }
+
+    fun startReviewSet(set: SavedReviewSet) {
+        val cards = cardsMatchingSet(set)
+        if (cards.isEmpty()) {
+            emitToast("No cards match \"${set.name}\".")
+            return
+        }
+        val now = System.currentTimeMillis()
+        val srs = srsMap.value
+        val dueFirst = cards.filter { SpacedRepetitionEngine.isDue(srs[it.id], now) }.map { it.id }
+        val others = cards.filter { !SpacedRepetitionEngine.isDue(srs[it.id], now) }.shuffled().map { it.id }
+        val queue = (dueFirst + others).take(maxOf(25, settings.value.newPerDay))
+        viewModelScope.launch {
+            repo.saveReviewSet(set.copy(lastUsedAt = now))
+            repo.touchRecent("Review set", set.name, "set", set.id)
+        }
+        launchStudySession(set.name, "srs", queue)
+    }
+
+    fun cardsMatchingSet(set: SavedReviewSet): List<QuestionCard> {
+        val bms = bookmarks.value
+        val srs = srsMap.value
+        val now = System.currentTimeMillis()
+        return allCards.value.filter { c ->
+            if (SpacedRepetitionEngine.isHidden(srs[c.id], now)) return@filter false
+            if (set.boardGroup != null && !c.group.equals(set.boardGroup, ignoreCase = true)) return@filter false
+            if (set.subjectArea != null && !c.subjectArea.equals(set.subjectArea, ignoreCase = true)) return@filter false
+            if (!set.topic.isNullOrBlank() && !c.topic.contains(set.topic, ignoreCase = true)) return@filter false
+            if (c.isMcq && !set.includeMcq) return@filter false
+            if (!c.isMcq && !set.includeOpen) return@filter false
+            if (set.bookmarksOnly && c.id !in bms) return@filter false
+            val isWarned = c.warningHeadline != null
+            if (isWarned && !set.includeWarned) return@filter false
+            when (c.status) {
+                "confirmed" -> set.includeVerified
+                "unchecked" -> set.includeSourceOnly
+                else -> set.includeWarned || set.includeSourceOnly
+            }
+        }
+    }
+
+    fun startPracticeIds(title: String, ids: List<String>, mode: String = "srs") {
+        if (ids.isEmpty()) {
+            emitToast("No cards in this list yet.")
+            return
+        }
+        launchStudySession(title, mode, ids.take(50))
+    }
+
+    private fun launchStudySession(title: String, mode: String, ids: List<String>) {
+        _studySession.value = StudySessionState(
+            title = title,
+            mode = mode,
+            cardIds = ids,
+            currentIndex = 0,
+        )
+        _overlay.value = ActiveOverlay.StudySession
+    }
+
+    fun selectChoiceInSession(sourceLetter: String) {
+        val sess = _studySession.value ?: return
+        if (sess.isRevealed || sess.completed) return
+        val cardId = sess.currentCardId ?: return
+        val card = getCardById(cardId) ?: return
+        val isCorrect = sourceLetter in card.acceptedKeys
+        _studySession.value = sess.copy(
+            selectedSourceLetter = sourceLetter,
+            isRevealed = true,
+            answeredCount = sess.answeredCount + 1,
+            correctCount = sess.correctCount + if (isCorrect) 1 else 0,
+        )
+        viewModelScope.launch {
+            repo.recordAttempt(cardId, isCorrect, sess.mode)
+        }
+    }
+
+    fun revealSessionAnswer() {
+        val sess = _studySession.value ?: return
+        if (sess.isRevealed || sess.completed) return
+        _studySession.value = sess.copy(isRevealed = true)
+    }
+
+    fun gradeSessionCard(grade: Int) {
+        val sess = _studySession.value ?: return
+        val cardId = sess.currentCardId ?: return
+        val currentState = srsMap.value[cardId] ?: SpacedRepetitionEngine.newState(cardId)
+        val nextState = SpacedRepetitionEngine.grade(currentState, grade)
+        val wasMcqAnswered = sess.selectedSourceLetter != null
+        viewModelScope.launch {
+            repo.saveSrs(nextState)
+            if (!wasMcqAnswered) {
+                repo.recordAttempt(cardId, grade >= 2, sess.mode)
+            }
+        }
+        val addAnswered = if (!wasMcqAnswered) 1 else 0
+        val addCorrect = if (!wasMcqAnswered && grade >= 2) 1 else 0
+        val nextIdx = sess.currentIndex + 1
+        if (nextIdx >= sess.cardIds.size) {
+            _studySession.value = sess.copy(
+                answeredCount = sess.answeredCount + addAnswered,
+                correctCount = sess.correctCount + addCorrect,
+                completed = true,
+            )
+        } else {
+            _studySession.value = sess.copy(
+                currentIndex = nextIdx,
+                selectedSourceLetter = null,
+                isRevealed = false,
+                answeredCount = sess.answeredCount + addAnswered,
+                correctCount = sess.correctCount + addCorrect,
+            )
+        }
+    }
+
+    fun nextQuizCard() {
+        val sess = _studySession.value ?: return
+        val nextIdx = sess.currentIndex + 1
+        if (nextIdx >= sess.cardIds.size) {
+            _studySession.value = sess.copy(completed = true)
+        } else {
+            _studySession.value = sess.copy(
+                currentIndex = nextIdx,
+                selectedSourceLetter = null,
+                isRevealed = false,
+            )
+        }
+    }
+
+    // ---- Card Actions (Bookmark, Note, Anki Flag, Bury, Suspend, Due, Reset, Edit) ----
+    fun toggleBookmark(cardId: String) {
+        val currently = cardId in bookmarks.value
+        viewModelScope.launch {
+            repo.toggleBookmark(cardId, currently)
+            emitToast(if (currently) "Removed bookmark" else "Bookmarked card")
+        }
+    }
+
+    fun saveUserNote(cardId: String, text: String) {
+        viewModelScope.launch {
+            repo.saveUserNote(cardId, text)
+            emitToast("Note saved")
+        }
+    }
+
+    fun setCardFlag(cardId: String, flagColor: Int) {
+        val base = srsMap.value[cardId] ?: SpacedRepetitionEngine.newState(cardId)
+        val nextFlag = if (base.flagColor == flagColor) 0 else flagColor
+        viewModelScope.launch {
+            repo.saveSrs(base.copy(flagColor = nextFlag))
+            emitToast(if (nextFlag == 0) "Flag cleared" else "Flag updated")
+        }
+    }
+
+    fun toggleBuryCard(cardId: String) {
+        val now = System.currentTimeMillis()
+        val base = srsMap.value[cardId] ?: SpacedRepetitionEngine.newState(cardId)
+        val buried = base.buriedUntil > now
+        viewModelScope.launch {
+            repo.saveSrs(base.copy(buriedUntil = if (buried) 0L else SpacedRepetitionEngine.nextDayStart(now)))
+            emitToast(if (buried) "Unburied card" else "Buried until 4:00 AM")
+        }
+    }
+
+    fun toggleSuspendCard(cardId: String) {
+        val base = srsMap.value[cardId] ?: SpacedRepetitionEngine.newState(cardId)
+        val next = !base.suspended
+        viewModelScope.launch {
+            repo.saveSrs(base.copy(suspended = next))
+            emitToast(if (next) "Card suspended" else "Card unsuspended")
+        }
+    }
+
+    fun setCardDueInDays(cardId: String, days: Int) {
+        val now = System.currentTimeMillis()
+        val base = srsMap.value[cardId] ?: SpacedRepetitionEngine.newState(cardId)
+        val safeDays = days.coerceAtLeast(0)
+        viewModelScope.launch {
+            repo.saveSrs(
+                base.copy(
+                    reps = maxOf(1, base.reps),
+                    ivl = maxOf(1, safeDays),
+                    due = now + safeDays * SpacedRepetitionEngine.DAY_MS,
+                    last = if (base.last == 0L) now else base.last,
+                    buriedUntil = 0L,
+                    suspended = false,
+                ),
+            )
+            emitToast(if (safeDays == 0) "Scheduled due now" else "Scheduled in $safeDays days")
+        }
+    }
+
+    fun resetCardSrs(cardId: String) {
+        val base = srsMap.value[cardId] ?: return
+        viewModelScope.launch {
+            repo.saveSrs(
+                base.copy(
+                    ef = 2.5, ivl = 0, reps = 0, lapses = 0,
+                    due = 0L, last = 0L, buriedUntil = 0L, suspended = false,
+                ),
+            )
+            emitToast("Card progress reset to New")
+        }
+    }
+
+    fun saveCardEdit(cardId: String, updatedFields: Map<String, String>) {
+        val raw = getRawCardById(cardId) ?: return
+        viewModelScope.launch {
+            repo.saveCardEdit(raw, updatedFields)
+            emitToast("Card edits saved locally")
+        }
+    }
+
+    fun revertCardEdit(cardId: String) {
+        viewModelScope.launch {
+            repo.revertCardEdit(cardId)
+            emitToast("Reverted to original bank card")
+        }
+    }
+
+    // ---- Saved Review Sets ----
+    fun createReviewSet(
+        name: String,
+        boardGroup: String?,
+        subjectArea: String?,
+        topic: String?,
+        includeMcq: Boolean,
+        includeOpen: Boolean,
+        includeVerified: Boolean,
+        includeSourceOnly: Boolean,
+        includeWarned: Boolean,
+        bookmarksOnly: Boolean,
+    ) {
+        val cleanName = name.trim().ifEmpty { "Custom Set" }
+        val set = SavedReviewSet(
+            id = UUID.randomUUID().toString().take(8),
+            name = cleanName,
+            boardGroup = boardGroup,
+            subjectArea = subjectArea,
+            topic = topic?.trim()?.ifEmpty { null },
+            includeMcq = includeMcq,
+            includeOpen = includeOpen,
+            includeVerified = includeVerified,
+            includeSourceOnly = includeSourceOnly,
+            includeWarned = includeWarned,
+            bookmarksOnly = bookmarksOnly,
+        )
+        viewModelScope.launch {
+            repo.saveReviewSet(set)
+            emitToast("Saved \"$cleanName\"")
+        }
+    }
+
+    fun deleteReviewSet(id: String) {
+        viewModelScope.launch {
+            repo.deleteReviewSet(id)
+            emitToast("Review set deleted")
+        }
+    }
+
+    // ---- Numeric Drill Runner ----
+    fun startDrillPack(pack: DrillPack) {
+        val instantiated = pack.items.map { DrillMathEngine.instantiate(it) }
+        val firstPart = instantiated.firstOrNull()?.parts?.firstOrNull()
+        val fields = firstPart?.answers?.map { ans ->
+            DrillFieldState(
+                label = ans.label,
+                unit = ans.unit,
+                expectedDisplay = "${DrillMathEngine.formatNumber(ans.expectedValue, ans.dp)} ${ans.unit}".trim(),
+            )
+        }.orEmpty()
+        viewModelScope.launch {
+            repo.touchRecent("Drill", pack.title, "drill", pack.id)
+        }
+        _drillSession.value = DrillSessionState(
+            pack = pack,
+            items = instantiated,
+            itemIndex = 0,
+            partIndex = 0,
+            fields = fields,
+        )
+        _overlay.value = ActiveOverlay.DrillRunner
+    }
+
+    fun selectDrillTarget(target: DrillTarget) {
+        _drillSession.update { it?.copy(activeTarget = target, keypadVisible = true) }
+    }
+
+    fun toggleDrillKeypad(visible: Boolean) {
+        _drillSession.update { it?.copy(keypadVisible = visible) }
+    }
+
+    fun toggleDrillHint() {
+        _drillSession.update { it?.copy(showHint = !it.showHint) }
+    }
+
+    fun toggleDrillGiven() {
+        _drillSession.update { it?.copy(showGiven = !it.showGiven) }
+    }
+
+    fun addScratchPad() {
+        _drillSession.update { st ->
+            if (st == null || st.scratchPads.size >= 4) return@update st
+            val id = st.nextScratchId
+            st.copy(
+                scratchPads = st.scratchPads + ScratchPadState(id = id),
+                nextScratchId = id + 1,
+                activeTarget = DrillTarget.Scratch(id),
+                keypadVisible = true,
+            )
+        }
+    }
+
+    fun removeScratchPad(id: Int) {
+        _drillSession.update { st ->
+            if (st == null) return@update null
+            val remaining = st.scratchPads.filterNot { it.id == id }
+            val nextTarget = if (st.activeTarget == DrillTarget.Scratch(id)) {
+                DrillTarget.Answer(0)
+            } else st.activeTarget
+            st.copy(scratchPads = remaining, activeTarget = nextTarget)
+        }
+    }
+
+    fun pressDrillKey(token: String) {
+        _drillSession.update { st ->
+            if (st == null || st.completed) return@update st
+            when (val target = st.activeTarget) {
+                is DrillTarget.Answer -> {
+                    val field = st.fields.getOrNull(target.index) ?: return@update st
+                    if (field.locked) return@update st
+                    val (newExpr, newCaret) = applyKeyEdit(field.expr, field.caretPos, token, st.ansMemory)
+                    val updatedFields = st.fields.mapIndexed { idx, f ->
+                        if (idx == target.index) f.copy(expr = newExpr, caretPos = newCaret, gradeResult = null) else f
+                    }
+                    st.copy(fields = updatedFields)
+                }
+                is DrillTarget.Scratch -> {
+                    val pad = st.scratchPads.firstOrNull { it.id == target.id } ?: return@update st
+                    val (newExpr, newCaret) = applyKeyEdit(pad.expr, pad.caretPos, token, st.ansMemory)
+                    val updatedPads = st.scratchPads.map { p ->
+                        if (p.id == target.id) p.copy(expr = newExpr, caretPos = newCaret) else p
+                    }
+                    st.copy(scratchPads = updatedPads)
+                }
+            }
+        }
+    }
+
+    fun moveDrillCaret(delta: Int) {
+        _drillSession.update { st ->
+            if (st == null) return@update null
+            when (val target = st.activeTarget) {
+                is DrillTarget.Answer -> {
+                    val updated = st.fields.mapIndexed { idx, f ->
+                        if (idx == target.index) f.copy(caretPos = (f.caretPos + delta).coerceIn(0, f.expr.length)) else f
+                    }
+                    st.copy(fields = updated)
+                }
+                is DrillTarget.Scratch -> {
+                    val updated = st.scratchPads.map { p ->
+                        if (p.id == target.id) p.copy(caretPos = (p.caretPos + delta).coerceIn(0, p.expr.length)) else p
+                    }
+                    st.copy(scratchPads = updated)
+                }
+            }
+        }
+    }
+
+    fun nextDrillBox() {
+        _drillSession.update { st ->
+            if (st == null) return@update null
+            val unlocked = st.fields.indices.filter { !st.fields[it].locked }
+            if (unlocked.isEmpty()) return@update st
+            val cur = (st.activeTarget as? DrillTarget.Answer)?.index ?: -1
+            val next = unlocked.firstOrNull { it > cur } ?: unlocked.first()
+            st.copy(activeTarget = DrillTarget.Answer(next))
+        }
+    }
+
+    private fun applyKeyEdit(expr: String, caret: Int, token: String, ansMemory: Double?): Pair<String, Int> {
+        val pos = caret.coerceIn(0, expr.length)
+        return when (token) {
+            "AC" -> "" to 0
+            "BKSP" -> {
+                if (pos <= 0) expr to 0
+                else {
+                    // Delete multi-char function token if right before caret
+                    val prefix = expr.substring(0, pos)
+                    val fnMatch = Regex("(sin\\(|cos\\(|tan\\(|log\\(|ln\\(|√\\()\$").find(prefix)
+                    val cut = fnMatch?.value?.length ?: 1
+                    (expr.removeRange(pos - cut, pos)) to (pos - cut)
+                }
+            }
+            "ANS" -> {
+                val ins = if (ansMemory != null && ansMemory.isFinite()) {
+                    DrillMathEngine.formatNumber(ansMemory).replace(",", "")
+                } else ""
+                if (ins.isEmpty()) expr to pos
+                else (expr.substring(0, pos) + ins + expr.substring(pos)) to (pos + ins.length)
+            }
+            else -> {
+                val next = expr.substring(0, pos) + token + expr.substring(pos)
+                next to (pos + token.length)
+            }
+        }
+    }
+
+    fun checkDrillPart() {
+        val st = _drillSession.value ?: return
+        val part = st.currentPart ?: return
+        val item = st.currentItem ?: return
+        if (st.partSolved) return
+
+        var allOk = true
+        var anyWrongUnit = false
+        var lastEval: Double? = st.ansMemory
+        val gradedFields = st.fields.mapIndexed { idx, field ->
+            val expected = part.answers.getOrNull(idx) ?: return@mapIndexed field
+            if (field.locked) return@mapIndexed field
+            val value = DrillMathEngine.evaluateKeypad(field.expr)
+            if (value.isFinite()) lastEval = value
+            val res = DrillMathEngine.gradeAnswer(value, expected)
+            if (res != DrillGradeResult.OK) allOk = false
+            if (res == DrillGradeResult.WRONG_UNIT) anyWrongUnit = true
+            field.copy(gradeResult = res, locked = res == DrillGradeResult.OK)
+        }
+
+        val tries = st.triesOnPart + 1
+        if (allOk) {
+            val isLastPart = st.partIndex >= item.parts.lastIndex
+            if (isLastPart) {
+                viewModelScope.launch {
+                    repo.recordDrillItem(st.pack.id, item.id, ok = true, tries = tries)
+                }
+            }
+            _drillSession.value = st.copy(
+                fields = gradedFields,
+                ansMemory = lastEval,
+                triesOnPart = tries,
+                partSolved = true,
+                solvedItemsCount = if (isLastPart) st.solvedItemsCount + 1 else st.solvedItemsCount,
+                feedback = DrillFeedback(
+                    tone = "good",
+                    title = "Correct!",
+                    detail = "Within board-exam tolerance.",
+                    work = part.work,
+                ),
+            )
+        } else {
+            val msg = if (anyWrongUnit) {
+                "Close — off by a factor of 1,000. Check your units (kW vs W, mm vs m)."
+            } else {
+                "Not quite yet. Check signs, unit conversions, or tap Hint."
+            }
+            _drillSession.value = st.copy(
+                fields = gradedFields,
+                ansMemory = lastEval,
+                triesOnPart = tries,
+                feedback = DrillFeedback(
+                    tone = if (anyWrongUnit) "warn" else "bad",
+                    title = if (anyWrongUnit) "Unit conversion check" else "Try again",
+                    detail = msg,
+                ),
+            )
+        }
+    }
+
+    fun revealDrillPart() {
+        val st = _drillSession.value ?: return
+        val part = st.currentPart ?: return
+        val item = st.currentItem ?: return
+        val lockedFields = st.fields.mapIndexed { idx, f ->
+            val ans = part.answers.getOrNull(idx)
+            val valStr = if (ans != null) DrillMathEngine.formatNumber(ans.expectedValue, ans.dp) else f.expr
+            f.copy(expr = valStr, caretPos = valStr.length, locked = true, gradeResult = DrillGradeResult.OK)
+        }
+        val isLastPart = st.partIndex >= item.parts.lastIndex
+        if (isLastPart) {
+            viewModelScope.launch {
+                repo.recordDrillItem(st.pack.id, item.id, ok = false, tries = maxOf(1, st.triesOnPart))
+            }
+        }
+        _drillSession.value = st.copy(
+            fields = lockedFields,
+            partSolved = true,
+            feedback = DrillFeedback(
+                tone = "warn",
+                title = "Worked solution revealed",
+                work = part.work,
+            ),
+        )
+    }
+
+    fun nextDrillStep() {
+        val st = _drillSession.value ?: return
+        val item = st.currentItem ?: return
+        val nextPartIdx = st.partIndex + 1
+        if (nextPartIdx < item.parts.size) {
+            val part = item.parts[nextPartIdx]
+            _drillSession.value = st.copy(
+                partIndex = nextPartIdx,
+                fields = part.answers.map { ans ->
+                    DrillFieldState(
+                        label = ans.label,
+                        unit = ans.unit,
+                        expectedDisplay = "${DrillMathEngine.formatNumber(ans.expectedValue, ans.dp)} ${ans.unit}".trim(),
+                    )
+                },
+                activeTarget = DrillTarget.Answer(0),
+                triesOnPart = 0,
+                showHint = false,
+                feedback = null,
+                partSolved = false,
+            )
+        } else {
+            val nextItemIdx = st.itemIndex + 1
+            if (nextItemIdx >= st.items.size) {
+                _drillSession.value = st.copy(completed = true, keypadVisible = false)
+            } else {
+                val nextItem = st.items[nextItemIdx]
+                val firstPart = nextItem.parts.first()
+                _drillSession.value = st.copy(
+                    itemIndex = nextItemIdx,
+                    partIndex = 0,
+                    fields = firstPart.answers.map { ans ->
+                        DrillFieldState(
+                            label = ans.label,
+                            unit = ans.unit,
+                            expectedDisplay = "${DrillMathEngine.formatNumber(ans.expectedValue, ans.dp)} ${ans.unit}".trim(),
+                        )
+                    },
+                    scratchPads = emptyList(),
+                    activeTarget = DrillTarget.Answer(0),
+                    triesOnPart = 0,
+                    showHint = false,
+                    feedback = null,
+                    partSolved = false,
+                )
+            }
+        }
+    }
+
+    fun clearDrillProgress(packId: String) {
+        viewModelScope.launch {
+            repo.clearDrillProgress(packId)
+            emitToast("Drill progress cleared")
+        }
+    }
+
+    // ---- Settings & Export / Sync ----
+    fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { repo.setThemeMode(mode) }
+    fun setPalette(palette: PaletteOption) = viewModelScope.launch { repo.setPalette(palette) }
+    fun setShuffleOptions(enabled: Boolean) = viewModelScope.launch { repo.setShuffleOptions(enabled) }
+    fun reshuffleOptions() = viewModelScope.launch {
+        repo.reshuffleSeed()
+        emitToast("Option order reshuffled")
+    }
+    fun setNewPerDay(count: Int) = viewModelScope.launch { repo.setNewPerDay(count) }
+    fun setReaderFontStep(step: Int) = viewModelScope.launch { repo.setReaderFontStep(step) }
+    fun setReaderSerif(serif: Boolean) = viewModelScope.launch { repo.setReaderSerif(serif) }
+
+    fun saveGitHubConfig(owner: String, repoName: String, token: String) = viewModelScope.launch {
+        repo.saveGitHubConfig(owner, repoName, token)
+        emitToast("GitHub sync settings saved")
+    }
+
+    fun clearGitHubToken() = viewModelScope.launch {
+        repo.clearGitHubToken()
+        emitToast("GitHub token cleared")
+    }
+
+    fun uploadToGitHub() {
+        if (_isSyncing.value) return
+        viewModelScope.launch {
+            _isSyncing.value = true
+            val res = repo.uploadToGitHub()
+            _isSyncing.value = false
+            emitToast(res.getOrElse { it.message ?: "Sync failed" })
+        }
+    }
+
+    suspend fun buildProgressJson(): String = repo.buildPhoneProgressJson()
+    suspend fun buildEditsJson(): String = repo.buildPhoneEditsJson()
+
+    fun resetAllProgress() = viewModelScope.launch {
+        repo.resetAllProgress()
+        emitToast("All study progress reset")
+    }
+
+    fun openRecent(entry: RecentEntry) {
+        when (entry.targetType) {
+            "question" -> openQuestionDetail(entry.targetId)
+            "note" -> _notes.value.firstOrNull { it.path == entry.targetId }?.let { openNote(it) }
+            "drill" -> BuiltInDrills.byId(entry.targetId)?.let { startDrillPack(it) }
+            "set" -> savedSets.value.firstOrNull { it.id == entry.targetId }?.let { startReviewSet(it) }
+        }
+    }
+
+    private fun emitToast(message: String) {
+        _snackbarMessages.tryEmit(message)
+    }
+
+    fun minInt(a: Int, b: Int): Int = min(a, b)
+}

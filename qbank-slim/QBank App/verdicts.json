@@ -1,0 +1,382 @@
+{
+ "lane": "computational",
+ "verdicts": [
+  {
+   "cardId": "PIPE|IBONG PIPE|366",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: 30 deg API -> SG = 141.5/(131.5+30) = 0.87616, so rho(15.6 C) = 876.16 kg/m3; corrected to 27 C with rho_t = rho_15.6 [1 - 0.0007(t-15.6)] = 876.16 x 0.99202 = 869.17 kg/m3. One cubic metre burned in 24 h gives 869.17/24 = 36.22 kg/hr. SOURCE-CONFIRMED: IBONG TIRIRIT (PIPE 1).pdf p52 prints this stem TWICE as a pair, the first copy with kg/m3 options (Ans. C) and the second with kg/hr options (Ans. A). This is the kg/hr copy; recomputation 36.22 matches keyed option A = 36.21, and the source answer line for this copy reads Ans. A. The apparent disagreement with card 365 is not a real one: 365 is the density half of the same printed pair.",
+   "solution": "Diesel fuel rate, 1 m3 of 30 deg API fuel in 24 h.\nSG(15.6 C) = 141.5/(131.5 + API) = 141.5/161.5 = 0.87616 -> rho = 876.16 kg/m3\nTemperature correction to 27 C: rho_t = rho[1 - 0.0007(27 - 15.6)] = 876.16(0.99202) = 869.17 kg/m3\nm = rho x V = 869.17 kg in 24 h\nFuel rate = 869.17/24 = 36.22 kg/hr  -> option A (36.21)"
+  },
+  {
+   "cardId": "PIPE|IBONG PIPE|365",
+   "verdict": "defective",
+   "basis": "SOURCE-CONFIRMED: IBONG TIRIRIT (PIPE 1).pdf p52. The page prints the stem 'Diesel power plant consumed 1 m^3 of fuel with 30 Deg API at 27 degC in 24 hrs, calculate the fuel rate in kg/hr' twice. This copy carries the density option set (840 / 873 / 970 / 940 kg/m^3) with printed answer C, while the next copy (card 366) carries the kg/hr set with printed answer A. So this row asks for a rate in kg/hr but offers only densities in kg/m^3 - the stem and the options do not belong together as printed. RECOMPUTED: 30 deg API gives rho = 876.16 kg/m3 at 15.6 C and 869.17 kg/m3 at 27 C, so even read as a density question the printed key (970 kg/m^3) is not reachable by any standard API relation; the physically correct option would be B (873 kg/m^3). Key left untouched pending your call.",
+   "solution": "Card 365 - stem/option mismatch as printed in the source.\nStem asks: fuel rate, kg/hr.  Options offered: 840 / 873 / 970 / 940 kg/m3 (densities).\nDensity check: SG = 141.5/161.5 = 0.87616 -> 876.16 kg/m3 at 15.6 C; 869.17 kg/m3 at 27 C.\nPrinted key C = 970 kg/m3 does not follow from 30 deg API by any standard relation.\nNearest physically correct option would be B = 873 kg/m3, if the item is re-read as 'find the density'. No change made - see the decision queue.",
+   "conflict": "Source p52 prints Ans. C for this copy, but C (970 kg/m^3) is not a valid density for 30 deg API oil (correct 869-876 kg/m^3, i.e. option B). Two possible dispositions: (a) re-file this row as the density half of the pair and key it B, or (b) delete it as redundant with card 366, which already carries the correct kg/hr answer."
+  },
+  {
+   "cardId": "PIPE|IBONG PIPE|412",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: steady-flow energy equation on the compressor, W_in = m(h2 - h1) + Q_loss = 3 lb/s x (70 - 35) Btu/lb + 466.62/60 Btu/s = 105 + 7.777 = 112.78 Btu/s. Converting, 112.78 Btu/s x 1.41485 = 159.56 hp = 118.99 kW. Keyed option C = 159.59 HP matches the recomputed 159.56 hp. The three copies of this problem across the bank all agree once units are converted: 112.78 Btu/s = 159.6 hp = 119.0 kW. No key change needed on any of them.",
+   "solution": "Air compressor work input.\nSFEE (compressor, work in, heat out): W_in = m(h2 - h1) + Q_loss\nm(h2 - h1) = 3 lb/s x (70 - 35) Btu/lb = 105 Btu/s\nQ_loss = 466.62 Btu/min / 60 = 7.777 Btu/s\nW_in = 105 + 7.777 = 112.78 Btu/s\n     = 112.78 x 1.41485 = 159.56 hp = 118.99 kW"
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|65",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: steady-flow energy equation on the compressor, W_in = m(h2 - h1) + Q_loss = 3 lb/s x (70 - 35) Btu/lb + 466.62/60 Btu/s = 105 + 7.777 = 112.78 Btu/s. Converting, 112.78 Btu/s x 1.41485 = 159.56 hp = 118.99 kW. Keyed option C = 159.51 hp matches the recomputed 159.56 hp. The three copies of this problem across the bank all agree once units are converted: 112.78 Btu/s = 159.6 hp = 119.0 kW. No key change needed on any of them.",
+   "solution": "Air compressor work input.\nSFEE (compressor, work in, heat out): W_in = m(h2 - h1) + Q_loss\nm(h2 - h1) = 3 lb/s x (70 - 35) Btu/lb = 105 Btu/s\nQ_loss = 466.62 Btu/min / 60 = 7.777 Btu/s\nW_in = 105 + 7.777 = 112.78 Btu/s\n     = 112.78 x 1.41485 = 159.56 hp = 118.99 kW"
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|198",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: steady-flow energy equation on the compressor, W_in = m(h2 - h1) + Q_loss = 3 lb/s x (70 - 35) Btu/lb + 466.62/60 Btu/s = 105 + 7.777 = 112.78 Btu/s. Converting, 112.78 Btu/s x 1.41485 = 159.56 hp = 118.99 kW. This open copy records 112.8 Btu/s (~119 kW), which is the same quantity in different units. The three copies of this problem across the bank all agree once units are converted: 112.78 Btu/s = 159.6 hp = 119.0 kW. No key change needed on any of them.",
+   "solution": "Air compressor work input.\nSFEE (compressor, work in, heat out): W_in = m(h2 - h1) + Q_loss\nm(h2 - h1) = 3 lb/s x (70 - 35) Btu/lb = 105 Btu/s\nQ_loss = 466.62 Btu/min / 60 = 7.777 Btu/s\nW_in = 105 + 7.777 = 112.78 Btu/s\n     = 112.78 x 1.41485 = 159.56 hp = 118.99 kW"
+  },
+  {
+   "cardId": "MD|MDSL Problems|31",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: cone clutch, uniform pressure. sin(alpha) = (D - d)/(2b) = (250 - 200)/(2 x 125) = 0.200. Axial force Fa = p(pi/4)(D^2 - d^2) = 70 kPa x (pi/4)(0.25^2 - 0.20^2) = 1237.0 N; normal force Fn = Fa/sin(alpha) = 6185.0 N. Uniform-pressure friction radius rf = (2/3)(ro^3 - ri^3)/(ro^2 - ri^2) = (2/3)(125^3 - 100^3)/(125^2 - 100^2) = 112.96 mm. T = mu x Fn x rf = 0.30 x 6185.0 x 0.11296 = 209.6 N.m; P = T x 2 pi (870)/60 = 19.10 kW = 25.61 hp. SOURCE-CONFIRMED: IBONG TIRIRIT (MDSP 1).pdf p10 prints the full worked solution for this item - friction radius 112.96 mm, contact area Af = 2 pi rf b = 0.0887 m^2 - and answer a) 25.74 Hp. The three copies of this item across the bank are not in disagreement: 19.2 kW = 25.75 hp, so MDSL Problems 31, MDSP Practice 25 (both keyed 19.2 kW) and MDSP IBONG 48 (keyed 25.74 Hp) all carry the same answer in different units. Keys kept on all three.",
+   "solution": "Cone clutch power capacity, uniform pressure.\nsin(alpha) = (D - d)/(2b) = (250 - 200)/(2 x 125) = 0.200\nFa = p (pi/4)(D^2 - d^2) = 70 000 x 0.7854 x (0.25^2 - 0.20^2) = 1237.0 N\nFn = Fa / sin(alpha) = 1237.0/0.200 = 6185.0 N\nrf = (2/3)(ro^3 - ri^3)/(ro^2 - ri^2) = (2/3)(125^3 - 100^3)/(125^2 - 100^2) = 112.96 mm\nT = mu Fn rf = 0.30 x 6185.0 x 0.11296 = 209.6 N.m\nP = T omega = 209.6 x 2 pi (870)/60 = 19 096 W = 19.10 kW = 25.61 hp\nSource-printed answer 25.74 Hp; 19.2 kW = 25.75 hp - the SI and English copies agree."
+  },
+  {
+   "cardId": "MD|MDSP IBONG|48",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: cone clutch, uniform pressure. sin(alpha) = (D - d)/(2b) = (250 - 200)/(2 x 125) = 0.200. Axial force Fa = p(pi/4)(D^2 - d^2) = 70 kPa x (pi/4)(0.25^2 - 0.20^2) = 1237.0 N; normal force Fn = Fa/sin(alpha) = 6185.0 N. Uniform-pressure friction radius rf = (2/3)(ro^3 - ri^3)/(ro^2 - ri^2) = (2/3)(125^3 - 100^3)/(125^2 - 100^2) = 112.96 mm. T = mu x Fn x rf = 0.30 x 6185.0 x 0.11296 = 209.6 N.m; P = T x 2 pi (870)/60 = 19.10 kW = 25.61 hp. SOURCE-CONFIRMED: IBONG TIRIRIT (MDSP 1).pdf p10 prints the full worked solution for this item - friction radius 112.96 mm, contact area Af = 2 pi rf b = 0.0887 m^2 - and answer a) 25.74 Hp. The three copies of this item across the bank are not in disagreement: 19.2 kW = 25.75 hp, so MDSL Problems 31, MDSP Practice 25 (both keyed 19.2 kW) and MDSP IBONG 48 (keyed 25.74 Hp) all carry the same answer in different units. Keys kept on all three.",
+   "solution": "Cone clutch power capacity, uniform pressure.\nsin(alpha) = (D - d)/(2b) = (250 - 200)/(2 x 125) = 0.200\nFa = p (pi/4)(D^2 - d^2) = 70 000 x 0.7854 x (0.25^2 - 0.20^2) = 1237.0 N\nFn = Fa / sin(alpha) = 1237.0/0.200 = 6185.0 N\nrf = (2/3)(ro^3 - ri^3)/(ro^2 - ri^2) = (2/3)(125^3 - 100^3)/(125^2 - 100^2) = 112.96 mm\nT = mu Fn rf = 0.30 x 6185.0 x 0.11296 = 209.6 N.m\nP = T omega = 209.6 x 2 pi (870)/60 = 19 096 W = 19.10 kW = 25.61 hp\nSource-printed answer 25.74 Hp; 19.2 kW = 25.75 hp - the SI and English copies agree."
+  },
+  {
+   "cardId": "MD|MDSP Practice|25",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: cone clutch, uniform pressure. sin(alpha) = (D - d)/(2b) = (250 - 200)/(2 x 125) = 0.200. Axial force Fa = p(pi/4)(D^2 - d^2) = 70 kPa x (pi/4)(0.25^2 - 0.20^2) = 1237.0 N; normal force Fn = Fa/sin(alpha) = 6185.0 N. Uniform-pressure friction radius rf = (2/3)(ro^3 - ri^3)/(ro^2 - ri^2) = (2/3)(125^3 - 100^3)/(125^2 - 100^2) = 112.96 mm. T = mu x Fn x rf = 0.30 x 6185.0 x 0.11296 = 209.6 N.m; P = T x 2 pi (870)/60 = 19.10 kW = 25.61 hp. SOURCE-CONFIRMED: IBONG TIRIRIT (MDSP 1).pdf p10 prints the full worked solution for this item - friction radius 112.96 mm, contact area Af = 2 pi rf b = 0.0887 m^2 - and answer a) 25.74 Hp. The three copies of this item across the bank are not in disagreement: 19.2 kW = 25.75 hp, so MDSL Problems 31, MDSP Practice 25 (both keyed 19.2 kW) and MDSP IBONG 48 (keyed 25.74 Hp) all carry the same answer in different units. Keys kept on all three.",
+   "solution": "Cone clutch power capacity, uniform pressure.\nsin(alpha) = (D - d)/(2b) = (250 - 200)/(2 x 125) = 0.200\nFa = p (pi/4)(D^2 - d^2) = 70 000 x 0.7854 x (0.25^2 - 0.20^2) = 1237.0 N\nFn = Fa / sin(alpha) = 1237.0/0.200 = 6185.0 N\nrf = (2/3)(ro^3 - ri^3)/(ro^2 - ri^2) = (2/3)(125^3 - 100^3)/(125^2 - 100^2) = 112.96 mm\nT = mu Fn rf = 0.30 x 6185.0 x 0.11296 = 209.6 N.m\nP = T omega = 209.6 x 2 pi (870)/60 = 19 096 W = 19.10 kW = 25.61 hp\nSource-printed answer 25.74 Hp; 19.2 kW = 25.75 hp - the SI and English copies agree."
+  },
+  {
+   "cardId": "MD|MDSP IBONG|917",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: turning time. N = 1000 v/(pi D) = 1000 x 36/(pi x 50) = 229.18 rpm; feed rate = N x f = 229.18 x 0.4 = 91.67 mm/min; t = L/feed rate = 100/91.67 = 1.091 min = 65.45 s. SOURCE-CONFIRMED: IBONG TIRIRIT (MDSP 7).pdf, the same problem printed at p6, p15 and p37. The three copies are not in disagreement - 65 s and 1.09 min are the same time, and each copy simply offers its option set in a different unit (seconds at p6, minutes at p15 and p37). Keys kept on all three.",
+   "solution": "Turning time for a brass component, single cut.\nN = 1000 v /(pi D) = 1000 x 36 /(pi x 50) = 229.18 rpm\nFeed rate = N x f = 229.18 x 0.4 mm/rev = 91.67 mm/min\nt = L / feed rate = 100 / 91.67 = 1.091 min = 65.45 s\n-> 65 s where the options are in seconds; 1.2 min (nearest listed) where they are in minutes."
+  },
+  {
+   "cardId": "MD|MDSP IBONG|1021",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: turning time. N = 1000 v/(pi D) = 1000 x 36/(pi x 50) = 229.18 rpm; feed rate = N x f = 229.18 x 0.4 = 91.67 mm/min; t = L/feed rate = 100/91.67 = 1.091 min = 65.45 s. SOURCE-CONFIRMED: IBONG TIRIRIT (MDSP 7).pdf, the same problem printed at p6, p15 and p37. The three copies are not in disagreement - 65 s and 1.09 min are the same time, and each copy simply offers its option set in a different unit (seconds at p6, minutes at p15 and p37). Keys kept on all three.",
+   "solution": "Turning time for a brass component, single cut.\nN = 1000 v /(pi D) = 1000 x 36 /(pi x 50) = 229.18 rpm\nFeed rate = N x f = 229.18 x 0.4 mm/rev = 91.67 mm/min\nt = L / feed rate = 100 / 91.67 = 1.091 min = 65.45 s\n-> 65 s where the options are in seconds; 1.2 min (nearest listed) where they are in minutes."
+  },
+  {
+   "cardId": "MD|MDSP IBONG|1279",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: turning time. N = 1000 v/(pi D) = 1000 x 36/(pi x 50) = 229.18 rpm; feed rate = N x f = 229.18 x 0.4 = 91.67 mm/min; t = L/feed rate = 100/91.67 = 1.091 min = 65.45 s. SOURCE-CONFIRMED: IBONG TIRIRIT (MDSP 7).pdf, the same problem printed at p6, p15 and p37. The three copies are not in disagreement - 65 s and 1.09 min are the same time, and each copy simply offers its option set in a different unit (seconds at p6, minutes at p15 and p37). Keys kept on all three.",
+   "solution": "Turning time for a brass component, single cut.\nN = 1000 v /(pi D) = 1000 x 36 /(pi x 50) = 229.18 rpm\nFeed rate = N x f = 229.18 x 0.4 mm/rev = 91.67 mm/min\nt = L / feed rate = 100 / 91.67 = 1.091 min = 65.45 s\n-> 65 s where the options are in seconds; 1.2 min (nearest listed) where they are in minutes."
+  },
+  {
+   "cardId": "MD|MDSP IBONG|1283",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: T = P/omega = 150 000/(2 pi x 1200/60) = 1193.7 N.m = 1.1937e6 N.mm; for the shaft in torsion d = (16T/(pi tau))^(1/3) = (16 x 1.1937e6/(pi x 40))^(1/3) = 53.37 mm. The 200 N/mm^2 key stress is not binding on the shaft diameter. SOURCE-CONFIRMED: IBONG TIRIRIT (MDSP 7).pdf p16 and p39 both print the option set a. 66.62 mm / b. 53.31 mm / c. 40.82 mm / d. 44.94 mm with Ans. B. This copy already keys B = 53.31 mm; recomputation agrees.",
+   "solution": "Line shaft diameter from torsional shear.\nomega = 2 pi N/60 = 2 pi (1200)/60 = 125.66 rad/s\nT = P/omega = 150 000 W / 125.66 = 1193.7 N.m = 1 193 700 N.mm\nd = (16 T /(pi tau))^(1/3) = (16 x 1 193 700 /(pi x 40))^(1/3) = (151 987)^(1/3) = 53.37 mm\n-> option B, 53.31 mm.  The key material stress (200 N/mm^2) sizes the key, not the shaft."
+  },
+  {
+   "cardId": "MD|MDSP IBONG|1028",
+   "verdict": "key-changed",
+   "basis": "RECOMPUTED: T = P/omega = 150 000/(2 pi x 1200/60) = 1193.7 N.m = 1.1937e6 N.mm; for the shaft in torsion d = (16T/(pi tau))^(1/3) = (16 x 1.1937e6/(pi x 40))^(1/3) = 53.37 mm. The 200 N/mm^2 key stress is not binding on the shaft diameter. SOURCE-CONFIRMED: IBONG TIRIRIT (MDSP 7).pdf p16 and p39 both print the option set a. 66.62 mm / b. 53.31 mm / c. 40.82 mm / d. 44.94 mm with Ans. B. This copy reached the bank with its A-D cells empty and the bare letter 'B' sitting in the Answer text column, which is why it read as being at odds with card 1283. Options restored verbatim from IBONG TIRIRIT (MDSP 7).pdf p16 (transcription, not authored), letter key set to B and Answer text set to the option it names.",
+   "solution": "Line shaft diameter from torsional shear.\nomega = 2 pi N/60 = 2 pi (1200)/60 = 125.66 rad/s\nT = P/omega = 150 000 W / 125.66 = 1193.7 N.m = 1 193 700 N.mm\nd = (16 T /(pi tau))^(1/3) = (16 x 1 193 700 /(pi x 40))^(1/3) = (151 987)^(1/3) = 53.37 mm\n-> option B, 53.31 mm.  The key material stress (200 N/mm^2) sizes the key, not the shaft.",
+   "key": "B",
+   "answerText": "53.31 mm",
+   "oldKey": "",
+   "sources": "transcribed verbatim from IBONG TIRIRIT (MDSP 7).pdf p16"
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|147",
+   "verdict": "confirmed",
+   "basis": "DEF: the state postulate - two independent, intensive properties fix the state of a simple compressible substance (one for each relevant work mode plus one for heat). CONFIRMED vs twin PIPE Bank 1-2399 cards 400 and 3282, both of which print 1/2/3/4 and key 2. This row is an option-less copy in the More Practice sheet; its keyed counterpart in PIPE Bank 1-2399 carries the printed option set, and the two records say the same thing once the paraphrase is read against the printed wording, so no real disagreement exists. 'two', '2' and '2.0' are the same answer written three ways.",
+   "solution": "State postulate. A simple compressible substance has one quasi-equilibrium work mode (P dV), so the number of independent intensive properties needed to fix its equilibrium state is 1 (work mode) + 1 (heat interaction) = 2.\nAnswer: two independent properties."
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|149",
+   "verdict": "key-changed",
+   "basis": "RECOMPUTED: if the reference state is chosen so that h = 0, then from h = u + Pv it follows that u = -Pv. At the water triple point P = 0.6117 kPa and v_f = 0.001 m3/kg, so u = -6.1e-4 kJ/kg, i.e. strictly negative. CONFIRMED vs twin PIPE Bank 1-2399 card 402, which prints the four options (internal energy is negative / entropy is non-zero / specific volume is zero / vapour pressure is zero) and keys A. The prose previously sitting in this cell ('saturated liquid at 0 C') described WHERE the reference state is, not which statement is true, and matched none of the printed options; it was written by an earlier undocumented pass. Answer text replaced with the printed option text transcribed from twin card 402. Note the reverse convention also exists: IAPWS and most steam tables set u_f = 0 at the triple point, which makes h_f = +0.000611 kJ/kg rather than exactly zero.",
+   "solution": "Water reference state where h = 0.\nh = u + Pv  ->  u = h - Pv = 0 - Pv\nAt the triple point: P = 0.6117 kPa, v_f = 0.001 m3/kg\nu = -(0.6117)(0.001) = -6.1e-4 kJ/kg  < 0\nAnswer: the internal energy is negative.",
+   "key": "",
+   "answerText": "internal energy is negative",
+   "oldKey": "",
+   "sources": "https://www.thermopedia.com/content/1150/ https://www.me.iitb.ac.in/~gaitonde/fullsteam.pdf"
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|150",
+   "verdict": "confirmed",
+   "basis": "DEF: quality x of a two-phase mixture is the mass fraction that is saturated vapour, x = m_vapour/m_total (equivalently m_g/(m_f + m_g)). It is a MASS fraction, not a volume fraction - that is the whole point of the distractors. CONFIRMED vs twin PIPE Bank 1-2399 card 405, which prints the mass/volume x liquid/vapour permutations and keys C, 'the fraction of the total mass that is saturated vapor'. This row is an option-less copy in the More Practice sheet; its keyed counterpart in PIPE Bank 1-2399 carries the printed option set, and the two records say the same thing once the paraphrase is read against the printed wording, so no real disagreement exists.",
+   "solution": "Quality of a liquid-vapour mixture.\nx = m_g /(m_f + m_g) = mass of saturated vapour / total mass\nIt follows that v = v_f + x v_fg, h = h_f + x h_fg, s = s_f + x s_fg.\nAnswer: the fraction of the TOTAL MASS that is saturated vapour."
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|151",
+   "verdict": "confirmed",
+   "basis": "DEF: adiabatic means Q = 0 only; isentropic means ds = 0, which for a closed system requires both Q = 0 AND internal reversibility. Every isentropic process is adiabatic, but an adiabatic process need not be isentropic - throttling is the standard counterexample (Q = 0, s increases). CONFIRMED vs twin PIPE Bank 1-2399 card 410, which keys D, 'both Heat transfer = 0 ; Isentropic : Reversible'. This row is an option-less copy in the More Practice sheet; its keyed counterpart in PIPE Bank 1-2399 carries the printed option set, and the two records say the same thing once the paraphrase is read against the printed wording, so no real disagreement exists.",
+   "solution": "Adiabatic vs isentropic.\nds = dq_rev/T + ds_gen.  Adiabatic: dq = 0, so ds = ds_gen >= 0.\nIsentropic: ds = 0, which needs dq = 0 AND ds_gen = 0 (reversible).\nSo isentropic = adiabatic + reversible; adiabatic alone does not imply isentropic (throttling: Q = 0 but s rises).\nAnswer: both have Q = 0; the isentropic one is additionally reversible."
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|152",
+   "verdict": "confirmed",
+   "basis": "DEF: the two statements true of ANY process are the first law (energy is conserved) and the entropy form of the second law, dS_system + dS_surroundings >= 0, with equality only for a reversible process. CONFIRMED vs twin PIPE Bank 1-2399 card 414, which keys D, 'S(surrounding) + S(system) >= 0'; its option A states the same inequality but strictly ( > 0 ), which fails for a reversible process, so the >= form is the right one. This row is an option-less copy in the More Practice sheet; its keyed counterpart in PIPE Bank 1-2399 carries the printed option set, and the two records say the same thing once the paraphrase is read against the printed wording, so no real disagreement exists.",
+   "solution": "True for any process.\nFirst law: energy is conserved for every process.\nSecond law (entropy form): dS_universe = dS_system + dS_surroundings = S_gen >= 0\nEquality holds only when the process is reversible; a strict '> 0' would exclude that case.\nAnswer: S(surroundings) + S(system) >= 0."
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|153",
+   "verdict": "confirmed",
+   "basis": "DEF: a non-quasi-static process is irreversible, so entropy is generated and the entropy of the isolated system increases monotonically - it cannot decrease at any stage, which rules out the 'increase then decrease' and 'decrease then increase' distractors. CONFIRMED vs twin PIPE Bank 1-2399 card 427, which keys C, 'increase only'. This row is an option-less copy in the More Practice sheet; its keyed counterpart in PIPE Bank 1-2399 carries the printed option set, and the two records say the same thing once the paraphrase is read against the printed wording, so no real disagreement exists. 'increases' and 'increase only' are the same answer.",
+   "solution": "Entropy of an isolated system in a non-quasi-static process.\nIsolated: dQ = 0, so dS = dQ/T + S_gen = S_gen.\nNon-quasi-static => irreversible => S_gen > 0 at every stage.\nTherefore S rises monotonically; it never falls back.\nAnswer: increases (increase only)."
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|154",
+   "verdict": "key-changed",
+   "basis": "DEF: the third law fixes the entropy of a perfect crystal at zero at ABSOLUTE zero, 0 K, not at 0 degF (which is 255.4 K). CONFIRMED vs twin PIPE Bank 1-2399 card 429, which prints the four statements and keys D, 'entropy of a crystal at 0 F is zero', as the false one. Checking the other three: entropy of a mixture does exceed that of its components (entropy of mixing is positive); an irreversible process does raise the entropy of the universe; and the net entropy change of the system over any closed cycle is zero because entropy is a state property. So D is the only false statement. The prose previously in this cell was an earlier pass's paraphrase and matched none of the printed options; replaced with the option text transcribed from twin card 429.",
+   "solution": "Which statement about entropy is false?\nA mixture has higher entropy than its separated components - TRUE (entropy of mixing > 0).\nAn irreversible process increases the entropy of the universe - TRUE (S_gen > 0).\nNet entropy change of the system in any closed cycle is zero - TRUE (S is a state property).\nEntropy of a crystal at 0 degF is zero - FALSE. The third law applies at 0 K; 0 degF = 255.4 K, nowhere near absolute zero.\nAnswer: 'entropy of a crystal at 0 F is zero'.",
+   "key": "",
+   "answerText": "entropy of a crystal at 0 F is zero",
+   "oldKey": "",
+   "sources": "https://en.wikipedia.org/wiki/Third_law_of_thermodynamics https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Physical_Chemistry_(LibreTexts)/21%3A_Entropy_and_the_Third_Law_of_Thermodynamics/21.02%3A_The_3rd_Law_of_Thermodynamics_Puts_Entropy_on_an_Absolute_Scale"
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|155",
+   "verdict": "key-changed",
+   "basis": "DEF: a steady-state flow process is steady in time but is sustained by FINITE gradients of pressure and temperature across the device, so the fluid is not in thermodynamic equilibrium - engineers fall back on local equilibrium for exactly this reason. The other three printed options all describe equilibrium situations: a reversible process is quasi-static, infinitesimal driving forces are the definition of quasi-static, and 'nothing can occur without an effect on the surroundings' is a statement of reversibility. CONFIRMED vs twin PIPE Bank 1-2399 card 435, which prints those four options and keys C, 'in a steady state flow process'. The prose previously in this cell was an earlier pass's paraphrase matching none of the printed options; replaced with the transcribed option.",
+   "solution": "Equilibrium exists in all EXCEPT which?\nReversible process - quasi-static, equilibrium at every step.\nInfinitesimal driving forces - the definition of quasi-static; equilibrium holds.\nNothing occurs without an effect on the surroundings - a statement of reversibility.\nSteady-state FLOW - properties are constant in time but finite P and T gradients drive the flow, so the fluid is not in equilibrium; only LOCAL equilibrium is assumed.\nAnswer: in a steady state flow process.",
+   "key": "",
+   "answerText": "in a steady state flow process",
+   "oldKey": "",
+   "sources": "https://pressbooks.online.ucf.edu/phy2048tjb/chapter/3-4-thermodynamic-processes/ https://www.sciencedirect.com/topics/engineering/quasi-static-process"
+  },
+  {
+   "cardId": "PIPE|More Practice Solving|159",
+   "verdict": "confirmed",
+   "basis": "DEF: the triple point is the single temperature and pressure at which the solid, liquid and vapour phases of a substance coexist in equilibrium (for water, 0.01 degC and 0.6117 kPa). The answer text already in this cell states exactly that and is kept. CONFIRMED vs twin PIPE Bank 1-2399 cards 508 and 621, which both key the wording 'the solid does not melt, the liquid does not boil, and the gas does not condense' - a different description of the same coexistence state, not a competing answer. Those two twins are already carrying their own note about their overlapping options A and C and were audited against the source in July; nothing here changes their standing.",
+   "solution": "Triple point.\nThe unique (T, P) at which solid, liquid and vapour coexist in equilibrium.\nFor water: T = 0.01 degC (273.16 K), P = 0.6117 kPa.\nBecause all three phases are in equilibrium there, none of the transitions proceeds net - which is what the alternative wording 'the solid does not melt, the liquid does not boil, the gas does not condense' is saying.\nAnswer: solid, liquid and vapour coexist in equilibrium."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|1",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Absolute pressure from a vacuum gauge. P_atm = 755 mmHg x (101.325/760) = 100.66 kPa; P_abs = P_atm - P_vac = 100.66 - 30 = 70.66 kPa. Computed 70.66 kPa, which matches keyed option A (70.6 kpa). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p1 (ALCO problem set, printed answer as keyed).",
+   "solution": "Absolute pressure from a vacuum gauge.\nP_atm = 755 mmHg x (101.325/760) = 100.66 kPa\nP_abs = P_atm - P_vac = 100.66 - 30 = 70.66 kPa\nComputed 70.66 kPa -> keyed option A (70.6 kpa)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|7",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Mass of air in a room, in slugs. V = 15 x 20 x 20 = 6000 ft3; m = rho V = 0.0724 x 6000 = 434.4 lbm; slugs = 434.4/32.174 = 13.50 slugs. Computed 13.50 slugs, which matches keyed option B (13.49 slugs). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p1 (ALCO problem set, printed answer as keyed).",
+   "solution": "Mass of air in a room, in slugs.\nV = 15 x 20 x 20 = 6000 ft3\nm = rho V = 0.0724 x 6000 = 434.4 lbm\nslugs = 434.4/32.174 = 13.50 slugs\nComputed 13.50 slugs -> keyed option B (13.49 slugs)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|9",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Mass flow at the exit of a mixing junction. Stream 1: A1 = (pi/4)(0.120)^2 = 0.011310 m2; rho1 = 0.86 x 1000 = 860 kg/m3;   m1 = 860 x 0.011310 x 5 = 48.63 kg/s; Stream 2: A2 = (pi/4)(0.150)^2 = 0.017671 m2; rho2 = 890 kg/m3;   m2 = 890 x 0.017671 x 2 = 31.46 kg/s; Continuity: m_exit = m1 + m2 = 80.09 kg/s (the 200 mm exit diameter is not needed for the mass rate). Computed 80.09 kg/s, which matches keyed option D (80 kg/s). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p1 (ALCO problem set, printed answer as keyed). The 200 mm exit diameter given in the stem is redundant for the mass balance; it would only be needed for the exit velocity.",
+   "solution": "Mass flow at the exit of a mixing junction.\nStream 1: A1 = (pi/4)(0.120)^2 = 0.011310 m2; rho1 = 0.86 x 1000 = 860 kg/m3\n  m1 = 860 x 0.011310 x 5 = 48.63 kg/s\nStream 2: A2 = (pi/4)(0.150)^2 = 0.017671 m2; rho2 = 890 kg/m3\n  m2 = 890 x 0.017671 x 2 = 31.46 kg/s\nContinuity: m_exit = m1 + m2 = 80.09 kg/s (the 200 mm exit diameter is not needed for the mass rate)\nComputed 80.09 kg/s -> keyed option D (80 kg/s)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|10",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Enthalpy of flowing water. h = u + Pv; v (liquid water) = 0.001 m3/kg; h = 20 + 1500 x 0.001 = 21.50 kJ/kg. Computed 21.50 kJ/kg, which matches keyed option A (21.50 KJ/kg). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p1 (ALCO problem set, printed answer as keyed).",
+   "solution": "Enthalpy of flowing water.\nh = u + Pv\nv (liquid water) = 0.001 m3/kg\nh = 20 + 1500 x 0.001 = 21.50 kJ/kg\nComputed 21.50 kJ/kg -> keyed option A (21.50 KJ/kg)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|11",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Heat transferred in an isothermal process. Q = T dS  (T constant); T = 150 + 273 = 423 K; Q = 423 x 0.5 = 211.5 kJ  (423.15 K gives 211.57 kJ). Computed 211.5 kJ, which matches keyed option B (211.50 KJ). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p1 (ALCO problem set, printed answer as keyed).",
+   "solution": "Heat transferred in an isothermal process.\nQ = T dS  (T constant)\nT = 150 + 273 = 423 K\nQ = 423 x 0.5 = 211.5 kJ  (423.15 K gives 211.57 kJ)\nComputed 211.5 kJ -> keyed option B (211.50 KJ)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|12",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Specific volume of a water/alcohol mixture. V_water = 200/1000 = 0.200 m3; V_alcohol = 4000/(0.8 x 1000) = 5.000 m3; V_total = 5.200 m3 ; m_total = 200 + 4000 = 4200 kg; v = 5.200/4200 = 0.001238 m3/kg. Computed 0.001238 m3/kg, which matches keyed option A (0.00124). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p1 (ALCO problem set, printed answer as keyed). Note for the source: options A and C are printed identically (both 0.00124), so the item has only three distinct choices. The keyed value is the correct one.",
+   "solution": "Specific volume of a water/alcohol mixture.\nV_water = 200/1000 = 0.200 m3\nV_alcohol = 4000/(0.8 x 1000) = 5.000 m3\nV_total = 5.200 m3 ; m_total = 200 + 4000 = 4200 kg\nv = 5.200/4200 = 0.001238 m3/kg\nComputed 0.001238 m3/kg -> keyed option A (0.00124)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|14",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Absolute pressure expressed as a head of water. 200 kPa gauge = 200/9.81 = 20.39 m of water; Add the atmospheric head: 20.39 + 10 = 30.39 m of water. Computed 30.39 m of water, which matches keyed option B (30.39 m of H2O). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Absolute pressure expressed as a head of water.\n200 kPa gauge = 200/9.81 = 20.39 m of water\nAdd the atmospheric head: 20.39 + 10 = 30.39 m of water\nComputed 30.39 m of water -> keyed option B (30.39 m of H2O)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|16",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Mass of water heated on an electric range. Q_elec = 1.5 kW x 18 min x 60 = 1620 kJ; Q_to_water = 0.70 x 1620 = 1134 kJ; m = Q/(c dT) = 1134/(4.187 x (85 - 15)) = 1134/293.1 = 3.87 kg. Computed 3.87 kg, which matches keyed option B (3.9 kg). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Mass of water heated on an electric range.\nQ_elec = 1.5 kW x 18 min x 60 = 1620 kJ\nQ_to_water = 0.70 x 1620 = 1134 kJ\nm = Q/(c dT) = 1134/(4.187 x (85 - 15)) = 1134/293.1 = 3.87 kg\nComputed 3.87 kg -> keyed option B (3.9 kg)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|18",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Change of internal energy from a change of enthalpy. h = u + Pv  ->  du = dh - d(PV); d(PV) = (1034.48 x 0.0745) - (103.448 x 0.4772) = 77.07 - 49.37 = 27.70 kJ; du = 141.9 - 27.70 = 114.20 kJ. Computed 114.20 kJ, which matches keyed option B (114.25). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Change of internal energy from a change of enthalpy.\nh = u + Pv  ->  du = dh - d(PV)\nd(PV) = (1034.48 x 0.0745) - (103.448 x 0.4772) = 77.07 - 49.37 = 27.70 kJ\ndu = 141.9 - 27.70 = 114.20 kJ\nComputed 114.20 kJ -> keyed option B (114.25)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|19",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Entropy change at constant temperature. dS = Q/T  (T constant); T = 38 + 273.15 = 311.15 K; dS = 120/311.15 = 0.386 kJ/K. Computed 0.386 kJ/K, which matches keyed option B (0.386). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Entropy change at constant temperature.\ndS = Q/T  (T constant)\nT = 38 + 273.15 = 311.15 K\ndS = 120/311.15 = 0.386 kJ/K\nComputed 0.386 kJ/K -> keyed option B (0.386)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|23",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Specific volume of a water/alcohol solution. V_water = 100 g / 1.0 g/cm3 = 100 cm3; V_alcohol = 150 g / 0.79 g/cm3 = 189.87 cm3; V_total = 289.87 cm3 ; m_total = 250 g; v = 289.87/250 = 1.159 cm3/g. Computed 1.159 cm3/g, which matches keyed option A (1.2 cm3/gm). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Specific volume of a water/alcohol solution.\nV_water = 100 g / 1.0 g/cm3 = 100 cm3\nV_alcohol = 150 g / 0.79 g/cm3 = 189.87 cm3\nV_total = 289.87 cm3 ; m_total = 250 g\nv = 289.87/250 = 1.159 cm3/g\nComputed 1.159 cm3/g -> keyed option A (1.2 cm3/gm)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|24",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Volume flow rate through a tube bundle. A_one = (pi/4)(0.040)^2 = 0.0012566 m2; Q = 20 x 0.0012566 x 5 = 0.12566 m3/s; Q = 0.12566 x 15850.3 = 1992 gpm  (the fluid density is not needed). Computed 1992 gpm, which matches keyed option D (1992). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Volume flow rate through a tube bundle.\nA_one = (pi/4)(0.040)^2 = 0.0012566 m2\nQ = 20 x 0.0012566 x 5 = 0.12566 m3/s\nQ = 0.12566 x 15850.3 = 1992 gpm  (the fluid density is not needed)\nComputed 1992 gpm -> keyed option D (1992)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|25",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Weight of water in a tank, long tons. V = 18 x 24 x 4 = 1728 ft3; W = 1728 x 62.4 = 107 827 lb; 1 long ton = 2240 lb; W = 107 827/2240 = 48.14 long tons. Computed 48.14 long tons, which matches keyed option B (48 tons). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Weight of water in a tank, long tons.\nV = 18 x 24 x 4 = 1728 ft3\nW = 1728 x 62.4 = 107 827 lb\n1 long ton = 2240 lb\nW = 107 827/2240 = 48.14 long tons\nComputed 48.14 long tons -> keyed option B (48 tons)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|26",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Kinetic energy. KE = (1/2) m v^2 = 0.5 x 500 x 20^2 = 100 000 J = 100 kJ. Computed 100 kJ, which matches keyed option D (100 KJ). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed).",
+   "solution": "Kinetic energy.\nKE = (1/2) m v^2 = 0.5 x 500 x 20^2 = 100 000 J = 100 kJ\nComputed 100 kJ -> keyed option D (100 KJ)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|27",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Potential energy. PE = m g z = 300 x 9.81 x 50 = 147 150 J = 147.15 kJ. Computed 147.15 kJ, which matches keyed option C (147.15 KJ). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed).",
+   "solution": "Potential energy.\nPE = m g z = 300 x 9.81 x 50 = 147 150 J = 147.15 kJ\nComputed 147.15 kJ -> keyed option C (147.15 KJ)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|28",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Heat added in a water heater. Outlet 180 degF = (180 - 32)/1.8 = 82.22 degC; dT = 82.22 - 25 = 57.22 degC; Q = m c dT = 5 x 4.187 x 57.22 = 1197.9 kJ  -> 1198 kW if the 5 kg is read as 5 kg/s. Computed 1198, which matches keyed option A (1198 KW). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed). The stem writes '5 kilograms' but asks for an answer in kW; the printed answer is consistent with reading it as 5 kg/s. Numerically the key is right either way.",
+   "solution": "Heat added in a water heater.\nOutlet 180 degF = (180 - 32)/1.8 = 82.22 degC\ndT = 82.22 - 25 = 57.22 degC\nQ = m c dT = 5 x 4.187 x 57.22 = 1197.9 kJ  -> 1198 kW if the 5 kg is read as 5 kg/s\nComputed 1198 -> keyed option A (1198 KW)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|29",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Outlet temperature of condenser cooling water. dT = Q/(m c) = 100/(3 x 4.187) = 7.96 degC; T_out = 30 + 7.96 = 37.96 degC. Computed 37.96 degC, which matches keyed option A (37.96oC). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed).",
+   "solution": "Outlet temperature of condenser cooling water.\ndT = Q/(m c) = 100/(3 x 4.187) = 7.96 degC\nT_out = 30 + 7.96 = 37.96 degC\nComputed 37.96 degC -> keyed option A (37.96oC)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|30",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Heat loss from a compressor. m = 16.42 kg/min / 60 = 0.27367 kg/s; m dh = 0.27367 x 140 = 38.31 kW; Q_loss = W_in - m dh = 48.2 - 38.31 = 9.89 kW. Computed 9.89 kW, which matches keyed option A (9.88 kw). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed).",
+   "solution": "Heat loss from a compressor.\nm = 16.42 kg/min / 60 = 0.27367 kg/s\nm dh = 0.27367 x 140 = 38.31 kW\nQ_loss = W_in - m dh = 48.2 - 38.31 = 9.89 kW\nComputed 9.89 kW -> keyed option A (9.88 kw)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|31",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Turbine output with a kinetic-energy term. dh = 1700 - 1400 = 300 Btu/lb; dKE = (v2^2 - v1^2)/(2 gc J) = (880^2 - 98^2)/(2 x 32.174 x 778) = 764 796/50 063 = 15.28 Btu/lb; Net per lb = 300 - 15.28 = 284.72 Btu/lb; W = 80 x 284.72 - 90 000/60 = 22 778 - 1500 = 21 278 Btu/min; hp = 21 278/42.408 = 501.7 hp. Computed 501.7 hp, which matches keyed option C (501.62 hp). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed). The exit kinetic energy is subtracted, not added - the steam leaves faster than it entered.",
+   "solution": "Turbine output with a kinetic-energy term.\ndh = 1700 - 1400 = 300 Btu/lb\ndKE = (v2^2 - v1^2)/(2 gc J) = (880^2 - 98^2)/(2 x 32.174 x 778) = 764 796/50 063 = 15.28 Btu/lb\nNet per lb = 300 - 15.28 = 284.72 Btu/lb\nW = 80 x 284.72 - 90 000/60 = 22 778 - 1500 = 21 278 Btu/min\nhp = 21 278/42.408 = 501.7 hp\nComputed 501.7 hp -> keyed option C (501.62 hp)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|32",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Turbine stage work with a kinetic-energy term. dKE = (128^2 - 75^2)/2000 = (16 384 - 5625)/2000 = 5.38 kJ/kg; W = (h1 - h2) - dKE = (3620 - 2800) - 5.38 = 814.62 kJ/kg. Computed 814.62 kJ/kg, which matches keyed option D (814.62 KJ/kg). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed).",
+   "solution": "Turbine stage work with a kinetic-energy term.\ndKE = (128^2 - 75^2)/2000 = (16 384 - 5625)/2000 = 5.38 kJ/kg\nW = (h1 - h2) - dKE = (3620 - 2800) - 5.38 = 814.62 kJ/kg\nComputed 814.62 kJ/kg -> keyed option D (814.62 KJ/kg)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|36",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Mass of air in a tank. m = PV/(RT) = (500 x 10)/(0.287 x 313.15) = 5000/89.87 = 55.63 kg. Computed 55.63 kg, which matches keyed option B (55.66 kg). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed).",
+   "solution": "Mass of air in a tank.\nm = PV/(RT) = (500 x 10)/(0.287 x 313.15) = 5000/89.87 = 55.63 kg\nComputed 55.63 kg -> keyed option B (55.66 kg)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|37",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Density of air from the ideal gas law. rho = P/(RT) = 380/(0.287 x 333.15) = 380/95.61 = 3.974 kg/m3. Computed 3.974 kg/m3, which matches keyed option A (3.976 kg/m3). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed).",
+   "solution": "Density of air from the ideal gas law.\nrho = P/(RT) = 380/(0.287 x 333.15) = 380/95.61 = 3.974 kg/m3\nComputed 3.974 kg/m3 -> keyed option A (3.976 kg/m3)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|38",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Specific volume of air, English units. R_air = 53.34 ft.lb/lb.R ; T = 90 + 459.67 = 549.67 R ; P = 15 x 144 = 2160 lb/ft2; v = RT/P = 53.34 x 549.67/2160 = 13.57 ft3/lb. Computed 13.57 ft3/lb, which matches keyed option A (13.57 ft3/lb). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p3 (ALCO problem set, printed answer as keyed).",
+   "solution": "Specific volume of air, English units.\nR_air = 53.34 ft.lb/lb.R ; T = 90 + 459.67 = 549.67 R ; P = 15 x 144 = 2160 lb/ft2\nv = RT/P = 53.34 x 549.67/2160 = 13.57 ft3/lb\nComputed 13.57 ft3/lb -> keyed option A (13.57 ft3/lb)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|39",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Isothermal (Boyle) volume change. P1 V1 = P2 V2; V2 = 100 x 100/800 = 12.50 L. Computed 12.50 L, which matches keyed option B (12.50 liters). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p4 (ALCO problem set, printed answer as keyed).",
+   "solution": "Isothermal (Boyle) volume change.\nP1 V1 = P2 V2\nV2 = 100 x 100/800 = 12.50 L\nComputed 12.50 L -> keyed option B (12.50 liters)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|40",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Constant-volume (Gay-Lussac) pressure rise in a tyre. P1_abs = 35 + 14.7 = 49.7 psia ; T1 = 54 + 459.67 = 513.67 R ; T2 = 80 + 459.67 = 539.67 R; P2_abs = 49.7 x 539.67/513.67 = 52.22 psia; P2_gauge = 52.22 - 14.7 = 37.52 psig. Computed 37.52 psig, which matches keyed option B (37.51 psig). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p4 (ALCO problem set, printed answer as keyed).",
+   "solution": "Constant-volume (Gay-Lussac) pressure rise in a tyre.\nP1_abs = 35 + 14.7 = 49.7 psia ; T1 = 54 + 459.67 = 513.67 R ; T2 = 80 + 459.67 = 539.67 R\nP2_abs = 49.7 x 539.67/513.67 = 52.22 psia\nP2_gauge = 52.22 - 14.7 = 37.52 psig\nComputed 37.52 psig -> keyed option B (37.51 psig)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|42",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Mass of ammonia in a tank. R_NH3 = 1545/17.03 = 90.72 ft.lb/lb.R ; T = 120 + 459.67 = 579.67 R; m = PV/(RT) = (70 x 144 x 100)/(90.72 x 579.67) = 1 008 000/52 586 = 19.17 lb. Computed 19.17 lb, which matches keyed option B (19.12 lb). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p4 (ALCO problem set, printed answer as keyed).",
+   "solution": "Mass of ammonia in a tank.\nR_NH3 = 1545/17.03 = 90.72 ft.lb/lb.R ; T = 120 + 459.67 = 579.67 R\nm = PV/(RT) = (70 x 144 x 100)/(90.72 x 579.67) = 1 008 000/52 586 = 19.17 lb\nComputed 19.17 lb -> keyed option B (19.12 lb)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|45",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Constant-pressure (Charles) volume change. V2 = V1 T2/T1 = 1 x (227 + 273.15)/(27 + 273.15) = 1 x 500.15/300.15 = 1.666 L = 0.00167 m3. Computed 0.00167 m3, which matches keyed option B (0.00167 m3). SOURCE-CONFIRMED: Problem Set PPE Day 1.pdf p4 (ALCO problem set, printed answer as keyed). Option B is printed in m3 while A, C and D are in litres; that is how the source prints it and it does not affect the key.",
+   "solution": "Constant-pressure (Charles) volume change.\nV2 = V1 T2/T1 = 1 x (227 + 273.15)/(27 + 273.15) = 1 x 500.15/300.15 = 1.666 L = 0.00167 m3\nComputed 0.00167 m3 -> keyed option B (0.00167 m3)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|47",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Entropy change at constant volume. cv = R/(k - 1) = 58.8/0.26 = 226.15 ft.lb/lb.R = 226.15/778 = 0.29069 Btu/lb.R; dT = Q/(m cv) = 20/(5 x 0.29069) = 13.76 R ; T1 = 549.67 R, T2 = 563.43 R; dS = m cv ln(T2/T1) = 5 x 0.29069 x ln(1.02503) = 0.0359 Btu/R. Computed 0.0359 Btu/R, which matches keyed option C (0.0350 Btu/oR). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p1 (ALCO problem set, printed answer as keyed). Recomputed 0.0359 against a printed 0.0350; option C is the only choice in that decade (the others are 0.135, 0.235, 0.335), so the key is not in doubt - the source simply rounded down.",
+   "solution": "Entropy change at constant volume.\ncv = R/(k - 1) = 58.8/0.26 = 226.15 ft.lb/lb.R = 226.15/778 = 0.29069 Btu/lb.R\ndT = Q/(m cv) = 20/(5 x 0.29069) = 13.76 R ; T1 = 549.67 R, T2 = 563.43 R\ndS = m cv ln(T2/T1) = 5 x 0.29069 x ln(1.02503) = 0.0359 Btu/R\nComputed 0.0359 Btu/R -> keyed option C (0.0350 Btu/oR)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|55",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Displacement volume of a hydraulic hoist pump. W = m g h = 1750 x 9.81 x 1.8 = 30 901 J = 30.90 kJ; V = W/P = 30.90/800 = 0.0386 m3. Computed 0.0386 m3, which matches keyed option A (0.0386). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p1 (ALCO problem set, printed answer as keyed).",
+   "solution": "Displacement volume of a hydraulic hoist pump.\nW = m g h = 1750 x 9.81 x 1.8 = 30 901 J = 30.90 kJ\nV = W/P = 30.90/800 = 0.0386 m3\nComputed 0.0386 m3 -> keyed option A (0.0386)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|57",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Initial temperature from reversible adiabatic work. Non-flow reversible adiabatic: W = cv (T1 - T2), cv = 0.7186 kJ/kg.K; -63 = 0.7186 (T1 - 463.15)  ->  T1 - 463.15 = -87.67  ->  T1 = 375.48 K = 102.33 degC. Computed 102.33 degC, which matches keyed option B (102.19oC). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p1 (ALCO problem set, printed answer as keyed).",
+   "solution": "Initial temperature from reversible adiabatic work.\nNon-flow reversible adiabatic: W = cv (T1 - T2), cv = 0.7186 kJ/kg.K\n-63 = 0.7186 (T1 - 463.15)  ->  T1 - 463.15 = -87.67  ->  T1 = 375.48 K = 102.33 degC\nComputed 102.33 degC -> keyed option B (102.19oC)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|58",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Final temperature of a reversible adiabatic compression. T2 = T1 (V1/V2)^(k-1) = 300 x (10)^0.4 = 300 x 2.5119 = 753.57 K. Computed 753.57 K, which matches keyed option A (753.56oK). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p2 (ALCO problem set, printed answer as keyed). Solved with k = 1.40; using the tabulated k = 1.395 for oxygen gives 744.9 K, which is still option A.",
+   "solution": "Final temperature of a reversible adiabatic compression.\nT2 = T1 (V1/V2)^(k-1) = 300 x (10)^0.4 = 300 x 2.5119 = 753.57 K\nComputed 753.57 K -> keyed option A (753.56oK)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|59",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Enthalpy change of a reversible adiabatic compression. m = PV/(RT) = (101 x 17.6)/(0.287 x 277) = 22.36 kg/min = 0.3727 kg/s; T2 = T1 (P2/P1)^((k-1)/k) = 277 x (700/101)^0.2857 = 277 x 1.7387 = 481.6 K; dH = m cp (T2 - T1) = 0.3727 x 1.0045 x 204.6 = 76.60 kW. Computed 76.60 kW, which matches keyed option C (76.24 kw). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Enthalpy change of a reversible adiabatic compression.\nm = PV/(RT) = (101 x 17.6)/(0.287 x 277) = 22.36 kg/min = 0.3727 kg/s\nT2 = T1 (P2/P1)^((k-1)/k) = 277 x (700/101)^0.2857 = 277 x 1.7387 = 481.6 K\ndH = m cp (T2 - T1) = 0.3727 x 1.0045 x 204.6 = 76.60 kW\nComputed 76.60 kW -> keyed option C (76.24 kw)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|61",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Work per kilogram of a reversible adiabatic compression. T2 = T1 (P2/P1)^((k-1)/k) = 300 x (480/120)^0.2857 = 300 x 1.4859 = 445.8 K; Non-flow work W = cv (T1 - T2) = 0.7186 (300 - 445.8) = -104.8 kJ/kg (negative = work in). Computed -104.8 kJ/kg, which matches keyed option C (-104.61 KJ/kg). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Work per kilogram of a reversible adiabatic compression.\nT2 = T1 (P2/P1)^((k-1)/k) = 300 x (480/120)^0.2857 = 300 x 1.4859 = 445.8 K\nNon-flow work W = cv (T1 - T2) = 0.7186 (300 - 445.8) = -104.8 kJ/kg (negative = work in)\nComputed -104.8 kJ/kg -> keyed option C (-104.61 KJ/kg)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|62",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Power for a polytropic compression. The exponent prints as 'PV11.3 = C' in the source; it is PV^1.3 = C, n = 1.3.; T2 = T1 (P2/P1)^((n-1)/n) = 300 x (1380/101)^0.23077 = 300 x 1.8284 = 548.5 K; Non-flow work W = R(T1 - T2)/(n - 1) = 0.287 (300 - 548.5)/0.3 = -237.73 kJ/kg; At 1 kg/s the power is 237.73 kW. Computed 237.73 kW, which matches keyed option C (237.72 kw). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p2 (ALCO problem set, printed answer as keyed). The stem's 'PV11.3' is an extraction artefact for PV^1.3; the keyed answer is only reachable with n = 1.3, which confirms the reading. The non-flow expression R dT/(n-1) is what the source used - the steady-flow form n R dT/(n-1) would give 309 kW, which is not among the options.",
+   "solution": "Power for a polytropic compression.\nThe exponent prints as 'PV11.3 = C' in the source; it is PV^1.3 = C, n = 1.3.\nT2 = T1 (P2/P1)^((n-1)/n) = 300 x (1380/101)^0.23077 = 300 x 1.8284 = 548.5 K\nNon-flow work W = R(T1 - T2)/(n - 1) = 0.287 (300 - 548.5)/0.3 = -237.73 kJ/kg\nAt 1 kg/s the power is 237.73 kW\nComputed 237.73 kW -> keyed option C (237.72 kw)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|67",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Carnot efficiency from the temperature limits. T_H = 220 + 273.15 = 493.15 K ; T_L = 20 + 273.15 = 293.15 K; eta = 1 - T_L/T_H = 1 - 0.5944 = 0.4056 = 40.56%. Computed 40.56%, which matches keyed option D (40.57%). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Carnot efficiency from the temperature limits.\nT_H = 220 + 273.15 = 493.15 K ; T_L = 20 + 273.15 = 293.15 K\neta = 1 - T_L/T_H = 1 - 0.5944 = 0.4056 = 40.56%\nComputed 40.56% -> keyed option D (40.57%)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|68",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Otto (air-standard) efficiency of an engine. V_D = (pi/4) D^2 L = 0.7854 x 15^2 x 48 = 8482.3 cm3; Clearance volume V_c = 2200 cm3; r_k = (V_D + V_c)/V_c = 10 682.3/2200 = 4.856; eta = 1 - r_k^(1-k) = 1 - 4.856^(-0.4) = 1 - 0.5315 = 0.4685 = 46.85%. Computed 46.85%, which matches keyed option A (46.2). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p2 (ALCO problem set, printed answer as keyed). Recomputed 46.85% against a printed 46.2%. Option A is still unambiguous - the remaining choices are 44.2, 45.4 and 40.3 - but the source's figure is about 0.65 points low, so the keyed OPTION is right while the keyed NUMBER is slightly off.",
+   "solution": "Otto (air-standard) efficiency of an engine.\nV_D = (pi/4) D^2 L = 0.7854 x 15^2 x 48 = 8482.3 cm3\nClearance volume V_c = 2200 cm3\nr_k = (V_D + V_c)/V_c = 10 682.3/2200 = 4.856\neta = 1 - r_k^(1-k) = 1 - 4.856^(-0.4) = 1 - 0.5315 = 0.4685 = 46.85%\nComputed 46.85% -> keyed option A (46.2)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|69",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Hot-source temperature of a Carnot engine. eta = W/Q_H = 20/40 = 0.500; eta = 1 - T_L/T_H  ->  T_H = T_L/(1 - eta) = 299.15/0.5 = 598.3 K; T_H = 598.3 - 273.15 = 325.15 degC. Computed 325.15 degC, which matches keyed option D (325.00oC). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p2 (ALCO problem set, printed answer as keyed).",
+   "solution": "Hot-source temperature of a Carnot engine.\neta = W/Q_H = 20/40 = 0.500\neta = 1 - T_L/T_H  ->  T_H = T_L/(1 - eta) = 299.15/0.5 = 598.3 K\nT_H = 598.3 - 273.15 = 325.15 degC\nComputed 325.15 degC -> keyed option D (325.00oC)."
+  },
+  {
+   "cardId": "PIPE|ALCO Problem Sets|71",
+   "verdict": "confirmed",
+   "basis": "RECOMPUTED: Carnot efficiency between stated temperature limits. T_H = 1380 + 273.15 = 1653.15 K ; T_L = 230 + 273.15 = 503.15 K; eta = 1 - 503.15/1653.15 = 1 - 0.30436 = 0.6956 = 69.56%; The 14 142 kJ per kWh figure is a distractor - it gives the ACTUAL thermal efficiency, 3600/14 142 = 25.5%, not the Carnot one the question asks for.. Computed 69.56%, which matches keyed option D (69.32). SOURCE-CONFIRMED: Problem Set PPE Day 2.pdf p2 (ALCO problem set, printed answer as keyed). Recomputed 69.56% against a printed 69.32%. Option D remains the nearest by a clear margin (the next choice, A, is 70.10), so the keyed option stands; the source's figure is 0.24 points low.",
+   "solution": "Carnot efficiency between stated temperature limits.\nT_H = 1380 + 273.15 = 1653.15 K ; T_L = 230 + 273.15 = 503.15 K\neta = 1 - 503.15/1653.15 = 1 - 0.30436 = 0.6956 = 69.56%\nThe 14 142 kJ per kWh figure is a distractor - it gives the ACTUAL thermal efficiency, 3600/14 142 = 25.5%, not the Carnot one the question asks for.\nComputed 69.56% -> keyed option D (69.32)."
+  }
+ ]
+}

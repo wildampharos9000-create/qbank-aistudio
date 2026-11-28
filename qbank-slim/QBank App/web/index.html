@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="cobalt" data-motion="spring">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<meta name="color-scheme" content="light dark">
+<title>QBank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/reskin.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button class="iconbtn" id="backBtn" style="display:none" aria-label="Back">&#8592;</button>
+    <button class="iconbtn" id="menuBtn" style="display:none" aria-label="Menu">&#9776;</button>
+    <h1 id="screenTitle" tabindex="-1">QBank</h1>
+    <button class="iconbtn" id="searchBtn" aria-label="Search" hidden></button>
+    <button class="iconbtn" id="actionBtn" hidden></button>
+    <div id="readProgress"></div>
+  </header>
+  <div id="updateBanner" class="update-banner" hidden></div>
+  <main id="screen"></main>
+</div>
+
+<nav class="bottom" id="bottomNav">
+  <span class="nav-indicator" aria-hidden="true"></span>
+  <button data-nav="#/home"><span class="ic" data-icon="home"></span><span class="nav-lbl">Today</span></button>
+  <button data-nav="#/primers"><span class="ic" data-icon="library"></span><span class="nav-lbl">Library</span></button>
+  <button data-nav="#/review"><span class="ic" data-icon="review"></span><span class="nav-lbl">Review</span></button>
+  <button data-nav="#/driller"><span class="ic" data-icon="drill"></span><span class="nav-lbl">Drill</span></button>
+  <button data-nav="#/cards"><span class="ic" data-icon="cards"></span><span class="nav-lbl">Cards</span></button>
+</nav>
+
+<nav class="bottom artbar" id="articleBar" hidden>
+  <button id="artContentsBtn"><span class="ic" data-icon="toc"></span><span>Contents</span></button>
+  <button id="artMarkBtn"><span class="ic" data-icon="bookmark"></span><span>Save section</span></button>
+  <button id="artTextBtn"><span class="ic" data-icon="textsize"></span><span>Text</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div id="drawerScrim" hidden></div>
+<aside id="drawer" class="drawer" aria-hidden="true"></aside>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/marked.min.js"></script>
+<script src="lib/katex/katex.min.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/db.js"></script>
+<script src="js/sr.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/reskin.js"></script>
+<script src="js/views.js"></script>
+<script src="js/drill.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/update.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
