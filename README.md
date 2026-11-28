@@ -6,4 +6,4 @@ This is an offline-first review app for the Philippine Mechanical Engineering bo
 
 - Study content in `app/src/main/assets/` is refreshed from the main `qbank` repository with `python3 tools/sync_from_qbank.py /path/to/qbank`.
 - `qbank-slim/` is a read-only reference copy of the main repository, including the original web app (`qbank-slim/QBank App/web/`).
-- `docs/AI-STUDIO-SYSTEM-PROMPT.md` holds the suggested system instructions for Google AI Studio.
+- `docs/AI-STUDIO-SYSTEM-PROMPT.md` explains why project rules live in the bridge plan rather than in the AI Studio system instructions.
