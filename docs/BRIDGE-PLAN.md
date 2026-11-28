@@ -30,8 +30,8 @@ Status: ✅ present in the native app · 🟡 partly there · ❌ missing.
 | Feature (original) | Native | Notes |
 |---|---|---|
 | Spaced repetition (SM-2), due review, new-cards-per-day limit | ✅ | `SpacedRepetitionEngine` |
-| Quick decks (board-group sprints, bookmarks, mistakes) | ✅ | Cards › Sets |
-| Browse by subject (board group → subject → topic → subtopic → sub-subtopic) and study a node | ✅ | `TopicBrowserScreen`, tree from `domain/Taxonomy.kt` |
+| Quick decks (board-group sprints, bookmarks, mistakes) | ✅ | Belongs on Cards (CORRECTIONS-1 Fix 2) |
+| Browse by subject (board group → subject → topic → subtopic → sub-subtopic) and study a node | 🟡 | `TopicBrowserScreen`; CORRECTIONS-1 Fix 3 |
 | **Look-up button on cards** ("Look up why this is the answer", Google search of question + answer) | ❌ | Original: `whyButton()` / `googleUrl()` in `views.js`. Shown after answering in the flashcard session and in question detail. |
 | Verification note (Flag column) shown folded and demoted; correction block; printed hint | 🟡 | Basis and correction are shown; the flag note is not folded and the printed hint is not shown. |
 | Saved review sets with filters | 🟡 | Native sets filter by group, subject, topic text and status only. |
@@ -140,7 +140,7 @@ Each phase lists the files to touch and what the owner should see on the phone w
 - In `CardsBrowserScreen`, add **"Make a review set from these N cards"**. It asks for a name, defaults to the current filter description, and saves. Keep "Practice filtered".
 - In `TopicBrowserScreen`, add the same button for a node.
 - Files: `data/local/QBankEntities.kt`, `QBankDatabase.kt`, `QBankDao.kt`, `QBankRepository.kt`, `domain/Models.kt`, `viewmodel/QBankViewModel.kt`, `ui/screens/CardsScreen.kt`, `ui/screens/TopicBrowserScreen.kt`.
-- **Phone check:** filter the card list, tap "Make a review set", and the set appears under Cards › Sets with the same card count. Existing progress is still there after the update.
+- **Phone check:** filter the card list, tap "Make a review set", and the set appears with the card sets on Cards with the same card count. Existing progress is still there after the update.
 
 ### Phase 3: Sets you can resume, edit and finish properly
 - Persist each set's run: the queue of card ids, the position, and right/wrong per card. "Continue" resumes the run, "Restart" redeals it, and "Redeal the rest" keeps what was answered.
@@ -157,7 +157,7 @@ Each phase lists the files to touch and what the owner should see on the phone w
 - **Phone check:** type `is:due subject:"Machine Design 1"` and only due cards from that subject show. Long-press, select 3 cards, flag them red, and the red flag filter shows those 3.
 
 ### Phase 5: Filed-under editing
-- Use the outline already parsed by `Taxonomy.parseOutline` in `domain/Taxonomy.kt` (it has unit tests). Don't write a second parser.
+- Use the outline parsed by `Taxonomy.parseOutline` in `domain/Taxonomy.kt` (added in CORRECTIONS-1 Fix 1). Don't write a second parser.
 - In `CardEditorBottomSheet`, replace the free-text topic fields with pickers: subject → topic → subtopic → sub-subtopic, using `domain/Taxonomy.kt`. Each level has search and an "add new" option. Card type becomes a segmented control (Multiple choice / Problem / Identification).
 - Add "Rename topic" (applies to every card with that topic, as card edits).
 - **Phone check:** move a card to another topic. It shows up there in Browse by topic, and the change is included in the next GitHub upload.

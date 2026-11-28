@@ -8,10 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -43,7 +39,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.draw.drawBehind
@@ -75,14 +70,12 @@ import com.example.ui.screens.GlobalSearchScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.NoteReaderScreen
 import com.example.ui.screens.QuestionDetailScreen
-import com.example.ui.screens.CardSetsScreen
-import com.example.ui.screens.ReviewPathScreen
+import com.example.ui.screens.ReviewHubScreen
 import com.example.ui.screens.SetEditorScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StudySessionScreen
 import com.example.ui.screens.TodayScreen
 import com.example.viewmodel.ActiveOverlay
-import com.example.viewmodel.CardsPane
 import com.example.viewmodel.MainTab
 import com.example.viewmodel.QBankViewModel
 
@@ -104,7 +97,6 @@ fun QBankApp(viewModel: QBankViewModel) {
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val allCards by viewModel.allCards.collectAsStateWithLifecycle()
     val topicTree by viewModel.topicTree.collectAsStateWithLifecycle()
-    val readingProgress by viewModel.readingProgress.collectAsStateWithLifecycle()
 
     val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
     val overlay by viewModel.overlay.collectAsStateWithLifecycle()
@@ -342,15 +334,12 @@ fun QBankApp(viewModel: QBankViewModel) {
                 }
 
                 is ActiveOverlay.NoteReader -> {
-                    val readerPath = noteReader.meta?.takeIf { it.type == "pack" || it.type == "lecture" }?.path
                     NoteReaderScreen(
                         state = noteReader,
                         settings = settings,
                         onBack = viewModel::closeOverlay,
                         onSetFontStep = viewModel::setReaderFontStep,
                         onSetSerif = viewModel::setReaderSerif,
-                        isDone = readerPath?.let { it in readingProgress.done },
-                        onSetDone = { done -> readerPath?.let { viewModel.setPackDone(it, done) } },
                     )
                 }
 
@@ -554,11 +543,11 @@ private fun TabContentHost(
                 contentPadding = contentPadding,
                 onStartDueReview = viewModel::startDueReview,
                 onStartQuick10 = { viewModel.startQuickQuiz(10) },
-                onOpenReviewSets = { viewModel.showCardsPane(CardsPane.SETS) },
+                onOpenReviewSets = { viewModel.selectTab(MainTab.REVIEW) },
                 onOpenBookmarks = { viewModel.openBrowserWithPreset(CardFilterPreset.BOOKMARKED) },
                 onOpenMistakes = { viewModel.openBrowserWithPreset(CardFilterPreset.MISTAKES) },
                 onOpenGroupCards = { grp ->
-                    viewModel.updateBrowserFilter { com.example.viewmodel.BrowserFilterState(taxSel = setOf(grp)) }
+                    viewModel.updateBrowserFilter { com.example.viewmodel.BrowserFilterState(boardGroup = grp) }
                     viewModel.selectTab(MainTab.CARDS)
                 },
                 onOpenRecent = viewModel::openRecent,
@@ -568,12 +557,24 @@ private fun TabContentHost(
                 contentPadding = contentPadding,
                 onOpenNote = viewModel::openNote,
             )
-            MainTab.REVIEW -> ReviewPathScreen(
-                notes = notes,
-                reading = viewModel.readingProgress.collectAsStateWithLifecycle().value,
+            MainTab.REVIEW -> ReviewHubScreen(
+                metrics = todayMetrics,
+                savedSets = savedSets,
+                matchingCountForSet = { set -> viewModel.cardsMatchingSet(set).size },
                 contentPadding = contentPadding,
-                onOpenNote = viewModel::openNote,
-                onSetDone = { path, done -> viewModel.setPackDone(path, done) },
+                onStartDueReview = viewModel::startDueReview,
+                onStartQuickQuiz = { n, grp, title -> viewModel.startQuickQuiz(n, grp, null, title) },
+                onStartBookmarks = { viewModel.startPracticeIds("Bookmarked Cards", bookmarks.toList()) },
+                onStartMistakes = {
+                    val missIds = attemptMap.values.filter { !it.lastCorrect }.map { it.cardId }
+                    viewModel.startPracticeIds("Recent Mistakes", missIds)
+                },
+                onBrowseTopics = viewModel::openTopicBrowser,
+                onOpenSetEditor = viewModel::openSetEditor,
+                onContinueOrStartSet = viewModel::continueOrStartReviewSet,
+                onRestartSet = viewModel::restartReviewSet,
+                onRedealRestSet = viewModel::redealRestOfReviewSet,
+                onDeleteSavedSet = viewModel::deleteReviewSet,
             )
             MainTab.DRILL -> DrillHubScreen(
                 packs = viewModel.drillPacks.collectAsStateWithLifecycle().value,
@@ -583,79 +584,34 @@ private fun TabContentHost(
                 onClearPackProgress = viewModel::clearDrillProgress,
                 onStartProblemBankDrill = { viewModel.startProblemSolvingDrill(10) },
             )
-            MainTab.CARDS -> {
-                val pane by viewModel.cardsPane.collectAsStateWithLifecycle()
-                val layoutDir = androidx.compose.ui.platform.LocalLayoutDirection.current
-                val paneP = PaddingValues(
-                    start = contentPadding.calculateStartPadding(layoutDir),
-                    end = contentPadding.calculateEndPadding(layoutDir),
-                    top = 0.dp,
-                    bottom = contentPadding.calculateBottomPadding(),
-                )
-                Column(modifier = Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
-                    androidx.compose.material3.SingleChoiceSegmentedButtonRow(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                    ) {
-                        CardsPane.entries.forEachIndexed { i, p ->
-                            SegmentedButton(
-                                selected = pane == p,
-                                onClick = { viewModel.showCardsPane(p) },
-                                shape = androidx.compose.material3.SegmentedButtonDefaults.itemShape(i, CardsPane.entries.size),
-                                modifier = Modifier.testTag("cards_pane_${p.name.lowercase()}"),
-                            ) { Text(p.label) }
-                        }
-                    }
-                    when (pane) {
-                        CardsPane.BROWSE -> CardsBrowserScreen(
-                        filter = browserFilter,
-                        filteredCards = filteredBrowserCards,
-                        subjects = subjects,
-                        topicTree = topicTree,
-                        srsMap = srsMap,
-                        attemptMap = attemptMap,
-                        bookmarks = bookmarks,
-                        savedSearches = savedSearches,
-                        queryErrors = browserQueryErrors,
-                        contentPadding = paneP,
-                        onUpdateFilter = viewModel::updateBrowserFilter,
-                        onOpenDetail = viewModel::openQuestionDetail,
-                        onPracticeFiltered = { title, ids -> viewModel.startPracticeIds(title, ids) },
-                        onMakeReviewSet = viewModel::createReviewSetFromCards,
-                        onSaveBrowserSearch = viewModel::saveCurrentBrowserSearch,
-                        onApplyBrowserSearch = viewModel::applySavedBrowserSearch,
-                        onDeleteBrowserSearch = viewModel::deleteSavedBrowserSearch,
-                        onBulkSetFlag = viewModel::bulkSetFlag,
-                        onBulkSetSuspended = viewModel::bulkSetSuspended,
-                        onBulkSetBuried = viewModel::bulkSetBuried,
-                        onBulkSetDueRange = viewModel::bulkSetDueRange,
-                        onBulkForgetSrs = viewModel::bulkForgetSrs,
-                        onBulkSetBookmarks = viewModel::bulkSetBookmarks,
-                        onBulkChangeCardType = viewModel::bulkChangeCardType,
-                        onBulkMoveToTopic = viewModel::bulkMoveToTopic,
-                        onBulkFindAndReplace = viewModel::bulkFindAndReplace,
-                    )
-                        CardsPane.SETS -> CardSetsScreen(
-                            metrics = todayMetrics,
-                            savedSets = savedSets,
-                            matchingCountForSet = { set -> viewModel.cardsMatchingSet(set).size },
-                            contentPadding = paneP,
-                            onStartDueReview = viewModel::startDueReview,
-                            onStartQuickQuiz = { n, grp, title -> viewModel.startQuickQuiz(n, grp, null, title) },
-                            onStartBookmarks = { viewModel.startPracticeIds("Bookmarked Cards", bookmarks.toList()) },
-                            onStartMistakes = {
-                                val missIds = attemptMap.values.filter { !it.lastCorrect }.map { it.cardId }
-                                viewModel.startPracticeIds("Recent Mistakes", missIds)
-                            },
-                            onBrowseTopics = viewModel::openTopicBrowser,
-                            onOpenSetEditor = viewModel::openSetEditor,
-                            onContinueOrStartSet = viewModel::continueOrStartReviewSet,
-                            onRestartSet = viewModel::restartReviewSet,
-                            onRedealRestSet = viewModel::redealRestOfReviewSet,
-                            onDeleteSavedSet = viewModel::deleteReviewSet,
-                        )
-                    }
-                }
-            }
+            MainTab.CARDS -> CardsBrowserScreen(
+                filter = browserFilter,
+                filteredCards = filteredBrowserCards,
+                subjects = subjects,
+                topicTree = topicTree,
+                srsMap = srsMap,
+                attemptMap = attemptMap,
+                bookmarks = bookmarks,
+                savedSearches = savedSearches,
+                queryErrors = browserQueryErrors,
+                contentPadding = contentPadding,
+                onUpdateFilter = viewModel::updateBrowserFilter,
+                onOpenDetail = viewModel::openQuestionDetail,
+                onPracticeFiltered = { title, ids -> viewModel.startPracticeIds(title, ids) },
+                onMakeReviewSet = viewModel::createReviewSetFromCards,
+                onSaveBrowserSearch = viewModel::saveCurrentBrowserSearch,
+                onApplyBrowserSearch = viewModel::applySavedBrowserSearch,
+                onDeleteBrowserSearch = viewModel::deleteSavedBrowserSearch,
+                onBulkSetFlag = viewModel::bulkSetFlag,
+                onBulkSetSuspended = viewModel::bulkSetSuspended,
+                onBulkSetBuried = viewModel::bulkSetBuried,
+                onBulkSetDueRange = viewModel::bulkSetDueRange,
+                onBulkForgetSrs = viewModel::bulkForgetSrs,
+                onBulkSetBookmarks = viewModel::bulkSetBookmarks,
+                onBulkChangeCardType = viewModel::bulkChangeCardType,
+                onBulkMoveToTopic = viewModel::bulkMoveToTopic,
+                onBulkFindAndReplace = viewModel::bulkFindAndReplace,
+            )
         }
     }
 }

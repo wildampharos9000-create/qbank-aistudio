@@ -92,18 +92,18 @@ fun MakeReviewSetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Make a card set") },
+        title = { Text("Make a review set") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Saves ${nf.format(cardCount)} cards as a card set under Cards › Sets.",
+                    text = "Saves ${nf.format(cardCount)} cards as a review set under Review › Your Custom Sets.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Card set name") },
+                    label = { Text("Review set name") },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -201,7 +201,7 @@ fun BrowserOptionsSheet(
             OptionRow(
                 icon = Icons.Outlined.HelpOutline,
                 title = "Search tips & operators",
-                subtitle = "Try is:due, subject:\"Machine Design 1\", flag:red, prop:ivl>10",
+                subtitle = "Try is:due, area:\"Machine Design 1\", flag:red, prop:ivl>10",
                 onClick = {
                     onDismiss()
                     onOpenSearchTips()
@@ -720,7 +720,7 @@ fun BulkMoveTopicSheet(
             OutlinedTextField(
                 value = area,
                 onValueChange = { area = it },
-                label = { Text("Subject") },
+                label = { Text("Subject area") },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
