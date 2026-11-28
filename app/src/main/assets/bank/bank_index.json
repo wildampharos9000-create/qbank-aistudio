@@ -16,13 +16,13 @@
     {
       "file": "Basic Electrical Engineering.json",
       "subject": "Basic Electrical Engineering",
-      "group": "PIPE",
+      "group": "MESL",
       "count": 86
     },
     {
       "file": "Basic Electronics.json",
       "subject": "Basic Electronics",
-      "group": "PIPE",
+      "group": "MESL",
       "count": 31
     },
     {
@@ -46,7 +46,7 @@
     {
       "file": "Chemistry for Engineers.json",
       "subject": "Chemistry for Engineers",
-      "group": "PIPE",
+      "group": "MESL",
       "count": 198
     },
     {
@@ -70,7 +70,7 @@
     {
       "file": "DC and AC Machinery.json",
       "subject": "DC and AC Machinery",
-      "group": "PIPE",
+      "group": "MESL",
       "count": 68
     },
     {
@@ -94,7 +94,7 @@
     {
       "file": "Engineering Drawing.json",
       "subject": "Engineering Drawing",
-      "group": "MD",
+      "group": "MDSP",
       "count": 10
     },
     {
@@ -148,49 +148,49 @@
     {
       "file": "Machine Design 1.json",
       "subject": "Machine Design 1",
-      "group": "MD",
+      "group": "MDSP",
       "count": 1558
     },
     {
       "file": "Machine Design 2.json",
       "subject": "Machine Design 2",
-      "group": "MD",
+      "group": "MDSP",
       "count": 2276
     },
     {
       "file": "Machine Elements.json",
       "subject": "Machine Elements",
-      "group": "MD",
+      "group": "MDSP",
       "count": 207
     },
     {
       "file": "Machine Shop Theory.json",
       "subject": "Machine Shop Theory",
-      "group": "MD",
+      "group": "MDSP",
       "count": 829
     },
     {
       "file": "Manufacturing and Industrial Processes.json",
       "subject": "Manufacturing and Industrial Processes",
-      "group": "MD",
+      "group": "MDSP",
       "count": 321
     },
     {
       "file": "Materials Science and Engineering for ME.json",
       "subject": "Materials Science and Engineering for ME",
-      "group": "MD",
+      "group": "MDSP",
       "count": 1103
     },
     {
       "file": "Mechanics of Deformable Bodies.json",
       "subject": "Mechanics of Deformable Bodies",
-      "group": "MD",
+      "group": "MDSP",
       "count": 881
     },
     {
       "file": "Physics for Engineers.json",
       "subject": "Physics for Engineers",
-      "group": "PIPE",
+      "group": "MESL",
       "count": 154
     },
     {
@@ -226,13 +226,13 @@
     {
       "file": "Vibration Engineering.json",
       "subject": "Vibration Engineering",
-      "group": "MD",
+      "group": "MDSP",
       "count": 35
     },
     {
       "file": "Workshop Theory and Practice.json",
       "subject": "Workshop Theory and Practice",
-      "group": "MD",
+      "group": "MDSP",
       "count": 140
     }
   ]

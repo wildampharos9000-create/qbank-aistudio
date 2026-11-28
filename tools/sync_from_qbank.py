@@ -67,26 +67,70 @@ def frontmatter(text):
 
 
 # ---------------------------------------------------------------- bank
-def sync_bank(src):
-    src_dir = os.path.join(src, 'bank')
-    dst_dir = os.path.join(APP_ASSETS, 'bank')
-    os.makedirs(dst_dir, exist_ok=True)
+# Board groups follow TOPIC OUTLINE.md ("> Group:" under each subject). A card's own
+# "group" in the main repo is the workbook sheet it came from (MD, PIPE, MESL), which is
+# not the same thing: Thermodynamics 1 cards from a MESL sheet are still PIPE, and the
+# outline calls the machine design group MDSP, never MD. The app filters by "group", so
+# it is rewritten here to the board group and the sheet group is kept as "sourceGroup".
+def outline_groups(path):
+    groups, cur = {}, None
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            m = re.match(r'^### (.+?)\s+\(\d+\)\s*$', line)
+            if m:
+                cur = m.group(1).strip()
+                continue
+            m = re.match(r'^> Group:\s*(\w+)', line)
+            if m and cur:
+                groups[cur] = m.group(1)
+    return groups
+
+
+def board_group(card, file_subject, groups):
+    g = groups.get(card.get('subjectArea') or '') or groups.get(file_subject)
+    if g:
+        return g
+    sheet = card.get('sourceGroup') or card.get('group') or 'OTHER'
+    return 'MDSP' if sheet == 'MD' else sheet
+
+
+def write_cards(path, cards):
+    # Same layout as the main repo: one card per line.
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write('[\n' + ',\n'.join(json.dumps(c, ensure_ascii=False, separators=(',', ':')) for c in cards) + '\n]\n')
+
+
+def regroup_bank(dst_dir, groups):
     subjects, total = [], 0
-    for name in sorted(os.listdir(src_dir)):
+    for name in sorted(os.listdir(dst_dir)):
         if not name.endswith('.json') or name == 'bank_index.json':
             continue
-        shutil.copyfile(os.path.join(src_dir, name), os.path.join(dst_dir, name))
-        cards = read_json(os.path.join(src_dir, name))
-        groups = Counter((c.get('group') or 'OTHER') for c in cards)
+        path = os.path.join(dst_dir, name)
+        cards = read_json(path)
+        for c in cards:
+            c.setdefault('sourceGroup', c.get('group') or 'OTHER')
+            c['group'] = board_group(c, name[:-5], groups)
+        write_cards(path, cards)
+        counts = Counter(c['group'] for c in cards)
         subjects.append({
             'file': name,
             'subject': name[:-5],
-            'group': groups.most_common(1)[0][0] if groups else 'OTHER',
+            'group': groups.get(name[:-5]) or (counts.most_common(1)[0][0] if counts else 'OTHER'),
             'count': len(cards),
         })
         total += len(cards)
     write_json(os.path.join(dst_dir, 'bank_index.json'), {'totalCards': total, 'subjects': subjects}, indent=2)
     return total, len(subjects)
+
+
+def sync_bank(src):
+    src_dir = os.path.join(src, 'bank')
+    dst_dir = os.path.join(APP_ASSETS, 'bank')
+    os.makedirs(dst_dir, exist_ok=True)
+    for name in sorted(os.listdir(src_dir)):
+        if name.endswith('.json') and name != 'bank_index.json':
+            shutil.copyfile(os.path.join(src_dir, name), os.path.join(dst_dir, name))
+    return regroup_bank(dst_dir, outline_groups(os.path.join(APP_ASSETS, 'topic_outline.md')))
 
 
 # ---------------------------------------------------------------- notes
@@ -294,6 +338,11 @@ def sync_drills(src, group_of_course):
 
 
 def main():
+    if sys.argv[1:] == ['--regroup']:
+        # Rewrite board groups in the bundled bank only (no qbank checkout needed).
+        print('Bank: %d cards in %d subject files' % regroup_bank(
+            os.path.join(APP_ASSETS, 'bank'), outline_groups(os.path.join(APP_ASSETS, 'topic_outline.md'))))
+        return
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     src = os.path.abspath(sys.argv[1])
