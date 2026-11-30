@@ -77,9 +77,9 @@ Status: ✅ present in the native app · 🟡 partly there · ❌ missing.
 |---|---|---|
 | Lesson drills and topic drill bank, recall cards, levels, formula sheet, solving guide | ✅ | `AssetDrillLoader`, `DrillScreen` |
 | Scientific keypad, scratch pads, unit-slip warning | ✅ | |
-| Custom drill sets mixing topics and levels, timer, per-item stats | ❌ | Original: `makeCustom`, `renderSetEditor`, `renderSetRun`, `drillStats` in `drill.js`. |
-| "Read more" link from a drill item to its reading pack section | ❌ | Original: `readMoreFor` in `drill.js`. |
-| Problem-solving bank cards used as drill items | 🟡 | "Practice 10 problem-solving cards" exists, without keypad grading. |
+| Custom drill sets mixing topics and levels, timer, per-item stats | ❌ | Phase 10c. Original: `makeCustom`, `renderSetEditor`, `renderSetRun`, `drillStats` in `drill.js`. |
+| "Read more" link from a drill item to its reading pack section | ❌ | Phase 10b. Original: `readMoreFor` in `drill.js`. |
+| Problem-solving bank cards used as drill items | 🟡 | Phase 10a. "Practice 10 problem-solving cards" exists, without keypad grading. |
 
 ### Sync and settings
 | Feature | Native | Notes |
@@ -87,7 +87,7 @@ Status: ✅ present in the native app · 🟡 partly there · ❌ missing.
 | Upload edits and progress to GitHub (`sync/phone-edits.json`, `sync/phone-progress.json`) | ✅ | |
 | Download newer bank and notes from GitHub (over-the-air content update with an "update ready" banner) | ✅ | `ContentUpdateEngine`, `ContentUpdater`, `ContentSource`, Today banner + Settings controls (Phase 8). |
 | Theme, palette, option shuffle, reader text size and serif | ✅ | |
-| Import cards from a spreadsheet | ❌ | Original route `#/import`. Low priority. |
+| Import cards from a spreadsheet | ❌ | Phase 10d (optional). Original route `#/import`. Loads files into the Phase 8 content folder; never edits the bank. |
 
 ---
 
@@ -191,11 +191,19 @@ Rules: no feature moves, and the same test tags. Put screenshots of before and a
 ### Phase 9 (optional): Figures in reading packs
 - Load a figure on demand when the reader reaches `![[file.png]]`. Fetch it from the GitHub repository with the stored token, cache it on disk, and show it in place of the placeholder. Do not bundle images in the APK.
 
+### Phase 10: Close the last Drill gaps
+Details in [PHASE-GUIDE.md](PHASE-GUIDE.md), one lettered step per request:
+- 10a: problem-solving bank cards become keypad drill items (`domain/BankDrillItem.kt`).
+- 10b: "Read more" from a drill item to its reading pack section (`domain/ReadMore.kt`).
+- 10c: custom drill sets with a level, a timer, stats per item and a summary (Room version 4, `domain/DrillSetEngine.kt`).
+- 10d (optional): load card files, notes or a workbook from the phone into the Phase 8 content folder.
+- **Phone check:** see each step in the guide.
+
 ---
 
 ## 4. Leave out
 - The PC-only tools: workbook editing, extraction, Gemini scripts, sync `.bat` files. They belong to the main repository.
-- Spreadsheet import (`#/import`). The bank is managed on the PC.
+- Editing the bank from the phone's import. Phase 10d only loads files for the app to read; the bank is still managed on the PC.
 - Rebuilding the app as a web view or porting the HTML. The native app stays native.
 - Firebase, sign-in, analytics, or anything that sends study data anywhere other than the owner's own GitHub repository.
 - Desktop/PWA patterns from Section A of the AI Studio system prompt. This project is Section B (native Android) only.

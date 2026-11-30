@@ -1,8 +1,8 @@
-# Phase guide: how to build Phases 5 to 9
+# Phase guide: how to build Phases 5 to 10
 
-This guide covers the rest of [BRIDGE-PLAN.md](BRIDGE-PLAN.md), from Phase 5 to the end. For each phase it gives what to build, how to build it in this codebase, what to avoid, and what the owner checks on the phone. Do the [CORRECTIONS-1.md](CORRECTIONS-1.md) fixes first, because Phases 5 and 7 build on Fix 1 (`domain/Taxonomy.kt`) and Fix 2 (card sets on Cards).
+This guide covers the rest of [BRIDGE-PLAN.md](BRIDGE-PLAN.md), from Phase 5 to the end. Phase 10 closes the gaps that were still open after Phase 9. For each phase it gives what to build, how to build it in this codebase, what to avoid, and what the owner checks on the phone. Do the [CORRECTIONS-1.md](CORRECTIONS-1.md) fixes first, because Phases 5 and 7 build on Fix 1 (`domain/Taxonomy.kt`) and Fix 2 (card sets on Cards).
 
-Before each phase, read [AGENTS.md](../AGENTS.md). Do one phase, or one lettered step of Phase 7, per request. Start by saying your plan in a few lines. Paths are under `app/src/main/java/com/example/` unless they say otherwise.
+Before each phase, read [AGENTS.md](../AGENTS.md). Do one phase, or one lettered step of Phase 7 or Phase 10, per request. Start by saying your plan in a few lines. Paths are under `app/src/main/java/com/example/` unless they say otherwise.
 
 ---
 
@@ -224,6 +224,172 @@ So Phase 7 is mostly about using these consistently. It shouldn't need new token
 
 ---
 
+## Phase 10: Close the last Drill gaps (one lettered step per request)
+
+**Goal:** the Drill tab does everything the original web app's drill did. After Phase 9, four things were still missing:
+- problem-solving bank cards are only shown as plain practice cards, with no keypad grading;
+- a drill item has no "Read more" link to the reading pack that teaches it;
+- there are no custom drill sets (several topics and one level, a timer, stats per item, a summary);
+- there is no way to load a bank or notes from a file on the phone (the original's `#/import`).
+
+Do 10a, 10b, 10c and 10d in that order, one per request. 10c builds on 10a, and 10d is optional. The original code to read is `qbank-slim/QBank App/web/js/drill.js` (line numbers below are approximate) and, for 10d, `js/views.js` (route `import`) and `js/parser.js`.
+
+Everything in this phase lives on the **Drill** tab, except the import in 10d, which goes in Settings › Sync. Nothing moves to Cards or Review.
+
+### 10a: Bank problem cards as keypad drill items
+
+**Now:** `startProblemSolvingDrill(count)` in `QBankViewModel` takes 10 random problem cards and opens them as a plain study session (`"practice"`), so the answer is only revealed and never typed. The bank has about 11,800 confirmed problem cards with an answer, and about 9,400 of those answers are a single number with a unit.
+
+**How:**
+1. Add `domain/BankDrillItem.kt`, a pure Kotlin object with no Android code:
+   - `isUsable(card)`: the card is a problem type (`card.isProblemType`), `status == "confirmed"`, and `q` and `answerText` are not blank. (Original: `bankUsable`.)
+   - `parseNumericAnswer(text)`: port the original regex
+     `^\s*([-−]?)\s*\$?\s*([\d,]*\.?\d+)(?:\s*[x×]\s*10\s*\^?\s*([-−]?\d+))?\s*([^\d;,]{0,24})$`.
+     Return `value` (sign applied, commas removed, times ten to the power when present) and `unit` (trimmed), or `null` when it does not match.
+   - `toDrillItem(card)`: when the answer parses, return a `DrillItemSpec` of kind `NUMERIC` with one part. Its single `DrillAnswerSpec` has label "Answer", the value written as a plain number in `valueExpr`, the parsed `unit`, `tol = 0.015` and `dp = null`. The stem is `card.q`. The part's `work` is "Answer: " + `answerText`, followed by `correction`, `myNotes` and `basis` when they are not blank. Otherwise return a `RECALL` item whose `reveal` is that same text. Give the item `id = "bank:" + card.id` and `tier = DIFFICULT`. (Original: `cardItem`.)
+   - Check that `DrillMathEngine` accepts the value as written. If it can't read `1.2E-4`, write it in a form it can read.
+2. In the view model, turn "Practice 10 problem-solving cards" into a real drill:
+   - build a `DrillPack` with a new `DrillPackKind.BANK("Problem bank")`, title "Problem-solving bank", and the items from `toDrillItem`;
+   - start it the same way `startDrillPack` starts a pack, so the keypad, scratch pads, Check, unit-slip warning and Show solution all work.
+   - Pick the cards on `Dispatchers.Default`, never in composition.
+3. On the Drill hub, keep the existing button and its test tag `drill_problem_bank_button`. Let it follow the filter the hub already has, if it has one, so that a board group or subject can be chosen. If the hub has no filter, don't add a new switch at the top. A small "Subject" chip row inside the button's own card is enough.
+4. Results go to `drill_progress` under the drill id `bank` and the item id `bank:<card id>`. No database change is needed.
+5. A bank card answered wrong on the keypad does **not** change its spaced repetition schedule on Cards. The drill and the card review stay separate, as in the original.
+
+**Avoid:**
+- Don't change the card files or the card's own `answerText`.
+- Don't use the card's multiple-choice options here. A problem card is answered on the keypad.
+- Don't drop the old practice session code if other places call it. Only the Drill button changes.
+
+**Tests:** `BankDrillItemTest`:
+- "12.5 kW" gives 12.5 and "kW";
+- "−3.2 x 10^-4 m" gives -0.00032 and "m";
+- "1,250 rpm" gives 1250 and "rpm";
+- "$4,500" gives 4500;
+- "A and C only" and "12.5 kW; 3.1 kN" give a recall item;
+- a card that is not confirmed is not usable.
+
+**Phone check:** on Drill, tap the problem-bank button. A problem opens with the keypad. Type the answer from the card and it is marked right. Type a number 5% off and it is marked wrong.
+
+### 10b: "Read more" from a drill item to its reading pack
+
+**Now:** a drill item can show its hint and worked solution, but nothing points to the pack that teaches it.
+
+**How:**
+1. Add `domain/ReadMore.kt`, a pure Kotlin object (original: `readMoreFor`):
+   - Input: the item (title, section, stem), its pack's `subject` and `lesson`, the card's `topic` and `subtopic` for bank items, and the notes index (`List<PrimerNoteMeta>`).
+   - Step 1: if the item or pack names a note in a `[[wikilink]]`, resolve it with `WikiLinks`, the same resolver the reader uses.
+   - Step 2: otherwise score each note with `type == "pack"` (then `"reviewer"`, if any):
+     - 0.9 when the note's title contains the topic or the lesson name;
+     - else the share of the item's meaningful title words (3 letters or more, not common words) that appear in the note's title;
+     - times 0.8 when the note's subject is not the item's subject.
+   - Keep the best note when its score is 0.6 or more.
+   - Step 3: inside that note, pick the `##` or `###` heading that shares the most words with the item title. Use the heading list the reader already builds (`NoteHeading`). No heading match means open at the top.
+   - Return `(note, heading)` or `null`.
+2. In `DrillRunnerScreen`, show a "Read more" text button under Show solution. Show it only when `ReadMore` found something. Tapping it calls `openNote(note, heading)`. When the reader is closed, the drill is where it was, with the same item, typed answer and timer.
+3. Work out the link once per item in the view model (or in `produceState` on `Dispatchers.Default`), not on every recomposition.
+
+**Avoid:**
+- Don't add a `reviewer` field to the drill JSON by hand. The assets are generated.
+- Don't show a "Read more" that opens nothing. No match means no button.
+- Don't end or reset the drill run when the reader opens.
+
+**Tests:** `ReadMoreTest` with a small made-up notes list:
+- an item whose lesson matches a pack title opens that pack;
+- a pack from another subject loses to a weaker match from the same subject;
+- an item with no word in common with any title gives `null`;
+- the heading pick chooses "Rankine cycle efficiency" for an item titled "Rankine efficiency".
+
+**Phone check:** in a Thermodynamics lesson drill, open an item and tap Read more. The pack opens at the matching heading. Back returns to the same item.
+
+### 10c: Custom drill sets
+
+**Now:** a drill is always one lesson pack or one topic of the drill bank, at one level. The original also let the owner build named drill sets that mix several topics at one level, with a timer and stats per item.
+
+**How:**
+1. **Storage.** Add a Room table `drill_sets` with: `id`, `name`, `tier` (key of `DrillTier`), `count`, `topicIdsJson` (a JSON array of topic ids), `createdAt` and `updatedAt`. Add a table `drill_stats` with key (`statKey`) and `seen`, `right`, `lastOk`, `lastAt`.
+   - The `statKey` is the drill item id for drill items and `bank:<card id>` for bank items, so stats are shared between a pack drill and a set that contains the same item.
+   - Bump the database from version 3 to 4 with a real `MIGRATION_3_4` that only creates the two tables. Add the migration test to `data/local/QBankDatabaseMigrationTest.kt`, and check that existing `drill_progress` rows are still there after it.
+2. **Topic ids.** A topic id is `subject>topic` for drill bank topics and lesson packs, and `subject>topic>>subtopic` for topics that only exist in the card bank (original: `bankOnlyTopics`). Build the picker list from the drill packs and from usable bank cards (10a). Order it by `topic_outline.md` through `Taxonomy`, grouped under Board group and Subject.
+3. **Editor.** Add "+ New drill set" to the Drill hub, below the existing pack lists, as a row or button that matches the hub's look. It opens a bottom sheet or a full-screen overlay (`ActiveOverlay.DrillSetEditor(setId)`) with:
+   - a name field;
+   - the level (Easy, Average, Difficult, Exam). A segmented control **inside the editor** is fine, because it is a choice in a form and not a switch at the top of a screen;
+   - the number of problems, from 5 to 500 (original `MAX_COUNT` is 500);
+   - the topic picker: subjects that fold open to their topics, each with a tick and the number of items available at the chosen level. Count on `Dispatchers.Default` and show "Counting…" until the numbers arrive, as the card set editor does.
+   - Save, and Delete set for an existing set, with a confirm.
+4. **Your drill sets.** On the Drill hub, list saved drill sets in their own section, each with its name, level and topic count, a Start button and a three-dot menu (Edit, Delete). Keep the section foldable like the "Study & card sets" section on Cards.
+5. **Building the run** (original: `pool` and `buildQueue`). In a pure `domain/DrillSetEngine.kt`:
+   - `pool(topicIds, tier, packs, bankItems)`: the drill items of that tier in the chosen topics. At Difficult, add the bank items of those topics from 10a.
+   - `buildQueue(pool, stats, count, random)`: sort by weight, then take `count`:
+     - an item missed last time comes first, then items never seen, then the rest;
+     - bank items get +0.4, so drill items with fresh numbers come first;
+     - add a little random noise so the order changes from round to round.
+   - At Easy and Average, when the pool is smaller than `count`, repeat items with fresh numbers to fill it. At Difficult and Exam, never repeat.
+6. **Running it** (original: `makeCustom`). Run the set in the existing `DrillRunnerScreen`, so it keeps the keypad and scratch pads. Add only:
+   - a timer per item at Difficult and Exam, shown small in the runner's top bar. It starts when the item opens and stops at the first right answer or at Show solution;
+   - a thin progress meter for the run;
+   - stats saved to `drill_stats` after each item: `seen + 1`, `right + 1` when it was right on the first try, and `lastOk` and `lastAt`;
+   - at Easy and Average, an item answered wrong comes back 3 items later, at most 2 times.
+7. **Summary.** At the end, show:
+   - right out of total and the level;
+   - the total time and the time per problem;
+   - the formulas from the items that were missed (the pack's formula list for those items), under "Formulas to look at again";
+   - two buttons, "Another round" (a new queue from the same set) and "Done".
+8. Leaving a run in the middle keeps it, like card sets: the set shows "5/20" and Start becomes Continue. Store the run's queue and position in `drill_sets` (add `runQueueJson` and `runIndex` in the same `MIGRATION_3_4`), not only in memory.
+
+**Avoid:**
+- Don't put drill sets on Cards or Review. They are Drill features.
+- Don't reuse `saved_sets` (card sets) for drill sets. They hold different things.
+- Don't add a tab strip at the top of the Drill tab for "Packs / Sets".
+- Don't change how the existing lesson drills and topic bank drills start or grade.
+- Don't build the pool or the queue in composition.
+
+**Tests:**
+- `DrillSetEngineTest`:
+  - the pool only holds items of the chosen tier and topics;
+  - bank items join only at Difficult;
+  - a missed item comes before a never-seen one, and a never-seen one before a right one;
+  - Easy fills a short pool by repeating, and Exam does not;
+  - a fixed `Random` seed gives the same queue twice.
+- A migration test from version 3 to 4.
+
+**Phone check:**
+- Make a drill set with two Thermodynamics topics at Average and 10 problems. Run it, get one wrong, and see it come back 3 items later.
+- The summary shows the score, time and the formulas to look at again.
+- Leave a run at 5/10, come back, and Continue starts at item 6.
+- Make a Difficult set and see the timer and a few bank problems in it.
+
+### 10d (optional): Load a bank or notes from a file
+
+**Why it is optional:** the bank is managed on the PC. Phase 8 already brings new cards and notes from GitHub. This step is only for times with no internet, when the owner has copied files to the phone. It never edits the bank. It only replaces what the app reads, and it can always be undone.
+
+**How:**
+1. In Settings › Sync, under the Phase 8 controls, add a "Load from files" row that opens a sheet with three actions:
+   - **Card files (.json):** pick one or more `bank/*.json` files with the system file picker (`ActivityResultContracts.OpenMultipleDocuments`).
+   - **Notes (.md):** pick reading pack files.
+   - **Workbook (.xlsx):** pick an exported question bank workbook.
+2. Copy what is picked into the **same downloaded-content folder that `ContentSource` reads in Phase 8**, so no new loading path is needed:
+   - Card files replace the bank file of the same name. Check that each one parses with the existing loader before replacing anything.
+   - Notes go under `notes/`, and `notes_index.json` there is rebuilt from their frontmatter (title, subject, board group, type), in the way `tools/sync_from_qbank.py` builds it.
+   - A workbook is read sheet by sheet with the rules of `parseWorkbook` in `js/parser.js`: header aliases, sheets whose name starts with `_` are skipped, the `answers` list, `kind`, and `status`. Then each card's `group` is set from its subject's `> Group:` line in `topic_outline.md`, exactly as `sync_from_qbank.py --regroup` does. Read the `.xlsx` with `java.util.zip.ZipInputStream` and Android's `XmlPullParser` (shared strings plus sheet XML), so no new library is needed. Cards of a board group that the workbook does not contain are kept.
+3. Show "Loaded N cards from M files. Restart to use them", using the same banner as Phase 8. Keep "Use the built-in content" from Phase 8 as the way back.
+4. Study progress, card edits and sets are keyed by card id, so they survive. Progress for a card whose id is no longer in the files is kept in the database, not deleted, so it comes back if the card does.
+5. Do all reading and parsing on `Dispatchers.IO` and `Dispatchers.Default`, with a progress line, because a workbook has about 24,000 rows.
+
+**Avoid:**
+- Don't write anything back to the workbook, to GitHub or to `assets/`.
+- Don't delete progress or card edits when a load happens or is undone.
+- Don't replace anything when a file fails to parse. Say which file failed and keep the old content.
+- Don't add Apache POI or any other library for `.xlsx`.
+
+**Tests:**
+- The workbook reader on a tiny `.xlsx` built in the test: the header aliases, a `_Quarantine` sheet skipped, "A,C" giving `answers = [A, C]`, and the group taken from the outline and not from the sheet.
+- Card files that fail to parse leave the old content in place.
+
+**Phone check:** copy one `bank/*.json` from the PC to the phone with a card's question changed, load it in airplane mode and restart, and the card shows the new text. "Use the built-in content" brings the old text back, with progress unchanged.
+
+---
+
 ## When everything is done
 
-Update the "Where the work stands" section of [AGENTS.md](../AGENTS.md), and tick the parity table in [BRIDGE-PLAN.md](BRIDGE-PLAN.md) §1.
+After each phase or lettered step, update the "Where the work stands" section of [AGENTS.md](../AGENTS.md), and tick the parity table in [BRIDGE-PLAN.md](BRIDGE-PLAN.md) §1.

@@ -39,10 +39,10 @@ All paths are under `app/src/main/java/com/example/` unless they start with `app
 
 ## Where the work stands (update this line when you finish a phase)
 - Done: Phases 1 to 4 of [docs/BRIDGE-PLAN.md](docs/BRIDGE-PLAN.md), the board-group data fix, [docs/CORRECTIONS-1.md](docs/CORRECTIONS-1.md) Fix 1 to Fix 5, and Phases 5, 6, 7 (7a–7g), 8, and 9 of [docs/PHASE-GUIDE.md](docs/PHASE-GUIDE.md).
-- **Next: All planned phases (Phases 1 to 9) are complete.** Ready for phone checks and any future enhancements (e.g. custom drill sets or drill "Read more" links).
+- **Next: Phase 10a of [docs/PHASE-GUIDE.md](docs/PHASE-GUIDE.md)** (bank problem cards as keypad drill items), then 10b (Read more), 10c (custom drill sets), and 10d (optional: load a bank or notes from a file). One lettered step per request.
 
 ## How to do a phase
-1. Read this file, then the phase in `docs/PHASE-GUIDE.md` (for Phases 5 to 9, including its "Lessons so far" list) or the fix in `docs/CORRECTIONS-1.md`, then the files it names. Check how the feature works now before you change it.
+1. Read this file, then the phase in `docs/PHASE-GUIDE.md` (for Phases 5 to 10, including its "Lessons so far" list) or the fix in `docs/CORRECTIONS-1.md`, then the files it names. Check how the feature works now before you change it.
 2. Before writing code, say in a few lines what you will change and in which files.
 3. Do only that phase. **Never remove or hide a feature, button or setting.** If something seems to need that, stop and ask.
 4. Rules that always apply:
