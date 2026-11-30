@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,22 +21,30 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -67,6 +76,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import com.example.ui.components.ChoiceRow
+import com.example.ui.components.ChoiceRowState
+import com.example.ui.components.QBankButton
+import com.example.ui.components.QBankButtonVariant
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -75,12 +89,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.domain.AppSettings
 import com.example.domain.OptionShuffler
+import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
 import com.example.domain.ReviewSetEngine
 import com.example.domain.SavedReviewSet
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
+import com.example.domain.Taxonomy
 import com.example.ui.components.CardActionBottomSheet
+import com.example.ui.components.ContinueReadingCard
 import com.example.ui.components.EmptyStateBlock
 import com.example.ui.components.HeroCardContainer
 import com.example.ui.components.LookupAnswerButton
@@ -97,28 +114,48 @@ import com.example.viewmodel.StudySessionState
 import com.example.viewmodel.TodayMetrics
 import java.text.NumberFormat
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ReviewHubScreen(
-    metrics: TodayMetrics,
-    savedSets: List<SavedReviewSet>,
-    matchingCountForSet: (SavedReviewSet) -> Int,
+    notes: List<PrimerNoteMeta>,
+    packsDone: Set<String>,
+    lastPackPath: String,
+    notePositions: Map<String, Float>,
     contentPadding: PaddingValues,
-    onStartDueReview: () -> Unit,
-    onStartQuickQuiz: (Int, String?, String) -> Unit,
-    onStartBookmarks: () -> Unit,
-    onStartMistakes: () -> Unit,
-    onBrowseTopics: () -> Unit,
-    onOpenSetEditor: (String?) -> Unit,
-    onContinueOrStartSet: (SavedReviewSet) -> Unit,
-    onRestartSet: (SavedReviewSet) -> Unit,
-    onRedealRestSet: (SavedReviewSet) -> Unit,
-    onDeleteSavedSet: (String) -> Unit,
+    onOpenNote: (PrimerNoteMeta) -> Unit,
+    onTogglePackDone: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val nf = remember { NumberFormat.getIntegerInstance() }
-    var menuSet by remember { mutableStateOf<SavedReviewSet?>(null) }
-    var deleteConfirmSet by remember { mutableStateOf<SavedReviewSet?>(null) }
+    val extras = QBankTheme.extras
+    val packs = remember(notes) { notes.filter { it.type == "pack" } }
+    val lectures = remember(notes) { notes.filter { it.type == "lecture" } }
+
+    val doneCount = remember(packs, packsDone) { packs.count { it.path in packsDone } }
+    val continuePack = remember(packs, lastPackPath, packsDone) {
+        packs.firstOrNull { it.path == lastPackPath }
+            ?: packs.firstOrNull { it.path !in packsDone }
+            ?: packs.firstOrNull()
+    }
+
+    val groupedPacks = remember(packs) {
+        packs.groupBy { it.boardGroup.ifBlank { "Other" } }
+            .toList()
+            .sortedBy { (g, _) ->
+                val idx = Taxonomy.BOARD_GROUPS.indexOf(g)
+                if (idx >= 0) idx else Taxonomy.BOARD_GROUPS.size
+            }
+            .map { (group, list) ->
+                group to list.groupBy { it.subject.ifBlank { "General" } }.toList()
+            }
+    }
+
+    // Track collapsed/expanded subjects; start with the active pack's subject expanded (or first subject).
+    val initialExpandedSubject = remember(continuePack, groupedPacks) {
+        continuePack?.let { "${it.boardGroup}|${it.subject}" }
+            ?: groupedPacks.firstOrNull()?.let { (g, subs) -> subs.firstOrNull()?.let { (s, _) -> "$g|$s" } }
+    }
+    var expandedSubjects by remember(initialExpandedSubject) {
+        mutableStateOf(if (initialExpandedSubject != null) setOf(initialExpandedSubject) else emptySet())
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -128,397 +165,221 @@ fun ReviewHubScreen(
             top = contentPadding.calculateTopPadding() + 8.dp,
             bottom = contentPadding.calculateBottomPadding() + 28.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item(key = "review_hero") {
-            HeroCardContainer {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = "SPACED REPETITION",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = if (metrics.dueCount > 0) "${metrics.dueCount} due for review" else "Daily review queue",
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                        Text(
-                            text = "SM-2 scheduling · Again / Hard / Good / Easy",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Button(
-                        onClick = onStartDueReview,
-                        shape = CircleShape,
-                        modifier = Modifier.testTag("review_start_due_button"),
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Study")
-                    }
-                }
+        if (continuePack != null) {
+            item(key = "review_continue_pack") {
+                val frac = if (packs.isNotEmpty()) doneCount.toFloat() / packs.size.toFloat() else 0f
+                val savedPos = notePositions[continuePack.path] ?: 0f
+                val posSuffix = if (savedPos > 0.01f) " · ${(savedPos * 100f).toInt()}% read" else ""
+                ContinueReadingCard(
+                    kicker = "Continue reading pack",
+                    title = continuePack.title,
+                    subtitle = "${continuePack.boardGroup} · ${continuePack.subject}$posSuffix",
+                    progressFraction = frac,
+                    progressLabel = "$doneCount of ${packs.size} reading packs done",
+                    onClick = { onOpenNote(continuePack) },
+                    testTagName = "review_continue_pack_card",
+                )
             }
         }
 
-        // Built-in Board Exam Decks
-        item(key = "quick_decks") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(title = "Board Exam Decks")
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        QuickDeckRow("Browse by topic", "Subject area, topic and subtopic, with what you have tried", "Outline") {
-                            onBrowseTopics()
-                        }
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("MESL Sprint (15)", "Math, Engineering Econ & Laws", "MESL") {
-                            onStartQuickQuiz(15, "MESL", "MESL Sprint")
-                        }
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("PIPE Sprint (15)", "Power & Industrial Plant Engineering", "PIPE") {
-                            onStartQuickQuiz(15, "PIPE", "PIPE Sprint")
-                        }
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("MDSP Sprint (15)", "Machine Design, Materials & Shop Practice", "MDSP") {
-                            onStartQuickQuiz(15, "MDSP", "MDSP Sprint")
-                        }
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("Bookmarked Cards", "${metrics.bookmarkCount} starred questions", "Saved") {
-                            onStartBookmarks()
-                        }
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("Recent Mistakes", "${metrics.mistakeCount} missed on last attempt", "Retry") {
-                            onStartMistakes()
-                        }
-                    }
-                }
-            }
-        }
-
-        // Custom Saved Review Sets
-        item(key = "custom_sets_header") {
-            SectionHeader(
-                title = "Your Custom Sets (${savedSets.size})",
-                actionLabel = "+ New set",
-                onAction = { onOpenSetEditor(null) },
-            )
-        }
-
-        if (savedSets.isEmpty()) {
-            item(key = "empty_sets") {
+        if (packs.isEmpty()) {
+            item(key = "review_packs_empty") {
                 EmptyStateBlock(
-                    icon = Icons.Rounded.Style,
-                    title = "No custom review sets yet",
-                    subtitle = "Pick topics from the outline, filter by verification or bookmarks, or save any filtered list from the Cards tab.",
-                ) {
-                    FilledTonalButton(
-                        onClick = { onOpenSetEditor(null) },
-                        shape = CircleShape,
-                        modifier = Modifier.testTag("review_new_set_button"),
-                    ) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Create a review set")
-                    }
-                }
+                    icon = Icons.AutoMirrored.Rounded.MenuBook,
+                    title = "No reading packs loaded yet",
+                    subtitle = "Reading packs will appear here in lesson order as soon as the library finishes loading.",
+                )
             }
         } else {
-            items(savedSets, key = { it.id }) { set ->
-                val matchCount = matchingCountForSet(set)
-                val extras = QBankTheme.extras
-                Surface(
-                    onClick = { onContinueOrStartSet(set) },
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Row(
+            groupedPacks.forEach { (group, subjects) ->
+                val groupTotal = subjects.sumOf { it.second.size }
+                val groupDone = subjects.sumOf { (_, list) -> list.count { it.path in packsDone } }
+                item(key = "review_grp_$group") {
+                    SectionHeader(title = "$group · $groupDone/$groupTotal packs done")
+                }
+                subjects.forEach { (subject, subjectPacks) ->
+                    val subjKey = "$group|$subject"
+                    val isExpanded = subjKey in expandedSubjects
+                    val subjDone = subjectPacks.count { it.path in packsDone }
+                    item(key = "review_subj_$subjKey") {
+                        Surface(
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.Top,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(set.name, style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    text = "${nf.format(matchCount)} cards · ${ReviewSetEngine.describeSet(set)}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            IconButton(
-                                onClick = { menuSet = set },
-                                modifier = Modifier.testTag("set_menu_${set.id}"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.MoreVert,
-                                    contentDescription = "Options for ${set.name}",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-
-                        if (set.hasActiveRun) {
-                            val totalInRun = set.runQueue.size.coerceAtLeast(1)
-                            val done = set.runDoneCount
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Text(
-                                        text = "$done/$totalInRun done",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                    if (set.runResults.isNotEmpty()) {
-                                        Text(
-                                            text = "${set.runRightCount} right",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = extras.good,
-                                        )
-                                    }
-                                }
-                                LinearProgressIndicator(
-                                    progress = { (done.toFloat() / totalInRun.toFloat()).coerceIn(0f, 1f) },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(4.dp)
-                                        .clip(CircleShape),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Button(
-                                onClick = { onContinueOrStartSet(set) },
-                                enabled = matchCount > 0 || set.hasActiveRun,
-                                shape = CircleShape,
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                                modifier = Modifier
-                                    .heightIn(min = 44.dp)
-                                    .testTag("set_primary_${set.id}"),
-                            ) {
-                                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(if (set.hasActiveRun) "Continue" else "Start")
-                            }
-                            if (set.hasActiveRun) {
-                                OutlinedButton(
-                                    onClick = { onRestartSet(set) },
-                                    shape = CircleShape,
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                                    modifier = Modifier.heightIn(min = 44.dp),
+                                        .clickable {
+                                            expandedSubjects = if (isExpanded) {
+                                                expandedSubjects - subjKey
+                                            } else {
+                                                expandedSubjects + subjKey
+                                            }
+                                        }
+                                        .heightIn(min = 56.dp)
+                                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                                        .testTag("review_subject_${subjKey.hashCode()}"),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    Text("Restart")
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            text = subject,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = "$subjDone/${subjectPacks.size} done",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (subjDone == subjectPacks.size && subjectPacks.isNotEmpty()) {
+                                                extras.good
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                        contentDescription = if (isExpanded) "Collapse $subject" else "Expand $subject",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
-                            }
-                            Spacer(Modifier.weight(1f))
-                            TextButton(
-                                onClick = { onOpenSetEditor(set.id) },
-                                modifier = Modifier.testTag("set_edit_${set.id}"),
-                            ) {
-                                Text("Edit")
+
+                                AnimatedVisibility(visible = isExpanded) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                        )
+                                        subjectPacks.forEachIndexed { idx, pack ->
+                                            val isDone = pack.path in packsDone
+                                            val savedFrac = notePositions[pack.path] ?: 0f
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clickable { onOpenNote(pack) }
+                                                    .heightIn(min = 54.dp)
+                                                    .padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                                                    .testTag("review_pack_${pack.path.hashCode()}"),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            ) {
+                                                IconButton(
+                                                    onClick = { onTogglePackDone(pack.path) },
+                                                    modifier = Modifier.testTag("review_pack_done_${pack.path.hashCode()}"),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                                                        contentDescription = if (isDone) "Mark ${pack.title} not done" else "Mark ${pack.title} done",
+                                                        tint = if (isDone) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    )
+                                                }
+                                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                    Text(
+                                                        text = pack.title,
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                                        maxLines = 2,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                    if (savedFrac > 0.01f && !isDone) {
+                                                        Text(
+                                                            text = "${(savedFrac * 100f).toInt()}% read",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.primary,
+                                                        )
+                                                    }
+                                                }
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                                    contentDescription = "Open ${pack.title}",
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                            if (idx < subjectPacks.lastIndex) {
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
         }
-    }
 
-    menuSet?.let { activeSet ->
-        SetOptionsSheet(
-            set = activeSet,
-            onDismiss = { menuSet = null },
-            onContinue = {
-                menuSet = null
-                onContinueOrStartSet(activeSet)
-            },
-            onEdit = {
-                menuSet = null
-                onOpenSetEditor(activeSet.id)
-            },
-            onRedealRest = {
-                menuSet = null
-                onRedealRestSet(activeSet)
-            },
-            onRestart = {
-                menuSet = null
-                onRestartSet(activeSet)
-            },
-            onDelete = {
-                menuSet = null
-                deleteConfirmSet = activeSet
-            },
-        )
-    }
-
-    deleteConfirmSet?.let { target ->
-        AlertDialog(
-            onDismissRequest = { deleteConfirmSet = null },
-            title = { Text("Delete \"${target.name}\"?") },
-            text = { Text("Your card study history stays safe — only this saved review set will be removed.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteSavedSet(target.id)
-                        deleteConfirmSet = null
-                    },
-                ) { Text("Delete", color = QBankTheme.extras.bad) }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleteConfirmSet = null }) { Text("Cancel") }
-            },
-        )
-    }
-}
-
-@Composable
-private fun QuickDeckRow(title: String, subtitle: String, badge: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .heightIn(min = 60.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        // Class lectures section (for semester lessons)
+        item(key = "review_lectures_header") {
+            SectionHeader(title = "Class lectures")
         }
-        StatusPill(
-            text = badge,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SetOptionsSheet(
-    set: SavedReviewSet,
-    onDismiss: () -> Unit,
-    onContinue: () -> Unit,
-    onEdit: () -> Unit,
-    onRedealRest: () -> Unit,
-    onRestart: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = QBankTheme.shapes.bottomSheet,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(set.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(
-                text = ReviewSetEngine.describeSet(set),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(8.dp))
-
-            if (set.hasActiveRun) {
-                SetSheetActionRow(
-                    icon = Icons.Rounded.PlayArrow,
-                    title = "Continue (${set.runDoneCount}/${set.runQueue.size} done)",
-                    subtitle = "Pick up at card ${set.runDoneCount + 1}",
-                    onClick = onContinue,
+        if (lectures.isEmpty()) {
+            item(key = "review_lectures_empty") {
+                EmptyStateBlock(
+                    icon = Icons.Outlined.School,
+                    title = "Class lectures",
+                    subtitle = "Lectures and lessons for the new semester will show up here when classes start.",
+                    modifier = Modifier.testTag("review_lectures_empty"),
                 )
             }
-            SetSheetActionRow(
-                icon = Icons.Outlined.Edit,
-                title = "Edit set",
-                subtitle = if (set.hasActiveRun) "Change topics or filters — keeps your run progress" else "Pick topics, card types, quality, and limits",
-                onClick = onEdit,
-            )
-            if (set.hasActiveRun && set.runDoneCount > 0) {
-                SetSheetActionRow(
-                    icon = Icons.Outlined.Shuffle,
-                    title = "Redeal the rest",
-                    subtitle = "Keep your ${set.runDoneCount} answered cards and reshuffle the rest",
-                    onClick = onRedealRest,
-                )
+        } else {
+            item(key = "review_lectures_list") {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        lectures.forEachIndexed { idx, lec ->
+                            val isDone = lec.path in packsDone
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onOpenNote(lec) }
+                                    .heightIn(min = 54.dp)
+                                    .padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                IconButton(onClick = { onTogglePackDone(lec.path) }) {
+                                    Icon(
+                                        imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                                        contentDescription = if (isDone) "Mark lecture not done" else "Mark lecture done",
+                                        tint = if (isDone) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(lec.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    if (lec.subject.isNotBlank()) {
+                                        Text(lec.subject, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                    contentDescription = "Open lecture",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            if (idx < lectures.lastIndex) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                )
+                            }
+                        }
+                    }
+                }
             }
-            SetSheetActionRow(
-                icon = Icons.Outlined.Replay,
-                title = if (set.hasActiveRun) "Restart from scratch" else "Start fresh run",
-                subtitle = "Deal a new queue from matching cards",
-                onClick = onRestart,
-            )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
-            SetSheetActionRow(
-                icon = Icons.Outlined.Delete,
-                title = "Delete review set",
-                subtitle = "Removes this saved set (keeps card progress)",
-                tint = QBankTheme.extras.bad,
-                onClick = onDelete,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SetSheetActionRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    tint: Color = MaterialTheme.colorScheme.primary,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .clickable(onClick = onClick)
-            .heightIn(min = 54.dp)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Icon(imageVector = icon, contentDescription = title, tint = tint, modifier = Modifier.size(22.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = if (tint == QBankTheme.extras.bad) tint else MaterialTheme.colorScheme.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -608,45 +469,65 @@ fun StudySessionScreen(
         },
         bottomBar = {
             if (!session.completed && card != null) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = QBankTheme.shapes.dockTop,
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Column(
+                    val barShape = RoundedCornerShape(28.dp)
+                    Surface(
+                        color = extras.frostedBar,
+                        shape = barShape,
+                        border = BorderStroke(1.dp, extras.glassBorder),
                         modifier = Modifier
+                            .widthIn(max = 480.dp)
                             .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .shadow(
+                                elevation = 14.dp,
+                                shape = barShape,
+                                ambientColor = Color.Black.copy(alpha = 0.22f),
+                                spotColor = Color.Black.copy(alpha = 0.28f),
+                            ),
                     ) {
-                        if (!session.isRevealed) {
-                            Button(
-                                onClick = onRevealAnswer,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("session_reveal_button"),
-                                shape = CircleShape,
-                            ) {
-                                Text("Show Answer")
-                            }
-                        } else if (session.mode == "quiz") {
-                            Button(
-                                onClick = onNextQuiz,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("session_next_button"),
-                                shape = CircleShape,
-                            ) {
-                                Text(if (session.currentIndex >= session.total - 1) "Finish Quiz" else "Next Question")
-                            }
-                        } else {
-                            val base = srsState ?: SpacedRepetitionEngine.newState(card.id)
-                            val previews = remember(base.cardId, base.reps, base.ivl, base.ef) {
-                                SpacedRepetitionEngine.previewIntervals(base)
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                SrsGradeButton("Again", previews[0], extras.badContainer, extras.bad, Modifier.weight(1f).testTag("srs_grade_again")) { onGradeSrs(0) }
-                                SrsGradeButton("Hard", previews[1], extras.warnContainer, extras.warn, Modifier.weight(1f).testTag("srs_grade_hard")) { onGradeSrs(1) }
-                                SrsGradeButton("Good", previews[2], extras.goodContainer, extras.good, Modifier.weight(1f).testTag("srs_grade_good")) { onGradeSrs(2) }
-                                SrsGradeButton("Easy", previews[3], MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, Modifier.weight(1f).testTag("srs_grade_easy")) { onGradeSrs(3) }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                        ) {
+                            if (!session.isRevealed) {
+                                QBankButton(
+                                    text = "Show Answer",
+                                    onClick = onRevealAnswer,
+                                    variant = QBankButtonVariant.Primary,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("session_reveal_button"),
+                                )
+                            } else if (session.mode == "quiz") {
+                                QBankButton(
+                                    text = if (session.currentIndex >= session.total - 1) "Finish Quiz" else "Next Question",
+                                    onClick = onNextQuiz,
+                                    variant = QBankButtonVariant.Primary,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("session_next_button"),
+                                )
+                            } else {
+                                val base = srsState ?: SpacedRepetitionEngine.newState(card.id)
+                                val previews = remember(base.cardId, base.reps, base.ivl, base.ef) {
+                                    SpacedRepetitionEngine.previewIntervals(base)
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    SrsGradeButton("Again", previews[0], extras.badContainer, extras.bad, Modifier.weight(1f).testTag("srs_grade_again")) { onGradeSrs(0) }
+                                    SrsGradeButton("Hard", previews[1], extras.warnContainer, extras.warn, Modifier.weight(1f).testTag("srs_grade_hard")) { onGradeSrs(1) }
+                                    SrsGradeButton("Good", previews[2], extras.goodContainer, extras.good, Modifier.weight(1f).testTag("srs_grade_good")) { onGradeSrs(2) }
+                                    SrsGradeButton("Easy", previews[3], MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer, Modifier.weight(1f).testTag("srs_grade_easy")) { onGradeSrs(3) }
+                                }
                             }
                         }
                     }
@@ -682,40 +563,33 @@ fun StudySessionScreen(
                     )
                     Spacer(Modifier.height(20.dp))
                     if (missedCount > 0) {
-                        Button(
+                        QBankButton(
+                            text = "Go over the $missedCount I missed",
+                            leadingIcon = Icons.Outlined.Replay,
                             onClick = onRetryMissed,
+                            variant = QBankButtonVariant.Primary,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 52.dp)
                                 .testTag("session_retry_missed_button"),
-                            shape = CircleShape,
-                        ) {
-                            Icon(Icons.Outlined.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Go over the $missedCount I missed")
-                        }
+                        )
                         Spacer(Modifier.height(10.dp))
-                        FilledTonalButton(
+                        QBankButton(
+                            text = "Back to QBank",
                             onClick = onBack,
+                            variant = QBankButtonVariant.Secondary,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 50.dp)
                                 .testTag("session_done_button"),
-                            shape = CircleShape,
-                        ) {
-                            Text("Back to QBank")
-                        }
+                        )
                     } else {
-                        Button(
+                        QBankButton(
+                            text = "Back to QBank",
                             onClick = onBack,
+                            variant = QBankButtonVariant.Primary,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 52.dp)
                                 .testTag("session_done_button"),
-                            shape = CircleShape,
-                        ) {
-                            Text("Back to QBank")
-                        }
+                        )
                     }
                 }
             }
@@ -790,7 +664,7 @@ fun StudySessionScreen(
                     }
                 }
 
-                // MCQ Options
+                // MCQ Options (Phase 7d ChoiceRow)
                 if (card.isMcq) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         order.forEachIndexed { idx, srcLetter ->
@@ -799,67 +673,32 @@ fun StudySessionScreen(
                             val isSelected = session.selectedSourceLetter == srcLetter
                             val isCorrectChoice = srcLetter in card.acceptedKeys
 
-                            val (bg, fg, badgeBg, badgeFg) = when {
-                                !session.isRevealed -> Quad(
-                                    MaterialTheme.colorScheme.surfaceContainerLow,
-                                    MaterialTheme.colorScheme.onSurface,
-                                    MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    MaterialTheme.colorScheme.primary,
-                                )
-                                isCorrectChoice -> Quad(
-                                    extras.goodContainer,
-                                    extras.good,
-                                    extras.good,
-                                    extras.onGood,
-                                )
-                                isSelected && !isCorrectChoice -> Quad(
-                                    extras.badContainer,
-                                    extras.bad,
-                                    extras.bad,
-                                    extras.onBad,
-                                )
-                                else -> Quad(
-                                    MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.65f),
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                    MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                            val choiceState = when {
+                                !session.isRevealed -> ChoiceRowState.Neutral
+                                isCorrectChoice -> ChoiceRowState.Correct
+                                isSelected && !isCorrectChoice -> ChoiceRowState.Wrong
+                                else -> ChoiceRowState.Dimmed
+                            }
+                            val textColor = when (choiceState) {
+                                ChoiceRowState.Correct -> extras.good
+                                ChoiceRowState.Wrong -> extras.bad
+                                ChoiceRowState.Dimmed -> MaterialTheme.colorScheme.onSurfaceVariant
+                                else -> MaterialTheme.colorScheme.onSurface
                             }
 
-                            Surface(
+                            ChoiceRow(
+                                letter = dispLetter,
+                                state = choiceState,
                                 onClick = { if (!session.isRevealed) onSelectChoice(srcLetter) },
-                                shape = MaterialTheme.shapes.medium,
-                                color = bg,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 56.dp)
-                                    .testTag("choice_$dispLetter"),
+                                enabled = !session.isRevealed,
+                                animateFeedback = session.isRevealed && (isCorrectChoice || isSelected),
+                                modifier = Modifier.testTag("choice_$dispLetter"),
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(30.dp)
-                                            .clip(CircleShape)
-                                            .background(badgeBg),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Text(
-                                            text = dispLetter,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = badgeFg,
-                                        )
-                                    }
-                                    Text(
-                                        text = text,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = fg,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
+                                Text(
+                                    text = text,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = textColor,
+                                )
                             }
                         }
                     }

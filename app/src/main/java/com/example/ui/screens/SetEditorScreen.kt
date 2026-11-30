@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -51,6 +50,7 @@ import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,11 +65,19 @@ import com.example.domain.QuestionCard
 import com.example.domain.ReviewSetEngine
 import com.example.domain.SavedReviewSet
 import com.example.domain.SrsState
+import com.example.domain.Taxonomy
 import com.example.domain.TopicNode
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.UUID
+
+private data class SetEditorStats(
+    val nodeCounts: Map<String, Int>,
+    val counts: ReviewSetEngine.SetCounts,
+)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -95,9 +103,10 @@ fun SetEditorScreen(
     var cardIds by remember(setId) { mutableStateOf(initialSet?.cardIds) }
     var taxSel by remember(setId, topicTree) {
         val raw = initialSet?.taxSel.orEmpty().toMutableSet()
-        // Upgrade legacy single subjectArea/topic sets into the tree picker if they had no taxSel yet.
+        // Upgrade legacy single subjectArea/topic sets into the 5-level tree picker.
         if (raw.isEmpty() && initialSet?.subjectArea != null) {
-            val match = topicTree.firstOrNull { it.name.equals(initialSet.subjectArea, ignoreCase = true) }
+            val allSubjects = topicTree.flatMap { it.children }
+            val match = allSubjects.firstOrNull { it.name.equals(initialSet.subjectArea, ignoreCase = true) }
             if (match != null) {
                 if (!initialSet.topic.isNullOrBlank()) {
                     val tMatch = match.children.firstOrNull { it.name.equals(initialSet.topic, ignoreCase = true) }
@@ -124,8 +133,16 @@ fun SetEditorScreen(
     var expandedKeys by remember { mutableStateOf(setOf<String>()) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
-    val cardsById = remember(allCards) { allCards.associateBy { it.id } }
     val parentMap = remember(topicTree) { ReviewSetEngine.buildParentMap(topicTree) }
+
+    // Picker starts at the chosen board group's subjects, or the three board groups when none is chosen.
+    val pickerRoots = remember(topicTree, boardGroup) {
+        if (boardGroup != null) {
+            topicTree.firstOrNull { it.name.equals(boardGroup, ignoreCase = true) }?.children.orEmpty()
+        } else {
+            topicTree
+        }
+    }
 
     val draftSet = remember(
         setId, name, boardGroup, cardIds, taxSel, includeMcq, includeOpen,
@@ -136,7 +153,7 @@ fun SetEditorScreen(
             val taxSummary = ReviewSetEngine.summarizeTaxSelection(taxSel)
             when {
                 taxSummary.isNotEmpty() -> taxSummary
-                boardGroup != null -> "$boardGroup Review Set"
+                boardGroup != null -> "$boardGroup Card Set"
                 cardIds != null -> "Picked cards (${cardIds!!.size})"
                 else -> "Custom ME Set"
             }
@@ -168,57 +185,95 @@ fun SetEditorScreen(
 
     val now = remember { System.currentTimeMillis() }
 
-    // Cards eligible before topic-tree narrowing (for live tree node counts)
-    val eligibleBeforeTree = remember(draftSet, allCards, cardsById, topicTree, srsMap, attemptMap, bookmarks) {
-        ReviewSetEngine.matchingCards(
-            set = draftSet,
-            allCards = allCards,
-            cardsById = cardsById,
-            topicTree = topicTree,
-            srsMap = srsMap,
-            attemptMap = attemptMap,
-            bookmarks = bookmarks,
-            now = now,
-            excludeHidden = false,
-            ignoreTaxSelection = true,
+    // Heavy counting runs off the main thread and is keyed ONLY on filter fields —
+    // typing a set name or session limits never triggers a recount.
+    val stats by produceState<SetEditorStats?>(
+        initialValue = null,
+        allCards,
+        topicTree,
+        srsMap,
+        attemptMap,
+        bookmarks,
+        boardGroup,
+        cardIds,
+        taxSel,
+        includeMcq,
+        includeOpen,
+        includeVerified,
+        includeSourceOnly,
+        includeWarned,
+        bookmarksOnly,
+        mistakesOnly,
+    ) {
+        value = null
+        val filterSnapshot = SavedReviewSet(
+            id = setId,
+            name = "",
+            boardGroup = boardGroup,
+            subjectArea = null,
+            topic = null,
+            includeMcq = includeMcq,
+            includeOpen = includeOpen,
+            includeVerified = includeVerified,
+            includeSourceOnly = includeSourceOnly,
+            includeWarned = includeWarned,
+            bookmarksOnly = bookmarksOnly,
+            cardIds = cardIds,
+            taxSel = taxSel.toList(),
+            mistakesOnly = mistakesOnly,
         )
-    }
-    val nodeCounts = remember(topicTree, eligibleBeforeTree) {
-        ReviewSetEngine.countEligibleByNode(topicTree, eligibleBeforeTree.mapTo(HashSet()) { it.id })
+        value = withContext(Dispatchers.Default) {
+            val byId = allCards.associateBy { it.id }
+            val eligibleBeforeTree = ReviewSetEngine.matchingCards(
+                set = filterSnapshot,
+                allCards = allCards,
+                cardsById = byId,
+                topicTree = topicTree,
+                srsMap = srsMap,
+                attemptMap = attemptMap,
+                bookmarks = bookmarks,
+                now = now,
+                excludeHidden = false,
+                ignoreTaxSelection = true,
+            )
+            val nodeCounts = ReviewSetEngine.countEligibleByNode(
+                topicTree,
+                eligibleBeforeTree.mapTo(HashSet()) { it.id },
+            )
+            val matching = ReviewSetEngine.matchingCards(
+                set = filterSnapshot,
+                allCards = allCards,
+                cardsById = byId,
+                topicTree = topicTree,
+                srsMap = srsMap,
+                attemptMap = attemptMap,
+                bookmarks = bookmarks,
+                now = now,
+                excludeHidden = false,
+                ignoreTaxSelection = false,
+            )
+            val counts = ReviewSetEngine.countSet(matching, srsMap, now)
+            SetEditorStats(nodeCounts = nodeCounts, counts = counts)
+        }
     }
 
-    val matchingCards = remember(draftSet, allCards, cardsById, topicTree, srsMap, attemptMap, bookmarks) {
-        ReviewSetEngine.matchingCards(
-            set = draftSet,
-            allCards = allCards,
-            cardsById = cardsById,
-            topicTree = topicTree,
-            srsMap = srsMap,
-            attemptMap = attemptMap,
-            bookmarks = bookmarks,
-            now = now,
-            excludeHidden = false,
-            ignoreTaxSelection = false,
-        )
-    }
-    val counts = remember(matchingCards, srsMap) {
-        ReviewSetEngine.countSet(matchingCards, srsMap, now)
-    }
+    val nodeCounts = stats?.nodeCounts
+    val counts = stats?.counts
 
-    val visibleTree = remember(topicTree, treeQuery, nodeCounts) {
+    val visibleTree = remember(pickerRoots, treeQuery, nodeCounts) {
         val q = treeQuery.trim().lowercase()
         fun filterNode(node: TopicNode): TopicNode? {
             val selfMatch = q.isEmpty() || node.name.lowercase().contains(q)
             val filteredChildren = node.children.mapNotNull { filterNode(it) }
-            val hasEligible = (nodeCounts[ReviewSetEngine.nodeKey(node)] ?: 0) > 0
-            if (q.isEmpty() && !hasEligible) return null
+            val eligible = nodeCounts?.get(ReviewSetEngine.nodeKey(node)) ?: node.cardIds.size
+            if (q.isEmpty() && nodeCounts != null && eligible <= 0) return null
             return when {
                 selfMatch -> node.copy(children = if (q.isEmpty()) filteredChildren else node.children)
                 filteredChildren.isNotEmpty() -> node.copy(children = filteredChildren)
                 else -> null
             }
         }
-        topicTree.mapNotNull { filterNode(it) }
+        pickerRoots.mapNotNull { filterNode(it) }
     }
 
     Scaffold(
@@ -226,7 +281,7 @@ fun SetEditorScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (isEditing) "Edit review set" else "New review set",
+                        text = if (isEditing) "Edit card set" else "New card set",
                         style = MaterialTheme.typography.titleLarge,
                     )
                 },
@@ -251,7 +306,11 @@ fun SetEditorScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = "${nf.format(counts.total)} matching cards · ${nf.format(counts.due)} due · ${nf.format(counts.fresh)} new",
+                        text = if (counts == null) {
+                            "Counting…"
+                        } else {
+                            "${nf.format(counts.total)} matching cards · ${nf.format(counts.due)} due · ${nf.format(counts.fresh)} new"
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -271,7 +330,7 @@ fun SetEditorScreen(
                         }
                         Button(
                             onClick = { onSave(draftSet, true) },
-                            enabled = counts.total > 0,
+                            enabled = (counts?.total ?: 0) > 0,
                             shape = CircleShape,
                             modifier = Modifier
                                 .weight(1f)
@@ -382,10 +441,18 @@ fun SetEditorScreen(
                             shape = QBankTheme.shapes.pill,
                             colors = QBankDefaults.filterChipColors(),
                         )
-                        listOf("MESL", "PIPE", "MDSP").forEach { g ->
+                        Taxonomy.BOARD_GROUPS.forEach { g ->
                             FilterChip(
                                 selected = boardGroup == g,
-                                onClick = { boardGroup = if (boardGroup == g) null else g },
+                                onClick = {
+                                    val next = if (boardGroup == g) null else g
+                                    boardGroup = next
+                                    if (next != null) {
+                                        taxSel = taxSel.filterTo(LinkedHashSet()) { k ->
+                                            k == next || k.startsWith("$next|")
+                                        }
+                                    }
+                                },
                                 label = { Text(g) },
                                 shape = QBankTheme.shapes.pill,
                                 colors = QBankDefaults.filterChipColors(),
@@ -395,7 +462,7 @@ fun SetEditorScreen(
                 }
             }
 
-            // Collapsible topic tree picker
+            // Collapsible 5-level filing tree picker
             item(key = "topic_tree_picker") {
                 Surface(
                     shape = MaterialTheme.shapes.large,
@@ -412,10 +479,10 @@ fun SetEditorScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Topics & subject areas", style = MaterialTheme.typography.titleSmall)
+                                Text("Subjects & topics", style = MaterialTheme.typography.titleSmall)
                                 val summary = ReviewSetEngine.summarizeTaxSelection(taxSel)
                                 Text(
-                                    text = if (summary.isEmpty()) "All subject areas (tick any to narrow)" else summary,
+                                    text = if (summary.isEmpty()) "All subjects (tick any to narrow)" else summary,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2,
@@ -451,16 +518,16 @@ fun SetEditorScreen(
 
                         if (visibleTree.isEmpty()) {
                             Text(
-                                text = "No matching topics for the current filters.",
+                                text = "No matching subjects or topics for the current filters.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 8.dp),
                             )
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                visibleTree.forEach { areaNode ->
+                                visibleTree.forEach { rootNode ->
                                     TopicPickerBranch(
-                                        node = areaNode,
+                                        node = rootNode,
                                         depth = 0,
                                         selected = taxSel,
                                         expandedKeys = expandedKeys,
@@ -588,7 +655,7 @@ fun SetEditorScreen(
                     ) {
                         Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Delete this review set")
+                        Text("Delete this card set")
                     }
                 }
             }
@@ -599,7 +666,7 @@ fun SetEditorScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete \"${initialSet.name}\"?") },
-            text = { Text("Your card study history stays safe — only this saved review set will be removed.") },
+            text = { Text("Your card study history stays safe — only this saved card set will be removed.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -623,7 +690,7 @@ private fun TopicPickerBranch(
     selected: Set<String>,
     expandedKeys: Set<String>,
     forceExpand: Boolean,
-    nodeCounts: Map<String, Int>,
+    nodeCounts: Map<String, Int>?,
     onToggleCheck: (TopicNode, Boolean) -> Unit,
     onToggleExpand: (String) -> Unit,
 ) {
@@ -636,7 +703,7 @@ private fun TopicPickerBranch(
     }
     val hasChildren = node.children.isNotEmpty()
     val expanded = hasChildren && (forceExpand || key in expandedKeys)
-    val eligibleCount = nodeCounts[key] ?: 0
+    val eligibleCount = nodeCounts?.get(key)
 
     Row(
         modifier = Modifier
@@ -685,7 +752,7 @@ private fun TopicPickerBranch(
         )
 
         Text(
-            text = eligibleCount.toString(),
+            text = eligibleCount?.toString() ?: "…",
             style = MaterialTheme.typography.labelSmall,
             color = if (checkState != ReviewSetEngine.CheckState.OFF) {
                 MaterialTheme.colorScheme.primary

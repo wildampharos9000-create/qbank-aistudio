@@ -41,9 +41,9 @@ val QBankTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = PlusJakartaSansFamily,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 52.sp,
-        lineHeight = 56.sp,
-        letterSpacing = (-1.2).sp,
+        fontSize = 62.sp,
+        lineHeight = 64.sp,
+        letterSpacing = (-2.0).sp,
         fontFeatureSettings = "tnum",
     ),
     displayMedium = TextStyle(

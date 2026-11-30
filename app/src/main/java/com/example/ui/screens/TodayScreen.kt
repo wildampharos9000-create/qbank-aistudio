@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,10 +22,9 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -38,13 +38,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.domain.PrimerNoteMeta
 import com.example.domain.RecentEntry
+import com.example.ui.components.ContinueReadingCard
 import com.example.ui.components.HeroCardContainer
+import com.example.ui.components.QBankButton
+import com.example.ui.components.QBankButtonVariant
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
 import com.example.ui.components.TonalShortcutTile
+import com.example.ui.theme.PlusJakartaSansFamily
 import com.example.ui.theme.QBankTheme
 import com.example.viewmodel.TodayMetrics
 import java.text.NumberFormat
@@ -65,6 +72,11 @@ fun TodayScreen(
     onOpenMistakes: () -> Unit,
     onOpenGroupCards: (String) -> Unit,
     onOpenRecent: (RecentEntry) -> Unit,
+    continueNote: PrimerNoteMeta? = null,
+    continueNoteProgress: Float = 0f,
+    onOpenContinueNote: (PrimerNoteMeta) -> Unit = {},
+    contentUpdateReady: Boolean = false,
+    onRestartForContentUpdate: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val extras = QBankTheme.extras
@@ -83,12 +95,58 @@ fun TodayScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
+        // Phase 8 OTA Content Update Ready banner
+        if (contentUpdateReady) {
+            item(key = "content_update_banner") {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("today_content_update_banner"),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.SystemUpdateAlt,
+                            contentDescription = "Update ready",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Text(
+                            text = "New cards and notes are ready",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                        QBankButton(
+                            text = "Restart",
+                            onClick = onRestartForContentUpdate,
+                            variant = QBankButtonVariant.Primary,
+                            modifier = Modifier.testTag("today_update_restart_button"),
+                        )
+                    }
+                }
+            }
+        }
+
         // Expressive Hero Card
         item(key = "hero") {
             HeroCardContainer {
                 Text(
                     text = todayLabel.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = PlusJakartaSansFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.5.sp,
+                        letterSpacing = 0.9.sp,
+                    ),
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(Modifier.height(10.dp))
@@ -99,6 +157,11 @@ fun TodayScreen(
                     Text(
                         text = if (isLoadingBank && metrics.totalCards == 0) "…" else nf.format(metrics.dueCount),
                         style = MaterialTheme.typography.displayLarge.copy(
+                            fontFamily = PlusJakartaSansFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 62.sp,
+                            lineHeight = 64.sp,
+                            letterSpacing = (-2.0).sp,
                             brush = Brush.linearGradient(
                                 colors = listOf(
                                     MaterialTheme.colorScheme.primary,
@@ -127,30 +190,15 @@ fun TodayScreen(
                     }
                 }
                 Spacer(Modifier.height(18.dp))
-                Button(
+                QBankButton(
+                    text = if (metrics.dueCount > 0) "Review now" else "Study new cards",
+                    leadingIcon = Icons.Rounded.PlayArrow,
                     onClick = onStartDueReview,
+                    variant = QBankButtonVariant.Primary,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 52.dp)
                         .testTag("today_primary_review_button"),
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = if (metrics.dueCount > 0) "Review now" else "Study new cards",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
+                )
             }
         }
 
@@ -174,7 +222,7 @@ fun TodayScreen(
                     )
                     TonalShortcutTile(
                         title = "Build a quiz",
-                        subtitle = "Custom review sets",
+                        subtitle = "Custom card sets",
                         icon = Icons.Outlined.Build,
                         iconBg = extras.tile2Bg,
                         iconFg = extras.tile2Fg,
@@ -211,6 +259,25 @@ fun TodayScreen(
             }
         }
 
+        // Continue reading (Phase 6)
+        if (continueNote != null) {
+            item(key = "continue_reading") {
+                val pct = (continueNoteProgress * 100f).toInt().coerceIn(0, 100)
+                ContinueReadingCard(
+                    kicker = "Continue reading",
+                    title = continueNote.title,
+                    subtitle = listOf(continueNote.boardGroup, continueNote.subject)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" · "),
+                    progressFraction = if (continueNoteProgress > 0.01f) continueNoteProgress else null,
+                    progressLabel = if (pct > 0) "$pct% read" else null,
+                    compact = true,
+                    onClick = { onOpenContinueNote(continueNote) },
+                    testTagName = "today_continue_reading_card",
+                )
+            }
+        }
+
         // Recents
         if (recents.isNotEmpty()) {
             item(key = "recents") {
@@ -219,6 +286,7 @@ fun TodayScreen(
                     Surface(
                         shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, extras.glassBorder),
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             recents.take(5).forEachIndexed { idx, entry ->
@@ -277,6 +345,7 @@ fun TodayScreen(
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
                 ) {
                     Column(
                         modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.ui
 
+import android.app.Activity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -10,8 +11,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
@@ -31,8 +35,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -41,10 +43,13 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.example.ui.components.FloatingPillNavBar
+import com.example.ui.theme.PlusJakartaSansFamily
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
 import androidx.compose.runtime.Composable
@@ -56,8 +61,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.domain.CardFilterPreset
 import com.example.domain.QuestionCard
@@ -97,6 +106,14 @@ fun QBankApp(viewModel: QBankViewModel) {
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val allCards by viewModel.allCards.collectAsStateWithLifecycle()
     val topicTree by viewModel.topicTree.collectAsStateWithLifecycle()
+    val topicOutline by viewModel.topicOutline.collectAsStateWithLifecycle()
+    val setMatchCounts by viewModel.setMatchCounts.collectAsStateWithLifecycle()
+    val cardsSetsExpanded by viewModel.cardsSetsExpanded.collectAsStateWithLifecycle()
+    val packsDone by viewModel.packsDone.collectAsStateWithLifecycle()
+    val lastPackPath by viewModel.lastPackPath.collectAsStateWithLifecycle()
+    val notePositions by viewModel.notePositions.collectAsStateWithLifecycle()
+    val lastNotePath by viewModel.lastNotePath.collectAsStateWithLifecycle()
+    val savedSections by viewModel.savedSections.collectAsStateWithLifecycle()
 
     val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
     val overlay by viewModel.overlay.collectAsStateWithLifecycle()
@@ -109,9 +126,20 @@ fun QBankApp(viewModel: QBankViewModel) {
     val globalQuery by viewModel.globalQuery.collectAsStateWithLifecycle()
     val globalSearchResult by viewModel.globalSearchResult.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
+    val isCheckingContent by viewModel.isCheckingContent.collectAsStateWithLifecycle()
+    val hasDownloadedContent by viewModel.hasDownloadedContent.collectAsStateWithLifecycle()
 
+    val context = LocalContext.current
+    val layoutDirection = LocalLayoutDirection.current
     val snackbarHostState = remember { SnackbarHostState() }
     var editingCard by remember { mutableStateOf<QuestionCard?>(null) }
+
+    val onRestartForContentUpdate: () -> Unit = remember(viewModel, context) {
+        {
+            viewModel.applyDownloadedContentAndClearBanner()
+            (context as? Activity)?.recreate()
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.snackbarMessages.collect { msg ->
@@ -158,7 +186,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                         if (useRail) {
                             Row(modifier = Modifier.fillMaxSize()) {
                                 NavigationRail(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    containerColor = extras.frostedBar,
                                     contentColor = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.fillMaxHeight(),
                                 ) {
@@ -173,12 +201,22 @@ fun QBankApp(viewModel: QBankViewModel) {
                                                     contentDescription = tab.label,
                                                 )
                                             },
-                                            label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
+                                            label = {
+                                                Text(
+                                                    text = tab.label,
+                                                    style = MaterialTheme.typography.labelMedium.copy(
+                                                        fontFamily = PlusJakartaSansFamily,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        fontSize = 11.sp,
+                                                    ),
+                                                )
+                                            },
                                             colors = QBankDefaults.navigationRailItemColors(),
                                             modifier = Modifier.testTag("nav_${tab.route}"),
                                         )
                                     }
                                 }
+                                VerticalDivider(thickness = 1.dp, color = extras.glassBorder)
                                 Scaffold(
                                     topBar = {
                                         MainTopBar(
@@ -203,9 +241,16 @@ fun QBankApp(viewModel: QBankViewModel) {
                                             recents = recents,
                                             isLoadingBank = isLoadingBank,
                                             notes = notes,
-                                            subjects = subjects,
+                                            topicOutline = topicOutline,
                                             topicTree = topicTree,
                                             savedSets = savedSets,
+                                            setMatchCounts = setMatchCounts,
+                                            cardsSetsExpanded = cardsSetsExpanded,
+                                            packsDone = packsDone,
+                                            lastPackPath = lastPackPath,
+                                            notePositions = notePositions,
+                                            lastNotePath = lastNotePath,
+                                            savedSections = savedSections,
                                             savedSearches = savedSearches,
                                             drillProgress = drillProgress,
                                             browserFilter = browserFilter,
@@ -214,65 +259,75 @@ fun QBankApp(viewModel: QBankViewModel) {
                                             srsMap = srsMap,
                                             attemptMap = attemptMap,
                                             bookmarks = bookmarks,
+                                            contentUpdateReady = settings.contentUpdateReady,
+                                            onRestartForContentUpdate = onRestartForContentUpdate,
                                             modifier = Modifier.widthIn(max = 760.dp),
                                         )
                                     }
                                 }
                             }
                         } else {
-                            Scaffold(
-                                topBar = {
-                                    MainTopBar(
-                                        tab = currentTab,
-                                        onOpenSearch = viewModel::openGlobalSearch,
-                                        onOpenSettings = viewModel::openSettings,
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                Scaffold(
+                                    topBar = {
+                                        MainTopBar(
+                                            tab = currentTab,
+                                            onOpenSearch = viewModel::openGlobalSearch,
+                                            onOpenSettings = viewModel::openSettings,
+                                        )
+                                    },
+                                    snackbarHost = {
+                                        QBankSnackbarHost(
+                                            hostState = snackbarHostState,
+                                            modifier = Modifier
+                                                .navigationBarsPadding()
+                                                .padding(bottom = 86.dp),
+                                        )
+                                    },
+                                    containerColor = Color.Transparent,
+                                ) { innerPadding ->
+                                    val floatingSafePadding = PaddingValues(
+                                        start = innerPadding.calculateStartPadding(layoutDirection),
+                                        top = innerPadding.calculateTopPadding(),
+                                        end = innerPadding.calculateEndPadding(layoutDirection),
+                                        bottom = innerPadding.calculateBottomPadding() + 92.dp,
                                     )
-                                },
-                                bottomBar = {
-                                    NavigationBar(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                        contentColor = MaterialTheme.colorScheme.onSurface,
-                                    ) {
-                                        MainTab.entries.forEach { tab ->
-                                            val selected = currentTab == tab
-                                            NavigationBarItem(
-                                                selected = selected,
-                                                onClick = { viewModel.selectTab(tab) },
-                                                icon = {
-                                                    Icon(
-                                                        imageVector = tabIcon(tab, selected),
-                                                        contentDescription = tab.label,
-                                                    )
-                                                },
-                                                label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
-                                                colors = QBankDefaults.navigationBarItemColors(),
-                                                modifier = Modifier.testTag("nav_${tab.route}"),
-                                            )
-                                        }
-                                    }
-                                },
-                                snackbarHost = { QBankSnackbarHost(snackbarHostState) },
-                                containerColor = Color.Transparent,
-                            ) { innerPadding ->
-                                TabContentHost(
-                                    tab = currentTab,
-                                    contentPadding = innerPadding,
-                                    viewModel = viewModel,
-                                    todayMetrics = todayMetrics,
-                                    recents = recents,
-                                    isLoadingBank = isLoadingBank,
-                                    notes = notes,
-                                    subjects = subjects,
-                                    topicTree = topicTree,
-                                    savedSets = savedSets,
-                                    savedSearches = savedSearches,
-                                    drillProgress = drillProgress,
-                                    browserFilter = browserFilter,
-                                    browserQueryErrors = browserQueryErrors,
-                                    filteredBrowserCards = filteredBrowserCards,
-                                    srsMap = srsMap,
-                                    attemptMap = attemptMap,
-                                    bookmarks = bookmarks,
+                                    TabContentHost(
+                                        tab = currentTab,
+                                        contentPadding = floatingSafePadding,
+                                        viewModel = viewModel,
+                                        todayMetrics = todayMetrics,
+                                        recents = recents,
+                                        isLoadingBank = isLoadingBank,
+                                        notes = notes,
+                                        topicOutline = topicOutline,
+                                        topicTree = topicTree,
+                                        savedSets = savedSets,
+                                        setMatchCounts = setMatchCounts,
+                                        cardsSetsExpanded = cardsSetsExpanded,
+                                        packsDone = packsDone,
+                                        lastPackPath = lastPackPath,
+                                        notePositions = notePositions,
+                                        lastNotePath = lastNotePath,
+                                        savedSections = savedSections,
+                                        savedSearches = savedSearches,
+                                        drillProgress = drillProgress,
+                                        browserFilter = browserFilter,
+                                        browserQueryErrors = browserQueryErrors,
+                                        filteredBrowserCards = filteredBrowserCards,
+                                        srsMap = srsMap,
+                                        attemptMap = attemptMap,
+                                        bookmarks = bookmarks,
+                                        contentUpdateReady = settings.contentUpdateReady,
+                                        onRestartForContentUpdate = onRestartForContentUpdate,
+                                    )
+                                }
+
+                                FloatingPillNavBar(
+                                    currentTab = currentTab,
+                                    onSelectTab = viewModel::selectTab,
+                                    iconForTab = ::tabIcon,
+                                    modifier = Modifier.align(Alignment.BottomCenter),
                                 )
                             }
                         }
@@ -334,12 +389,22 @@ fun QBankApp(viewModel: QBankViewModel) {
                 }
 
                 is ActiveOverlay.NoteReader -> {
+                    val activePath = noteReader.meta?.path.orEmpty()
                     NoteReaderScreen(
                         state = noteReader,
                         settings = settings,
+                        isPackDone = activePath.isNotEmpty() && activePath in packsDone,
+                        savedSections = savedSections,
+                        resolveWikilink = { target -> viewModel.resolveWikilink(target) != null },
+                        onOpenWikilink = viewModel::openWikilink,
+                        onSaveNotePosition = viewModel::saveNotePosition,
+                        onTogglePackDone = viewModel::togglePackDone,
+                        onToggleSavedSection = viewModel::toggleSavedSection,
                         onBack = viewModel::closeOverlay,
                         onSetFontStep = viewModel::setReaderFontStep,
                         onSetSerif = viewModel::setReaderSerif,
+                        figureLoader = viewModel::loadFigure,
+                        figureZoomLoader = viewModel::decodeFigureForZoom,
                     )
                 }
 
@@ -385,6 +450,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                         onBack = viewModel::closeOverlay,
                         onStudy = viewModel::studyTopic,
                         onMakeReviewSet = viewModel::createReviewSetFromCards,
+                        onRenameNode = viewModel::renameTopicNode,
                     )
                 }
 
@@ -407,6 +473,8 @@ fun QBankApp(viewModel: QBankViewModel) {
                     SettingsScreen(
                         settings = settings,
                         isSyncing = isSyncing,
+                        isCheckingContent = isCheckingContent,
+                        hasDownloadedContent = hasDownloadedContent,
                         onBack = viewModel::closeOverlay,
                         onSetThemeMode = viewModel::setThemeMode,
                         onSetPalette = viewModel::setPalette,
@@ -416,6 +484,9 @@ fun QBankApp(viewModel: QBankViewModel) {
                         onSaveGitHub = viewModel::saveGitHubConfig,
                         onClearGitHubToken = viewModel::clearGitHubToken,
                         onUploadToGitHub = viewModel::uploadToGitHub,
+                        onSaveContentSource = viewModel::saveContentSourceConfig,
+                        onCheckContentUpdates = { viewModel.checkForContentUpdates(manual = true) },
+                        onUseBuiltInContent = viewModel::useBuiltInContent,
                         onBuildProgressJson = viewModel::buildProgressJson,
                         onBuildEditsJson = viewModel::buildEditsJson,
                         onResetProgress = viewModel::resetAllProgress,
@@ -438,6 +509,8 @@ fun QBankApp(viewModel: QBankViewModel) {
     editingCard?.let { cardToEdit ->
         CardEditorBottomSheet(
             card = cardToEdit,
+            outline = topicOutline,
+            topicTree = topicTree,
             onDismiss = { editingCard = null },
             onSave = { id, fields -> viewModel.saveCardEdit(id, fields) },
             onRevert = { id -> viewModel.revertCardEdit(id) },
@@ -513,9 +586,16 @@ private fun TabContentHost(
     recents: List<com.example.domain.RecentEntry>,
     isLoadingBank: Boolean,
     notes: List<com.example.domain.PrimerNoteMeta>,
-    subjects: List<com.example.domain.SubjectBankMeta>,
+    topicOutline: com.example.domain.Taxonomy.Outline,
     topicTree: List<com.example.domain.TopicNode>,
     savedSets: List<com.example.domain.SavedReviewSet>,
+    setMatchCounts: Map<String, Int>,
+    cardsSetsExpanded: Boolean,
+    packsDone: Set<String>,
+    lastPackPath: String,
+    notePositions: Map<String, Float>,
+    lastNotePath: String,
+    savedSections: List<com.example.domain.SavedNoteSection>,
     savedSearches: List<com.example.domain.SavedBrowserSearch>,
     drillProgress: Map<String, Map<String, Pair<Boolean, Int>>>,
     browserFilter: com.example.viewmodel.BrowserFilterState,
@@ -524,8 +604,14 @@ private fun TabContentHost(
     srsMap: Map<String, com.example.domain.SrsState>,
     attemptMap: Map<String, com.example.domain.AttemptSummary>,
     bookmarks: Set<String>,
+    contentUpdateReady: Boolean = false,
+    onRestartForContentUpdate: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val continueNote = remember(notes, lastNotePath) {
+        if (lastNotePath.isBlank()) null
+        else notes.firstOrNull { it.path == lastNotePath && com.example.domain.LibraryGrouping.isLibraryNote(it) }
+    }
     AnimatedContent(
         targetState = tab,
         transitionSpec = {
@@ -543,38 +629,37 @@ private fun TabContentHost(
                 contentPadding = contentPadding,
                 onStartDueReview = viewModel::startDueReview,
                 onStartQuick10 = { viewModel.startQuickQuiz(10) },
-                onOpenReviewSets = { viewModel.selectTab(MainTab.REVIEW) },
+                onOpenReviewSets = viewModel::openCardSetsOnCardsTab,
                 onOpenBookmarks = { viewModel.openBrowserWithPreset(CardFilterPreset.BOOKMARKED) },
                 onOpenMistakes = { viewModel.openBrowserWithPreset(CardFilterPreset.MISTAKES) },
                 onOpenGroupCards = { grp ->
-                    viewModel.updateBrowserFilter { com.example.viewmodel.BrowserFilterState(boardGroup = grp) }
+                    viewModel.updateBrowserFilter { com.example.viewmodel.BrowserFilterState(taxSel = setOf(grp)) }
                     viewModel.selectTab(MainTab.CARDS)
                 },
                 onOpenRecent = viewModel::openRecent,
+                continueNote = continueNote,
+                continueNoteProgress = continueNote?.let { notePositions[it.path] ?: 0f } ?: 0f,
+                onOpenContinueNote = { note -> viewModel.openNote(note) },
+                contentUpdateReady = contentUpdateReady,
+                onRestartForContentUpdate = onRestartForContentUpdate,
             )
             MainTab.LIBRARY -> LibraryScreen(
                 notes = notes,
+                lastNotePath = lastNotePath,
+                notePositions = notePositions,
+                savedSections = savedSections,
                 contentPadding = contentPadding,
-                onOpenNote = viewModel::openNote,
+                onOpenNote = { meta, heading -> viewModel.openNote(meta, heading) },
+                onRemoveSavedSection = viewModel::removeSavedSection,
             )
             MainTab.REVIEW -> ReviewHubScreen(
-                metrics = todayMetrics,
-                savedSets = savedSets,
-                matchingCountForSet = { set -> viewModel.cardsMatchingSet(set).size },
+                notes = notes,
+                packsDone = packsDone,
+                lastPackPath = lastPackPath,
+                notePositions = notePositions,
                 contentPadding = contentPadding,
-                onStartDueReview = viewModel::startDueReview,
-                onStartQuickQuiz = { n, grp, title -> viewModel.startQuickQuiz(n, grp, null, title) },
-                onStartBookmarks = { viewModel.startPracticeIds("Bookmarked Cards", bookmarks.toList()) },
-                onStartMistakes = {
-                    val missIds = attemptMap.values.filter { !it.lastCorrect }.map { it.cardId }
-                    viewModel.startPracticeIds("Recent Mistakes", missIds)
-                },
-                onBrowseTopics = viewModel::openTopicBrowser,
-                onOpenSetEditor = viewModel::openSetEditor,
-                onContinueOrStartSet = viewModel::continueOrStartReviewSet,
-                onRestartSet = viewModel::restartReviewSet,
-                onRedealRestSet = viewModel::redealRestOfReviewSet,
-                onDeleteSavedSet = viewModel::deleteReviewSet,
+                onOpenNote = { meta -> viewModel.openNote(meta) },
+                onTogglePackDone = viewModel::togglePackDone,
             )
             MainTab.DRILL -> DrillHubScreen(
                 packs = viewModel.drillPacks.collectAsStateWithLifecycle().value,
@@ -587,14 +672,32 @@ private fun TabContentHost(
             MainTab.CARDS -> CardsBrowserScreen(
                 filter = browserFilter,
                 filteredCards = filteredBrowserCards,
-                subjects = subjects,
+                outline = topicOutline,
                 topicTree = topicTree,
+                metrics = todayMetrics,
+                savedSets = savedSets,
+                setMatchCounts = setMatchCounts,
+                setsExpanded = cardsSetsExpanded,
                 srsMap = srsMap,
                 attemptMap = attemptMap,
                 bookmarks = bookmarks,
                 savedSearches = savedSearches,
                 queryErrors = browserQueryErrors,
                 contentPadding = contentPadding,
+                onSetSetsExpanded = viewModel::setCardsSetsExpanded,
+                onStartDueReview = viewModel::startDueReview,
+                onStartQuickQuiz = { n, grp, title -> viewModel.startQuickQuiz(n, grp, null, title) },
+                onStartBookmarks = { viewModel.startPracticeIds("Bookmarked Cards", bookmarks.toList()) },
+                onStartMistakes = {
+                    val missIds = attemptMap.values.filter { !it.lastCorrect }.map { it.cardId }
+                    viewModel.startPracticeIds("Recent Mistakes", missIds)
+                },
+                onBrowseSubjects = viewModel::openTopicBrowser,
+                onOpenSetEditor = viewModel::openSetEditor,
+                onContinueOrStartSet = viewModel::continueOrStartReviewSet,
+                onRestartSet = viewModel::restartReviewSet,
+                onRedealRestSet = viewModel::redealRestOfReviewSet,
+                onDeleteSavedSet = viewModel::deleteReviewSet,
                 onUpdateFilter = viewModel::updateBrowserFilter,
                 onOpenDetail = viewModel::openQuestionDetail,
                 onPracticeFiltered = { title, ids -> viewModel.startPracticeIds(title, ids) },

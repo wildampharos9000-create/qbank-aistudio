@@ -38,9 +38,8 @@ Cards are filed in five levels: **Board group** (MESL, PIPE, MDSP) › **Subject
 All paths are under `app/src/main/java/com/example/` unless they start with `app/` or `qbank-slim/`. Everything you need is in this repository.
 
 ## Where the work stands (update this line when you finish a phase)
-- Done: Phases 1 to 4 of [docs/BRIDGE-PLAN.md](docs/BRIDGE-PLAN.md). The board-group data fix is done too (see CORRECTIONS-1).
-- **Next: [docs/CORRECTIONS-1.md](docs/CORRECTIONS-1.md), Fix 1 to Fix 5, one per request.** Then Phases 5 to 9, following [docs/PHASE-GUIDE.md](docs/PHASE-GUIDE.md).
-- Until Fix 2 is done, card sets and quick decks are still on the Review tab.
+- Done: Phases 1 to 4 of [docs/BRIDGE-PLAN.md](docs/BRIDGE-PLAN.md), the board-group data fix, [docs/CORRECTIONS-1.md](docs/CORRECTIONS-1.md) Fix 1 to Fix 5, and Phases 5, 6, 7 (7a–7g), 8, and 9 of [docs/PHASE-GUIDE.md](docs/PHASE-GUIDE.md).
+- **Next: All planned phases (Phases 1 to 9) are complete.** Ready for phone checks and any future enhancements (e.g. custom drill sets or drill "Read more" links).
 
 ## How to do a phase
 1. Read this file, then the phase in `docs/PHASE-GUIDE.md` (for Phases 5 to 9, including its "Lessons so far" list) or the fix in `docs/CORRECTIONS-1.md`, then the files it names. Check how the feature works now before you change it.

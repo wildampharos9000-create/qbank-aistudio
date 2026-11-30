@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import android.content.Intent
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,16 +27,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -74,6 +76,7 @@ import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.ThemeMode
 import com.example.ui.components.EmptyStateBlock
+import com.example.ui.components.QBankButton
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
@@ -228,6 +231,8 @@ fun GlobalSearchScreen(
 fun SettingsScreen(
     settings: AppSettings,
     isSyncing: Boolean,
+    isCheckingContent: Boolean = false,
+    hasDownloadedContent: Boolean = false,
     onBack: () -> Unit,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetPalette: (PaletteOption) -> Unit,
@@ -237,6 +242,9 @@ fun SettingsScreen(
     onSaveGitHub: (String, String, String) -> Unit,
     onClearGitHubToken: () -> Unit,
     onUploadToGitHub: () -> Unit,
+    onSaveContentSource: (String, String, String) -> Unit = { _, _, _ -> },
+    onCheckContentUpdates: () -> Unit = {},
+    onUseBuiltInContent: () -> Unit = {},
     onBuildProgressJson: suspend () -> String,
     onBuildEditsJson: suspend () -> String,
     onResetProgress: () -> Unit,
@@ -254,7 +262,11 @@ fun SettingsScreen(
     var ghOwner by remember(settings.ghOwner) { mutableStateOf(settings.ghOwner) }
     var ghRepo by remember(settings.ghRepo) { mutableStateOf(settings.ghRepo) }
     var ghToken by remember(settings.ghToken) { mutableStateOf(settings.ghToken) }
+    var contentOwner by remember(settings.contentOwner) { mutableStateOf(settings.contentOwner) }
+    var contentRepo by remember(settings.contentRepo) { mutableStateOf(settings.contentRepo) }
+    var contentBranch by remember(settings.contentBranch) { mutableStateOf(settings.contentBranch) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var showUseBuiltInDialog by remember { mutableStateOf(false) }
 
     fun shareJson(subject: String, json: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -293,6 +305,7 @@ fun SettingsScreen(
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -370,6 +383,7 @@ fun SettingsScreen(
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -445,13 +459,14 @@ fun SettingsScreen(
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            text = "Upload sync/phone-edits.json and sync/phone-progress.json directly to your GitHub repository using a fine-grained Personal Access Token (Contents: Read & Write). Stored on-device only.",
+                            text = "Upload sync/phone-edits.json and sync/phone-progress.json directly to your GitHub repository using a fine-grained Personal Access Token (Contents: Read & Write). Stored on-device only. Also enables on-demand reading-pack figures.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -495,14 +510,13 @@ fun SettingsScreen(
                                 ) { Text("Clear") }
                             }
                         }
-                        Button(
+                        QBankButton(
                             onClick = {
                                 onSaveGitHub(ghOwner, ghRepo, ghToken)
                                 onUploadToGitHub()
                             },
                             enabled = !isSyncing,
-                            shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("settings_sync_upload_button"),
+                            modifier = Modifier.fillMaxWidth().testTag("settings_sync_upload_button"),
                         ) {
                             if (isSyncing) {
                                 CircularProgressIndicator(
@@ -530,12 +544,116 @@ fun SettingsScreen(
                 }
             }
 
+            // Content Updates (Phase 8 — pull bank, notes, drills, topic_outline.md from GitHub)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(title = "Content Updates (Cards & Notes)")
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = "Download updated cards, reading packs, drills, and topic outline from GitHub without rebuilding the APK. Checked automatically once a day when online.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = contentOwner,
+                                onValueChange = { contentOwner = it },
+                                label = { Text("Owner") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                            OutlinedTextField(
+                                value = contentRepo,
+                                onValueChange = { contentRepo = it },
+                                label = { Text("Repo") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            OutlinedTextField(
+                                value = contentBranch,
+                                onValueChange = { contentBranch = it },
+                                label = { Text("Branch") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                            FilledTonalButton(
+                                onClick = { onSaveContentSource(contentOwner, contentRepo, contentBranch) },
+                                shape = CircleShape,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text("Save source")
+                            }
+                        }
+                        QBankButton(
+                            onClick = {
+                                onSaveContentSource(contentOwner, contentRepo, contentBranch)
+                                onCheckContentUpdates()
+                            },
+                            enabled = !isCheckingContent,
+                            modifier = Modifier.fillMaxWidth().testTag("settings_check_content_button"),
+                        ) {
+                            if (isCheckingContent) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("Checking for updates…")
+                            } else {
+                                Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("Check for new cards and notes")
+                            }
+                        }
+                        if (settings.lastContentCheckAt > 0L) {
+                            val fmt = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(settings.lastContentCheckAt))
+                            val msg = settings.lastContentUpdateMsg.ifBlank { "Checked" }
+                            Text(
+                                text = "Last checked $fmt · $msg",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { showUseBuiltInDialog = true },
+                            enabled = !isCheckingContent && hasDownloadedContent,
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_reset_content_button"),
+                        ) {
+                            Icon(Icons.Outlined.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (hasDownloadedContent) "Use the built-in content"
+                                else "Using built-in content",
+                            )
+                        }
+                    }
+                }
+            }
+
             // Local Backup & Reset
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(title = "Backup & Data")
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -596,6 +714,27 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) { Text("Cancel") }
+            },
+        )
+    }
+
+    if (showUseBuiltInDialog) {
+        AlertDialog(
+            onDismissRequest = { showUseBuiltInDialog = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = MaterialTheme.shapes.large,
+            title = { Text("Use the built-in content?", style = MaterialTheme.typography.titleLarge) },
+            text = { Text("This removes downloaded cards and notes and falls back to the copies bundled inside the app. Your study progress, bookmarks, and card edits are never touched.", style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showUseBuiltInDialog = false
+                        onUseBuiltInContent()
+                    },
+                ) { Text("Use built-in") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showUseBuiltInDialog = false }) { Text("Cancel") }
             },
         )
     }

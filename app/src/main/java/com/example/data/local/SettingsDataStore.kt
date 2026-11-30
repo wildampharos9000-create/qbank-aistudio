@@ -8,12 +8,15 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.AppSettings
 import com.example.domain.CardFilterPreset
 import com.example.domain.CardSortOption
+import com.example.domain.ContentUpdateEngine
 import com.example.domain.PaletteOption
 import com.example.domain.SavedBrowserSearch
+import com.example.domain.SavedNoteSection
 import com.example.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -39,6 +42,17 @@ class SettingsDataStore(private val context: Context) {
         val LAST_SYNC_OK = booleanPreferencesKey("last_sync_ok")
         val LAST_SYNC_MSG = stringPreferencesKey("last_sync_msg")
         val SAVED_SEARCHES_JSON = stringPreferencesKey("saved_searches_json")
+        val PACKS_DONE = stringSetPreferencesKey("packs_done")
+        val LAST_PACK = stringPreferencesKey("last_pack")
+        val NOTE_POSITIONS_JSON = stringPreferencesKey("note_positions_json")
+        val LAST_NOTE_PATH = stringPreferencesKey("last_note_path")
+        val SAVED_SECTIONS_JSON = stringPreferencesKey("saved_sections_json")
+        val CONTENT_OWNER = stringPreferencesKey("content_owner")
+        val CONTENT_REPO = stringPreferencesKey("content_repo")
+        val CONTENT_BRANCH = stringPreferencesKey("content_branch")
+        val LAST_CONTENT_CHECK_AT = longPreferencesKey("last_content_check_at")
+        val LAST_CONTENT_UPDATE_MSG = stringPreferencesKey("last_content_update_msg")
+        val CONTENT_UPDATE_READY = booleanPreferencesKey("content_update_ready")
     }
 
     val settingsFlow: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
@@ -56,6 +70,12 @@ class SettingsDataStore(private val context: Context) {
             lastSyncAt = prefs[Keys.LAST_SYNC_AT] ?: 0L,
             lastSyncOk = prefs[Keys.LAST_SYNC_OK] ?: true,
             lastSyncMsg = prefs[Keys.LAST_SYNC_MSG] ?: "",
+            contentOwner = prefs[Keys.CONTENT_OWNER] ?: ContentUpdateEngine.DEFAULT_CONTENT_OWNER,
+            contentRepo = prefs[Keys.CONTENT_REPO] ?: ContentUpdateEngine.DEFAULT_CONTENT_REPO,
+            contentBranch = prefs[Keys.CONTENT_BRANCH] ?: ContentUpdateEngine.DEFAULT_CONTENT_BRANCH,
+            lastContentCheckAt = prefs[Keys.LAST_CONTENT_CHECK_AT] ?: 0L,
+            lastContentUpdateMsg = prefs[Keys.LAST_CONTENT_UPDATE_MSG] ?: "",
+            contentUpdateReady = prefs[Keys.CONTENT_UPDATE_READY] ?: false,
         )
     }
 
@@ -90,6 +110,17 @@ class SettingsDataStore(private val context: Context) {
                     val preset = CardFilterPreset.entries.firstOrNull { it.name == presetName } ?: CardFilterPreset.ALL
                     val sortKey = o.optString("sort", CardSortOption.BANK.key)
                     val sort = CardSortOption.entries.firstOrNull { it.key == sortKey } ?: CardSortOption.BANK
+                    val taxArr = o.optJSONArray("taxSel")
+                    val taxSel = if (taxArr != null) {
+                        buildSet(taxArr.length()) {
+                            for (j in 0 until taxArr.length()) {
+                                val v = taxArr.optString(j)
+                                if (v.isNotBlank()) add(v)
+                            }
+                        }
+                    } else {
+                        emptySet()
+                    }
                     add(
                         SavedBrowserSearch(
                             id = o.optString("id"),
@@ -102,6 +133,7 @@ class SettingsDataStore(private val context: Context) {
                             flagFilter = if (o.has("flagFilter") && !o.isNull("flagFilter")) o.optInt("flagFilter") else null,
                             duplicatesOnly = o.optBoolean("duplicatesOnly", false),
                             createdAt = o.optLong("createdAt", 0L),
+                            taxSel = taxSel,
                         ),
                     )
                 }
@@ -126,6 +158,152 @@ class SettingsDataStore(private val context: Context) {
                     if (s.flagFilter != null) put("flagFilter", s.flagFilter)
                     put("duplicatesOnly", s.duplicatesOnly)
                     put("createdAt", s.createdAt)
+                    if (s.taxSel.isNotEmpty()) {
+                        val ta = JSONArray()
+                        for (k in s.taxSel) ta.put(k)
+                        put("taxSel", ta)
+                    }
+                },
+            )
+        }
+        return arr.toString()
+    }
+
+    val packsDoneFlow: Flow<Set<String>> = context.settingsDataStore.data.map { prefs ->
+        prefs[Keys.PACKS_DONE] ?: emptySet()
+    }
+
+    val lastPackFlow: Flow<String> = context.settingsDataStore.data.map { prefs ->
+        prefs[Keys.LAST_PACK] ?: ""
+    }
+
+    val notePositionsFlow: Flow<Map<String, Float>> = context.settingsDataStore.data.map { prefs ->
+        parseNotePositions(prefs[Keys.NOTE_POSITIONS_JSON])
+    }
+
+    val lastNotePathFlow: Flow<String> = context.settingsDataStore.data.map { prefs ->
+        prefs[Keys.LAST_NOTE_PATH] ?: ""
+    }
+
+    val savedSectionsFlow: Flow<List<SavedNoteSection>> = context.settingsDataStore.data.map { prefs ->
+        parseSavedSections(prefs[Keys.SAVED_SECTIONS_JSON])
+    }
+
+    suspend fun togglePackDone(path: String): Boolean {
+        var nowDone = false
+        context.settingsDataStore.edit { prefs ->
+            val current = (prefs[Keys.PACKS_DONE] ?: emptySet()).toMutableSet()
+            nowDone = if (path in current) {
+                current.remove(path)
+                false
+            } else {
+                current.add(path)
+                true
+            }
+            prefs[Keys.PACKS_DONE] = current
+        }
+        return nowDone
+    }
+
+    suspend fun setLastPack(path: String) {
+        context.settingsDataStore.edit { it[Keys.LAST_PACK] = path }
+    }
+
+    suspend fun setLastNotePath(path: String) {
+        context.settingsDataStore.edit { it[Keys.LAST_NOTE_PATH] = path }
+    }
+
+    suspend fun saveNotePosition(path: String, fraction: Float) {
+        val clamped = fraction.coerceIn(0f, 1f)
+        context.settingsDataStore.edit { prefs ->
+            val current = parseNotePositions(prefs[Keys.NOTE_POSITIONS_JSON]).toMutableMap()
+            current[path] = clamped
+            prefs[Keys.NOTE_POSITIONS_JSON] = encodeNotePositions(current)
+        }
+    }
+
+    suspend fun toggleSavedSection(section: SavedNoteSection): Boolean {
+        var added = false
+        context.settingsDataStore.edit { prefs ->
+            val current = parseSavedSections(prefs[Keys.SAVED_SECTIONS_JSON])
+            val exists = current.any { it.key == section.key }
+            val updated = if (exists) {
+                added = false
+                current.filterNot { it.key == section.key }
+            } else {
+                added = true
+                listOf(section) + current
+            }
+            prefs[Keys.SAVED_SECTIONS_JSON] = encodeSavedSections(updated)
+        }
+        return added
+    }
+
+    suspend fun removeSavedSection(key: String) {
+        context.settingsDataStore.edit { prefs ->
+            val updated = parseSavedSections(prefs[Keys.SAVED_SECTIONS_JSON]).filterNot { it.key == key }
+            prefs[Keys.SAVED_SECTIONS_JSON] = encodeSavedSections(updated)
+        }
+    }
+
+    private fun parseNotePositions(raw: String?): Map<String, Float> {
+        if (raw.isNullOrBlank()) return emptyMap()
+        return try {
+            val obj = JSONObject(raw)
+            val out = LinkedHashMap<String, Float>()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val k = keys.next()
+                out[k] = obj.optDouble(k, 0.0).toFloat().coerceIn(0f, 1f)
+            }
+            out
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    private fun encodeNotePositions(map: Map<String, Float>): String {
+        val obj = JSONObject()
+        for ((k, v) in map) obj.put(k, v.toDouble())
+        return obj.toString()
+    }
+
+    private fun parseSavedSections(raw: String?): List<SavedNoteSection> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList(arr.length()) {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val key = o.optString("key")
+                    val path = o.optString("path")
+                    if (key.isBlank() || path.isBlank()) continue
+                    add(
+                        SavedNoteSection(
+                            key = key,
+                            path = path,
+                            heading = o.optString("heading"),
+                            noteTitle = o.optString("noteTitle"),
+                            savedAt = o.optLong("savedAt", 0L),
+                        ),
+                    )
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun encodeSavedSections(list: List<SavedNoteSection>): String {
+        val arr = JSONArray()
+        for (s in list) {
+            arr.put(
+                JSONObject().apply {
+                    put("key", s.key)
+                    put("path", s.path)
+                    put("heading", s.heading)
+                    put("noteTitle", s.noteTitle)
+                    put("savedAt", s.savedAt)
                 },
             )
         }
@@ -180,6 +358,30 @@ class SettingsDataStore(private val context: Context) {
             it[Keys.LAST_SYNC_AT] = System.currentTimeMillis()
             it[Keys.LAST_SYNC_OK] = ok
             it[Keys.LAST_SYNC_MSG] = message
+        }
+    }
+
+    suspend fun saveContentSourceConfig(owner: String, repo: String, branch: String) {
+        context.settingsDataStore.edit {
+            it[Keys.CONTENT_OWNER] = owner.trim().ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_OWNER }
+            it[Keys.CONTENT_REPO] = repo.trim().ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_REPO }
+            it[Keys.CONTENT_BRANCH] = branch.trim().ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_BRANCH }
+        }
+    }
+
+    suspend fun recordContentCheck(message: String, updateReady: Boolean? = null) {
+        context.settingsDataStore.edit {
+            it[Keys.LAST_CONTENT_CHECK_AT] = System.currentTimeMillis()
+            it[Keys.LAST_CONTENT_UPDATE_MSG] = message
+            if (updateReady != null) {
+                it[Keys.CONTENT_UPDATE_READY] = updateReady
+            }
+        }
+    }
+
+    suspend fun setContentUpdateReady(ready: Boolean) {
+        context.settingsDataStore.edit {
+            it[Keys.CONTENT_UPDATE_READY] = ready
         }
     }
 }

@@ -75,7 +75,8 @@ object CardQuery {
         TipItem("flywheel rim", "flywheel rim", "Both words, anywhere on the card"),
         TipItem("\"belt drive\"", "\"belt drive\"", "The exact phrase"),
         TipItem("-spring", "-spring", "Cards without the word"),
-        TipItem("area:\"Machine Design 1\"", "area:\"Machine Design 1\"", "Subject area contains text"),
+        TipItem("group:mdsp", "group:mdsp", "Board group (MESL, PIPE, or MDSP)"),
+        TipItem("subject:\"Machine Design 1\"", "subject:\"Machine Design 1\"", "Subject contains text"),
         TipItem("topic:\"gear trains\"", "topic:\"gear trains\"", "Topic (also sub:, ss:)"),
         TipItem("source:refresher", "source:refresher", "Source file, group, or sheet"),
         TipItem("type:mcq  type:problem", "type:mcq", "Card type (mcq, problem, direct, none)"),
@@ -84,7 +85,7 @@ object CardQuery {
         TipItem("flag:1  flag:red", "flag:red", "Flag colour (1–7 or name; flag:0 has none)"),
         TipItem("prop:ivl>10", "prop:ivl>10", "Interval in days (also reps, lapses, ease, due)"),
         TipItem("has:notes", "has:notes", "Also correction, basis, problem, answer, source"),
-        TipItem("area:none", "area:none", "Not filed under a subject area"),
+        TipItem("subject:none", "subject:none", "Not filed under a subject"),
     )
 
     fun typeKey(card: QuestionCard): String {

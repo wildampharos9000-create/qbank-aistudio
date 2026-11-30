@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,6 +73,8 @@ import com.example.domain.DrillPackKind
 import com.example.domain.DrillTier
 import com.example.domain.InstantiatedDrillItem
 import com.example.ui.components.MarkdownArticleView
+import com.example.ui.components.QBankButton
+import com.example.ui.components.QBankButtonVariant
 import com.example.ui.components.appendTex
 import com.example.ui.components.markdownInline
 import com.example.domain.DrillGradeResult
@@ -176,12 +179,14 @@ fun DrillHubScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(kinds, key = { it.name }) { k ->
+                        val isSel = kind == k
                         FilterChip(
-                            selected = kind == k,
+                            selected = isSel,
                             onClick = { kind = k },
                             label = { Text("${k.label} (${packs.count { it.kind == k }})") },
                             shape = QBankTheme.shapes.pill,
                             colors = QBankDefaults.filterChipColors(),
+                            border = QBankDefaults.filterChipBorder(isSel),
                             modifier = Modifier.testTag("drill_kind_${k.name.lowercase()}"),
                         )
                     }
@@ -189,21 +194,25 @@ fun DrillHubScreen(
                 if (subjects.size > 1) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
+                            val isAll = subject == null
                             FilterChip(
-                                selected = subject == null,
+                                selected = isAll,
                                 onClick = { subject = null },
                                 label = { Text("All subjects") },
                                 shape = QBankTheme.shapes.pill,
                                 colors = QBankDefaults.filterChipColors(),
+                                border = QBankDefaults.filterChipBorder(isAll),
                             )
                         }
                         items(subjects) { sub ->
+                            val isSel = subject == sub
                             FilterChip(
-                                selected = subject == sub,
-                                onClick = { subject = if (subject == sub) null else sub },
+                                selected = isSel,
+                                onClick = { subject = if (isSel) null else sub },
                                 label = { Text(sub) },
                                 shape = QBankTheme.shapes.pill,
                                 colors = QBankDefaults.filterChipColors(),
+                                border = QBankDefaults.filterChipBorder(isSel),
                             )
                         }
                     }
@@ -257,10 +266,11 @@ private fun DrillPackRow(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, extras.glassBorder),
         modifier = Modifier.fillMaxWidth().testTag("drill_pack_${pack.id}"),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
@@ -268,8 +278,8 @@ private fun DrillPackRow(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(pack.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(pack.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (pack.lesson.isNotBlank()) {
                         Text(
                             text = pack.lesson,
@@ -312,7 +322,7 @@ private fun DrillPackRow(
             }
             LinearProgressIndicator(
                 progress = { frac.coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
@@ -356,15 +366,13 @@ private fun DrillPackSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Button(
+            QBankButton(
+                text = "Start all ${pack.items.size}",
+                leadingIcon = Icons.Rounded.PlayArrow,
                 onClick = { onStart(null, null) },
-                shape = CircleShape,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("drill_start_all"),
-            ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Start all ${pack.items.size}")
-            }
+                variant = QBankButtonVariant.Primary,
+                modifier = Modifier.fillMaxWidth().testTag("drill_start_all"),
+            )
 
             val parts: List<Triple<String, String, () -> Unit>> = when {
                 pack.tiers.isNotEmpty() -> pack.tiers.map { t ->
@@ -561,20 +569,19 @@ fun DrillRunnerScreen(
                     )
                     Spacer(Modifier.height(18.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(
+                        QBankButton(
+                            text = "Done",
                             onClick = onBack,
-                            modifier = Modifier.weight(1f).heightIn(min = 50.dp),
-                            shape = CircleShape,
-                        ) { Text("Done") }
-                        Button(
+                            variant = QBankButtonVariant.Secondary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        QBankButton(
+                            text = "Fresh round",
+                            leadingIcon = Icons.Outlined.Refresh,
                             onClick = onRestartFresh,
-                            modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag("drill_new_round_button"),
-                            shape = CircleShape,
-                        ) {
-                            Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Fresh round")
-                        }
+                            variant = QBankButtonVariant.Primary,
+                            modifier = Modifier.weight(1f).testTag("drill_new_round_button"),
+                        )
                     }
                 }
             }
@@ -761,24 +768,22 @@ fun DrillRunnerScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!state.partSolved) {
-                        Button(
+                        QBankButton(
+                            text = "Check",
                             onClick = onCheck,
-                            modifier = Modifier.weight(1.3f).heightIn(min = 48.dp).testTag("drill_check_button"),
-                            shape = CircleShape,
-                        ) {
-                            Text("Check")
-                        }
-                        OutlinedButton(
+                            variant = QBankButtonVariant.Primary,
+                            modifier = Modifier.weight(1.3f).testTag("drill_check_button"),
+                        )
+                        QBankButton(
+                            text = "Hint",
+                            leadingIcon = Icons.Outlined.Lightbulb,
                             onClick = onToggleHint,
-                            modifier = Modifier.weight(0.9f).heightIn(min = 48.dp).testTag("drill_hint_button"),
-                            shape = CircleShape,
-                        ) {
-                            Icon(Icons.Outlined.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Hint")
-                        }
+                            variant = QBankButtonVariant.Secondary,
+                            modifier = Modifier.weight(0.95f).testTag("drill_hint_button"),
+                        )
                         if (state.triesOnPart >= 1) {
                             TextButton(
                                 onClick = onReveal,
@@ -786,17 +791,14 @@ fun DrillRunnerScreen(
                             ) { Text("Reveal") }
                         }
                     } else {
-                        Button(
+                        QBankButton(
+                            text = if (state.partIndex < item.parts.lastIndex) "Next Part"
+                            else if (state.itemIndex < state.items.lastIndex) "Next Problem"
+                            else "Finish Drill",
                             onClick = onNextStep,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("drill_next_step_button"),
-                            shape = CircleShape,
-                        ) {
-                            Text(
-                                if (state.partIndex < item.parts.lastIndex) "Next Part"
-                                else if (state.itemIndex < state.items.lastIndex) "Next Problem"
-                                else "Finish Drill",
-                            )
-                        }
+                            variant = QBankButtonVariant.Primary,
+                            modifier = Modifier.fillMaxWidth().testTag("drill_next_step_button"),
+                        )
                     }
                 }
 
@@ -877,11 +879,12 @@ private fun RecallItemCard(
             }
         }
         if (!revealed) {
-            Button(
+            QBankButton(
+                text = "Show answer",
                 onClick = onReveal,
-                shape = CircleShape,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("drill_recall_show"),
-            ) { Text("Show answer") }
+                variant = QBankButtonVariant.Primary,
+                modifier = Modifier.fillMaxWidth().testTag("drill_recall_show"),
+            )
         } else {
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -896,16 +899,18 @@ private fun RecallItemCard(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(
+                QBankButton(
+                    text = "Not yet",
                     onClick = { onGrade(false) },
-                    shape = CircleShape,
-                    modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag("drill_recall_not_yet"),
-                ) { Text("Not yet") }
-                Button(
+                    variant = QBankButtonVariant.Secondary,
+                    modifier = Modifier.weight(1f).testTag("drill_recall_not_yet"),
+                )
+                QBankButton(
+                    text = "I knew it",
                     onClick = { onGrade(true) },
-                    shape = CircleShape,
-                    modifier = Modifier.weight(1f).heightIn(min = 50.dp).testTag("drill_recall_knew"),
-                ) { Text("I knew it") }
+                    variant = QBankButtonVariant.Primary,
+                    modifier = Modifier.weight(1f).testTag("drill_recall_knew"),
+                )
             }
         }
     }

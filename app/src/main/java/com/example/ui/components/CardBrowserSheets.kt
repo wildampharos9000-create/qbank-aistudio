@@ -66,9 +66,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.domain.CardQuery
+import com.example.domain.FiledUnder
 import com.example.domain.QuestionCard
 import com.example.domain.SavedBrowserSearch
 import com.example.domain.SubjectBankMeta
+import com.example.domain.Taxonomy
 import com.example.domain.TopicNode
 import com.example.ui.theme.AnkiFlagColors
 import com.example.ui.theme.QBankDefaults
@@ -92,18 +94,18 @@ fun MakeReviewSetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Make a review set") },
+        title = { Text("Make a card set") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Saves ${nf.format(cardCount)} cards as a review set under Review › Your Custom Sets.",
+                    text = "Saves ${nf.format(cardCount)} cards to Cards › Your sets.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Review set name") },
+                    label = { Text("Card set name") },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -201,7 +203,7 @@ fun BrowserOptionsSheet(
             OptionRow(
                 icon = Icons.Outlined.HelpOutline,
                 title = "Search tips & operators",
-                subtitle = "Try is:due, area:\"Machine Design 1\", flag:red, prop:ivl>10",
+                subtitle = "Try is:due, group:mdsp, subject:\"Machine Design 1\", flag:red",
                 onClick = {
                     onDismiss()
                     onOpenSearchTips()
@@ -322,7 +324,8 @@ fun SavedSearchesSheet(
                 Button(
                     onClick = {
                         val fallback = currentFilter.query.trim().ifEmpty {
-                            currentFilter.subjectArea ?: currentFilter.boardGroup ?: currentFilter.preset.label
+                            if (currentFilter.taxSel.isNotEmpty()) Taxonomy.summarizeSelection(currentFilter.taxSel)
+                            else currentFilter.subjectArea ?: currentFilter.boardGroup ?: currentFilter.preset.label
                         }
                         onSaveCurrent(draftName.trim().ifEmpty { fallback })
                         draftName = ""
@@ -368,7 +371,11 @@ fun SavedSearchesSheet(
                                 val desc = buildList {
                                     if (entry.query.isNotBlank()) add(entry.query)
                                     if (entry.preset.name != "ALL") add(entry.preset.label)
-                                    entry.subjectArea?.let { add(it) } ?: entry.boardGroup?.let { add(it) }
+                                    if (entry.taxSel.isNotEmpty()) {
+                                        add(Taxonomy.summarizeSelection(entry.taxSel))
+                                    } else {
+                                        entry.subjectArea?.let { add(it) } ?: entry.boardGroup?.let { add(it) }
+                                    }
                                     if (entry.flagFilter != null) {
                                         val lbl = if (entry.flagFilter == 0) "No flag"
                                         else AnkiFlagColors.getOrNull(entry.flagFilter - 1)?.first ?: "Flag ${entry.flagFilter}"
@@ -619,9 +626,9 @@ fun BulkCardTypeSheet(
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val options = listOf(
-        "MCQ" to "Multiple choice / theory",
-        "Problem Solving" to "Problem solving / computation",
-        "Direct Answer" to "Direct answer / open recall",
+        "Theory" to "Multiple choice",
+        "Problem" to "Problem",
+        "Direct" to "Identification",
         "" to "Not set (clear type)",
     )
     ModalBottomSheet(
@@ -668,32 +675,29 @@ fun BulkCardTypeSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BulkMoveTopicSheet(
     selectedCount: Int,
-    subjects: List<SubjectBankMeta>,
+    outline: Taxonomy.Outline,
     topicTree: List<TopicNode>,
     initialArea: String,
     initialTopic: String,
+    initialSubtopic: String = "",
+    initialSubsubtopic: String = "",
     onDismiss: () -> Unit,
     onApply: (subjectArea: String, topic: String, subtopic: String, subsubtopic: String) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var area by remember { mutableStateOf(initialArea) }
-    var topic by remember { mutableStateOf(initialTopic) }
-    var subtopic by remember { mutableStateOf("") }
-    var subsubtopic by remember { mutableStateOf("") }
-
-    val areaNode = remember(topicTree, area) {
-        topicTree.firstOrNull { it.name.equals(area.trim(), ignoreCase = true) }
-    }
-    val topicSuggestions = remember(areaNode) {
-        areaNode?.children?.map { it.name }?.take(12).orEmpty()
-    }
-    val subSuggestions = remember(areaNode, topic) {
-        areaNode?.children?.firstOrNull { it.name.equals(topic.trim(), ignoreCase = true) }
-            ?.children?.map { it.name }?.take(10).orEmpty()
+    var filing by remember(initialArea, initialTopic, initialSubtopic, initialSubsubtopic) {
+        mutableStateOf(
+            FiledUnder.FilingValue(
+                subjectArea = initialArea,
+                topic = initialTopic,
+                subtopic = initialSubtopic,
+                subsubtopics = Taxonomy.splitSubsubtopics(initialSubsubtopic),
+            ),
+        )
     }
 
     ModalBottomSheet(
@@ -717,108 +721,24 @@ fun BulkMoveTopicSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            OutlinedTextField(
-                value = area,
-                onValueChange = { area = it },
-                label = { Text("Subject area") },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("bulk_move_area_input"),
-            )
-
-            if (subjects.isNotEmpty()) {
-                val filteredSubjects = remember(subjects, area) {
-                    val q = area.trim().lowercase()
-                    if (q.isEmpty()) subjects.take(8)
-                    else subjects.filter { it.subject.lowercase().contains(q) }.take(8)
-                }
-                if (filteredSubjects.isNotEmpty()) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        filteredSubjects.forEach { s ->
-                            FilterChip(
-                                selected = area.equals(s.subject, ignoreCase = true),
-                                onClick = { area = s.subject },
-                                label = { Text(s.subject, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                shape = QBankTheme.shapes.pill,
-                                colors = QBankDefaults.filterChipColors(),
-                            )
-                        }
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = topic,
-                onValueChange = { topic = it },
-                label = { Text("Topic") },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("bulk_move_topic_input"),
-            )
-            if (topicSuggestions.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    topicSuggestions.forEach { t ->
-                        FilterChip(
-                            selected = topic.equals(t, ignoreCase = true),
-                            onClick = { topic = t },
-                            label = { Text(t, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            shape = QBankTheme.shapes.pill,
-                            colors = QBankDefaults.filterChipColors(),
-                        )
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = subtopic,
-                onValueChange = { subtopic = it },
-                label = { Text("Subtopic (optional)") },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (subSuggestions.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    subSuggestions.forEach { st ->
-                        FilterChip(
-                            selected = subtopic.equals(st, ignoreCase = true),
-                            onClick = { subtopic = st },
-                            label = { Text(st, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            shape = QBankTheme.shapes.pill,
-                            colors = QBankDefaults.filterChipColors(),
-                        )
-                    }
-                }
-            }
-
-            OutlinedTextField(
-                value = subsubtopic,
-                onValueChange = { subsubtopic = it },
-                label = { Text("Sub-subtopic (optional)") },
-                singleLine = true,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth(),
+            FiledUnderPicker(
+                value = filing,
+                outline = outline,
+                topicTree = topicTree,
+                onValueChange = { filing = it },
             )
 
             Button(
                 onClick = {
-                    onApply(area.trim(), topic.trim(), subtopic.trim(), subsubtopic.trim())
+                    onApply(
+                        filing.subjectArea.trim(),
+                        filing.topic.trim(),
+                        filing.subtopic.trim(),
+                        filing.subsubtopicJoined,
+                    )
                     onDismiss()
                 },
-                enabled = area.trim().isNotEmpty(),
+                enabled = filing.subjectArea.trim().isNotEmpty(),
                 shape = CircleShape,
                 modifier = Modifier
                     .fillMaxWidth()

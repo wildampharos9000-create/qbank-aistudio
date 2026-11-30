@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import android.content.Context
+import com.example.domain.LibraryGrouping
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
 import com.example.domain.SubjectBankMeta
@@ -14,10 +15,13 @@ import java.io.InputStreamReader
  * High-speed streaming loader for the bundled ME Board Exam question bank (39 subjects, 24,537 cards)
  * and study notes in app/src/main/assets/.
  */
-class AssetBankLoader(private val context: Context) {
+class AssetBankLoader(
+    context: Context,
+    private val contentSource: ContentSource = ContentSource(context),
+) {
 
     suspend fun loadBankIndex(): Pair<Int, List<SubjectBankMeta>> = withContext(Dispatchers.IO) {
-        val raw = context.assets.open("bank/bank_index.json").bufferedReader().use { it.readText() }
+        val raw = contentSource.readText("bank/bank_index.json")
         val root = JSONObject(raw)
         val total = root.optInt("totalCards", 0)
         val arr = root.getJSONArray("subjects")
@@ -46,7 +50,7 @@ class AssetBankLoader(private val context: Context) {
         }
 
     private fun loadSubjectFile(fileName: String, out: MutableList<QuestionCard>) {
-        context.assets.open("bank/$fileName").use { stream ->
+        contentSource.openStream("bank/$fileName").use { stream ->
             BufferedReader(InputStreamReader(stream, Charsets.UTF_8), 32 * 1024).use { reader ->
                 var line: String? = reader.readLine()
                 while (line != null) {
@@ -110,34 +114,45 @@ class AssetBankLoader(private val context: Context) {
     }
 
     suspend fun loadNotesIndex(): List<PrimerNoteMeta> = withContext(Dispatchers.IO) {
-        val raw = context.assets.open("notes/notes_index.json").bufferedReader().use { it.readText() }
-        val root = JSONObject(raw)
-        val arr = root.getJSONArray("notes")
-        List(arr.length()) { i ->
-            val obj = arr.getJSONObject(i)
-            PrimerNoteMeta(
-                path = obj.getString("path"),
-                title = obj.getString("title"),
-                subject = obj.optString("subject", ""),
-                boardGroup = obj.optString("boardGroup", ""),
-                semester = obj.optString("semester", ""),
-                type = obj.optString("type", "note"),
-                folder = obj.optString("folder", ""),
-            )
-        }
+        parseNotesIndex(contentSource.readText("notes/notes_index.json"))
     }
 
     suspend fun loadNoteBody(relativePath: String): String = withContext(Dispatchers.IO) {
-        val raw = context.assets.open("notes/$relativePath").bufferedReader().use { it.readText() }
+        val raw = contentSource.readText("notes/$relativePath")
         stripFrontmatter(raw)
     }
 
-    private fun stripFrontmatter(markdown: String): String {
-        val trimmed = markdown.trimStart()
-        if (!trimmed.startsWith("---")) return markdown
-        val secondIdx = trimmed.indexOf("\n---", startIndex = 3)
-        if (secondIdx < 0) return markdown
-        val after = trimmed.indexOf('\n', startIndex = secondIdx + 4)
-        return if (after >= 0) trimmed.substring(after + 1).trimStart() else ""
+    suspend fun loadTopicOutline(): String = withContext(Dispatchers.IO) {
+        contentSource.readText("topic_outline.md")
+    }
+
+    companion object {
+        fun parseNotesIndex(raw: String): List<PrimerNoteMeta> {
+            val root = JSONObject(raw)
+            val arr = root.getJSONArray("notes")
+            val parsed = List(arr.length()) { i ->
+                val obj = arr.getJSONObject(i)
+                PrimerNoteMeta(
+                    path = obj.getString("path"),
+                    title = obj.getString("title"),
+                    subject = obj.optString("subject", ""),
+                    boardGroup = obj.optString("boardGroup", ""),
+                    semester = obj.optString("semester", ""),
+                    type = obj.optString("type", "note"),
+                    folder = obj.optString("folder", ""),
+                )
+            }
+            return LibraryGrouping.backfillMissingSemesters(parsed)
+        }
+
+        fun stripFrontmatter(markdown: String): String {
+            val withoutBom = markdown.removePrefix("\uFEFF")
+            val trimmed = withoutBom.trimStart()
+            if (!trimmed.startsWith("---")) return withoutBom
+            val secondIdx = trimmed.indexOf("\n---", startIndex = 3)
+            if (secondIdx < 0) return withoutBom
+            val after = trimmed.indexOf('\n', startIndex = secondIdx + 4)
+            return if (after >= 0) trimmed.substring(after + 1).trimStart() else ""
+        }
     }
 }

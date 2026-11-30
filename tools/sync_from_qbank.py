@@ -53,6 +53,7 @@ def write_json(path, obj, indent=None):
 
 def frontmatter(text):
     """Flat key: value pairs from a YAML header (lists and nested values are skipped)."""
+    text = text.lstrip('\ufeff')
     if not text.startswith('---'):
         return {}
     end = text.find('\n---', 3)

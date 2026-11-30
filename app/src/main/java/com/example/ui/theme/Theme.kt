@@ -1,5 +1,7 @@
 package com.example.ui.theme
 
+import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChipDefaults
@@ -16,7 +18,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.example.domain.PaletteOption
 import com.example.domain.ThemeMode
 
@@ -30,6 +36,10 @@ val LocalQBankShapeTokens = staticCompositionLocalOf {
 
 val LocalQBankMonoTypography = staticCompositionLocalOf {
     DefaultQBankMonoTypography
+}
+
+val LocalReducedMotion = staticCompositionLocalOf {
+    false
 }
 
 /**
@@ -50,6 +60,11 @@ object QBankTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalQBankMonoTypography.current
+
+    val reducedMotion: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalReducedMotion.current
 }
 
 /**
@@ -90,7 +105,7 @@ object QBankDefaults {
     fun searchFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+        unfocusedBorderColor = QBankTheme.extras.glassBorder,
         focusedBorderColor = MaterialTheme.colorScheme.primary,
         focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
         unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -104,9 +119,16 @@ object QBankDefaults {
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
         iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedContainerColor = MaterialTheme.colorScheme.primary,
+        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+        selectedTrailingIconColor = MaterialTheme.colorScheme.onPrimary,
+    )
+
+    @Composable
+    fun filterChipBorder(selected: Boolean): BorderStroke = BorderStroke(
+        width = 1.dp,
+        color = if (selected) Color.Transparent else QBankTheme.extras.glassBorder,
     )
 }
 
@@ -116,6 +138,16 @@ fun QBankTheme(
     themeMode: ThemeMode = ThemeMode.AUTO,
     content: @Composable () -> Unit,
 ) {
+    val context = LocalContext.current
+    val reducedMotion = remember(context) {
+        runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) == 0f
+        }.getOrDefault(false)
+    }
     val darkTheme = when (themeMode) {
         ThemeMode.AUTO -> isSystemInDarkTheme()
         ThemeMode.DARK -> true
@@ -128,6 +160,7 @@ fun QBankTheme(
         LocalQBankExtras provides extras,
         LocalQBankShapeTokens provides DefaultQBankShapeTokens,
         LocalQBankMonoTypography provides DefaultQBankMonoTypography,
+        LocalReducedMotion provides reducedMotion,
     ) {
         MaterialTheme(
             colorScheme = scheme,

@@ -29,7 +29,7 @@ enum class CardSortOption(val key: String, val label: String) {
     WRONG("wrong", "Wrong last time"),
     UNTRIED("untried", "Not tried first"),
     DUE("due", "Due soonest"),
-    AREA("area", "Subject area"),
+    AREA("area", "Subject"),
 }
 
 enum class CardFilterPreset(val label: String) {
@@ -195,6 +195,15 @@ data class SavedBrowserSearch(
     val flagFilter: Int?,
     val duplicatesOnly: Boolean,
     val createdAt: Long = System.currentTimeMillis(),
+    val taxSel: Set<String> = emptySet(),
+)
+
+data class SavedNoteSection(
+    val key: String,
+    val path: String,
+    val heading: String,
+    val noteTitle: String,
+    val savedAt: Long = System.currentTimeMillis(),
 )
 
 data class RecentEntry(
@@ -220,6 +229,12 @@ data class AppSettings(
     val lastSyncAt: Long = 0L,
     val lastSyncOk: Boolean = true,
     val lastSyncMsg: String = "",
+    val contentOwner: String = ContentUpdateEngine.DEFAULT_CONTENT_OWNER,
+    val contentRepo: String = ContentUpdateEngine.DEFAULT_CONTENT_REPO,
+    val contentBranch: String = ContentUpdateEngine.DEFAULT_CONTENT_BRANCH,
+    val lastContentCheckAt: Long = 0L,
+    val lastContentUpdateMsg: String = "",
+    val contentUpdateReady: Boolean = false,
 )
 
 data class DrillVarSpec(

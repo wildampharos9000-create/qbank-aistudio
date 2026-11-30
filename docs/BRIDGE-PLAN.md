@@ -31,46 +31,46 @@ Status: ✅ present in the native app · 🟡 partly there · ❌ missing.
 |---|---|---|
 | Spaced repetition (SM-2), due review, new-cards-per-day limit | ✅ | `SpacedRepetitionEngine` |
 | Quick decks (board-group sprints, bookmarks, mistakes) | ✅ | Belongs on Cards (CORRECTIONS-1 Fix 2) |
-| Browse by subject (board group → subject → topic → subtopic → sub-subtopic) and study a node | 🟡 | `TopicBrowserScreen`; CORRECTIONS-1 Fix 3 |
-| **Look-up button on cards** ("Look up why this is the answer", Google search of question + answer) | ❌ | Original: `whyButton()` / `googleUrl()` in `views.js`. Shown after answering in the flashcard session and in question detail. |
-| Verification note (Flag column) shown folded and demoted; correction block; printed hint | 🟡 | Basis and correction are shown; the flag note is not folded and the printed hint is not shown. |
-| Saved review sets with filters | 🟡 | Native sets filter by group, subject, topic text and status only. |
-| **Set made from a fixed list of cards** (from the card browser, a topic, a search) | ❌ | Original: "Make a review set" in `listActions()` (`views.js`), `_pendingScope`, `makeSet(kind, name, filters, scopeQids)`. |
-| **Resume a set where you left off** (queue and position saved), redeal the rest, restart | ❌ | Original: `persistSession`, `resumeSet`, `restartSet`, `setProgress` in `views.js`. |
-| Set editor with a tree picker (area/topic/subtopic checkboxes, counts) and quality boxes (verified, source only, warned) | ❌ | Original: `buildSetEditor`, `makeFilterPicker`, `selectionTrees` (`store.js`). |
-| Quiz builder (n random from a filter) | 🟡 | Native has fixed "Quick 10/15" only. |
-| "Go over the ones I missed" at the end of a session | ❌ | Original: `practiceSummary` in `views.js`. |
+| Browse by subject (board group → subject → topic → subtopic → sub-subtopic) and study a node | ✅ | `TopicBrowserScreen` (CORRECTIONS-1 Fix 3 + Phase 5 topic rename) |
+| **Look-up button on cards** ("Look up why this is the answer", Google search of question + answer) | ✅ | Shown after answering in `StudySessionScreen` and `QuestionDetailScreen` (Phase 1). |
+| Verification note (Flag column) shown folded and demoted; correction block; printed hint | ✅ | Folded verification note, correction block, and printed hint (Phase 1). |
+| Saved review sets with filters | ✅ | `ReviewSetEngine` + `SetEditorScreen` (Phase 2). |
+| **Set made from a fixed list of cards** (from the card browser, a topic, a search) | ✅ | "Make a card set" from filtered list or Browse by subject (Phase 2). |
+| **Resume a set where you left off** (queue and position saved), redeal the rest, restart | ✅ | Persisted queue/index/results with Continue, Redeal rest, Restart (Phase 2). |
+| Set editor with a tree picker (subject/topic/subtopic checkboxes, counts) and quality boxes (verified, source only, warned) | ✅ | `SetEditorScreen` backed by `Taxonomy` tree (Phase 2 + Fix 1). |
+| Quiz builder (n random from a filter) | ✅ | Set editor limit/shuffle + quick decks (Phase 2). |
+| "Go over the ones I missed" at the end of a session | ✅ | Retry-missed summary button in `StudySessionScreen` (Phase 1). |
 
 ### Card browser
 | Feature | Native | Notes |
 |---|---|---|
 | Text search, presets (due, bookmarks, mistakes, flagged, edited), sort | ✅ | |
-| **Make a review set from the filtered list** / study these | 🟡 | "Practice filtered" exists; making a saved set does not. |
-| Search language: `is:due is:new is:suspended is:buried flag:1-7 area: topic: type: prop:ivl>3 prop:lapses>=2 "exact phrase" -exclude` | ❌ | Original: `parseQuery`, `isState`, `propOf` in `cards.js`. |
-| Saved searches (search line + every filter) | ❌ | Original: `cbSaved`, `savedSheet` in `cards.js`. |
-| Multi-select with bulk actions: flag, suspend, bury, set due, forget, move to topic, change type, find and replace | ❌ | Original: `bulkTypeSheet`, `replaceSheet`, `moveSheet`, `patchMany` in `cards.js`. |
-| Duplicate finder | ❌ | Original: `dupKey` in `cards.js`. |
-| Card info sheet (added, reviews, interval, ease, lapses, filed path) | 🟡 | Native shows some SRS data in the action sheet. |
+| **Make a review set from the filtered list** / study these | ✅ | "Study these" and "Make a card set from these N cards" (Phase 2). |
+| Search language: `is:due is:new is:suspended is:buried flag:1-7 area: topic: type: prop:ivl>3 prop:lapses>=2 "exact phrase" -exclude` | ✅ | `domain/CardQuery.kt` (Phase 3). |
+| Saved searches (search line + every filter) | ✅ | Persisted in `SettingsDataStore` (Phase 3). |
+| Multi-select with bulk actions: flag, suspend, bury, set due, forget, move to topic, change type, find and replace | ✅ | `CardBrowserSheets.kt` + `CardsBrowserScreen` bulk bar (Phase 4). |
+| Duplicate finder | ✅ | `CardQuery.duplicateIds` (Phase 4). |
+| Card info sheet (added, reviews, interval, ease, lapses, filed path) | ✅ | Full card info modal in action sheet (Phase 4). |
 
 ### Card editing
 | Feature | Native | Notes |
 |---|---|---|
 | Edit stem, choices, key, answer text, my notes | ✅ | `CardEditorBottomSheet` |
-| **Filed-under pickers** (subject → topic → subtopic → sub-subtopic, from the outline, with "add new") | ❌ | Original: `filedUnder`, `pickSheet`, `tagRow` in `cards.js`. The outline is in `app/src/main/assets/topic_outline.md`. |
-| Change card type (MCQ / problem / identification) | 🟡 | Free-text field only. |
-| Rename a topic across all its cards | ❌ | Original: `renameTag` in `store.js`. |
+| **Filed-under pickers** (subject → topic → subtopic → sub-subtopic, from the outline, with "add new") | ✅ | `ui/components/FiledUnderPicker.kt` (Phase 5). |
+| Change card type (MCQ / problem / identification) | ✅ | Single-choice Theory / Problem / Direct selector (Phase 5). |
+| Rename a topic across all its cards | ✅ | Batch Room edit transaction from Browse by subject (Phase 5). |
 
 ### Library and reader
 | Feature | Native | Notes |
 |---|---|---|
-| Course overviews and 102 reading packs, grouped by course in lesson order | ✅ | |
+| Course overviews and 102 reading packs, grouped by year/semester and course in lesson order | ✅ | Semester › course accordions with pack progress bars (Phase 7e). |
 | Math (TeX) rendering, tables, callouts | ✅ | `TexText` + `MathText.kt` |
 | Contents (heading list) | ✅ | |
-| **Tappable `[[wiki links]]`** between notes | ❌ | Original: `resolveWikilink` in `store.js`. |
-| Remember reading position per note; "Continue reading" card on Today/Library | ❌ | Original: `rememberPlace`, `continue-card`. |
-| Save a section (bookmark inside a note) and a list of saved sections | ❌ | Original: `toggleSectionMark`, `articleMarks`. |
-| Reading progress bar in the top bar | ❌ | Original: `#readProgress`, `onArticleScroll`. |
-| Figures inside packs | ❌ | Not bundled (about 1,000 images, 157 MB). See Phase 9. |
+| **Tappable `[[wiki links]]`** between notes | ✅ | `domain/WikiLinks.kt` + `LinkAnnotation.Clickable` (Phase 6). |
+| Remember reading position per note; "Continue reading" card on Today/Library | ✅ | Scroll-fraction persistence + `ContinueReadingCard` on Today, Review, Library (Phase 6). |
+| Save a section (bookmark inside a note) and a list of saved sections | ✅ | Reader star button + Library › Saved sections list (Phase 6). |
+| Reading progress bar in the top bar | ✅ | `LinearProgressIndicator` under reader top bar (Phase 6). |
+| Figures inside packs | ✅ | On-demand GitHub fetch, disk cache (`cacheDir/figures/`), downsampled `BitmapFactory`, fullscreen pinch-zoom viewer (Phase 9). |
 
 ### Drills
 | Feature | Native | Notes |
@@ -85,7 +85,7 @@ Status: ✅ present in the native app · 🟡 partly there · ❌ missing.
 | Feature | Native | Notes |
 |---|---|---|
 | Upload edits and progress to GitHub (`sync/phone-edits.json`, `sync/phone-progress.json`) | ✅ | |
-| Download newer bank and notes from GitHub (over-the-air content update with an "update ready" banner) | ❌ | Original: `update.js` plus the Android shell. |
+| Download newer bank and notes from GitHub (over-the-air content update with an "update ready" banner) | ✅ | `ContentUpdateEngine`, `ContentUpdater`, `ContentSource`, Today banner + Settings controls (Phase 8). |
 | Theme, palette, option shuffle, reader text size and serif | ✅ | |
 | Import cards from a spreadsheet | ❌ | Original route `#/import`. Low priority. |
 

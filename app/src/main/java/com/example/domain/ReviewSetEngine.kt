@@ -28,16 +28,7 @@ object ReviewSetEngine {
      * descendants, while pruning keys that no longer exist in [tree].
      */
     fun normalizeSelection(tree: List<TopicNode>, rawKeys: Collection<String>): Set<String> {
-        val live = HashSet<String>()
-        fun collectLive(nodes: List<TopicNode>) {
-            for (n in nodes) {
-                live.add(nodeKey(n))
-                collectLive(n.children)
-            }
-        }
-        collectLive(tree)
-
-        val pruned = rawKeys.filterTo(HashSet()) { it in live }
+        val upgraded = Taxonomy.upgradeKeys(tree, rawKeys)
         val expanded = LinkedHashSet<String>()
         fun addSubtree(n: TopicNode) {
             expanded.add(nodeKey(n))
@@ -46,7 +37,7 @@ object ReviewSetEngine {
         fun walk(nodes: List<TopicNode>) {
             for (n in nodes) {
                 val k = nodeKey(n)
-                if (k in pruned) addSubtree(n) else walk(n.children)
+                if (k in upgraded) addSubtree(n) else walk(n.children)
             }
         }
         walk(tree)
@@ -306,7 +297,7 @@ object ReviewSetEngine {
         if (set.subjectArea != null) bits.add(set.subjectArea)
         if (!set.topic.isNullOrBlank()) bits.add(set.topic)
         if (set.cardIds != null) bits.add("${set.cardIds.size} picked cards")
-        if (bits.isEmpty()) bits.add("All subject areas")
+        if (bits.isEmpty()) bits.add("All subjects")
         if (!set.includeMcq && set.includeOpen) bits.add("Problem-solving only")
         if (!set.includeOpen && set.includeMcq) bits.add("Multiple choice only")
         if (set.bookmarksOnly) bits.add("Bookmarks only")

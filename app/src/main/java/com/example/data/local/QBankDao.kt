@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -96,6 +97,12 @@ interface QBankDao {
 
     @Query("DELETE FROM card_edits WHERE cardId IN (:cardIds)")
     suspend fun deleteCardEdits(cardIds: List<String>)
+
+    @Transaction
+    suspend fun applyCardEditsBatch(upserts: List<CardEditEntity>, deleteIds: List<String>) {
+        if (upserts.isNotEmpty()) upsertAllCardEdits(upserts)
+        if (deleteIds.isNotEmpty()) deleteIds.chunked(400).forEach { deleteCardEdits(it) }
+    }
 
     // Drill progress
     @Query("SELECT * FROM drill_progress")

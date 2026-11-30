@@ -19,11 +19,14 @@ import org.json.JSONObject
  * The file is written by tools/sync_from_qbank.py from the main qbank repository, which
  * normalises both sources into one shape, so this loader only maps JSON to domain models.
  */
-class AssetDrillLoader(private val context: Context) {
+class AssetDrillLoader(
+    context: Context,
+    private val contentSource: ContentSource = ContentSource(context),
+) {
 
     suspend fun loadPacks(): List<DrillPack> = withContext(Dispatchers.IO) {
         val raw = try {
-            context.assets.open(PATH).bufferedReader().use { it.readText() }
+            contentSource.readText(PATH)
         } catch (_: Exception) {
             return@withContext emptyList()
         }

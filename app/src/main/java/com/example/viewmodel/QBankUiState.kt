@@ -21,7 +21,7 @@ sealed interface ActiveOverlay {
     data object None : ActiveOverlay
     data object StudySession : ActiveOverlay
     data object DrillRunner : ActiveOverlay
-    data class NoteReader(val note: PrimerNoteMeta) : ActiveOverlay
+    data class NoteReader(val note: PrimerNoteMeta, val heading: String? = null) : ActiveOverlay
     data class QuestionDetail(val cardId: String, val listIds: List<String>) : ActiveOverlay
     data object GlobalSearch : ActiveOverlay
     data object Settings : ActiveOverlay
@@ -127,6 +127,7 @@ data class BrowserFilterState(
     val query: String = "",
     val boardGroup: String? = null,
     val subjectArea: String? = null,
+    val taxSel: Set<String> = emptySet(),
     val preset: CardFilterPreset = CardFilterPreset.ALL,
     val sort: CardSortOption = CardSortOption.BANK,
     val flagFilter: Int? = null,
@@ -144,6 +145,8 @@ data class NoteReaderState(
     val body: String = "",
     val headings: List<NoteHeading> = emptyList(),
     val isLoading: Boolean = false,
+    val targetHeading: String? = null,
+    val initialScrollFraction: Float = 0f,
 )
 
 data class GlobalSearchResult(

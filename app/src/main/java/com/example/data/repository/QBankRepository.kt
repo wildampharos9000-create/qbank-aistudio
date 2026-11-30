@@ -22,6 +22,7 @@ import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
 import com.example.domain.RecentEntry
 import com.example.domain.SavedBrowserSearch
+import com.example.domain.SavedNoteSection
 import com.example.domain.SavedReviewSet
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
@@ -41,12 +42,20 @@ class QBankRepository(context: Context) {
     private val db: QBankDatabase = QBankDatabase.getInstance(context)
     private val dao: QBankDao = db.qbankDao()
     private val settingsStore = SettingsDataStore(context)
-    private val assetLoader = AssetBankLoader(context)
-    private val drillLoader = AssetDrillLoader(context)
+    private val contentSource = ContentSource(context)
+    private val assetLoader = AssetBankLoader(context, contentSource)
+    private val drillLoader = AssetDrillLoader(context, contentSource)
     private val syncClient = GitHubSyncClient()
+    private val contentUpdater = ContentUpdater(context, syncClient)
+    private val figureRepository = FigureRepository(context, syncClient)
 
     val settingsFlow: Flow<AppSettings> = settingsStore.settingsFlow
     val savedSearchesFlow: Flow<List<SavedBrowserSearch>> = settingsStore.savedSearchesFlow
+    val packsDoneFlow: Flow<Set<String>> = settingsStore.packsDoneFlow
+    val lastPackFlow: Flow<String> = settingsStore.lastPackFlow
+    val notePositionsFlow: Flow<Map<String, Float>> = settingsStore.notePositionsFlow
+    val lastNotePathFlow: Flow<String> = settingsStore.lastNotePathFlow
+    val savedSectionsFlow: Flow<List<SavedNoteSection>> = settingsStore.savedSectionsFlow
 
     val srsMapFlow: Flow<Map<String, SrsState>> = dao.observeAllSrs().map { list ->
         list.associate { it.cardId to it.toDomain() }
@@ -125,6 +134,7 @@ class QBankRepository(context: Context) {
     suspend fun loadAllQuestions(subjects: List<SubjectBankMeta>): List<QuestionCard> = assetLoader.loadAllQuestions(subjects)
     suspend fun loadNotesIndex(): List<PrimerNoteMeta> = assetLoader.loadNotesIndex()
     suspend fun loadNoteBody(relativePath: String): String = assetLoader.loadNoteBody(relativePath)
+    suspend fun loadTopicOutline(): String = assetLoader.loadTopicOutline()
     suspend fun loadDrillPacks(): List<DrillPack> = drillLoader.loadPacks()
 
     fun applyEditOverlay(card: QuestionCard, edit: CardEditOverride?): QuestionCard {
@@ -275,8 +285,7 @@ class QBankRepository(context: Context) {
             val merged = buildMergedEditEntity(baseCard, updatedFields, existingMap[baseCard.id])
             if (merged == null) toDelete.add(baseCard.id) else toUpsert.add(merged)
         }
-        if (toUpsert.isNotEmpty()) dao.upsertAllCardEdits(toUpsert)
-        if (toDelete.isNotEmpty()) toDelete.chunked(400).forEach { dao.deleteCardEdits(it) }
+        dao.applyCardEditsBatch(toUpsert, toDelete)
         return toUpsert.size + toDelete.size
     }
 
@@ -302,6 +311,12 @@ class QBankRepository(context: Context) {
 
     suspend fun saveBrowserSearch(entry: SavedBrowserSearch) = settingsStore.saveBrowserSearch(entry)
     suspend fun deleteBrowserSearch(id: String) = settingsStore.deleteBrowserSearch(id)
+    suspend fun togglePackDone(path: String): Boolean = settingsStore.togglePackDone(path)
+    suspend fun setLastPack(path: String) = settingsStore.setLastPack(path)
+    suspend fun setLastNotePath(path: String) = settingsStore.setLastNotePath(path)
+    suspend fun saveNotePosition(path: String, fraction: Float) = settingsStore.saveNotePosition(path, fraction)
+    suspend fun toggleSavedSection(section: SavedNoteSection): Boolean = settingsStore.toggleSavedSection(section)
+    suspend fun removeSavedSection(key: String) = settingsStore.removeSavedSection(key)
 
     suspend fun touchRecent(kind: String, title: String, targetType: String, targetId: String) {
         dao.upsertRecentItem(
@@ -336,6 +351,55 @@ class QBankRepository(context: Context) {
     suspend fun saveGitHubConfig(owner: String, repo: String, token: String) =
         settingsStore.saveGitHubConfig(owner, repo, token)
     suspend fun clearGitHubToken() = settingsStore.clearGitHubToken()
+    suspend fun saveContentSourceConfig(owner: String, repo: String, branch: String) =
+        settingsStore.saveContentSourceConfig(owner, repo, branch)
+    suspend fun setContentUpdateReady(ready: Boolean) = settingsStore.setContentUpdateReady(ready)
+    fun hasDownloadedContent(): Boolean = contentSource.hasDownloadedContent()
+
+    suspend fun checkForContentUpdates(): ContentUpdateResult {
+        val cfg = settingsStore.settingsFlow.first()
+        val result = contentUpdater.checkAndDownload(
+            owner = cfg.contentOwner,
+            repo = cfg.contentRepo,
+            branch = cfg.contentBranch,
+            token = cfg.ghToken,
+        )
+        when (result) {
+            is ContentUpdateResult.UpToDate ->
+                settingsStore.recordContentCheck("Up to date", updateReady = null)
+            is ContentUpdateResult.Updated ->
+                settingsStore.recordContentCheck(
+                    "Downloaded ${result.downloadedCount} updated file${if (result.downloadedCount == 1) "" else "s"} — restart to apply",
+                    updateReady = true,
+                )
+            is ContentUpdateResult.Failed ->
+                settingsStore.recordContentCheck(result.message, updateReady = null)
+        }
+        return result
+    }
+
+    suspend fun resetToBuiltInContent(): Boolean {
+        val ok = contentUpdater.resetToBuiltIn()
+        if (ok) {
+            settingsStore.recordContentCheck("Using built-in content", updateReady = false)
+        }
+        return ok
+    }
+
+    suspend fun loadFigure(folder: String, file: String, reqWidthPx: Int): FigureLoadResult {
+        val cfg = settingsStore.settingsFlow.first()
+        return figureRepository.loadFigure(
+            folder = folder,
+            file = file,
+            owner = cfg.ghOwner,
+            repo = cfg.ghRepo,
+            token = cfg.ghToken,
+            reqWidthPx = reqWidthPx,
+        )
+    }
+
+    suspend fun decodeFigureForZoom(file: java.io.File, maxWidthPx: Int): android.graphics.Bitmap? =
+        figureRepository.decodeFullForZoom(file, maxWidthPx)
 
     suspend fun buildPhoneEditsJson(): String {
         val edits = dao.getAllCardEditsOnce()

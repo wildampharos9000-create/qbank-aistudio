@@ -1,8 +1,16 @@
 package com.example.ui.components
 
+import android.graphics.Bitmap
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -30,9 +37,12 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -40,11 +50,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -60,6 +73,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.repository.FigureLoadResult
+import com.example.domain.FigureHelper
 import com.example.domain.QuestionCard
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
@@ -67,6 +82,7 @@ import com.example.ui.theme.AnkiFlagColors
 import com.example.ui.theme.DMSansFamily
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.ui.theme.QBankTheme
+import java.io.File
 
 @Composable
 fun HeroCardContainer(
@@ -76,6 +92,7 @@ fun HeroCardContainer(
     val extras = QBankTheme.extras
     val heroShape = QBankTheme.shapes.heroCard
     val surfaceBg = MaterialTheme.colorScheme.surfaceContainerLow
+    val primaryGlow = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -84,7 +101,7 @@ fun HeroCardContainer(
                 drawRect(color = surfaceBg)
                 drawRect(
                     brush = Brush.radialGradient(
-                        colors = listOf(extras.glowPrimary, Color.Transparent),
+                        colors = listOf(primaryGlow, Color.Transparent),
                         center = Offset(size.width * 0.92f, size.height * 0.08f),
                         radius = size.maxDimension * 0.72f,
                     ),
@@ -93,7 +110,7 @@ fun HeroCardContainer(
                     brush = Brush.radialGradient(
                         colors = listOf(extras.glowSecondary, Color.Transparent),
                         center = Offset(size.width * 0.08f, size.height * 0.95f),
-                        radius = size.maxDimension * 0.6f,
+                        radius = size.maxDimension * 0.58f,
                     ),
                 )
             },
@@ -119,23 +136,58 @@ fun TonalShortcutTile(
     modifier: Modifier = Modifier,
     testTagName: String = "",
 ) {
+    val extras = QBankTheme.extras
+    val reducedMotion = QBankTheme.reducedMotion
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+
+    val tileScale by animateFloatAsState(
+        targetValue = if (pressed && !reducedMotion) 0.95f else 1f,
+        animationSpec = if (reducedMotion) tween(0) else spring(
+            dampingRatio = 0.72f,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "shortcut_tile_scale",
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (pressed && !reducedMotion) 1.09f else 1f,
+        animationSpec = if (reducedMotion) tween(0) else spring(
+            dampingRatio = 0.62f,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "shortcut_icon_scale",
+    )
+    val iconRotate by animateFloatAsState(
+        targetValue = if (pressed && !reducedMotion) -5f else 0f,
+        animationSpec = if (reducedMotion) tween(0) else spring(
+            dampingRatio = 0.62f,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "shortcut_icon_rotate",
+    )
+
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         modifier = modifier
-            .heightIn(min = 108.dp)
+            .scale(tileScale)
+            .heightIn(min = 116.dp)
             .then(if (testTagName.isNotEmpty()) Modifier.testTag(testTagName) else Modifier),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, extras.glassBorder),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(46.dp)
+                    .scale(iconScale)
+                    .rotate(iconRotate)
                     .clip(QBankTheme.shapes.iconBadge)
                     .background(iconBg),
                 contentAlignment = Alignment.Center,
@@ -270,10 +322,112 @@ fun EmptyStateBlock(
     }
 }
 
+@Composable
+fun ContinueReadingCard(
+    kicker: String,
+    title: String,
+    subtitle: String,
+    progressFraction: Float? = null,
+    progressLabel: String? = null,
+    compact: Boolean = false,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    testTagName: String = "",
+) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, QBankTheme.extras.glassBorder),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (testTagName.isNotEmpty()) Modifier.testTag(testTagName) else Modifier),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = if (compact) 12.dp else 16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(if (compact) 38.dp else 44.dp)
+                        .clip(QBankTheme.shapes.iconBadge)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                        contentDescription = kicker,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(if (compact) 20.dp else 22.dp),
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = kicker.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = title,
+                        style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = if (compact) 1 else 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (subtitle.isNotBlank()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = "Continue reading",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (progressFraction != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    LinearProgressIndicator(
+                        progress = { progressFraction.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(5.dp)
+                            .clip(CircleShape),
+                        color = MaterialTheme.colorScheme.primary,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    )
+                    if (!progressLabel.isNullOrBlank()) {
+                        Text(
+                            text = progressLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * Native Jetpack Compose Markdown renderer tailored for ME Board Exam notes & primers.
  * Supports H1/H2/H3, paragraphs, bold/italic/inline-code, bullet/numbered lists, callout quotes,
- * code blocks, and Markdown tables inside horizontal scrollable tonal cards.
+ * code blocks, tappable wiki links, and Markdown tables inside horizontal scrollable tonal cards.
  */
 @Composable
 fun MarkdownArticleView(
@@ -281,6 +435,11 @@ fun MarkdownArticleView(
     fontSizeSp: Float,
     useSerif: Boolean,
     modifier: Modifier = Modifier,
+    resolveLink: ((String) -> Boolean)? = null,
+    onLinkClick: ((String) -> Unit)? = null,
+    noteFolder: String = "",
+    figureLoader: (suspend (folder: String, file: String, reqWidthPx: Int) -> FigureLoadResult)? = null,
+    figureZoomLoader: (suspend (file: File, maxWidthPx: Int) -> Bitmap?)? = null,
 ) {
     val bodyFamily = if (useSerif) FontFamily.Serif else DMSansFamily
     val blocks = remember(markdown) { parseMarkdownBlocks(markdown) }
@@ -302,7 +461,7 @@ fun MarkdownArticleView(
                         else -> (fontSizeSp + 1.5f).sp
                     }
                     Text(
-                        text = renderInline(block.text, primary, codeBg),
+                        text = renderInline(block.text, primary, codeBg, resolveLink, onLinkClick),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontSize = size,
                             lineHeight = (size.value + 7f).sp,
@@ -314,7 +473,7 @@ fun MarkdownArticleView(
                 }
                 is MdBlock.Paragraph -> {
                     Text(
-                        text = renderInline(block.text, primary, codeBg),
+                        text = renderInline(block.text, primary, codeBg, resolveLink, onLinkClick),
                         style = MaterialTheme.typography.bodyLarge.copy(
                             fontFamily = bodyFamily,
                             fontSize = fontSizeSp.sp,
@@ -339,7 +498,7 @@ fun MarkdownArticleView(
                                     color = primary,
                                 )
                                 Text(
-                                    text = renderInline(item, primary, codeBg),
+                                    text = renderInline(item, primary, codeBg, resolveLink, onLinkClick),
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         fontFamily = bodyFamily,
                                         fontSize = fontSizeSp.sp,
@@ -367,7 +526,7 @@ fun MarkdownArticleView(
                             )
                             Spacer(Modifier.width(12.dp))
                             Text(
-                                text = renderInline(block.text, primary, codeBg),
+                                text = renderInline(block.text, primary, codeBg, resolveLink, onLinkClick),
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontFamily = bodyFamily,
                                     fontSize = (fontSizeSp - 0.5f).sp,
@@ -412,7 +571,7 @@ fun MarkdownArticleView(
                             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                 block.headers.forEach { h ->
                                     Text(
-                                        text = renderInline(h, primary, codeBg),
+                                        text = renderInline(h, primary, codeBg, resolveLink, onLinkClick),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = primary,
                                         modifier = Modifier.width(148.dp),
@@ -424,7 +583,7 @@ fun MarkdownArticleView(
                                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                     row.forEach { cell ->
                                         Text(
-                                            text = renderInline(cell, primary, codeBg),
+                                            text = renderInline(cell, primary, codeBg, resolveLink, onLinkClick),
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 fontSize = (fontSizeSp - 2f).coerceAtLeast(12.5f).sp,
                                             ),
@@ -463,19 +622,13 @@ fun MarkdownArticleView(
                     }
                 }
                 is MdBlock.Figure -> {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = if (block.caption.isBlank()) "Figure (not bundled in the app)"
-                            else "Figure: ${block.caption} (not bundled in the app)",
-                            style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                            color = onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        )
-                    }
+                    ReaderFigureCard(
+                        folder = noteFolder,
+                        file = block.file,
+                        caption = block.caption,
+                        figureLoader = figureLoader,
+                        figureZoomLoader = figureZoomLoader,
+                    )
                 }
                 MdBlock.Divider -> HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
@@ -491,7 +644,7 @@ private sealed interface MdBlock {
     data class CodeBlock(val code: String) : MdBlock
     data class Table(val headers: List<String>, val rows: List<List<String>>) : MdBlock
     data class Math(val tex: String) : MdBlock
-    data class Figure(val caption: String) : MdBlock
+    data class Figure(val file: String, val caption: String) : MdBlock
     data object Divider : MdBlock
 }
 
@@ -502,6 +655,7 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
     while (i < lines.size) {
         val line = lines[i]
         val trimmed = line.trim()
+        val parsedFigures = if (trimmed.startsWith("![")) FigureHelper.parseFigureLine(trimmed) else emptyList()
         when {
             trimmed.isEmpty() -> i++
             trimmed.startsWith("$$") -> {
@@ -519,12 +673,10 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
                 val tex = sb.toString().trim().removeSuffix("$$").trim()
                 if (tex.isNotEmpty()) out.add(MdBlock.Math(tex))
             }
-            trimmed.startsWith("![[") || Regex("^!\\[[^\\]]*\\]\\([^)]*\\)$").matches(trimmed) -> {
-                val name = Regex("^!\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]").find(trimmed)
-                val caption = name?.groupValues?.getOrNull(2)?.takeIf { it.isNotBlank() && !it.all(Char::isDigit) }
-                    ?: name?.groupValues?.getOrNull(1)?.substringBeforeLast('.')?.replace(Regex("^[\\d.\\-]+"), "")?.replace('-', ' ')
-                    ?: Regex("^!\\[([^\\]]*)\\]").find(trimmed)?.groupValues?.getOrNull(1).orEmpty()
-                out.add(MdBlock.Figure(caption.trim()))
+            parsedFigures.isNotEmpty() -> {
+                parsedFigures.forEach { fig ->
+                    out.add(MdBlock.Figure(file = fig.file, caption = fig.caption))
+                }
                 i++
             }
             trimmed.startsWith("```") -> {
@@ -610,8 +762,13 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
     return out
 }
 
-private fun renderInline(raw: String, accent: Color, codeBg: Color): AnnotatedString =
-    markdownInline(raw, accent, codeBg)
+private fun renderInline(
+    raw: String,
+    accent: Color,
+    codeBg: Color,
+    resolveLink: ((String) -> Boolean)? = null,
+    onLinkClick: ((String) -> Unit)? = null,
+): AnnotatedString = markdownInline(raw, accent, codeBg, resolveLink, onLinkClick)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable

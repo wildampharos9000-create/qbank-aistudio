@@ -1,7 +1,9 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,9 +23,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -31,11 +36,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,21 +53,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.domain.AttemptSummary
+import com.example.domain.Taxonomy
 import com.example.domain.TopicNode
 import com.example.ui.components.EmptyStateBlock
 import com.example.ui.components.MakeReviewSetDialog
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
+import java.text.NumberFormat
 
 /**
- * Walk the topic outline (subject area, topic, subtopic) and study the cards filed at any
- * level. Each row shows how many cards sit there and how many have been tried.
+ * Walk the 5-level filing outline (Board group › Subject › Topic › Subtopic › Sub-subtopic)
+ * and study, make a card set, or rename a topic/subtopic/sub-subtopic at any level.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun TopicBrowserScreen(
     tree: List<TopicNode>,
@@ -67,10 +78,16 @@ fun TopicBrowserScreen(
     onBack: () -> Unit,
     onStudy: (TopicNode) -> Unit,
     onMakeReviewSet: (name: String, cardIds: List<String>) -> Unit,
+    onRenameNode: (nodePath: List<String>, newName: String) -> Unit,
 ) {
+    val nf = remember { NumberFormat.getIntegerInstance() }
     var path by rememberSaveable { mutableStateOf(listOf<String>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var makeSetNode by remember { mutableStateOf<TopicNode?>(null) }
+    var optionsNode by remember { mutableStateOf<TopicNode?>(null) }
+    var renameInputNode by remember { mutableStateOf<TopicNode?>(null) }
+    var renameDraft by remember { mutableStateOf("") }
+    var renameConfirmTarget by remember { mutableStateOf<Pair<TopicNode, String>?>(null) }
 
     // Resolve the current node from the saved path; a stale path falls back to the top.
     val trail = remember(tree, path) {
@@ -96,15 +113,28 @@ fun TopicBrowserScreen(
     }
     BackHandler(onBack = { if (trail.isEmpty()) onBack() else goUp() })
 
+    val headerSubtitle = remember(trail, tree.size) {
+        val nextLevelPlural = Taxonomy.LEVEL_PLURALS.getOrNull(trail.size) ?: "Cards"
+        when {
+            trail.isEmpty() -> "${tree.size} board groups"
+            trail.size == 1 -> nextLevelPlural
+            else -> "${trail.dropLast(1).joinToString(" › ")} · $nextLevelPlural"
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Column {
-                        Text(current?.name ?: "Browse by topic", style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            text = if (trail.size > 1) trail.dropLast(1).joinToString(" › ") { it.name }
-                            else if (current == null) "${tree.size} subject areas" else "Topics",
+                            text = current?.name ?: "Browse by subject",
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = headerSubtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -142,20 +172,26 @@ fun TopicBrowserScreen(
                         Button(
                             onClick = { onStudy(current) },
                             shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("topic_study_button"),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 50.dp)
+                                .testTag("topic_study_button"),
                         ) {
                             Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Study ${current.cardIds.size} cards ($tried tried)")
+                            Text("Study ${nf.format(current.cardIds.size)} cards (${nf.format(tried)} tried)")
                         }
                         FilledTonalButton(
                             onClick = { makeSetNode = current },
                             shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("topic_make_set_button"),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("topic_make_set_button"),
                         ) {
                             Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Make a review set from these ${current.cardIds.size} cards")
+                            Text("Make a card set from these ${nf.format(current.cardIds.size)} cards")
                         }
                     }
                 }
@@ -165,7 +201,9 @@ fun TopicBrowserScreen(
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth().testTag("topic_filter_input"),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("topic_filter_input"),
                         placeholder = { Text("Filter ${children.size}…") },
                         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                         trailingIcon = {
@@ -191,9 +229,11 @@ fun TopicBrowserScreen(
                 }
             }
             items(shown, key = { it.path.joinToString("|") }) { node ->
+                val canRename = node.path.size in 3..5
                 TopicRow(
                     node = node,
                     attempts = attempts,
+                    nf = nf,
                     onOpen = {
                         if (node.children.isEmpty()) onStudy(node)
                         else {
@@ -201,16 +241,151 @@ fun TopicBrowserScreen(
                             path = node.path
                         }
                     },
-                    onMakeSet = { makeSetNode = node },
+                    onLongPress = if (canRename) {
+                        {
+                            renameDraft = node.name
+                            renameInputNode = node
+                        }
+                    } else null,
+                    onOpenOptions = { optionsNode = node },
                 )
             }
         }
     }
 
+    optionsNode?.let { target ->
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val canRename = target.path.size in 3..5
+        val levelLabel = Taxonomy.LEVEL_NAMES.getOrNull(target.path.size - 1) ?: "Topic"
+        ModalBottomSheet(
+            onDismissRequest = { optionsNode = null },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = QBankTheme.shapes.bottomSheet,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(target.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    text = "$levelLabel · ${nf.format(target.cardIds.size)} cards",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
+                TopicOptionRow(
+                    icon = Icons.Rounded.PlayArrow,
+                    title = "Study these (${nf.format(target.cardIds.size)} cards)",
+                    onClick = {
+                        optionsNode = null
+                        onStudy(target)
+                    },
+                )
+                TopicOptionRow(
+                    icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                    title = "Make a card set",
+                    onClick = {
+                        optionsNode = null
+                        makeSetNode = target
+                    },
+                )
+                if (canRename) {
+                    TopicOptionRow(
+                        icon = Icons.Outlined.DriveFileRenameOutline,
+                        title = "Rename…",
+                        onClick = {
+                            optionsNode = null
+                            renameDraft = target.name
+                            renameInputNode = target
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    renameInputNode?.let { target ->
+        val levelLabel = Taxonomy.LEVEL_NAMES.getOrNull(target.path.size - 1)?.lowercase() ?: "topic"
+        AlertDialog(
+            onDismissRequest = { renameInputNode = null },
+            title = { Text("Rename $levelLabel") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Updates ${nf.format(target.cardIds.size)} cards under \"${target.name}\".",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = renameDraft,
+                        onValueChange = { renameDraft = it },
+                        label = { Text("New name") },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("topic_rename_input"),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val cleaned = if (target.path.size == 5) {
+                            renameDraft.replace(";", ",").trim()
+                        } else {
+                            renameDraft.trim()
+                        }
+                        if (cleaned.isNotEmpty() && cleaned != target.name) {
+                            renameInputNode = null
+                            renameConfirmTarget = target to cleaned
+                        }
+                    },
+                    enabled = renameDraft.trim().isNotEmpty() && renameDraft.trim() != target.name,
+                    shape = CircleShape,
+                ) {
+                    Text("Next")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameInputNode = null }) { Text("Cancel") }
+            },
+        )
+    }
+
+    renameConfirmTarget?.let { (target, newName) ->
+        AlertDialog(
+            onDismissRequest = { renameConfirmTarget = null },
+            title = { Text("Rename \"${target.name}\" on ${nf.format(target.cardIds.size)} cards?") },
+            text = {
+                Text("All ${nf.format(target.cardIds.size)} cards here will be updated to \"$newName\".")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onRenameNode(target.path, newName)
+                        renameConfirmTarget = null
+                    },
+                    shape = CircleShape,
+                    modifier = Modifier.testTag("topic_rename_confirm_button"),
+                ) {
+                    Text("Rename")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameConfirmTarget = null }) { Text("Cancel") }
+            },
+        )
+    }
+
     makeSetNode?.let { target ->
         MakeReviewSetDialog(
             cardCount = target.cardIds.size,
-            defaultName = target.path.joinToString(" › "),
+            defaultName = target.path.drop(if (target.path.size >= 2) 1 else 0).joinToString(" › "),
             onDismiss = { makeSetNode = null },
             onConfirm = { chosenName ->
                 onMakeReviewSet(chosenName, target.cardIds)
@@ -220,12 +395,15 @@ fun TopicBrowserScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TopicRow(
     node: TopicNode,
     attempts: Map<String, AttemptSummary>,
+    nf: NumberFormat,
     onOpen: () -> Unit,
-    onMakeSet: () -> Unit,
+    onLongPress: (() -> Unit)?,
+    onOpenOptions: () -> Unit,
 ) {
     val extras = QBankTheme.extras
     val total = node.cardIds.size
@@ -236,54 +414,91 @@ private fun TopicRow(
         tried++
         if (a.lastCorrect) right++
     }
+    val childLevelWord = Taxonomy.LEVEL_PLURALS.getOrNull(node.path.size)?.lowercase() ?: "inside"
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onOpen)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .combinedClickable(
+                    onClick = onOpen,
+                    onLongClick = onLongPress,
+                )
+                .padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp)
                 .testTag("topic_row_${node.path.joinToString("_")}"),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(node.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     text = buildString {
-                        append("$total cards")
-                        if (node.children.isNotEmpty()) append(" · ${node.children.size} inside")
-                        if (tried > 0) append(" · $tried tried, ${right * 100 / tried}% right last time")
+                        append("${nf.format(total)} cards")
+                        if (node.children.isNotEmpty()) append(" · ${node.children.size} $childLevelWord")
+                        if (tried > 0) append(" · ${nf.format(tried)} tried, ${right * 100 / tried}% right")
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (tried > 0) {
+                if (tried > 0 && total > 0) {
                     LinearProgressIndicator(
-                        progress = { tried.toFloat() / total },
-                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+                        progress = { (tried.toFloat() / total).coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(CircleShape),
                         color = extras.good,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )
                 }
             }
-            if (node.children.isEmpty()) {
-                IconButton(onClick = onMakeSet) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.PlaylistAdd,
-                        contentDescription = "Make a review set from ${node.name}",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            IconButton(
+                onClick = onOpenOptions,
+                modifier = Modifier.testTag("topic_menu_${node.path.joinToString("_")}"),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.MoreVert,
+                    contentDescription = "Options for ${node.name}",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Icon(
                 imageVector = if (node.children.isEmpty()) Icons.Rounded.PlayArrow else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = if (node.children.isEmpty()) "Study" else "Open",
                 tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(end = 6.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun TopicOptionRow(
+    icon: ImageVector,
+    title: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick)
+            .heightIn(min = 50.dp)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = title,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(title, style = MaterialTheme.typography.titleSmall)
     }
 }

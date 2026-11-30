@@ -3,6 +3,8 @@ package com.example.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.repository.ContentUpdateResult
+import com.example.data.repository.FigureLoadResult
 import com.example.data.repository.QBankRepository
 import com.example.domain.AppSettings
 import com.example.domain.AttemptSummary
@@ -11,10 +13,12 @@ import com.example.domain.CardEditOverride
 import com.example.domain.CardFilterPreset
 import com.example.domain.CardQuery
 import com.example.domain.CardSortOption
+import com.example.domain.ContentUpdateEngine
 import com.example.domain.DrillGradeResult
 import com.example.domain.DrillMathEngine
 import com.example.domain.DrillPack
 import com.example.domain.DrillTier
+import com.example.domain.FiledUnder
 import com.example.domain.InstantiatedDrillItem
 import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
@@ -22,12 +26,15 @@ import com.example.domain.QuestionCard
 import com.example.domain.RecentEntry
 import com.example.domain.ReviewSetEngine
 import com.example.domain.SavedBrowserSearch
+import com.example.domain.SavedNoteSection
 import com.example.domain.SavedReviewSet
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
 import com.example.domain.SubjectBankMeta
+import com.example.domain.Taxonomy
 import com.example.domain.ThemeMode
 import com.example.domain.TopicNode
+import com.example.domain.WikiLinks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -39,11 +46,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.math.min
 
@@ -80,6 +89,21 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     val savedSearches: StateFlow<List<SavedBrowserSearch>> = repo.savedSearchesFlow.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
     )
+    val packsDone: StateFlow<Set<String>> = repo.packsDoneFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet(),
+    )
+    val lastPackPath: StateFlow<String> = repo.lastPackFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), "",
+    )
+    val notePositions: StateFlow<Map<String, Float>> = repo.notePositionsFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap(),
+    )
+    val lastNotePath: StateFlow<String> = repo.lastNotePathFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), "",
+    )
+    val savedSections: StateFlow<List<SavedNoteSection>> = repo.savedSectionsFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
+    )
     val recents: StateFlow<List<RecentEntry>> = repo.recentItemsFlow.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
     )
@@ -89,6 +113,14 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _notes = MutableStateFlow<List<PrimerNoteMeta>>(emptyList())
     val notes: StateFlow<List<PrimerNoteMeta>> = _notes.asStateFlow()
+
+    val noteLinkIndex: StateFlow<WikiLinks.NoteLinkIndex> = _notes
+        .map { WikiLinks.NoteLinkIndex(it) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, WikiLinks.NoteLinkIndex(emptyList()))
+
+    private val _topicOutline = MutableStateFlow(Taxonomy.Outline())
+    val topicOutline: StateFlow<Taxonomy.Outline> = _topicOutline.asStateFlow()
 
     private val _rawCards = MutableStateFlow<List<QuestionCard>>(emptyList())
     private val _isLoadingBank = MutableStateFlow(true)
@@ -161,30 +193,40 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TodayMetrics())
 
-    /** Subject area -> topic -> subtopic, built from the cards' filing. */
-    val topicTree: StateFlow<List<TopicNode>> = allCards
-        .map { cards -> buildTopicTree(cards) }
-        .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    /** Five-level filing tree: Board group › Subject › Topic › Subtopic › Sub-subtopic. */
+    val topicTree: StateFlow<List<TopicNode>> = combine(allCards, _topicOutline) { cards, outline ->
+        Taxonomy.buildTree(cards, outline)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    private fun buildTopicTree(cards: List<QuestionCard>): List<TopicNode> {
-        fun label(raw: String, fallback: String) = raw.trim().ifEmpty { fallback }
-        return cards.groupBy { label(it.subjectArea, "Unfiled") }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
-            .map { (area, inArea) ->
-                val topics = inArea.groupBy { label(it.topic, "No topic yet") }.toSortedMap(String.CASE_INSENSITIVE_ORDER)
-                    .map { (topic, inTopic) ->
-                        val subs = inTopic.groupBy { label(it.subtopic, "General") }
-                        val children = if (subs.size <= 1) emptyList() else subs.toSortedMap(String.CASE_INSENSITIVE_ORDER)
-                            .map { (sub, inSub) -> TopicNode(sub, listOf(area, topic, sub), inSub.map { it.id }) }
-                        TopicNode(topic, listOf(area, topic), inTopic.map { it.id }, children)
-                    }
-                TopicNode(area, listOf(area), inArea.map { it.id }, topics)
-            }
-    }
+    /** Matching card counts per saved card set, computed off the main thread. */
+    val setMatchCounts: StateFlow<Map<String, Int>> = combine(
+        combine(savedSets, allCards, cardsById, ::Triple),
+        combine(topicTree, srsMap, attemptMap, ::Triple),
+        bookmarks,
+    ) { (sets, cards, byId), (tree, srs, attempts), bms ->
+        if (sets.isEmpty() || cards.isEmpty()) return@combine emptyMap()
+        val now = System.currentTimeMillis()
+        sets.associate { set ->
+            set.id to ReviewSetEngine.matchingCards(
+                set = set,
+                allCards = cards,
+                cardsById = byId,
+                topicTree = tree,
+                srsMap = srs,
+                attemptMap = attempts,
+                bookmarks = bms,
+                now = now,
+                excludeHidden = false,
+            ).size
+        }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     // Navigation & overlays
     private val _currentTab = MutableStateFlow(MainTab.TODAY)
     val currentTab: StateFlow<MainTab> = _currentTab.asStateFlow()
+
+    private val _cardsSetsExpanded = MutableStateFlow(false)
+    val cardsSetsExpanded: StateFlow<Boolean> = _cardsSetsExpanded.asStateFlow()
 
     private val _overlay = MutableStateFlow<ActiveOverlay>(ActiveOverlay.None)
     val overlay: StateFlow<ActiveOverlay> = _overlay.asStateFlow()
@@ -210,12 +252,12 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val filteredBrowserCards: StateFlow<List<QuestionCard>> = combine(
-        allCards,
+        combine(allCards, topicTree, ::Pair),
         _browserFilter.debounce(120),
         srsMap,
         attemptMap,
         bookmarks,
-    ) { cards, filter, srs, attempts, bms ->
+    ) { (cards, tree), filter, srs, attempts, bms ->
         val now = System.currentTimeMillis()
         val parsed = CardQuery.parseQuery(filter.query)
         val evalCtx = CardQuery.CardEvalContext(
@@ -224,7 +266,14 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             bookmarks = bms,
             now = now,
         )
+        val taxIds = if (filter.taxSel.isEmpty()) {
+            null
+        } else {
+            val upgraded = Taxonomy.upgradeKeys(tree, filter.taxSel)
+            Taxonomy.cascadeCardIds(tree, upgraded)
+        }
         val baseMatched = cards.asSequence().filter { card ->
+            if (taxIds != null && card.id !in taxIds) return@filter false
             if (filter.boardGroup != null && !card.group.equals(filter.boardGroup, ignoreCase = true)) return@filter false
             if (filter.subjectArea != null && !card.subjectArea.equals(filter.subjectArea, ignoreCase = true)) return@filter false
             val st = srs[card.id]
@@ -291,9 +340,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             GlobalSearchResult(query = query)
         } else {
             val matchedNotes = noteList.filter {
-                it.title.lowercase().contains(q) ||
-                    it.subject.lowercase().contains(q) ||
-                    it.boardGroup.lowercase().contains(q)
+                com.example.domain.LibraryGrouping.isLibraryNote(it) && (
+                    it.title.lowercase().contains(q) ||
+                        it.subject.lowercase().contains(q) ||
+                        it.boardGroup.lowercase().contains(q)
+                    )
             }.take(30)
             var totalQ = 0
             val topQ = ArrayList<QuestionCard>(80)
@@ -320,11 +371,18 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
 
+    private val _isCheckingContent = MutableStateFlow(false)
+    val isCheckingContent: StateFlow<Boolean> = _isCheckingContent.asStateFlow()
+
+    private val _hasDownloadedContent = MutableStateFlow(repo.hasDownloadedContent())
+    val hasDownloadedContent: StateFlow<Boolean> = _hasDownloadedContent.asStateFlow()
+
     private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarMessages: SharedFlow<String> = _snackbarMessages.asSharedFlow()
 
     init {
         loadBundledAssets()
+        scheduleDailyContentCheck()
     }
 
     private fun loadBundledAssets() {
@@ -334,9 +392,23 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             _subjects.value = subjList
             _notes.value = repo.loadNotesIndex()
             _drillPacks.value = repo.loadDrillPacks() + BuiltInDrills.packs
+            val outlineText = runCatching { repo.loadTopicOutline() }.getOrDefault("")
+            _topicOutline.value = withContext(Dispatchers.Default) { Taxonomy.parseOutline(outlineText) }
             val questions = repo.loadAllQuestions(subjList)
             _rawCards.value = questions
+            _hasDownloadedContent.value = repo.hasDownloadedContent()
             _isLoadingBank.value = false
+        }
+    }
+
+    private fun scheduleDailyContentCheck() {
+        viewModelScope.launch {
+            val cfg = repo.settingsFlow.first()
+            if (cfg.contentUpdateReady) return@launch
+            if (!ContentUpdateEngine.shouldAutoCheck(cfg.lastContentCheckAt, System.currentTimeMillis())) {
+                return@launch
+            }
+            checkForContentUpdates(manual = false)
         }
     }
 
@@ -346,6 +418,16 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(tab: MainTab) {
         _currentTab.value = tab
+        _overlay.value = ActiveOverlay.None
+    }
+
+    fun setCardsSetsExpanded(expanded: Boolean) {
+        _cardsSetsExpanded.value = expanded
+    }
+
+    fun openCardSetsOnCardsTab() {
+        _cardsSetsExpanded.value = true
+        _currentTab.value = MainTab.CARDS
         _overlay.value = ActiveOverlay.None
     }
 
@@ -392,14 +474,106 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         _overlay.value = ActiveOverlay.QuestionDetail(cardId, contextIds.ifEmpty { listOf(cardId) })
     }
 
-    fun openNote(meta: PrimerNoteMeta) {
-        _overlay.value = ActiveOverlay.NoteReader(meta)
-        _noteReader.value = NoteReaderState(meta = meta, isLoading = true)
+    fun openNote(meta: PrimerNoteMeta, heading: String? = null) {
+        val savedFraction = if (heading == null) (notePositions.value[meta.path] ?: 0f) else 0f
+        _overlay.value = ActiveOverlay.NoteReader(meta, heading)
+        _noteReader.value = NoteReaderState(
+            meta = meta,
+            isLoading = true,
+            targetHeading = heading,
+            initialScrollFraction = savedFraction,
+        )
         viewModelScope.launch {
             repo.touchRecent("Note", meta.title, "note", meta.path)
+            repo.setLastNotePath(meta.path)
+            if (meta.type == "pack") {
+                repo.setLastPack(meta.path)
+            }
             val body = repo.loadNoteBody(meta.path)
             val headings = parseNoteHeadings(body)
-            _noteReader.value = NoteReaderState(meta = meta, body = body, headings = headings, isLoading = false)
+            _noteReader.value = NoteReaderState(
+                meta = meta,
+                body = body,
+                headings = headings,
+                isLoading = false,
+                targetHeading = heading,
+                initialScrollFraction = savedFraction,
+            )
+        }
+    }
+
+    fun resolveWikilink(target: String): PrimerNoteMeta? {
+        val parsed = WikiLinks.parseTarget(target)
+        if (parsed.noteName.isEmpty()) {
+            return if (parsed.heading != null) _noteReader.value.meta else null
+        }
+        return noteLinkIndex.value.resolve(target)
+    }
+
+    fun openWikilink(target: String) {
+        val parsed = WikiLinks.parseTarget(target)
+        if (parsed.noteName.isEmpty() && parsed.heading != null) {
+            val current = _noteReader.value.meta ?: return
+            _noteReader.update { it.copy(targetHeading = parsed.heading) }
+            _overlay.value = ActiveOverlay.NoteReader(current, parsed.heading)
+            return
+        }
+        val meta = noteLinkIndex.value.resolve(target) ?: return
+        openNote(meta, heading = parsed.heading)
+    }
+
+    fun saveNotePosition(path: String, fraction: Float) {
+        viewModelScope.launch {
+            repo.saveNotePosition(path, fraction)
+        }
+    }
+
+    fun togglePackDone(path: String) {
+        viewModelScope.launch {
+            val done = repo.togglePackDone(path)
+            emitToast(if (done) "Marked reading pack as done" else "Marked as not done")
+        }
+    }
+
+    fun toggleSavedSection(path: String, heading: String, noteTitle: String) {
+        val cleanHeading = heading.trim()
+        val key = if (cleanHeading.isNotEmpty()) "$path#$cleanHeading" else path
+        viewModelScope.launch {
+            val added = repo.toggleSavedSection(
+                SavedNoteSection(
+                    key = key,
+                    path = path,
+                    heading = cleanHeading,
+                    noteTitle = noteTitle,
+                ),
+            )
+            emitToast(if (added) "Saved section" else "Removed saved section")
+        }
+    }
+
+    fun removeSavedSection(key: String) {
+        viewModelScope.launch {
+            repo.removeSavedSection(key)
+            emitToast("Removed saved section")
+        }
+    }
+
+    fun renameTopicNode(nodePath: List<String>, newName: String) {
+        val cleanName = newName.trim()
+        if (cleanName.isEmpty() || nodePath.size !in 3..5) return
+        viewModelScope.launch {
+            val edits = withContext(Dispatchers.Default) {
+                val planned = FiledUnder.buildRenameEdits(allCards.value, nodePath, cleanName)
+                if (planned.isEmpty()) return@withContext emptyList()
+                val rawById = _rawCards.value.associateBy { it.id }
+                planned.mapNotNull { (id, fields) -> rawById[id]?.let { raw -> raw to fields } }
+            }
+            if (edits.isEmpty()) {
+                emitToast("No cards needed renaming.")
+                return@launch
+            }
+            repo.saveCardEditsBulk(edits)
+            emitToast("Renamed to \"$cleanName\" on ${edits.size} cards")
         }
     }
 
@@ -514,7 +688,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 viewModelScope.launch {
                     repo.saveReviewSet(updated)
-                    repo.touchRecent("Review set", set.name, "set", set.id)
+                    repo.touchRecent("Card set", set.name, "set", set.id)
                 }
                 _studySession.value = StudySessionState(
                     title = set.name,
@@ -554,7 +728,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         )
         viewModelScope.launch {
             repo.saveReviewSet(resetSet)
-            repo.touchRecent("Review set", set.name, "set", set.id)
+            repo.touchRecent("Card set", set.name, "set", set.id)
         }
         _studySession.value = StudySessionState(
             title = set.name,
@@ -841,7 +1015,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun createReviewSetFromCards(name: String, cardIds: List<String>) {
         val distinctIds = cardIds.distinct()
         if (distinctIds.isEmpty()) {
-            emitToast("No cards to save in a review set.")
+            emitToast("No cards to save in a card set.")
             return
         }
         val cleanName = name.trim().ifEmpty { "Picked cards (${distinctIds.size})" }
@@ -861,43 +1035,44 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         )
         viewModelScope.launch {
             repo.saveReviewSet(set)
-            emitToast("Saved review set \"$cleanName\" (${distinctIds.size} cards)")
+            emitToast("Saved to Your sets — \"$cleanName\" (${distinctIds.size} cards)")
         }
     }
 
     fun saveReviewSetFromEditor(edited: SavedReviewSet, startImmediately: Boolean) {
-        val cleanName = edited.name.trim().ifEmpty { "Custom Review Set" }
+        val cleanName = edited.name.trim().ifEmpty { "Custom Card Set" }
         val existing = savedSets.value.firstOrNull { it.id == edited.id }
         val base = edited.copy(name = cleanName)
-        val finalSet = if (existing != null && existing.hasActiveRun) {
-            // Preserve answered progress in the active run and redeal the remainder against new rules.
-            val withRun = base.copy(
-                runQueue = existing.runQueue,
-                runIndex = existing.runIndex,
-                runResults = existing.runResults,
-                createdAt = existing.createdAt,
-                lastUsedAt = existing.lastUsedAt,
-            )
-            val matching = cardsMatchingSet(withRun, excludeHidden = false)
-            ReviewSetEngine.redealRest(withRun, matching, srsMap.value, System.currentTimeMillis())
-        } else {
-            base
-        }
         viewModelScope.launch {
+            val finalSet = if (existing != null && existing.hasActiveRun) {
+                val withRun = base.copy(
+                    runQueue = existing.runQueue,
+                    runIndex = existing.runIndex,
+                    runResults = existing.runResults,
+                    createdAt = existing.createdAt,
+                    lastUsedAt = existing.lastUsedAt,
+                )
+                withContext(Dispatchers.Default) {
+                    val matching = cardsMatchingSet(withRun, excludeHidden = false)
+                    ReviewSetEngine.redealRest(withRun, matching, srsMap.value, System.currentTimeMillis())
+                }
+            } else {
+                base
+            }
             repo.saveReviewSet(finalSet)
-        }
-        if (startImmediately) {
-            continueOrStartReviewSet(finalSet)
-        } else {
-            closeOverlay()
-            emitToast("Saved \"${finalSet.name}\"")
+            if (startImmediately) {
+                continueOrStartReviewSet(finalSet)
+            } else {
+                closeOverlay()
+                emitToast("Saved to Your sets — \"${finalSet.name}\"")
+            }
         }
     }
 
     fun deleteReviewSet(id: String) {
         viewModelScope.launch {
             repo.deleteReviewSet(id)
-            emitToast("Review set deleted")
+            emitToast("Card set deleted")
         }
     }
 
@@ -919,6 +1094,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             sort = f.sort,
             flagFilter = f.flagFilter,
             duplicatesOnly = f.duplicatesOnly,
+            taxSel = f.taxSel,
         )
         viewModelScope.launch {
             repo.saveBrowserSearch(entry)
@@ -931,6 +1107,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             query = entry.query,
             boardGroup = entry.boardGroup,
             subjectArea = entry.subjectArea,
+            taxSel = entry.taxSel,
             preset = entry.preset,
             sort = entry.sort,
             flagFilter = entry.flagFilter,
@@ -1068,7 +1245,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         if (cardIds.isEmpty()) return
         val cleanArea = subjectArea.trim()
         if (cleanArea.isEmpty()) {
-            emitToast("Choose a subject area first.")
+            emitToast("Choose a subject first.")
             return
         }
         val fields = mapOf(
@@ -1469,6 +1646,52 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun saveContentSourceConfig(owner: String, repoName: String, branch: String) = viewModelScope.launch {
+        repo.saveContentSourceConfig(owner, repoName, branch)
+        emitToast("Content source saved")
+    }
+
+    fun checkForContentUpdates(manual: Boolean = true) {
+        if (_isCheckingContent.value) return
+        viewModelScope.launch {
+            _isCheckingContent.value = true
+            val result = repo.checkForContentUpdates()
+            _hasDownloadedContent.value = repo.hasDownloadedContent()
+            _isCheckingContent.value = false
+            if (manual) {
+                when (result) {
+                    is ContentUpdateResult.UpToDate -> emitToast("Cards and notes are up to date.")
+                    is ContentUpdateResult.Updated -> emitToast(
+                        "Downloaded ${result.downloadedCount} file${if (result.downloadedCount == 1) "" else "s"}. Tap Restart on Today to apply.",
+                    )
+                    is ContentUpdateResult.Failed -> emitToast(result.message)
+                }
+            }
+        }
+    }
+
+    fun applyDownloadedContentAndClearBanner() {
+        viewModelScope.launch {
+            repo.setContentUpdateReady(false)
+            loadBundledAssets()
+        }
+    }
+
+    fun useBuiltInContent() {
+        viewModelScope.launch {
+            repo.resetToBuiltInContent()
+            _hasDownloadedContent.value = repo.hasDownloadedContent()
+            loadBundledAssets()
+            emitToast("Switched back to built-in content")
+        }
+    }
+
+    suspend fun loadFigure(folder: String, file: String, reqWidthPx: Int): FigureLoadResult =
+        repo.loadFigure(folder = folder, file = file, reqWidthPx = reqWidthPx)
+
+    suspend fun decodeFigureForZoom(file: java.io.File, maxWidthPx: Int): android.graphics.Bitmap? =
+        repo.decodeFigureForZoom(file, maxWidthPx)
+
     suspend fun buildProgressJson(): String = repo.buildPhoneProgressJson()
     suspend fun buildEditsJson(): String = repo.buildPhoneEditsJson()
 
@@ -1484,14 +1707,9 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             "drill" -> _drillPacks.value.firstOrNull { it.id == entry.targetId }?.let { startDrillPack(it) }
             "set" -> savedSets.value.firstOrNull { it.id == entry.targetId }?.let { startReviewSet(it) }
             "topic" -> {
-                val path = entry.targetId.split("|")
-                var level = topicTree.value
-                var node: TopicNode? = null
-                for (name in path) {
-                    node = level.firstOrNull { it.name == name } ?: break
-                    level = node.children
-                }
-                if (node != null && node.path == path) studyTopic(node) else openTopicBrowser()
+                val path = entry.targetId.split("|").filter { it.isNotBlank() }
+                val node = Taxonomy.findNodeByPath(topicTree.value, path)
+                if (node != null) studyTopic(node) else openTopicBrowser()
             }
         }
     }
