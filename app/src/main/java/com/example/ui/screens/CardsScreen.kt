@@ -113,6 +113,7 @@ import com.example.domain.SavedBrowserSearch
 import com.example.domain.SavedReviewSet
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
+import com.example.domain.StudyMode
 import com.example.domain.Taxonomy
 import com.example.domain.TopicNode
 import com.example.ui.components.BrowserOptionsSheet
@@ -146,6 +147,7 @@ import java.text.NumberFormat
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun CardsBrowserScreen(
+    studyMode: StudyMode,
     filter: BrowserFilterState,
     filteredCards: List<QuestionCard>,
     outline: Taxonomy.Outline,
@@ -474,6 +476,7 @@ fun CardsBrowserScreen(
             if (!selecting) {
                 item(key = "study_and_sets_section") {
                     CardsStudyAndSetsSection(
+                        studyMode = studyMode,
                         expanded = setsExpanded,
                         metrics = metrics,
                         savedSets = savedSets,
@@ -844,22 +847,24 @@ fun CardsBrowserScreen(
                     }
                 }
 
-                // Level 1: Board group
-                CascadeChipGroup(
-                    heading = "BOARD GROUP",
-                    nodes = levels.groups,
-                    chosen = filter.taxSel,
-                    nf = nf,
-                    onToggle = { node ->
-                        onUpdateFilter { cur ->
-                            cur.copy(
-                                boardGroup = null,
-                                subjectArea = null,
-                                taxSel = Taxonomy.toggle(cur.taxSel, node),
-                            )
-                        }
-                    },
-                )
+                // Level 1: Board group (only when multiple groups are present)
+                if (levels.groups.size > 1) {
+                    CascadeChipGroup(
+                        heading = "BOARD GROUP",
+                        nodes = levels.groups,
+                        chosen = filter.taxSel,
+                        nf = nf,
+                        onToggle = { node ->
+                            onUpdateFilter { cur ->
+                                cur.copy(
+                                    boardGroup = null,
+                                    subjectArea = null,
+                                    taxSel = Taxonomy.toggle(cur.taxSel, node),
+                                )
+                            }
+                        },
+                    )
+                }
 
                 // Level 2: Subject
                 if (levels.subjects.isNotEmpty()) {
@@ -1082,6 +1087,7 @@ private fun CascadeChipGroup(
 
 @Composable
 private fun CardsStudyAndSetsSection(
+    studyMode: StudyMode,
     expanded: Boolean,
     metrics: TodayMetrics,
     savedSets: List<SavedReviewSet>,
@@ -1332,23 +1338,20 @@ private fun CardsStudyAndSetsSection(
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         QuickDeckRow(
-                            title = "Browse by subject",
-                            subtitle = "Board group, subject, topic, subtopic & sub-subtopic",
+                            title = "Browse ${studyMode.code} by subject",
+                            subtitle = "Subject, topic, subtopic & sub-subtopic",
                             badge = "Outline",
                             testTag = "cards_browse_subjects_row",
                             onClick = onBrowseSubjects,
                         )
                         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("MESL Sprint (15)", "Math, Engineering Econ & Laws", "MESL") {
-                            onStartQuickQuiz(15, "MESL", "MESL Sprint")
-                        }
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("PIPE Sprint (15)", "Power & Industrial Plant Engineering", "PIPE") {
-                            onStartQuickQuiz(15, "PIPE", "PIPE Sprint")
-                        }
-                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("MDSP Sprint (15)", "Machine Design, Materials & Shop Practice", "MDSP") {
-                            onStartQuickQuiz(15, "MDSP", "MDSP Sprint")
+                        QuickDeckRow(
+                            title = "${studyMode.code} Sprint (15)",
+                            subtitle = studyMode.fullName,
+                            badge = studyMode.code,
+                            testTag = "cards_mode_sprint_row",
+                        ) {
+                            onStartQuickQuiz(15, studyMode.code, "${studyMode.code} Sprint")
                         }
                         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         QuickDeckRow("Bookmarked Cards", "${nf.format(metrics.bookmarkCount)} starred questions", "Saved") {

@@ -65,4 +65,24 @@ class QBankDatabaseMigrationTest {
         )
         assertTrue(sql.none { it.contains("DROP TABLE", ignoreCase = true) })
     }
+
+    @Test
+    fun `migration 3 to 4 creates drill_sets and drill_stats tables non-destructively`() {
+        assertEquals(3, QBankDatabase.MIGRATION_3_4.startVersion)
+        assertEquals(4, QBankDatabase.MIGRATION_3_4.endVersion)
+
+        val (db, sql) = recordingDb()
+        QBankDatabase.MIGRATION_3_4.migrate(db)
+
+        assertEquals(2, sql.size)
+        assertTrue(sql[0].contains("CREATE TABLE IF NOT EXISTS `drill_sets`"))
+        assertTrue(sql[0].contains("`topicIdsJson` TEXT NOT NULL"))
+        assertTrue(sql[0].contains("`runQueueJson` TEXT"))
+        assertTrue(sql[0].contains("`runIndex` INTEGER NOT NULL"))
+        assertTrue(sql[1].contains("CREATE TABLE IF NOT EXISTS `drill_stats`"))
+        assertTrue(sql[1].contains("`statKey` TEXT NOT NULL"))
+        assertTrue(sql[1].contains("`lastOk` INTEGER NOT NULL"))
+        assertTrue(sql.none { it.contains("DROP TABLE", ignoreCase = true) })
+        assertTrue(sql.none { it.contains("drill_progress", ignoreCase = true) })
+    }
 }

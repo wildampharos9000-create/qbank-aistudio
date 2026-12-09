@@ -66,48 +66,7 @@ class AssetBankLoader(
 
     private fun parseCardLine(jsonLine: String): QuestionCard? {
         return try {
-            val obj = JSONObject(jsonLine)
-            val choicesObj = obj.optJSONObject("choices")
-            val choices = if (choicesObj != null) {
-                val map = LinkedHashMap<String, String>(4)
-                val keys = choicesObj.keys()
-                while (keys.hasNext()) {
-                    val k = keys.next()
-                    val v = choicesObj.optString(k, "").trim()
-                    if (v.isNotEmpty()) map[k] = v
-                }
-                map
-            } else {
-                emptyMap()
-            }
-            val answersArr = obj.optJSONArray("answers")
-            val answers = if (answersArr != null) {
-                List(answersArr.length()) { idx -> answersArr.optString(idx, "") }.filter { it.isNotEmpty() }
-            } else {
-                emptyList()
-            }
-            QuestionCard(
-                id = obj.optString("id", ""),
-                group = obj.optString("group", "OTHER").ifBlank { "OTHER" },
-                sheet = obj.optString("sheet", ""),
-                no = obj.optString("no", ""),
-                subjectArea = obj.optString("subjectArea", ""),
-                q = obj.optString("q", ""),
-                choices = choices,
-                answer = obj.optString("answer", ""),
-                answers = answers,
-                answerText = obj.optString("answerText", ""),
-                type = obj.optString("type", ""),
-                flag = obj.optString("flag", ""),
-                myNotes = obj.optString("myNotes", ""),
-                correction = obj.optString("correction", ""),
-                source = obj.optString("source", ""),
-                topic = obj.optString("topic", ""),
-                subtopic = obj.optString("subtopic", ""),
-                subsubtopic = obj.optString("subsubtopic", ""),
-                status = obj.optString("status", "unknown"),
-                basis = obj.optString("basis", ""),
-            )
+            parseCardObject(JSONObject(jsonLine))
         } catch (_: Exception) {
             null
         }
@@ -127,6 +86,54 @@ class AssetBankLoader(
     }
 
     companion object {
+        fun parseCardObject(obj: JSONObject): QuestionCard? {
+            return try {
+                val choicesObj = obj.optJSONObject("choices")
+                val choices = if (choicesObj != null) {
+                    val map = LinkedHashMap<String, String>(4)
+                    val keys = choicesObj.keys()
+                    while (keys.hasNext()) {
+                        val k = keys.next()
+                        val v = choicesObj.optString(k, "").trim()
+                        if (v.isNotEmpty()) map[k] = v
+                    }
+                    map
+                } else {
+                    emptyMap()
+                }
+                val answersArr = obj.optJSONArray("answers")
+                val answers = if (answersArr != null) {
+                    List(answersArr.length()) { idx -> answersArr.optString(idx, "") }.filter { it.isNotEmpty() }
+                } else {
+                    emptyList()
+                }
+                QuestionCard(
+                    id = obj.optString("id", ""),
+                    group = obj.optString("group", "OTHER").ifBlank { "OTHER" },
+                    sheet = obj.optString("sheet", ""),
+                    no = obj.optString("no", ""),
+                    subjectArea = obj.optString("subjectArea", ""),
+                    q = obj.optString("q", ""),
+                    choices = choices,
+                    answer = obj.optString("answer", ""),
+                    answers = answers,
+                    answerText = obj.optString("answerText", ""),
+                    type = obj.optString("type", ""),
+                    flag = obj.optString("flag", ""),
+                    myNotes = obj.optString("myNotes", ""),
+                    correction = obj.optString("correction", ""),
+                    source = obj.optString("source", ""),
+                    topic = obj.optString("topic", ""),
+                    subtopic = obj.optString("subtopic", ""),
+                    subsubtopic = obj.optString("subsubtopic", ""),
+                    status = obj.optString("status", "unknown"),
+                    basis = obj.optString("basis", ""),
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
+
         fun parseNotesIndex(raw: String): List<PrimerNoteMeta> {
             val root = JSONObject(raw)
             val arr = root.getJSONArray("notes")

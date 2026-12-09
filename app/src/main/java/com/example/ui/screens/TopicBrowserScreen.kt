@@ -89,10 +89,14 @@ fun TopicBrowserScreen(
     var renameDraft by remember { mutableStateOf("") }
     var renameConfirmTarget by remember { mutableStateOf<Pair<TopicNode, String>?>(null) }
 
+    // When scoped to a single study mode (1 board group), start directly at its subjects.
+    val singleGroupRoot = remember(tree) { if (tree.size == 1) tree.first() else null }
+    val rootNodes = singleGroupRoot?.children ?: tree
+
     // Resolve the current node from the saved path; a stale path falls back to the top.
-    val trail = remember(tree, path) {
+    val trail = remember(rootNodes, path) {
         val out = mutableListOf<TopicNode>()
-        var level = tree
+        var level = rootNodes
         for (name in path) {
             val n = level.firstOrNull { it.name == name } ?: break
             out += n
@@ -100,8 +104,8 @@ fun TopicBrowserScreen(
         }
         out
     }
-    val current = trail.lastOrNull()
-    val children = current?.children ?: tree
+    val current = trail.lastOrNull() ?: singleGroupRoot
+    val children = trail.lastOrNull()?.children ?: rootNodes
     val shown = remember(children, query) {
         val q = query.trim().lowercase()
         if (q.isEmpty()) children else children.filter { it.name.lowercase().contains(q) }
@@ -113,12 +117,20 @@ fun TopicBrowserScreen(
     }
     BackHandler(onBack = { if (trail.isEmpty()) onBack() else goUp() })
 
-    val headerSubtitle = remember(trail, tree.size) {
-        val nextLevelPlural = Taxonomy.LEVEL_PLURALS.getOrNull(trail.size) ?: "Cards"
+    val headerSubtitle = remember(trail, singleGroupRoot, tree.size, rootNodes.size) {
+        val depth = trail.size + if (singleGroupRoot != null) 1 else 0
+        val nextLevelPlural = Taxonomy.LEVEL_PLURALS.getOrNull(depth) ?: "Cards"
         when {
+            trail.isEmpty() && singleGroupRoot != null -> "${rootNodes.size} subjects"
             trail.isEmpty() -> "${tree.size} board groups"
-            trail.size == 1 -> nextLevelPlural
-            else -> "${trail.dropLast(1).joinToString(" › ")} · $nextLevelPlural"
+            depth == 1 -> nextLevelPlural
+            else -> {
+                val parentNames = buildList {
+                    if (singleGroupRoot != null) add(singleGroupRoot.name)
+                    addAll(trail.dropLast(1).map { it.name })
+                }
+                "${parentNames.joinToString(" › ")} · $nextLevelPlural"
+            }
         }
     }
 
@@ -128,7 +140,11 @@ fun TopicBrowserScreen(
                 title = {
                     Column {
                         Text(
-                            text = current?.name ?: "Browse by subject",
+                            text = if (trail.isEmpty() && singleGroupRoot != null) {
+                                "${singleGroupRoot.name} subjects"
+                            } else {
+                                current?.name ?: "Browse by subject"
+                            },
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

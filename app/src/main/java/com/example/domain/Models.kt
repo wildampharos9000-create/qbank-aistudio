@@ -217,7 +217,11 @@ data class RecentEntry(
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.AUTO,
-    val palette: PaletteOption = PaletteOption.COBALT,
+    val studyMode: StudyMode = StudyMode.PIPE,
+    val pipePalette: PaletteOption = StudyMode.PIPE.defaultPalette,
+    val meslPalette: PaletteOption = StudyMode.MESL.defaultPalette,
+    val mdspPalette: PaletteOption = StudyMode.MDSP.defaultPalette,
+    val palette: PaletteOption = StudyMode.PIPE.defaultPalette,
     val shuffleOptions: Boolean = true,
     val shuffleSeed: Int = 1,
     val newPerDay: Int = 20,
@@ -235,7 +239,16 @@ data class AppSettings(
     val lastContentCheckAt: Long = 0L,
     val lastContentUpdateMsg: String = "",
     val contentUpdateReady: Boolean = false,
-)
+) {
+    fun paletteFor(mode: StudyMode): PaletteOption = when (mode) {
+        StudyMode.PIPE -> pipePalette
+        StudyMode.MESL -> meslPalette
+        StudyMode.MDSP -> mdspPalette
+    }
+
+    val activePalette: PaletteOption
+        get() = paletteFor(studyMode)
+}
 
 data class DrillVarSpec(
     val min: Double = 0.0,
@@ -248,11 +261,12 @@ data class DrillVarSpec(
 /** Numeric items are solved on the keypad; recall items ("formulas from memory", terms) are self-graded. */
 enum class DrillItemKind { NUMERIC, RECALL }
 
-/** Where a pack comes from: hand-built in the app, a lesson drill, or a topic of the drill bank. */
+/** Where a pack comes from: hand-built in the app, a lesson drill, a topic of the drill bank, or bank problem cards. */
 enum class DrillPackKind(val label: String) {
     BUILT_IN("Built-in"),
     LESSON("Lesson drill"),
     TOPIC("Topic bank"),
+    BANK("Problem bank"),
 }
 
 /** Difficulty levels used by the topic drill bank. */
@@ -311,6 +325,8 @@ data class DrillPack(
     val kind: DrillPackKind = DrillPackKind.BUILT_IN,
     /** Board-exam solving guide (Markdown), shown from the pack sheet. */
     val guide: String = "",
+    /** Optional [[wikilink]] to a reviewer note or reading pack. */
+    val reviewer: String = "",
 ) {
     /** Section names in pack order, for lesson drills. */
     val sections: List<String> get() = items.map { it.section }.filter { it.isNotBlank() }.distinct()
@@ -348,6 +364,8 @@ data class InstantiatedDrillItem(
     val reveal: String = "",
     val section: String = "",
     val tier: DrillTier? = null,
+    /** Originating drill pack id (useful when a custom drill set mixes items from several packs). */
+    val sourcePackId: String? = null,
 ) {
     val isRecall: Boolean get() = kind == DrillItemKind.RECALL
 }
@@ -357,3 +375,29 @@ enum class DrillGradeResult {
     WRONG_UNIT,
     INCORRECT,
 }
+
+data class SavedDrillSet(
+    val id: String,
+    val name: String,
+    val tier: DrillTier,
+    val count: Int = 10,
+    val topicIds: List<String> = emptyList(),
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis(),
+    val runQueue: List<String> = emptyList(),
+    val runIndex: Int = 0,
+) {
+    val hasActiveRun: Boolean
+        get() = runQueue.isNotEmpty() && runIndex < runQueue.size
+
+    val runDoneCount: Int
+        get() = runIndex.coerceIn(0, runQueue.size)
+}
+
+data class DrillItemStat(
+    val statKey: String,
+    val seen: Int = 0,
+    val right: Int = 0,
+    val lastOk: Boolean = false,
+    val lastAt: Long = 0L,
+)

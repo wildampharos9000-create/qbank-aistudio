@@ -62,6 +62,7 @@ class AssetDrillLoader(
                 items = items,
                 kind = if (obj.optString("kind") == "topic") DrillPackKind.TOPIC else DrillPackKind.LESSON,
                 guide = obj.optString("guide"),
+                reviewer = obj.optString("reviewer"),
             )
         }
 

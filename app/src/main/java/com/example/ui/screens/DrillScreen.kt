@@ -9,8 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,17 +25,28 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Functions
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -70,8 +79,14 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.buildAnnotatedString
 import com.example.domain.DrillPackKind
+import com.example.domain.DrillSetEngine
 import com.example.domain.DrillTier
 import com.example.domain.InstantiatedDrillItem
+import com.example.domain.QuestionCard
+import com.example.domain.ReadMore
+import com.example.domain.SavedDrillSet
+import com.example.domain.StudyMode
+import com.example.domain.Taxonomy
 import com.example.ui.components.MarkdownArticleView
 import com.example.ui.components.QBankButton
 import com.example.ui.components.QBankButtonVariant
@@ -80,10 +95,7 @@ import com.example.ui.components.markdownInline
 import com.example.domain.DrillGradeResult
 import com.example.domain.DrillMathEngine
 import com.example.domain.DrillPack
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import com.example.ui.components.HeroCardContainer
-import com.example.ui.components.LatexEquationPadSheet
 import com.example.ui.components.ScientificKeypad
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
@@ -92,29 +104,45 @@ import com.example.ui.theme.QBankTheme
 import com.example.viewmodel.DrillSessionState
 import com.example.viewmodel.DrillTarget
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DrillHubScreen(
+    studyMode: StudyMode,
     packs: List<DrillPack>,
     drillProgress: Map<String, Map<String, Pair<Boolean, Int>>>,
+    usableBankCards: List<QuestionCard>,
+    drillSets: List<SavedDrillSet>,
+    drillSetsExpanded: Boolean,
     contentPadding: PaddingValues,
+    onToggleDrillSetsExpanded: (Boolean) -> Unit,
+    onOpenDrillSetEditor: (String?) -> Unit,
+    onStartOrContinueDrillSet: (SavedDrillSet) -> Unit,
+    onDeleteDrillSet: (String) -> Unit,
     onStartPack: (DrillPack, DrillTier?, String?) -> Unit,
     onClearPackProgress: (String) -> Unit,
-    onStartProblemBankDrill: () -> Unit,
+    onStartProblemBankDrill: (boardGroup: String?, subject: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val kinds = remember(packs) { DrillPackKind.entries.filter { k -> packs.any { it.kind == k } } }
-    var kind by rememberSaveable { mutableStateOf(DrillPackKind.LESSON) }
+    val kinds = remember(packs) {
+        DrillPackKind.entries.filter { k -> k != DrillPackKind.BANK && packs.any { it.kind == k } }
+    }
+    var kind by rememberSaveable(studyMode.code) { mutableStateOf(DrillPackKind.LESSON) }
     if (kind !in kinds && kinds.isNotEmpty()) kind = kinds.first()
-    var subject by rememberSaveable { mutableStateOf<String?>(null) }
-    var openPackId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showEquationPad by rememberSaveable { mutableStateOf(false) }
+    var subject by rememberSaveable(studyMode.code) { mutableStateOf<String?>(null) }
+    var openPackId by rememberSaveable(studyMode.code) { mutableStateOf<String?>(null) }
+    var deletingSet by remember { mutableStateOf<SavedDrillSet?>(null) }
 
     val ofKind = remember(packs, kind) { packs.filter { it.kind == kind } }
     val subjects = remember(ofKind) { ofKind.map { it.subject }.distinct() }
     if (subject != null && subject !in subjects) subject = null
     val shown = remember(ofKind, subject) { ofKind.filter { subject == null || it.subject == subject } }
     val bySubject = remember(shown) { shown.groupBy { it.subject }.toList() }
+
+    val eligibleBankCount = remember(usableBankCards, subject) {
+        usableBankCards.count { card ->
+            subject == null || card.subjectArea.equals(subject, ignoreCase = true)
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -129,7 +157,7 @@ fun DrillHubScreen(
         item(key = "drill_hero") {
             HeroCardContainer {
                 Text(
-                    text = "DRILLS",
+                    text = "${studyMode.code} · DRILLS",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -140,36 +168,105 @@ fun DrillHubScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Lesson drills follow the reading packs. The topic bank sorts problems from easy to exam level. Numbers change every round.",
+                    text = "Lesson drills follow ${studyMode.code} reading packs. The topic bank sorts problems from easy to exam level. Numbers change every round.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(14.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                Spacer(Modifier.height(10.dp))
+                val bankScopeDesc = buildList {
+                    add(studyMode.code)
+                    subject?.let { add(it) }
+                }.joinToString(" · ")
+                Text(
+                    text = "$eligibleBankCount confirmed problem cards in $bankScopeDesc",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                val batchSize = if (eligibleBankCount in 1..9) eligibleBankCount else 10
+                FilledTonalButton(
+                    onClick = { onStartProblemBankDrill(studyMode.code, subject) },
+                    enabled = eligibleBankCount > 0,
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("drill_problem_bank_button"),
                 ) {
-                    FilledTonalButton(
-                        onClick = onStartProblemBankDrill,
-                        shape = CircleShape,
+                    Icon(Icons.Outlined.Calculate, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Practice $batchSize ${studyMode.code} Problem Cards")
+                }
+            }
+        }
+
+        item(key = "your_drill_sets") {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, QBankTheme.extras.glassBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
                         modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onToggleDrillSetsExpanded(!drillSetsExpanded) }
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
                             .heightIn(min = 48.dp)
-                            .testTag("drill_problem_bank_button"),
+                            .testTag("drill_sets_toggle"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Icon(Icons.Outlined.Calculate, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Practice 10 Problem-Solving Cards")
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Your drill sets (${drillSets.size})",
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                text = if (drillSets.isEmpty()) {
+                                    "Pick your own topics, level, and problem count"
+                                } else if (drillSetsExpanded) {
+                                    "Tap a set to continue or start a fresh round"
+                                } else {
+                                    "Tap to open your custom drill sets"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            imageVector = if (drillSetsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                            contentDescription = if (drillSetsExpanded) "Collapse drill sets" else "Expand drill sets",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
-                    OutlinedButton(
-                        onClick = { showEquationPad = true },
-                        shape = CircleShape,
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("drill_latex_pad_button"),
-                    ) {
-                        Icon(Icons.Outlined.Functions, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.latex_pad_open_button))
+                    AnimatedVisibility(visible = drillSetsExpanded) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            if (drillSets.isEmpty()) {
+                                TextButton(
+                                    onClick = { onOpenDrillSetEditor(null) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
+                                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Create your first drill set")
+                                }
+                            } else {
+                                drillSets.forEach { ds ->
+                                    SavedDrillSetRow(
+                                        set = ds,
+                                        onStart = { onStartOrContinueDrillSet(ds) },
+                                        onEdit = { onOpenDrillSetEditor(ds.id) },
+                                        onDelete = { deletingSet = ds },
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -232,6 +329,22 @@ fun DrillHubScreen(
                 )
             }
         }
+
+        item(key = "new_drill_set_cta") {
+            OutlinedButton(
+                onClick = { onOpenDrillSetEditor(null) },
+                shape = CircleShape,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp)
+                    .heightIn(min = 50.dp)
+                    .testTag("drill_new_set_button"),
+            ) {
+                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("New drill set")
+            }
+        }
     }
 
     val openPack = packs.firstOrNull { it.id == openPackId }
@@ -247,8 +360,110 @@ fun DrillHubScreen(
             onReset = { onClearPackProgress(openPack.id) },
         )
     }
-    if (showEquationPad) {
-        LatexEquationPadSheet(onDismiss = { showEquationPad = false })
+    deletingSet?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deletingSet = null },
+            title = { Text("Delete \"${target.name}\"?") },
+            text = { Text("Your drill history stays safe — only this custom drill set will be removed.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        deletingSet = null
+                        onDeleteDrillSet(target.id)
+                    },
+                ) { Text("Delete", color = QBankTheme.extras.bad) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingSet = null }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun SavedDrillSetRow(
+    set: SavedDrillSet,
+    onStart: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    val extras = QBankTheme.extras
+    Surface(
+        onClick = onStart,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth().testTag("drill_set_row_${set.id}"),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = set.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    StatusPill(
+                        text = set.tier.label,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    if (set.hasActiveRun) {
+                        StatusPill(
+                            text = "${set.runDoneCount}/${set.runQueue.size}",
+                            containerColor = extras.infoContainer,
+                            contentColor = extras.info,
+                        )
+                    }
+                    Text(
+                        text = "${set.topicIds.size} topic${if (set.topicIds.size == 1) "" else "s"} · ${set.count}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            FilledTonalButton(
+                onClick = onStart,
+                shape = CircleShape,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                modifier = Modifier.heightIn(min = 44.dp).testTag("drill_set_start_${set.id}"),
+            ) {
+                Text(if (set.hasActiveRun) "Continue" else "Start")
+            }
+            Box {
+                IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Rounded.MoreVert, contentDescription = "More options for ${set.name}")
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Edit") },
+                        leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+                        onClick = {
+                            menuOpen = false
+                            onEdit()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Delete", color = extras.bad) },
+                        leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = extras.bad) },
+                        onClick = {
+                            menuOpen = false
+                            onDelete()
+                        },
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -482,6 +697,7 @@ fun DrillRunnerScreen(
     onNextStep: () -> Unit,
     onRevealRecall: () -> Unit,
     onGradeRecall: (Boolean) -> Unit,
+    onOpenReadMore: (ReadMore.Target) -> Unit,
 ) {
     BackHandler(onBack = onBack)
     val accent = MaterialTheme.colorScheme.primary
@@ -499,12 +715,14 @@ fun DrillRunnerScreen(
                             Text(state.pack.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
                                 text = when {
-                                    state.completed -> "Pack complete"
+                                    state.completed -> if (state.isCustomSet) "Round complete" else "Pack complete"
                                     item?.isRecall == true -> "Card ${state.itemIndex + 1}/${state.items.size}"
                                     else -> "Problem ${state.itemIndex + 1}/${state.items.size} · Part ${state.partIndex + 1}/${item?.parts?.size ?: 1}"
-                                } + (state.scopeLabel?.let { " · $it" } ?: ""),
+                                } + (state.scopeLabel?.let { " · $it" } ?: "") + (if (!state.completed && state.currentRep > 0) " · again" else ""),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     },
@@ -514,6 +732,31 @@ fun DrillRunnerScreen(
                         }
                     },
                     actions = {
+                        if (!state.completed && state.showItemTimer) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                modifier = Modifier.padding(end = 4.dp).testTag("drill_item_timer"),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Timer,
+                                        contentDescription = "Elapsed time",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = DrillSetEngine.formatElapsed(state.itemElapsedSec),
+                                        style = QBankTheme.mono.statValue,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                            }
+                        }
                         IconButton(onClick = onRestartFresh, modifier = Modifier.testTag("drill_fresh_numbers_button")) {
                             Icon(Icons.Rounded.Refresh, contentDescription = "Fresh numbers")
                         }
@@ -550,38 +793,126 @@ fun DrillRunnerScreen(
         containerColor = MaterialTheme.colorScheme.surface,
     ) { innerPadding ->
         if (state.completed) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(20.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                HeroCardContainer {
-                    Icon(Icons.Rounded.CheckCircle, contentDescription = "Completed", tint = extras.good, modifier = Modifier.size(48.dp))
-                    Spacer(Modifier.height(10.dp))
-                    Text("Drill Complete", style = MaterialTheme.typography.headlineMedium)
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "${state.solvedItemsCount} of ${state.items.size} right without revealing the answer.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(18.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        QBankButton(
-                            text = "Done",
-                            onClick = onBack,
-                            variant = QBankButtonVariant.Secondary,
-                            modifier = Modifier.weight(1f),
+            if (state.isCustomSet) {
+                val denom = state.completedOriginalCount.coerceAtLeast(1)
+                val avgSec = state.totalElapsedSec / denom
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(innerPadding)
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    HeroCardContainer {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = "Completed", tint = extras.good, modifier = Modifier.size(44.dp))
+                            state.customSetTier?.let { t ->
+                                StatusPill(
+                                    text = t.label,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text("Round Complete", style = MaterialTheme.typography.headlineMedium)
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "${state.solvedItemsCount} / ${state.plannedCount} right on first try",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
-                        QBankButton(
-                            text = "Fresh round",
-                            leadingIcon = Icons.Outlined.Refresh,
-                            onClick = onRestartFresh,
-                            variant = QBankButtonVariant.Primary,
-                            modifier = Modifier.weight(1f).testTag("drill_new_round_button"),
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "${DrillSetEngine.formatElapsed(state.totalElapsedSec)} total · ${DrillSetEngine.formatElapsed(avgSec)} / problem",
+                            style = QBankTheme.mono.statValue,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        Spacer(Modifier.height(18.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            QBankButton(
+                                text = "Done",
+                                onClick = onBack,
+                                variant = QBankButtonVariant.Secondary,
+                                modifier = Modifier.weight(1f),
+                            )
+                            QBankButton(
+                                text = "Another round",
+                                leadingIcon = Icons.Outlined.Refresh,
+                                onClick = onRestartFresh,
+                                variant = QBankButtonVariant.Primary,
+                                modifier = Modifier.weight(1f).testTag("drill_new_round_button"),
+                            )
+                        }
+                    }
+
+                    if (state.missedFormulas.isNotEmpty()) {
+                        SectionHeader(title = "Formulas to look at again")
+                        state.missedFormulas.forEach { (fname, feq) ->
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                shape = MaterialTheme.shapes.medium,
+                                border = BorderStroke(1.dp, extras.glassBorder),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    if (fname.isNotBlank()) {
+                                        Text(
+                                            text = markdownInline(fname, accent, codeBg),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = accent,
+                                        )
+                                    }
+                                    if (feq.isNotBlank()) {
+                                        MarkdownArticleView(markdown = feq, fontSizeSp = 15f, useSerif = false)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .padding(20.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    HeroCardContainer {
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = "Completed", tint = extras.good, modifier = Modifier.size(48.dp))
+                        Spacer(Modifier.height(10.dp))
+                        Text("Drill Complete", style = MaterialTheme.typography.headlineMedium)
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "${state.solvedItemsCount} of ${state.items.size} right without revealing the answer.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            QBankButton(
+                                text = "Done",
+                                onClick = onBack,
+                                variant = QBankButtonVariant.Secondary,
+                                modifier = Modifier.weight(1f),
+                            )
+                            QBankButton(
+                                text = "Fresh round",
+                                leadingIcon = Icons.Outlined.Refresh,
+                                onClick = onRestartFresh,
+                                variant = QBankButtonVariant.Primary,
+                                modifier = Modifier.weight(1f).testTag("drill_new_round_button"),
+                            )
+                        }
                     }
                 }
             }
@@ -589,8 +920,10 @@ fun DrillRunnerScreen(
             RecallItemCard(
                 item = item,
                 revealed = state.recallRevealed,
+                readMoreTarget = state.readMoreTarget,
                 onReveal = onRevealRecall,
                 onGrade = onGradeRecall,
+                onOpenReadMore = onOpenReadMore,
                 modifier = Modifier.padding(innerPadding),
             )
         } else if (item != null && part != null) {
@@ -844,9 +1177,42 @@ fun DrillRunnerScreen(
                     }
                 }
 
+                // Phase 10b: Read more button (hidden when no matching reading pack)
+                state.readMoreTarget?.let { target ->
+                    ReadMoreButton(
+                        target = target,
+                        onClick = { onOpenReadMore(target) },
+                    )
+                }
+
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun ReadMoreButton(
+    target: ReadMore.Target,
+    onClick: () -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .testTag("drill_read_more_button"),
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.MenuBook,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = "Read more · ${target.note.title}",
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -855,8 +1221,10 @@ fun DrillRunnerScreen(
 private fun RecallItemCard(
     item: InstantiatedDrillItem,
     revealed: Boolean,
+    readMoreTarget: ReadMore.Target?,
     onReveal: () -> Unit,
     onGrade: (Boolean) -> Unit,
+    onOpenReadMore: (ReadMore.Target) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -912,6 +1280,12 @@ private fun RecallItemCard(
                     modifier = Modifier.weight(1f).testTag("drill_recall_knew"),
                 )
             }
+        }
+        readMoreTarget?.let { target ->
+            ReadMoreButton(
+                target = target,
+                onClick = { onOpenReadMore(target) },
+            )
         }
     }
 }

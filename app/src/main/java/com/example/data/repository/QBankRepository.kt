@@ -1,10 +1,13 @@
 package com.example.data.repository
 
 import android.content.Context
+import android.net.Uri
 import com.example.data.local.AttemptLogEntity
 import com.example.data.local.BookmarkEntity
 import com.example.data.local.CardEditEntity
 import com.example.data.local.DrillProgressEntity
+import com.example.data.local.DrillSetEntity
+import com.example.data.local.DrillStatEntity
 import com.example.data.local.QBankDao
 import com.example.data.local.QBankDatabase
 import com.example.data.local.RecentItemEntity
@@ -16,16 +19,21 @@ import com.example.data.remote.GitHubSyncClient
 import com.example.domain.AppSettings
 import com.example.domain.AttemptSummary
 import com.example.domain.CardEditOverride
+import com.example.domain.DrillItemStat
 import com.example.domain.DrillPack
+import com.example.domain.DrillTier
+import com.example.domain.LocalContentImport
 import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
 import com.example.domain.RecentEntry
 import com.example.domain.SavedBrowserSearch
+import com.example.domain.SavedDrillSet
 import com.example.domain.SavedNoteSection
 import com.example.domain.SavedReviewSet
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
+import com.example.domain.StudyMode
 import com.example.domain.SubjectBankMeta
 import com.example.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -47,6 +55,7 @@ class QBankRepository(context: Context) {
     private val drillLoader = AssetDrillLoader(context, contentSource)
     private val syncClient = GitHubSyncClient()
     private val contentUpdater = ContentUpdater(context, syncClient)
+    private val localImporter = LocalContentImporter(context, contentSource)
     private val figureRepository = FigureRepository(context, syncClient)
 
     val settingsFlow: Flow<AppSettings> = settingsStore.settingsFlow
@@ -115,6 +124,14 @@ class QBankRepository(context: Context) {
 
     val savedSetsFlow: Flow<List<SavedReviewSet>> = dao.observeSavedSets().map { list ->
         list.map { it.toDomain() }
+    }
+
+    val drillSetsFlow: Flow<List<SavedDrillSet>> = dao.observeDrillSets().map { list ->
+        list.map { it.toDomain() }
+    }
+
+    val drillStatsFlow: Flow<Map<String, DrillItemStat>> = dao.observeDrillStats().map { list ->
+        list.associate { it.statKey to it.toDomain() }
     }
 
     val recentItemsFlow: Flow<List<RecentEntry>> = dao.observeRecentItems().map { list ->
@@ -309,6 +326,26 @@ class QBankRepository(context: Context) {
         dao.deleteSavedSet(id)
     }
 
+    suspend fun saveDrillSet(set: SavedDrillSet) {
+        dao.upsertDrillSet(set.toEntity())
+    }
+
+    suspend fun deleteDrillSet(id: String) {
+        dao.deleteDrillSet(id)
+    }
+
+    suspend fun recordDrillStat(statKey: String, ok: Boolean) {
+        val prev = dao.getDrillStat(statKey)
+        val updated = DrillStatEntity(
+            statKey = statKey,
+            seen = (prev?.seen ?: 0) + 1,
+            right = (prev?.right ?: 0) + if (ok) 1 else 0,
+            lastOk = ok,
+            lastAt = System.currentTimeMillis(),
+        )
+        dao.upsertDrillStat(updated)
+    }
+
     suspend fun saveBrowserSearch(entry: SavedBrowserSearch) = settingsStore.saveBrowserSearch(entry)
     suspend fun deleteBrowserSearch(id: String) = settingsStore.deleteBrowserSearch(id)
     suspend fun togglePackDone(path: String): Boolean = settingsStore.togglePackDone(path)
@@ -337,12 +374,16 @@ class QBankRepository(context: Context) {
         dao.clearBookmarks()
         dao.clearUserNotes()
         dao.clearAllDrillProgress()
+        dao.clearAllDrillStats()
         dao.clearRecentItems()
     }
 
     // Settings
     suspend fun setThemeMode(mode: ThemeMode) = settingsStore.setThemeMode(mode)
+    suspend fun setStudyMode(mode: StudyMode) = settingsStore.setStudyMode(mode)
     suspend fun setPalette(palette: PaletteOption) = settingsStore.setPalette(palette)
+    suspend fun setPaletteForMode(mode: StudyMode, palette: PaletteOption) =
+        settingsStore.setPaletteForMode(mode, palette)
     suspend fun setShuffleOptions(enabled: Boolean) = settingsStore.setShuffleOptions(enabled)
     suspend fun reshuffleSeed() = settingsStore.reshuffleSeed()
     suspend fun setNewPerDay(count: Int) = settingsStore.setNewPerDay(count)
@@ -384,6 +425,39 @@ class QBankRepository(context: Context) {
             settingsStore.recordContentCheck("Using built-in content", updateReady = false)
         }
         return ok
+    }
+
+    suspend fun importLocalCardFiles(
+        uris: List<Uri>,
+        onProgress: (String) -> Unit,
+    ): LocalContentImport.Outcome {
+        val outcome = localImporter.importCardJsonUris(uris, onProgress)
+        if (outcome is LocalContentImport.Outcome.Success) {
+            settingsStore.recordContentCheck(outcome.summaryMessage, updateReady = true)
+        }
+        return outcome
+    }
+
+    suspend fun importLocalNoteFiles(
+        uris: List<Uri>,
+        onProgress: (String) -> Unit,
+    ): LocalContentImport.Outcome {
+        val outcome = localImporter.importNoteUris(uris, onProgress)
+        if (outcome is LocalContentImport.Outcome.Success) {
+            settingsStore.recordContentCheck(outcome.summaryMessage, updateReady = true)
+        }
+        return outcome
+    }
+
+    suspend fun importLocalWorkbookFiles(
+        uris: List<Uri>,
+        onProgress: (String) -> Unit,
+    ): LocalContentImport.Outcome {
+        val outcome = localImporter.importWorkbookUris(uris, onProgress)
+        if (outcome is LocalContentImport.Outcome.Success) {
+            settingsStore.recordContentCheck(outcome.summaryMessage, updateReady = true)
+        }
+        return outcome
     }
 
     suspend fun loadFigure(folder: String, file: String, reqWidthPx: Int): FigureLoadResult {
@@ -617,5 +691,37 @@ class QBankRepository(context: Context) {
         runQueueJson = if (runQueue.isEmpty()) null else encodeStringList(runQueue),
         runIndex = runIndex,
         runResultsJson = encodeBooleanMap(runResults),
+    )
+
+    private fun DrillSetEntity.toDomain() = SavedDrillSet(
+        id = id,
+        name = name,
+        tier = DrillTier.fromKey(tier) ?: DrillTier.EASY,
+        count = count,
+        topicIds = decodeStringList(topicIdsJson).orEmpty(),
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        runQueue = decodeStringList(runQueueJson).orEmpty(),
+        runIndex = runIndex,
+    )
+
+    private fun SavedDrillSet.toEntity() = DrillSetEntity(
+        id = id,
+        name = name,
+        tier = tier.key,
+        count = count,
+        topicIdsJson = encodeStringList(topicIds) ?: "[]",
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        runQueueJson = if (runQueue.isEmpty()) null else encodeStringList(runQueue),
+        runIndex = runIndex,
+    )
+
+    private fun DrillStatEntity.toDomain() = DrillItemStat(
+        statKey = statKey,
+        seen = seen,
+        right = right,
+        lastOk = lastOk,
+        lastAt = lastAt,
     )
 }

@@ -17,6 +17,7 @@ import com.example.domain.ContentUpdateEngine
 import com.example.domain.PaletteOption
 import com.example.domain.SavedBrowserSearch
 import com.example.domain.SavedNoteSection
+import com.example.domain.StudyMode
 import com.example.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -29,7 +30,11 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
 class SettingsDataStore(private val context: Context) {
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val STUDY_MODE = stringPreferencesKey("study_mode")
         val PALETTE = stringPreferencesKey("palette")
+        val PALETTE_PIPE = stringPreferencesKey("palette_pipe")
+        val PALETTE_MESL = stringPreferencesKey("palette_mesl")
+        val PALETTE_MDSP = stringPreferencesKey("palette_mdsp")
         val SHUFFLE_OPTIONS = booleanPreferencesKey("shuffle_options")
         val SHUFFLE_SEED = intPreferencesKey("shuffle_seed")
         val NEW_PER_DAY = intPreferencesKey("new_per_day")
@@ -56,9 +61,22 @@ class SettingsDataStore(private val context: Context) {
     }
 
     val settingsFlow: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
+        val studyMode = StudyMode.fromCode(prefs[Keys.STUDY_MODE])
+        val pipePal = prefs[Keys.PALETTE_PIPE]?.let { PaletteOption.fromKey(it) } ?: StudyMode.PIPE.defaultPalette
+        val meslPal = prefs[Keys.PALETTE_MESL]?.let { PaletteOption.fromKey(it) } ?: StudyMode.MESL.defaultPalette
+        val mdspPal = prefs[Keys.PALETTE_MDSP]?.let { PaletteOption.fromKey(it) } ?: StudyMode.MDSP.defaultPalette
+        val activePal = when (studyMode) {
+            StudyMode.PIPE -> pipePal
+            StudyMode.MESL -> meslPal
+            StudyMode.MDSP -> mdspPal
+        }
         AppSettings(
             themeMode = ThemeMode.fromKey(prefs[Keys.THEME_MODE]),
-            palette = PaletteOption.fromKey(prefs[Keys.PALETTE]),
+            studyMode = studyMode,
+            pipePalette = pipePal,
+            meslPalette = meslPal,
+            mdspPalette = mdspPal,
+            palette = activePal,
             shuffleOptions = prefs[Keys.SHUFFLE_OPTIONS] ?: true,
             shuffleSeed = prefs[Keys.SHUFFLE_SEED] ?: 1,
             newPerDay = prefs[Keys.NEW_PER_DAY] ?: 20,
@@ -314,8 +332,31 @@ class SettingsDataStore(private val context: Context) {
         context.settingsDataStore.edit { it[Keys.THEME_MODE] = mode.key }
     }
 
+    suspend fun setStudyMode(mode: StudyMode) {
+        context.settingsDataStore.edit { it[Keys.STUDY_MODE] = mode.code }
+    }
+
     suspend fun setPalette(palette: PaletteOption) {
-        context.settingsDataStore.edit { it[Keys.PALETTE] = palette.key }
+        context.settingsDataStore.edit { prefs ->
+            val currentMode = StudyMode.fromCode(prefs[Keys.STUDY_MODE])
+            prefs[paletteKeyFor(currentMode)] = palette.key
+            prefs[Keys.PALETTE] = palette.key
+        }
+    }
+
+    suspend fun setPaletteForMode(mode: StudyMode, palette: PaletteOption) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[paletteKeyFor(mode)] = palette.key
+            if (StudyMode.fromCode(prefs[Keys.STUDY_MODE]) == mode) {
+                prefs[Keys.PALETTE] = palette.key
+            }
+        }
+    }
+
+    private fun paletteKeyFor(mode: StudyMode): Preferences.Key<String> = when (mode) {
+        StudyMode.PIPE -> Keys.PALETTE_PIPE
+        StudyMode.MESL -> Keys.PALETTE_MESL
+        StudyMode.MDSP -> Keys.PALETTE_MDSP
     }
 
     suspend fun setShuffleOptions(enabled: Boolean) {

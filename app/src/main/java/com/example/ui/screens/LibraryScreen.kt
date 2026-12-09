@@ -83,6 +83,7 @@ import com.example.domain.AppSettings
 import com.example.domain.LibraryGrouping
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.SavedNoteSection
+import com.example.domain.StudyMode
 import com.example.domain.WikiLinks
 import com.example.ui.components.ContinueReadingCard
 import com.example.ui.components.EmptyStateBlock
@@ -104,6 +105,7 @@ import java.io.File
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun LibraryScreen(
+    studyMode: StudyMode,
     notes: List<PrimerNoteMeta>,
     lastNotePath: String,
     notePositions: Map<String, Float>,
@@ -113,20 +115,27 @@ fun LibraryScreen(
     onRemoveSavedSection: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var query by remember { mutableStateOf("") }
-    var selectedGroup by remember { mutableStateOf<String?>(null) }
+    var query by remember(studyMode) { mutableStateOf("") }
+    var selectedGroup by remember(studyMode) { mutableStateOf<String?>(null) }
     var showSavedSectionsSheet by remember { mutableStateOf(false) }
 
     val libraryNotes = remember(notes) {
         LibraryGrouping.filterLibraryNotes(LibraryGrouping.backfillMissingSemesters(notes))
     }
 
-    val continueNote = remember(libraryNotes, lastNotePath) {
-        if (lastNotePath.isBlank()) null else libraryNotes.firstOrNull { it.path == lastNotePath }
+    val continueNote = remember(libraryNotes, lastNotePath, notePositions) {
+        if (lastNotePath.isNotBlank()) {
+            libraryNotes.firstOrNull { it.path == lastNotePath }
+        } else {
+            null
+        } ?: libraryNotes.firstOrNull { (notePositions[it.path] ?: 0f) > 0.01f }
     }
 
     val extras = QBankTheme.extras
     val groups = listOf("MESL", "PIPE", "MDSP", "Other")
+    val availableGroups = remember(libraryNotes) {
+        groups.filter { grp -> libraryNotes.any { it.boardGroup.equals(grp, ignoreCase = true) } }
+    }
     val filtered = remember(libraryNotes, query, selectedGroup) {
         val q = query.trim().lowercase()
         libraryNotes.filter { n ->
@@ -181,7 +190,7 @@ fun LibraryScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("library_search_input"),
-                    placeholder = { Text("Filter ${libraryNotes.size} reading packs & course notes…") },
+                    placeholder = { Text("Filter ${libraryNotes.size} ${studyMode.code} reading packs & notes…") },
                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = "Filter notes") },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
@@ -194,21 +203,21 @@ fun LibraryScreen(
                     shape = QBankTheme.shapes.pill,
                     colors = QBankDefaults.searchFieldColors(),
                 )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item {
-                        val isAll = selectedGroup == null
-                        FilterChip(
-                            selected = isAll,
-                            onClick = { selectedGroup = null },
-                            label = { Text("All (${libraryNotes.size})") },
-                            shape = QBankTheme.shapes.pill,
-                            colors = QBankDefaults.filterChipColors(),
-                            border = QBankDefaults.filterChipBorder(isAll),
-                        )
-                    }
-                    items(groups) { grp ->
-                        val count = libraryNotes.count { it.boardGroup.equals(grp, ignoreCase = true) }
-                        if (count > 0) {
+                if (availableGroups.size > 1) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            val isAll = selectedGroup == null
+                            FilterChip(
+                                selected = isAll,
+                                onClick = { selectedGroup = null },
+                                label = { Text("All (${libraryNotes.size})") },
+                                shape = QBankTheme.shapes.pill,
+                                colors = QBankDefaults.filterChipColors(),
+                                border = QBankDefaults.filterChipBorder(isAll),
+                            )
+                        }
+                        items(availableGroups) { grp ->
+                            val count = libraryNotes.count { it.boardGroup.equals(grp, ignoreCase = true) }
                             val isSel = selectedGroup == grp
                             FilterChip(
                                 selected = isSel,

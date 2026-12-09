@@ -1,7 +1,10 @@
 package com.example.ui.screens
 
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,14 +30,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
@@ -44,6 +50,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -74,8 +81,10 @@ import androidx.compose.ui.unit.dp
 import com.example.domain.AppSettings
 import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
+import com.example.domain.StudyMode
 import com.example.domain.ThemeMode
 import com.example.ui.components.EmptyStateBlock
+import com.example.ui.components.LoadFromFilesSheet
 import com.example.ui.components.QBankButton
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.QBankDefaults
@@ -91,6 +100,7 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlobalSearchScreen(
+    studyMode: StudyMode,
     query: String,
     result: GlobalSearchResult,
     onQueryChange: (String) -> Unit,
@@ -103,7 +113,7 @@ fun GlobalSearchScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Search QBank", style = MaterialTheme.typography.titleMedium) },
+                title = { Text("Search ${studyMode.code}", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("search_back_button")) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
@@ -126,7 +136,7 @@ fun GlobalSearchScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .testTag("global_search_input"),
-                placeholder = { Text("Search questions, reading packs & notes…") },
+                placeholder = { Text("Search ${studyMode.code} questions, packs & notes…") },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -233,6 +243,7 @@ fun SettingsScreen(
     isSyncing: Boolean,
     isCheckingContent: Boolean = false,
     hasDownloadedContent: Boolean = false,
+    localImportProgress: String? = null,
     onBack: () -> Unit,
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetPalette: (PaletteOption) -> Unit,
@@ -245,6 +256,10 @@ fun SettingsScreen(
     onSaveContentSource: (String, String, String) -> Unit = { _, _, _ -> },
     onCheckContentUpdates: () -> Unit = {},
     onUseBuiltInContent: () -> Unit = {},
+    onRestartForContentUpdate: () -> Unit = {},
+    onImportCardFiles: (List<Uri>) -> Unit = {},
+    onImportNoteFiles: (List<Uri>) -> Unit = {},
+    onImportWorkbookFiles: (List<Uri>) -> Unit = {},
     onBuildProgressJson: suspend () -> String,
     onBuildEditsJson: suspend () -> String,
     onResetProgress: () -> Unit,
@@ -267,6 +282,32 @@ fun SettingsScreen(
     var contentBranch by remember(settings.contentBranch) { mutableStateOf(settings.contentBranch) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showUseBuiltInDialog by remember { mutableStateOf(false) }
+    var showLoadFilesSheet by remember { mutableStateOf(false) }
+
+    val cardFilesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            showLoadFilesSheet = false
+            onImportCardFiles(uris)
+        }
+    }
+    val noteFilesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            showLoadFilesSheet = false
+            onImportNoteFiles(uris)
+        }
+    }
+    val workbookFilesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            showLoadFilesSheet = false
+            onImportWorkbookFiles(uris)
+        }
+    }
 
     fun shareJson(subject: String, json: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -328,14 +369,21 @@ fun SettingsScreen(
                         }
 
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Color Palette", style = MaterialTheme.typography.titleSmall)
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text("Color Palette (${settings.studyMode.code})", style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    text = "Each study mode keeps its own color theme",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 PaletteOption.entries.forEach { pal ->
                                     val swatch = palettePreviewColor(pal, isDark)
-                                    val selected = settings.palette == pal
+                                    val selected = settings.activePalette == pal
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -629,7 +677,7 @@ fun SettingsScreen(
                         }
                         OutlinedButton(
                             onClick = { showUseBuiltInDialog = true },
-                            enabled = !isCheckingContent && hasDownloadedContent,
+                            enabled = !isCheckingContent && localImportProgress == null && hasDownloadedContent,
                             shape = CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -642,6 +690,114 @@ fun SettingsScreen(
                                 if (hasDownloadedContent) "Use the built-in content"
                                 else "Using built-in content",
                             )
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                        // Phase 10d: Load a bank or notes from local files on the phone
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable(enabled = !isCheckingContent && localImportProgress == null) {
+                                    showLoadFilesSheet = true
+                                }
+                                .heightIn(min = 56.dp)
+                                .padding(vertical = 6.dp, horizontal = 4.dp)
+                                .testTag("settings_load_from_files_row"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.FolderOpen,
+                                contentDescription = "Load from files",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Load from files",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = "Card files (.json), notes (.md), or a workbook (.xlsx) offline",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+
+                        if (localImportProgress != null) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("settings_local_import_progress"),
+                            ) {
+                                Text(
+                                    text = localImportProgress,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                LinearProgressIndicator(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(5.dp)
+                                        .clip(CircleShape),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                )
+                            }
+                        }
+
+                        if (settings.contentUpdateReady) {
+                            val readyText = if (settings.lastContentUpdateMsg.startsWith("Loaded ")) {
+                                settings.lastContentUpdateMsg
+                            } else {
+                                "New cards and notes are ready"
+                            }
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("settings_content_update_banner"),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.SystemUpdateAlt,
+                                        contentDescription = "Update ready",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Text(
+                                        text = readyText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    FilledTonalButton(
+                                        onClick = onRestartForContentUpdate,
+                                        shape = CircleShape,
+                                        modifier = Modifier.testTag("settings_update_restart_button"),
+                                    ) {
+                                        Text("Restart")
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -715,6 +871,16 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) { Text("Cancel") }
             },
+        )
+    }
+
+    if (showLoadFilesSheet) {
+        LoadFromFilesSheet(
+            importProgress = localImportProgress,
+            onPickCardFiles = { cardFilesLauncher.launch(arrayOf("*/*")) },
+            onPickNoteFiles = { noteFilesLauncher.launch(arrayOf("*/*")) },
+            onPickWorkbooks = { workbookFilesLauncher.launch(arrayOf("*/*")) },
+            onDismiss = { showLoadFilesSheet = false },
         )
     }
 

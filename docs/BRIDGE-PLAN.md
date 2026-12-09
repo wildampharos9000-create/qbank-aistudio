@@ -77,9 +77,9 @@ Status: ✅ present in the native app · 🟡 partly there · ❌ missing.
 |---|---|---|
 | Lesson drills and topic drill bank, recall cards, levels, formula sheet, solving guide | ✅ | `AssetDrillLoader`, `DrillScreen` |
 | Scientific keypad, scratch pads, unit-slip warning | ✅ | |
-| Custom drill sets mixing topics and levels, timer, per-item stats | ❌ | Phase 10c. Original: `makeCustom`, `renderSetEditor`, `renderSetRun`, `drillStats` in `drill.js`. |
-| "Read more" link from a drill item to its reading pack section | ❌ | Phase 10b. Original: `readMoreFor` in `drill.js`. |
-| Problem-solving bank cards used as drill items | 🟡 | Phase 10a. "Practice 10 problem-solving cards" exists, without keypad grading. |
+| Custom drill sets mixing topics and levels, timer, per-item stats | ✅ | `DrillSetEngine`, `DrillSetEditorScreen`, Room v4 `drill_sets` & `drill_stats` with mid-run resume, timer, repeats, and missed formulas (Phase 10c). |
+| "Read more" link from a drill item to its reading pack section | ✅ | `ReadMore` + overlay back-stack returning to exact in-progress drill (Phase 10b). |
+| Problem-solving bank cards used as drill items | ✅ | `BankDrillItem` keypad-graded bank drills with board-group chips and hub subject filter (Phase 10a). |
 
 ### Sync and settings
 | Feature | Native | Notes |
@@ -87,7 +87,7 @@ Status: ✅ present in the native app · 🟡 partly there · ❌ missing.
 | Upload edits and progress to GitHub (`sync/phone-edits.json`, `sync/phone-progress.json`) | ✅ | |
 | Download newer bank and notes from GitHub (over-the-air content update with an "update ready" banner) | ✅ | `ContentUpdateEngine`, `ContentUpdater`, `ContentSource`, Today banner + Settings controls (Phase 8). |
 | Theme, palette, option shuffle, reader text size and serif | ✅ | |
-| Import cards from a spreadsheet | ❌ | Phase 10d (optional). Original route `#/import`. Loads files into the Phase 8 content folder; never edits the bank. |
+| Import cards from a spreadsheet | ✅ | `LocalContentImport`, `LocalContentImporter`, `LoadFromFilesSheet` in Settings › Content Updates: loads `.json` card files, `.md` notes, and `.xlsx` workbooks offline into the Phase 8 content folder with atomic staging and outline regrouping (Phase 10d). |
 
 ---
 

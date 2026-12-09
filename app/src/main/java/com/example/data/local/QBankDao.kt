@@ -139,4 +139,30 @@ interface QBankDao {
 
     @Query("DELETE FROM recent_items")
     suspend fun clearRecentItems()
+
+    // Custom drill sets (Phase 10c)
+    @Query("SELECT * FROM drill_sets ORDER BY updatedAt DESC, createdAt DESC")
+    fun observeDrillSets(): Flow<List<DrillSetEntity>>
+
+    @Query("SELECT * FROM drill_sets WHERE id = :id LIMIT 1")
+    suspend fun getDrillSetById(id: String): DrillSetEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDrillSet(entity: DrillSetEntity)
+
+    @Query("DELETE FROM drill_sets WHERE id = :id")
+    suspend fun deleteDrillSet(id: String)
+
+    // Per-item drill stats (Phase 10c)
+    @Query("SELECT * FROM drill_stats")
+    fun observeDrillStats(): Flow<List<DrillStatEntity>>
+
+    @Query("SELECT * FROM drill_stats WHERE statKey = :statKey LIMIT 1")
+    suspend fun getDrillStat(statKey: String): DrillStatEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDrillStat(entity: DrillStatEntity)
+
+    @Query("DELETE FROM drill_stats")
+    suspend fun clearAllDrillStats()
 }

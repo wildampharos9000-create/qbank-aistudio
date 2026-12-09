@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
             }
 
             QBankTheme(
-                palette = settings.palette,
+                palette = settings.activePalette,
                 themeMode = settings.themeMode,
             ) {
                 QBankApp(viewModel = viewModel)

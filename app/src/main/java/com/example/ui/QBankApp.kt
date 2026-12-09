@@ -7,8 +7,13 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -17,7 +22,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -28,9 +35,13 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.ViewList
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.ViewList
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,9 +52,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -52,6 +66,7 @@ import com.example.ui.components.FloatingPillNavBar
 import com.example.ui.theme.PlusJakartaSansFamily
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
+import com.example.ui.theme.colorSchemeFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,12 +83,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.domain.AppSettings
 import com.example.domain.CardFilterPreset
 import com.example.domain.QuestionCard
+import com.example.domain.StudyMode
+import com.example.domain.ThemeMode
 import com.example.ui.screens.CardEditorBottomSheet
 import com.example.ui.screens.CardsBrowserScreen
 import com.example.ui.screens.DrillHubScreen
 import com.example.ui.screens.DrillRunnerScreen
+import com.example.ui.screens.DrillSetEditorScreen
 import com.example.ui.screens.TopicBrowserScreen
 import com.example.ui.screens.GlobalSearchScreen
 import com.example.ui.screens.LibraryScreen
@@ -92,6 +111,7 @@ import com.example.viewmodel.QBankViewModel
 @Composable
 fun QBankApp(viewModel: QBankViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val activeStudyMode by viewModel.activeStudyMode.collectAsStateWithLifecycle()
     val subjects by viewModel.subjects.collectAsStateWithLifecycle()
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     val isLoadingBank by viewModel.isLoadingBank.collectAsStateWithLifecycle()
@@ -100,11 +120,16 @@ fun QBankApp(viewModel: QBankViewModel) {
     val attemptMap by viewModel.attemptMap.collectAsStateWithLifecycle()
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val userNotes by viewModel.userNotes.collectAsStateWithLifecycle()
+    val drillPacks by viewModel.drillPacks.collectAsStateWithLifecycle()
     val drillProgress by viewModel.drillProgress.collectAsStateWithLifecycle()
+    val drillSets by viewModel.drillSets.collectAsStateWithLifecycle()
+    val drillSetsExpanded by viewModel.drillSetsExpanded.collectAsStateWithLifecycle()
+    val drillTopicTree by viewModel.drillTopicTree.collectAsStateWithLifecycle()
+    val usableBankProblemCards by viewModel.usableBankProblemCards.collectAsStateWithLifecycle()
     val savedSets by viewModel.savedSets.collectAsStateWithLifecycle()
     val savedSearches by viewModel.savedSearches.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
-    val allCards by viewModel.allCards.collectAsStateWithLifecycle()
+    val modeCards by viewModel.modeCards.collectAsStateWithLifecycle()
     val topicTree by viewModel.topicTree.collectAsStateWithLifecycle()
     val topicOutline by viewModel.topicOutline.collectAsStateWithLifecycle()
     val setMatchCounts by viewModel.setMatchCounts.collectAsStateWithLifecycle()
@@ -128,6 +153,7 @@ fun QBankApp(viewModel: QBankViewModel) {
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val isCheckingContent by viewModel.isCheckingContent.collectAsStateWithLifecycle()
     val hasDownloadedContent by viewModel.hasDownloadedContent.collectAsStateWithLifecycle()
+    val localImportProgress by viewModel.localImportProgress.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val layoutDirection = LocalLayoutDirection.current
@@ -221,6 +247,9 @@ fun QBankApp(viewModel: QBankViewModel) {
                                     topBar = {
                                         MainTopBar(
                                             tab = currentTab,
+                                            studyMode = activeStudyMode,
+                                            settings = settings,
+                                            onSelectStudyMode = viewModel::setStudyMode,
                                             onOpenSearch = viewModel::openGlobalSearch,
                                             onOpenSettings = viewModel::openSettings,
                                         )
@@ -235,6 +264,8 @@ fun QBankApp(viewModel: QBankViewModel) {
                                     ) {
                                         TabContentHost(
                                             tab = currentTab,
+                                            studyMode = activeStudyMode,
+                                            settings = settings,
                                             contentPadding = innerPadding,
                                             viewModel = viewModel,
                                             todayMetrics = todayMetrics,
@@ -252,7 +283,11 @@ fun QBankApp(viewModel: QBankViewModel) {
                                             lastNotePath = lastNotePath,
                                             savedSections = savedSections,
                                             savedSearches = savedSearches,
+                                            drillPacks = drillPacks,
                                             drillProgress = drillProgress,
+                                            usableBankProblemCards = usableBankProblemCards,
+                                            drillSets = drillSets,
+                                            drillSetsExpanded = drillSetsExpanded,
                                             browserFilter = browserFilter,
                                             browserQueryErrors = browserQueryErrors,
                                             filteredBrowserCards = filteredBrowserCards,
@@ -260,6 +295,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                                             attemptMap = attemptMap,
                                             bookmarks = bookmarks,
                                             contentUpdateReady = settings.contentUpdateReady,
+                                            contentUpdateMessage = settings.lastContentUpdateMsg,
                                             onRestartForContentUpdate = onRestartForContentUpdate,
                                             modifier = Modifier.widthIn(max = 760.dp),
                                         )
@@ -272,6 +308,9 @@ fun QBankApp(viewModel: QBankViewModel) {
                                     topBar = {
                                         MainTopBar(
                                             tab = currentTab,
+                                            studyMode = activeStudyMode,
+                                            settings = settings,
+                                            onSelectStudyMode = viewModel::setStudyMode,
                                             onOpenSearch = viewModel::openGlobalSearch,
                                             onOpenSettings = viewModel::openSettings,
                                         )
@@ -294,6 +333,8 @@ fun QBankApp(viewModel: QBankViewModel) {
                                     )
                                     TabContentHost(
                                         tab = currentTab,
+                                        studyMode = activeStudyMode,
+                                        settings = settings,
                                         contentPadding = floatingSafePadding,
                                         viewModel = viewModel,
                                         todayMetrics = todayMetrics,
@@ -311,7 +352,11 @@ fun QBankApp(viewModel: QBankViewModel) {
                                         lastNotePath = lastNotePath,
                                         savedSections = savedSections,
                                         savedSearches = savedSearches,
+                                        drillPacks = drillPacks,
                                         drillProgress = drillProgress,
+                                        usableBankProblemCards = usableBankProblemCards,
+                                        drillSets = drillSets,
+                                        drillSetsExpanded = drillSetsExpanded,
                                         browserFilter = browserFilter,
                                         browserQueryErrors = browserQueryErrors,
                                         filteredBrowserCards = filteredBrowserCards,
@@ -319,6 +364,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                                         attemptMap = attemptMap,
                                         bookmarks = bookmarks,
                                         contentUpdateReady = settings.contentUpdateReady,
+                                        contentUpdateMessage = settings.lastContentUpdateMsg,
                                         onRestartForContentUpdate = onRestartForContentUpdate,
                                     )
                                 }
@@ -384,6 +430,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                             onNextStep = viewModel::nextDrillStep,
                             onRevealRecall = viewModel::revealRecallItem,
                             onGradeRecall = viewModel::gradeRecallItem,
+                            onOpenReadMore = { target -> viewModel.openNote(target.note, target.heading) },
                         )
                     }
                 }
@@ -434,6 +481,7 @@ fun QBankApp(viewModel: QBankViewModel) {
 
                 ActiveOverlay.GlobalSearch -> {
                     GlobalSearchScreen(
+                        studyMode = activeStudyMode,
                         query = globalQuery,
                         result = globalSearchResult,
                         onQueryChange = viewModel::updateGlobalQuery,
@@ -458,7 +506,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                     val existing = activeOverlay.setId?.let { id -> savedSets.firstOrNull { it.id == id } }
                     SetEditorScreen(
                         initialSet = existing,
-                        allCards = allCards,
+                        allCards = modeCards,
                         topicTree = topicTree,
                         srsMap = srsMap,
                         attemptMap = attemptMap,
@@ -469,12 +517,26 @@ fun QBankApp(viewModel: QBankViewModel) {
                     )
                 }
 
+                is ActiveOverlay.DrillSetEditor -> {
+                    val existing = activeOverlay.setId?.let { id -> drillSets.firstOrNull { it.id == id } }
+                    DrillSetEditorScreen(
+                        initialSet = existing,
+                        topicTree = drillTopicTree,
+                        drillPacks = drillPacks,
+                        usableBankCards = usableBankProblemCards,
+                        onBack = viewModel::closeOverlay,
+                        onSave = viewModel::saveDrillSetFromEditor,
+                        onDelete = viewModel::deleteDrillSet,
+                    )
+                }
+
                 ActiveOverlay.Settings -> {
                     SettingsScreen(
                         settings = settings,
                         isSyncing = isSyncing,
                         isCheckingContent = isCheckingContent,
                         hasDownloadedContent = hasDownloadedContent,
+                        localImportProgress = localImportProgress,
                         onBack = viewModel::closeOverlay,
                         onSetThemeMode = viewModel::setThemeMode,
                         onSetPalette = viewModel::setPalette,
@@ -487,6 +549,10 @@ fun QBankApp(viewModel: QBankViewModel) {
                         onSaveContentSource = viewModel::saveContentSourceConfig,
                         onCheckContentUpdates = { viewModel.checkForContentUpdates(manual = true) },
                         onUseBuiltInContent = viewModel::useBuiltInContent,
+                        onRestartForContentUpdate = onRestartForContentUpdate,
+                        onImportCardFiles = viewModel::importCardFiles,
+                        onImportNoteFiles = viewModel::importNoteFiles,
+                        onImportWorkbookFiles = viewModel::importWorkbookFiles,
                         onBuildProgressJson = viewModel::buildProgressJson,
                         onBuildEditsJson = viewModel::buildEditsJson,
                         onResetProgress = viewModel::resetAllProgress,
@@ -522,21 +588,132 @@ fun QBankApp(viewModel: QBankViewModel) {
 @Composable
 private fun MainTopBar(
     tab: MainTab,
+    studyMode: StudyMode,
+    settings: AppSettings,
+    onSelectStudyMode: (StudyMode) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
+    var modeMenuOpen by remember { mutableStateOf(false) }
+    val systemDark = isSystemInDarkTheme()
+    val isDark = when (settings.themeMode) {
+        ThemeMode.AUTO -> systemDark
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+    }
+
     TopAppBar(
         title = {
-            Text(
-                text = when (tab) {
-                    MainTab.TODAY -> "QBank"
-                    MainTab.LIBRARY -> "Library"
-                    MainTab.REVIEW -> "Review"
-                    MainTab.DRILL -> "Drill"
-                    MainTab.CARDS -> "Cards"
-                },
-                style = MaterialTheme.typography.titleLarge,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = when (tab) {
+                        MainTab.TODAY -> "QBank"
+                        MainTab.LIBRARY -> "Library"
+                        MainTab.REVIEW -> "Review"
+                        MainTab.DRILL -> "Drill"
+                        MainTab.CARDS -> "Cards"
+                    },
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Box {
+                    Surface(
+                        onClick = { modeMenuOpen = true },
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                        ),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("topbar_mode_switcher"),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primary),
+                            )
+                            Text(
+                                text = studyMode.code,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFamily = PlusJakartaSansFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.6.sp,
+                                ),
+                            )
+                            Icon(
+                                imageVector = Icons.Rounded.KeyboardArrowDown,
+                                contentDescription = "Switch study mode",
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+
+                    DropdownMenu(
+                        expanded = modeMenuOpen,
+                        onDismissRequest = { modeMenuOpen = false },
+                    ) {
+                        StudyMode.entries.forEach { mode ->
+                            val isSelected = mode == studyMode
+                            val swatchColor = colorSchemeFor(settings.paletteFor(mode), isDark).primary
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(
+                                            text = mode.code,
+                                            style = MaterialTheme.typography.labelLarge.copy(
+                                                fontFamily = PlusJakartaSansFamily,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                            ),
+                                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = mode.fullName,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                },
+                                leadingIcon = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(12.dp)
+                                            .clip(CircleShape)
+                                            .background(swatchColor),
+                                    )
+                                },
+                                trailingIcon = if (isSelected) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = "Active mode",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    modeMenuOpen = false
+                                    onSelectStudyMode(mode)
+                                },
+                                modifier = Modifier.testTag("topbar_mode_${mode.code.lowercase()}"),
+                            )
+                        }
+                    }
+                }
+            }
         },
         actions = {
             IconButton(
@@ -580,6 +757,8 @@ private fun QBankSnackbarHost(
 @Composable
 private fun TabContentHost(
     tab: MainTab,
+    studyMode: StudyMode,
+    settings: AppSettings,
     contentPadding: PaddingValues,
     viewModel: QBankViewModel,
     todayMetrics: com.example.viewmodel.TodayMetrics,
@@ -597,7 +776,11 @@ private fun TabContentHost(
     lastNotePath: String,
     savedSections: List<com.example.domain.SavedNoteSection>,
     savedSearches: List<com.example.domain.SavedBrowserSearch>,
+    drillPacks: List<com.example.domain.DrillPack>,
     drillProgress: Map<String, Map<String, Pair<Boolean, Int>>>,
+    usableBankProblemCards: List<QuestionCard>,
+    drillSets: List<com.example.domain.SavedDrillSet>,
+    drillSetsExpanded: Boolean,
     browserFilter: com.example.viewmodel.BrowserFilterState,
     browserQueryErrors: List<String>,
     filteredBrowserCards: List<QuestionCard>,
@@ -605,12 +788,14 @@ private fun TabContentHost(
     attemptMap: Map<String, com.example.domain.AttemptSummary>,
     bookmarks: Set<String>,
     contentUpdateReady: Boolean = false,
+    contentUpdateMessage: String = "",
     onRestartForContentUpdate: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val continueNote = remember(notes, lastNotePath) {
-        if (lastNotePath.isBlank()) null
-        else notes.firstOrNull { it.path == lastNotePath && com.example.domain.LibraryGrouping.isLibraryNote(it) }
+    val continueNote = remember(notes, lastNotePath, notePositions) {
+        val libNotes = notes.filter { com.example.domain.LibraryGrouping.isLibraryNote(it) }
+        val fromLast = if (lastNotePath.isBlank()) null else libNotes.firstOrNull { it.path == lastNotePath }
+        fromLast ?: libNotes.firstOrNull { (notePositions[it.path] ?: 0f) > 0.01f }
     }
     AnimatedContent(
         targetState = tab,
@@ -623,12 +808,15 @@ private fun TabContentHost(
     ) { activeTab ->
         when (activeTab) {
             MainTab.TODAY -> TodayScreen(
+                studyMode = studyMode,
+                settings = settings,
                 metrics = todayMetrics,
                 recents = recents,
                 isLoadingBank = isLoadingBank,
                 contentPadding = contentPadding,
+                onSelectStudyMode = viewModel::setStudyMode,
                 onStartDueReview = viewModel::startDueReview,
-                onStartQuick10 = { viewModel.startQuickQuiz(10) },
+                onStartQuick10 = { viewModel.startQuickQuiz(10, studyMode.code, null, "${studyMode.code} Quick 10") },
                 onOpenReviewSets = viewModel::openCardSetsOnCardsTab,
                 onOpenBookmarks = { viewModel.openBrowserWithPreset(CardFilterPreset.BOOKMARKED) },
                 onOpenMistakes = { viewModel.openBrowserWithPreset(CardFilterPreset.MISTAKES) },
@@ -636,14 +824,17 @@ private fun TabContentHost(
                     viewModel.updateBrowserFilter { com.example.viewmodel.BrowserFilterState(taxSel = setOf(grp)) }
                     viewModel.selectTab(MainTab.CARDS)
                 },
+                onOpenSubjectCards = viewModel::openSubjectCards,
                 onOpenRecent = viewModel::openRecent,
                 continueNote = continueNote,
                 continueNoteProgress = continueNote?.let { notePositions[it.path] ?: 0f } ?: 0f,
                 onOpenContinueNote = { note -> viewModel.openNote(note) },
                 contentUpdateReady = contentUpdateReady,
+                contentUpdateMessage = contentUpdateMessage,
                 onRestartForContentUpdate = onRestartForContentUpdate,
             )
             MainTab.LIBRARY -> LibraryScreen(
+                studyMode = studyMode,
                 notes = notes,
                 lastNotePath = lastNotePath,
                 notePositions = notePositions,
@@ -662,14 +853,23 @@ private fun TabContentHost(
                 onTogglePackDone = viewModel::togglePackDone,
             )
             MainTab.DRILL -> DrillHubScreen(
-                packs = viewModel.drillPacks.collectAsStateWithLifecycle().value,
+                studyMode = studyMode,
+                packs = drillPacks,
                 drillProgress = drillProgress,
+                usableBankCards = usableBankProblemCards,
+                drillSets = drillSets,
+                drillSetsExpanded = drillSetsExpanded,
                 contentPadding = contentPadding,
+                onToggleDrillSetsExpanded = viewModel::setDrillSetsExpanded,
+                onOpenDrillSetEditor = viewModel::openDrillSetEditor,
+                onStartOrContinueDrillSet = viewModel::continueOrStartDrillSet,
+                onDeleteDrillSet = viewModel::deleteDrillSet,
                 onStartPack = viewModel::startDrillPack,
                 onClearPackProgress = viewModel::clearDrillProgress,
-                onStartProblemBankDrill = { viewModel.startProblemSolvingDrill(10) },
+                onStartProblemBankDrill = { grp, subj -> viewModel.startProblemSolvingDrill(10, grp, subj) },
             )
             MainTab.CARDS -> CardsBrowserScreen(
+                studyMode = studyMode,
                 filter = browserFilter,
                 filteredCards = filteredBrowserCards,
                 outline = topicOutline,
@@ -687,11 +887,8 @@ private fun TabContentHost(
                 onSetSetsExpanded = viewModel::setCardsSetsExpanded,
                 onStartDueReview = viewModel::startDueReview,
                 onStartQuickQuiz = { n, grp, title -> viewModel.startQuickQuiz(n, grp, null, title) },
-                onStartBookmarks = { viewModel.startPracticeIds("Bookmarked Cards", bookmarks.toList()) },
-                onStartMistakes = {
-                    val missIds = attemptMap.values.filter { !it.lastCorrect }.map { it.cardId }
-                    viewModel.startPracticeIds("Recent Mistakes", missIds)
-                },
+                onStartBookmarks = viewModel::startModeBookmarks,
+                onStartMistakes = viewModel::startModeMistakes,
                 onBrowseSubjects = viewModel::openTopicBrowser,
                 onOpenSetEditor = viewModel::openSetEditor,
                 onContinueOrStartSet = viewModel::continueOrStartReviewSet,

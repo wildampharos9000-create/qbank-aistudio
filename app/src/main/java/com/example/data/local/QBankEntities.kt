@@ -90,3 +90,25 @@ data class RecentItemEntity(
     val targetId: String,
     val timestamp: Long,
 )
+
+@Entity(tableName = "drill_sets")
+data class DrillSetEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val tier: String,
+    val count: Int,
+    val topicIdsJson: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val runQueueJson: String? = null,
+    val runIndex: Int = 0,
+)
+
+@Entity(tableName = "drill_stats")
+data class DrillStatEntity(
+    @PrimaryKey val statKey: String,
+    val seen: Int = 0,
+    val right: Int = 0,
+    val lastOk: Boolean = false,
+    val lastAt: Long = 0L,
+)

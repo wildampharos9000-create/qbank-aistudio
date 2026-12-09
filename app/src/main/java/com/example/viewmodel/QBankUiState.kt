@@ -8,6 +8,7 @@ import com.example.domain.DrillTier
 import com.example.domain.InstantiatedDrillItem
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
+import com.example.domain.ReadMore
 
 enum class MainTab(val route: String, val label: String) {
     TODAY("today", "Today"),
@@ -27,11 +28,20 @@ sealed interface ActiveOverlay {
     data object Settings : ActiveOverlay
     data object TopicBrowser : ActiveOverlay
     data class SetEditor(val setId: String?) : ActiveOverlay
+    data class DrillSetEditor(val setId: String?) : ActiveOverlay
 }
 
 data class BoardGroupStat(
     val group: String,
     val label: String,
+    val total: Int,
+    val tried: Int,
+    val accuracyPct: Int?,
+)
+
+data class SubjectProgressStat(
+    val group: String,
+    val subject: String,
     val total: Int,
     val tried: Int,
     val accuracyPct: Int?,
@@ -46,6 +56,8 @@ data class TodayMetrics(
     val editedCount: Int = 0,
     val totalCards: Int = 0,
     val groupStats: List<BoardGroupStat> = emptyList(),
+    val activeGroupStat: BoardGroupStat? = null,
+    val subjectStats: List<SubjectProgressStat> = emptyList(),
 )
 
 data class StudySessionState(
@@ -115,11 +127,30 @@ data class DrillSessionState(
     val recallRevealed: Boolean = false,
     val scopeTier: DrillTier? = null,
     val scopeSection: String? = null,
+    /** Non-null when running a saved custom drill set (Phase 10c). */
+    val customSetId: String? = null,
+    val customSetTier: DrillTier? = null,
+    val plannedCount: Int = items.size,
+    val itemReps: List<Int> = List(items.size) { 0 },
+    val itemElapsedSec: Int = 0,
+    val itemTimerStopped: Boolean = false,
+    val itemHadWrongTry: Boolean = false,
+    val itemPeekedHint: Boolean = false,
+    val totalElapsedSec: Int = 0,
+    val completedOriginalCount: Int = 0,
+    val missedPackIds: Set<String> = emptySet(),
+    val missedFormulas: List<Pair<String, String>> = emptyList(),
+    /** Background-resolved reading pack target for the current item (Phase 10b). */
+    val readMoreTarget: ReadMore.Target? = null,
 ) {
     val currentItem: InstantiatedDrillItem? get() = items.getOrNull(itemIndex)
+    val currentRep: Int get() = itemReps.getOrElse(itemIndex) { 0 }
+    val isCustomSet: Boolean get() = customSetId != null
+    val showItemTimer: Boolean
+        get() = isCustomSet && (customSetTier == DrillTier.DIFFICULT || customSetTier == DrillTier.EXAM)
 
     /** What part of the pack this run covers, e.g. "Easy" or "Formulas from memory". */
-    val scopeLabel: String? get() = scopeTier?.label ?: scopeSection
+    val scopeLabel: String? get() = customSetTier?.label ?: scopeTier?.label ?: scopeSection
     val currentPart get() = currentItem?.parts?.getOrNull(partIndex)
 }
 
