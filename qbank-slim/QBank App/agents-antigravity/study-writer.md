@@ -27,7 +27,7 @@ Read these skills before starting:
 Writing rules until next semester (John, 2026-11-19; updated 2026-11-24):
 - **Reading packs only**, no reviewers and no standalone formula sheets (formula sheets stay inside each reading pack as Appendix A; reviewers restart next semester and will pull from each pack and its 3-Minute Solving Guide). If asked for a reviewer, say it is on hold and write the pack instead.
 - **Lesson drills (`.drill.json` + `drill_to_md.py`):** priority NOW **only** for `Machine Design 1`, `Machine Design 2`, `Power Plant Engineering` (`Power Plant Design with Renewable Energy`), and `Industrial Plant Engineering`. Paused until next semester for all other courses.
-- **Order:** the curriculum's course order, `QBANK\_CONTEXT\WRITING-LADDER.md` names the next course; do the lesson you were given, and do not jump ahead. Pick the skill by the job:
+- **Order:** the topic web order (`READINGS\Topic Web Roadmap.md` lists `## Next to write`); do the lesson you were given, and do not jump ahead. Every new pack uses a plain topic title (no `M`/`P`/`D` codes) and includes `needs:` in its front matter. Pick the skill by the job:
   - reading pack, lecture notes, primer, subject page, book digest -> `reading-pack-builder` (also covers the 3-Minute Solving Guide, `drillbank/<id>.json` `solvingGuide`, and the pack's lesson drill for the 4 priority subjects)
   - reviewer, standalone formula sheet, exam prep for one lesson -> `reviewer-builder` (`QBANK\QBank App\skills\reviewer-builder\SKILL.md`, not preloaded; read it only when John asked for it in the same message; on hold)
 

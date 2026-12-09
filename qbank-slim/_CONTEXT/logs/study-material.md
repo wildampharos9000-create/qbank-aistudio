@@ -282,3 +282,86 @@ Checks: `pack_lint.py` 0 errors on all 8 Physics packs; `writing_ladder.py` 42 c
   - **MDSP (`D`):** `D1` Engg Drawing -> `D2A` CAD, `D2B` Workshop -> `D3A` Machine Shop, `D3B` Mechanics of Deformable Bodies, `D3C` Vibration, `D3D` Materials Science -> `D4A` Machine Elements, `D4B` Mfg & Industrial Processes -> `D5A` Machine Design 1, `D5B` Mechatronics -> `D6` Machine Design 2.
 - **Updated all references:** 144 files renamed (`42` overviews, `102` packs); `942` wikilinks updated across `244` files in `READINGS\` and `QBANK\QBank App\study\`, plus `28` `.drill.json` `"reviewer"` fields; updated `ME BOARDS - Master Topic Index.md`, `Home.md`, `MESL ROADMAP.md`, `PIPE ROADMAP.md`, `MDSP ROADMAP.md`; updated `QBank App\tools\build-data.js` and `QBank App\web\js\views.js` (`numKey`) to parse and sort `M/P/D` ladder codes.
 - **Checks:** `build-data.js` (`24,537` questions, `102` reading packs, `1,001` WebP figures, `0` failed) and `test-logic.js` (`ALL TESTS PASSED`). Zero broken pack/overview wikilinks in `READINGS\`.
+
+## 2026-11-28 Course Overview rewrite (Claude Code, cloud thread on the PC folder)
+- John asked to rewrite the Course Overviews as true overviews, move non-overview content into the packs, and number them `X.X.0`. Survey found the numbering already done (`<Code>.0`, since 2026-11-27) and no lesson content in any overview, so nothing moved into packs. The non-overview parts were housekeeping ("Moved out of this folder", "Formulas folded in", "Generated 2026-07-11"), a doubled table (Thermo 1), stale question counts, and an incomplete pack list (MD1 listed 7 of 9 packs).
+- Rewrote all 42 coded overviews to one layout (rule in `DECISIONS.md`, 2026-11-28), with card counts by topic from `TOPIC OUTLINE.md` and the pack that teaches each topic. Frontmatter kept as it was. No files renamed, so no links changed; all wikilinks in the new overviews resolve.
+- Originals: `Desktop\ME REVIEW\_Archive\Course Overviews before rewrite 2026-11-28\<course>\`. Working copies and the generator: Project Files `overview-rewrite/`.
+- Not touched: the 9 `Other Subjects` overviews (no ladder code yet). Closing check not run: overviews are `type: note/index`, which `build-data.js` skips, and the workbook and app are unchanged.
+
+## 2026-11-29 Thermodynamics 2: pack P2A.5 (Claude Code; paused on John's request)
+- Wrote `READINGS\...\Thermodynamics 2\P2A.5 Non-Reacting Gas Mixtures and Psychrometrics.md` (study-writer helper, Mode A on Cengel & Boles 8e Ch. 13-14, layered with Capote & Mandawe IPE Ch. 6; 12,557 words, 11 figures `p2a5-01`..`p2a5-11`, 20 worked examples recomputed with CoolProp; Cengel Ex. 13-3 misprint footnoted). pack_lint 0 errors 0 warnings; declauding targeted edits done. Work files: `_Archive\Old work files\scripts-2026-11-29-thermo2-P2A.5\`.
+- John asked to stop after one pack. The P2A.4 (refrigeration) and P2A.6 (compressible flow) writers were stopped. Their partial work was moved out of the vault to `_Archive\Old work files\scripts-2026-11-28-thermo2-partial\` (P2A.6: an unchecked full draft, 14,570 words, plus 13 figures; P2A.4: 11 figures). Their work folders `scripts-2026-11-29-thermo2-P2A.4` and `-P2A.6` hold the extracted text and solver scripts. P2A.7 was not started.
+- Updated `P2A.0 Course Overview.md` (pack table, organization, exergy pointer to P1.8) and rebuilt `WRITING-LADDER.md`. Added "Chart-reading workflow" to `CONTENT-TYPES.md`.
+- Checks: qbank_lint PASS, build-data (103 packs, 1,012 figures), test-logic ALL PASS, test-ui: P2A.5 clean; 2 old known failures remain (Calculus 2 row marked as article; P1.3 KaTeX string).
+
+
+## 2026-12-06 (Antigravity): Applied `PC-PENDING` and merged remote PRs #21, #23, #24
+- **Applied `PC-PENDING`:** Staged 39 Claude cloud reading packs (+ 566 figures and 8 Course Overviews) applied to `READINGS\` via `APPLY-CLOUD-FILES.bat` (`605` files added, old copies archived).
+- **Merged & filed PRs #21, #23, #24:**
+  - PR #21: `QBank App\skills\reading-pack-builder\SKILL.md` YAML frontmatter fix.
+  - PR #23 (Thermodynamics 2): Filed updated `P2A.2`, `P2A.3`, `P2A.6` and 5 PNG figures (`2.2-11`, `2.2-12`, `2.3-37`, `2.3-38`, `2.6-16`) into `READINGS\Power and Industrial Plant Engineering (PIPE)\Thermodynamics 2\` (archived replaced files to `_Archive\Replaced-by-PR23-24-2026-12-06\`). Checked `_Archive\Old work files\`; `2026-11-27` folders only held topic briefs, no partial pack drafts to merge back.
+  - PR #24 (Materials Science): Filed `D3D.3`, `D3D.4`, `D3D.5` and 57 PNG figures (`4.3-*`..`4.5-*`) into `READINGS\Machine Design, Materials and Shop Practice (MDSP)\Materials Science and Engineering\`, and updated `D3D.0 Course Overview.md`.
+  - PR #15 (`STUDY-ROADMAP.md`) abandoned per John; PR #22 superseded by #24.
+- **Closing checks:** `writing_ladder.py` (42 courses, 23 with packs), `qbank_lint.py` (0 HARD violations, 185 tracked warnings), `build-data.js` (24,537 questions, 144 packs, 1,629 WebP figures, 39 drills, 11 reviewer notes), `test-logic.js` (ALL PASS), `test-ui.js` (only the 2 known data-only failures: `Calculus 2` row and `P1.3` KaTeX). John will run `SYNC.bat` himself.
+
+
+## 2026-12-06 (Antigravity): Manufacturing and Industrial Processes (`D4B.1`–`D4B.8`)
+- Wrote all 8 reading packs for `Manufacturing and Industrial Processes` (`D4B.1` through `D4B.8`) in `READINGS\Machine Design, Materials and Shop Practice (MDSP)\Manufacturing and Industrial Processes\` per `MDSP ROADMAP.md` §7.1–7.8 and `topic-brief-mfg.md` (321 bank cards), with 49 Python-generated PNG figures (`d4b-1-*` to `d4b-8-*` in `Images/`), Python-verified worked examples (`solve_d4b_1.py` to `solve_d4b_8.py` in scratch), 3-Minute Solving Guides, folded Self-checks, and Appendices A–C.
+- Updated `D4B.0 Course Overview.md` and rebuilt `WRITING-LADDER.md` (`42` courses, `24` with packs).
+- Fixed a footnote colon placement in `D4B.5` (`:[^plastic-formula]`) caught by `test-ui.js`.
+- **Closing checks:** `qbank_lint.py` (0 HARD violations, 185 tracked warnings), `build-data.js` (24,537 questions, 152 reading packs, 1,678 WebP figures, 39 drills, 11 reviewer notes), `test-logic.js` (ALL PASS), `test-ui.js` (all 8 `D4B` packs clean with 0 math errors, 0 red, 0 missing figures, 0 raw markers; only the 2 known pre-existing failures remain).
+
+
+## 2026-12-06 (Antigravity): Topic Web trial (Calculus 1 -> Calculus 2 -> Differential Equations -> Thermodynamics 1 -> Fluid Mechanics -> Heat Transfer)
+- Built `QBank App\tools\rename_packs.py` (dry-run + `--apply` with `_Archive\topic-web-rename-*` backups and `QBank App\topic-web\renames.json`) and `QBank App\tools\topic_web.py` (reads pack `needs:` frontmatter and `QBANK\TOPIC WEB.md`, writes `READINGS\Topic Web Roadmap.md` and `QBank App\topic-web\order.json`).
+- Ran the trial on 6 courses: renamed 36 coded files (`M1B`, `M2A`, `M3A`, `P1`, `P2B`, `P3A`) to plain topic names / `<Course> Overview.md`, updated links across 90 files, added `needs:` to all 30 trial packs, and added 9 planned `Differential Equations` topics to `QBANK\TOPIC WEB.md`.
+- Generated `READINGS\Topic Web Roadmap.md`: 39 topics placed across 9 levels, 0 missing needs, 0 loops.
+- Updated `build-data.js`, `store.js`, `views.js`, `ui.js`, and `reskin.js` to sort packs by `topic-web/order.json` and migrate saved reading places, recents, and pins via `renames.json`.
+- **Closing checks:** `build-data.js` (exit 0: 24,537 questions, 205 primers), `qbank_lint.py` (0 HARD violations), `test-logic.js` (ALL PASS), `test-ui.js` (only the 2 known pre-existing failures).
+
+
+## 2026-12-06 (Antigravity): Topic Web full rollout across `READINGS`
+- Archived all 40 legacy `Notes\` topic-index folders (210 files) from `READINGS\` to `_Archive\Notes-topic-indexes-2026-12-06`.
+- Ran `rename_packs.py --all --apply`: renamed the remaining 158 coded packs/overviews to plain topic titles / `<Course> Overview.md`, updated links across 237 files, backed up touched files to `_Archive\topic-web-rename-20261206-221311`, and appended all mappings to `QBank App\topic-web\renames.json`.
+- Added `needs:` front matter to all remaining 122 packs and expanded `QBANK\TOPIC WEB.md` with 51 planned topics across all 18 unwritten courses.
+- Rebuilt `READINGS\Topic Web Roadmap.md` and `QBank App\topic-web\order.json` via `topic_web.py`: 203 topics placed across 20 levels, 0 unplaced packs, 0 missing needs, 0 loops.
+- Updated `MDSP ROADMAP.md`, `MESL ROADMAP.md`, `PIPE ROADMAP.md`, `reading-pack-builder\SKILL.md`, `study-writer.md` (synced via `sync-antigravity-config.ps1`), `test-ui.js`, and `DECISIONS.md`.
+- **Closing checks:** `build-data.js` (24,537 questions, 205 primers, 152 reading packs), `qbank_lint.py` (0 HARD violations), `test-logic.js` (ALL PASS), `test-ui.js` (updated pack-order/pin/geothermal tests pass; only the 2 known pre-existing failures remain).
+
+
+
+## 2026-12-07 (Antigravity): Industrial Plant Engineering reading packs (§11.1, §11.3–§11.8) & lesson drills
+- Written in `READINGS\Power and Industrial Plant Engineering (PIPE)\Industrial Plant Engineering\` via 7 parallel `study-writer` subagents (Axler + Physical-First + Capote & Mandawe Quick Facts):
+  - `Plant Site Selection, Layout, and Building Utilities.md` (8,943 words; 5 figures `ipe-layout-01`..`05`; 5 Python-verified examples, 7 self-checks, Solving Guide, Appendices A–C; drill `ipe-plant-layout.drill.json`, 34 items).
+  - `Compressed Air and Industrial Gas Systems.md` (9,673 words; 6 figures `ipe-air-01`..`06`; 4 Python-verified examples, 7 self-checks, Solving Guide, Appendices A–C; drill `ipe-plant-air.drill.json`, 35 items).
+  - `Industrial Water Supply, Fire Protection, and Wastewater.md` (12,495 words; 4 figures `ipe-water-01`..`04`; 6 Python-verified examples, 7 self-checks, Solving Guide, Appendices A–C; drill `ipe-water-fire.drill.json`, 34 items).
+  - `Material Handling Systems.md` (8,441 words; 4 figures `ipe-mh-01`..`04`; 6 Python-verified examples, 7 self-checks, Solving Guide, Appendices A–C; drill `ipe-material-handling.drill.json`, 35 items).
+  - `Industrial Energy Management and Maintenance Engineering.md` (10,509 words; 5 figures `ipe-energy-01`..`05`; 6 Python-verified examples, 7 self-checks, Solving Guide, Appendices A–C; drill `ipe-energy-maintenance.drill.json`, 34 items).
+  - `Unit Operations and Industrial Process Equipment.md` (12,400 words; 7 figures `ipe-unitops-01`..`07`; 8 Python-verified examples including Capote & Mandawe dryers, 7 self-checks, Solving Guide, Appendices A–C; drill `ipe-unit-operations.drill.json`, 37 items).
+  - `Major Process Industries and Industrial Plants.md` (15,583 words; 7 figures `ipe-plants-01`..`07`; 7 Python-verified examples, 7 self-checks, Solving Guide, Appendices A–C; drill `ipe-process-industries.drill.json`, 39 items).
+- Updated `Industrial Plant Engineering Overview.md` and rebuilt `READINGS\Topic Web Roadmap.md` (`210` topics across `20` levels, `0` missing needs, `0` loops) and `QBANK\_CONTEXT\WRITING-LADDER.md`.
+- **Closing checks:** `pack_lint.py` (0 errors, 0 warnings on all 7 packs), `declaude_lint.py` (targeted edits applied to all 7), `drill_check.js` (all 7 drills x 300 draws pass), `drill_to_md.py --all --check` (all up to date), `qbank_lint.py` (0 HARD violations, 185 tracked warnings), `build-data.js` (PASS), `test-logic.js` (PASS), `test-ui.js` (PASS).
+
+
+## 2026-12-07 (Antigravity): Gemini Spark (`Task` mode) Google Drive bundle, Skills sync, and Cloud Schedule (Waves 0–3)
+- **Google Drive bundle created:** `H:\My Drive\GEMINI-READING-PACKS-BUNDLE` (with `01-READING-PACKS`, `02-SKILLS`, `03-CONTEXT-AND-RULES`, `04-SOURCES`, `05-DRAFTS`, `README-START-HERE.md`, and `QUEUE.md`; initial non-source copy also at `Desktop\ME REVIEW\GEMINI-READING-PACKS-BUNDLE`). `README-START-HERE.md` directs Gemini to adopt `study-writer.md`, read every `needs:` prerequisite from `01-READING-PACKS/` or `05-DRAFTS/`, output raw Obsidian Markdown + `.webp` figures into `05-DRAFTS/`, and run a `declauding` pass.
+- **Gemini Skills updated (`https://gemini.google.com/customize/skills`):** Replaced outdated PIPE-only `reading-pack-builder` with the 2026-12-06 master (`35,753` chars), and installed `declauding` (`23,701` chars) and `study-writer` (`6,966` chars).
+- **Drafts checked in `05-DRAFTS\`:** 10 folders already contain drafted `.md` packs and `.webp` figures (`Machine Design 1\Introduction to Machine Design (raw).md`: `13,140` words, `pack_lint.py` 0 errors / 0 warnings; `md1-intro.drill.json`: `drill_check.js` 89 items / 300 draws all good). `Computer fundamentals` only had `.gdoc` output (mangled Obsidian callouts/YAML on `gdocs readonly pull`) and is queued for clean raw `.md` rewrite.
+- **Wave 0 & Gemini Cloud Schedule:** Launched Wave 0 in Gemini `Task` mode (`Hand tools & bench work` at `/app/f48db26f53997de0`, `First-Order ODEs` at `/app/830c9fc6ec6f08b1`). Scheduled 23 `Once` tasks inside `https://gemini.google.com/scheduled` (`Wave 1` Dec 7 8:00 AM x7, `Wave 2` Dec 7 2:00 PM x7, `Wave 3` Dec 7 8:00 PM x7 finishing all priority-4 prerequisites, `Wave 4` Dec 8 2:00 AM x2), then paused per John with 17 tasks (`Wave 4` x5, `Wave 5` x7, `Wave 6` x5) remaining `PENDING` in `QUEUE.md`.
+
+## 2026-12-07 (Antigravity): Reviewed and filed 46 Gemini reading-pack drafts from `05-DRAFTS`
+- **Action:** Ran a 6-worker sharded `reading-pack-review` swarm + `finalizer` on all 46 draft folders in `h:\My Drive\GEMINI-READING-PACKS-BUNDLE\05-DRAFTS\`.
+- **Fixes & Checks:** Ran `pack_lint.py` and `declaude_lint.py` on all 46 packs (fixed page-citation errors, embedded unused `.webp` figures, removed 1 em dash in YAML), ran `drill_check.js` on `cfp-computer-fundamentals.drill.json` (34 items, 300 draws PASS) and `md1-intro.drill.json` (89 items, 300 draws PASS), and filed all 46 packs + `.webp` figures into `READINGS\` and drills into `QBANK\QBank App\study\`.
+- **Closing Suite:**
+  - `topic_web.py`: PASS (211 topics placed on 20 levels; 0 unplaced packs, 0 missing needs, 0 loops).
+  - `qbank_lint.py`: PASS (24,537 rows scanned; 0 HARD violations; 185 tracked warnings).
+  - `build-data.js`: PASS (204 reading packs, 2,020 WebP figures, 47 drills / 1,824 items, 24,537 questions, 257 primers written to `web/data/`).
+
+## 2026-12-08 (Antigravity): Reviewed and filed remaining 6 new packs + 39 retrofit packs from `05-DRAFTS`
+- **6 new packs:** `Energy storage & grid integration`, `Modeling, stability & PID controllers`, `Nuclear energy & advanced reactors`, `OSH legislation, HIRAC & industrial hygiene`, `Micro-hydro, geothermal, biomass & ocean energy`, `Robotics kinematics, dynamics & control` — all passed `pack_lint.py` (0 errors, 0 warnings) and `declaude_lint.py`, filed into `READINGS\`.
+- **39 retrofit packs (`- Retrofits` folders):** All 8 MD1, 14 MD2, 15 PPE, and 2 IPE retrofit packs + `.drill.json` files reviewed, fixed, and filed into `READINGS\` (old versions archived to `_Archive\`) and `QBANK\QBank App\study\`. Every `.drill.json` passed `drill_check.js`.
+- **Closing Suite:**
+  - `topic_web.py`: PASS (211 topics on 21 levels; 0 unplaced packs, 0 missing needs, 0 loops).
+  - `qbank_lint.py`: PASS (24,537 rows scanned; 0 HARD violations; 185 tracked warnings).
+  - `build-data.js`: PASS (210 reading packs, 2,029 WebP figures, 52 drills / 2,195 items, 24,537 questions, 263 primers written to `web/data/`).

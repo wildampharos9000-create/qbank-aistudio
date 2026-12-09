@@ -310,9 +310,16 @@ var QBViews = (function () {
   // Reading packs (the primer format): notes bundled under _packs/<subject>/,
   // listed under the subject area named in their frontmatter, in note-number order.
   function numKey(n) { return (n || '').split('.').map(function (x) { return x.replace(/\d+/, function (d) { return ('0000' + d).slice(-4); }); }).join('.'); }
+  function cmpPacks(a, b) {
+    var ao = typeof a.order === 'number', bo = typeof b.order === 'number';
+    if (ao && bo && a.order !== b.order) return a.order - b.order;
+    if (ao !== bo) return ao ? -1 : 1;
+    var x = numKey(a.num), y = numKey(b.num);
+    return x < y ? -1 : x > y ? 1 : a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
+  }
   function packsFor(areaName) {
     return St.primers.filter(function (n) { return n.kind === 'pack' && n.subject === areaName; })
-      .sort(function (a, b) { var x = numKey(a.num), y = numKey(b.num); return x < y ? -1 : x > y ? 1 : a.title < b.title ? -1 : 1; });
+      .sort(cmpPacks);
   }
   function packForTopic(topicName) {
     var t = (topicName || '').toLowerCase();
@@ -431,7 +438,20 @@ var QBViews = (function () {
   var _places = null, _placeTimer = null;
   function loadPlaces() {
     if (_places) return Promise.resolve(_places);
-    return QBDB.get('kv', 'readPlaces').then(function (v) { return (_places = v || {}); });
+    return QBDB.get('kv', 'readPlaces').then(function (v) {
+      _places = v || {};
+      var ren = St.primerRenames || {}, changed = false;
+      Object.keys(ren).forEach(function (oldP) {
+        var nw = ren[oldP];
+        if (_places[oldP] && nw && St.primerByPath[nw.path]) {
+          if (!_places[nw.path]) _places[nw.path] = _places[oldP];
+          delete _places[oldP];
+          changed = true;
+        }
+      });
+      if (changed) QBDB.set('kv', 'readPlaces', _places);
+      return _places;
+    });
   }
   function rememberPlace(frac) {
     if (!_article || !_places) return;
@@ -2505,7 +2525,7 @@ var QBViews = (function () {
       if (orphan.length) {
         main.appendChild(h('p', { class: 'muted', text: 'Other reading packs' }));
         var ol = h('div', { class: 'row-list' });
-        orphan.sort(function (a, b) { return numKey(a.num) < numKey(b.num) ? -1 : 1; })
+        orphan.sort(cmpPacks)
           .forEach(function (n) { ol.appendChild(packBar(n)); });
         main.appendChild(ol);
       }

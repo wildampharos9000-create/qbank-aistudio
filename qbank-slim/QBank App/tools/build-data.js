@@ -184,6 +184,23 @@ function walkVault(dir, mdOut, imgOut) {
 }
 let packCount = 0, reviewerCount = 0;
 const drillFiles = [], drills = [];
+const twDir = path.join(__dirname, '..', 'topic-web');
+const orderMap = {};
+try {
+  const o = JSON.parse(fs.readFileSync(path.join(twDir, 'order.json'), 'utf8'));
+  (o.order || []).forEach((name, idx) => { orderMap[name] = idx; });
+} catch (e) { /* no topic-web order yet */ }
+const primerRenames = [];
+try {
+  const rn = JSON.parse(fs.readFileSync(path.join(twDir, 'renames.json'), 'utf8'));
+  (rn.renames || []).forEach(r => {
+    const safe = (r.course || '').replace(/[\/:*?"<>|]/g, '-');
+    if (safe && r.old && r.new) {
+      primerRenames.push({ old: '_packs/' + safe + '/' + r.old + '.md',
+                           new: '_packs/' + safe + '/' + r.new + '.md', title: r.new });
+    }
+  });
+} catch (e) { /* no topic-web renames yet */ }
 if (fs.existsSync(PACK_ROOT)) {
   const mds = [], vaultImgs = {}, wantImgs = {};
   walkVault(PACK_ROOT, mds, vaultImgs);
@@ -226,10 +243,12 @@ if (fs.existsSync(PACK_ROOT)) {
       if (/\b(Day|Night)\b/i.test(base)) continue;
       if (fm.type !== 'reading-pack') continue;
       const num = (base.match(/^([MPD]\d+[A-Z]?(?:\.\d+)*)\s/) || base.match(/^(\d+(?:\.\d+)*)\s/) || [])[1] || '';
-      primers.push({
+      const entry = {
         path: '_packs/' + safeSubject + '/' + base + '.md',
         title: base, body: body, kind: 'pack', subject: subject, topic: fm.topic || '', num: num
-      });
+      };
+      if (Object.prototype.hasOwnProperty.call(orderMap, base)) entry.order = orderMap[base];
+      primers.push(entry);
       packCount++;
     }
     const re = /!\[\[([^\]|#]+)/g; let m;
@@ -314,7 +333,7 @@ if (fs.existsSync(PACK_ROOT)) {
   try { fs.unlinkSync(path.join(OUT, 'bank.json')); } catch (e) { /* not there */ }
 }
 fs.writeFileSync(path.join(OUT, 'taxonomy.json'), JSON.stringify({ semesters: taxonomy }));
-fs.writeFileSync(path.join(OUT, 'primers.json'), JSON.stringify({ notes: primers, attachments: attachments }));
+fs.writeFileSync(path.join(OUT, 'primers.json'), JSON.stringify({ notes: primers, attachments: attachments, renames: primerRenames }));
 fs.writeFileSync(path.join(OUT, 'drills.json'), JSON.stringify({ drills: drills }));
 // DRILL BANK: one file per topic in "QBank App\drillbank" (formula list and levelled problems
 // for the Drill tab). A missing folder leaves the last drillbank.json alone.

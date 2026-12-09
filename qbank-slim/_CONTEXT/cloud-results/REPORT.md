@@ -145,3 +145,159 @@ New tasks found (not done):
 - PC to decide the final numbering of the Machine Design 2 packs (15.x used here).
 
 To file on the PC: copy each pack and its Images into READINGS\<course>\, and the study files into QBank App\study\<course>\. No drillbank file exists for these topics, so no solvingGuide mirror was made.
+
+## Job 12: Thermodynamics 2 packs P2A.4, P2A.6, P2A.7 (cloud, 2026-11-29, done)
+
+Branch `claude/project-thread-snoq7y`. Folder `packs-thermo2/Thermodynamics 2/` (packs and `Images/`), plus `packs-thermo2/OVERVIEW-ROWS.md` (rows for `P2A.0 Course Overview.md`).
+
+- P2A.4 Refrigeration and Heat Pump Cycles: about 12,900 words, 16 figures. Mode B; Cengel 8e Ch. 11 cited by section with start pages from the book's contents (the chapter body was not readable in the cloud), so the worked examples are original numbers. R-134a values from CoolProp (third-digit differences from Cengel tables A-11 to A-13).
+- P2A.6 Introductory Compressible Flow: about 13,200 words, 15 figures. Mode A on Cengel Ch. 17 text (Drive). All 13 Cengel examples reproduced in Python; steam nozzle critical ratio flagged (Cengel 0.576 vs board 0.577).
+- P2A.7 Thermodynamic Property Relations: about 7,600 words, 8 figures. Mode A on Cengel Ch. 12 (pp. 655-681).
+- Lint: 0 errors on all three (one "section without figure" warning on P2A.6). No em dashes. Links resolve against the vault copy.
+
+The PC also holds partial drafts of P2A.4 and P2A.6 from 2026-11-28 (`_Archive\Old work files\scripts-2026-11-28-thermo2-partial\`); they were not reachable from the cloud. Compare and keep the better parts when filing.
+
+To file on the PC: copy the three packs and their Images into `READINGS\Power and Industrial Plant Engineering (PIPE)\Thermodynamics 2\`, apply `OVERVIEW-ROWS.md`, run `writing_ladder.py`, then lint, build and tests. No drill (not a drill subject).
+
+## Job 13: Fluid Mechanics packs P2B.2 to P2B.8 (cloud, 2026-11-29, done)
+
+Branch `claude/project-thread-snoq7y`. Folder `packs-fluid-mechanics/Fluid Mechanics/` (seven packs, 95 figures in `Images/`), plus `OVERVIEW-ROWS.md` for `P2B.0 Course Overview.md`. P2B.2 to P2B.5 were already merged in PR 8; P2B.6 to P2B.8 come in the next PR.
+
+Packs, one per PIPE ROADMAP section 3.1 to 3.7: P2B.2 Fluid Properties and Fundamentals, P2B.3 Fluid Statics, P2B.4 Fluid Kinematics, Bernoulli, Energy and Momentum, P2B.5 Dimensional Analysis and Similitude, P2B.6 Pipe Flow, Losses and Networks (Colebrook iterated for every turbulent example), P2B.7 External Flow, Boundary Layers, Drag and Lift, P2B.8 Open Channel Flow and Flow Measurement. About 8,800 to 12,600 words each.
+
+Sources: Mode B. Hibbeler, Fluid Mechanics in SI Units 2e is a 189 MB PDF that the cloud could not open, so Hibbeler and Cengel & Cimbala are cited by chapter only (Appendix C says so). The PIPE Reviewer Day 5 lesson text (Drive) is cited by page; its misprints are footnoted. Typical values (roughness, K, n, Cd) are textbook-typical and not looked up page by page.
+
+Checks: pack_lint 0 errors on all seven (remaining warnings: P2B.5 "the model" phrasing false positives for scale models, two P2B.8 sections without a figure); no em or en dashes; all 95 images present; every wikilink resolves against notes/ or the new packs. Worked numbers checked in Python by the writers.
+
+To file on the PC: copy the packs and Images into `READINGS\Power and Industrial Plant Engineering (PIPE)\Fluid Mechanics\`, apply `OVERVIEW-ROWS.md`, add Hibbeler page numbers if wanted, run `writing_ladder.py`, then lint, build and tests. No drill (not a drill subject).
+
+## Job 14: Fluid Machineries packs P3C.3 to P3C.6 (cloud, 2026-11-29, done)
+
+Branch `claude/project-thread-snoq7y`. Folder `packs-fluid-machineries/Fluid Machineries/` (four packs, 43 new figures in `Images/`), plus `OVERVIEW-ROWS.md` for `P3C.0 Course Overview.md`.
+
+Packs: P3C.3 Turbomachinery Fundamentals, P3C.4 Positive Displacement Pumps, P3C.5 Hydraulic Turbines, P3C.6 Compressors. About 9,800 to 11,200 prose words each (the linter counts 13,000 to 16,000 with math).
+
+Sources: Capote IPE and ALCO (text layers from the Drive copy) cited by page; worked ALCO and Capote items re-solved in Python. Turbomachinery theory (Euler, slip, Thoma, specific-speed ranges) comes from standard texts (Cengel & Cimbala Ch. 14, Hibbeler Ch. 14) cited by chapter only, which Appendix C says.
+
+Source conflicts flagged in the packs: ALCO Hydro No. 13 multiplies by hydraulic efficiency for "effective head" while IBONG PIPE divides (34.72 m against 43.10 m); ALCO jet-count key ignores wheel efficiency; Capote Problem 31 rounds a factor (780.39 against 781.9); P3C.1 prints 2733 for the US-to-dimensionless specific-speed factor where 2734 is computed.
+
+Checks: pack_lint 0 errors on all four (warnings: "the model" false positives in P3C.3, three P3C.4 sections without a figure); no em dashes; all images present except `pump-06-affinity-laws.png`, which P3C.3 reuses from the vault.
+
+To file on the PC: copy the packs and Images into `READINGS\Power and Industrial Plant Engineering (PIPE)\Fluid Machineries\`, apply `OVERVIEW-ROWS.md`, run `writing_ladder.py`, then lint, build and tests. No drill (not a drill subject).
+
+## Job 15: Mechanics of Deformable Bodies packs D3B.2 to D3B.9 (cloud, 2026-11-29, done)
+
+Branch `claude/project-thread-snoq7y`. Folder `packs-deformable-bodies/Mechanics of Deformable Bodies/` (eight packs, 111 figures in `Images/`), plus `OVERVIEW-ROWS.md` for `D3B.0 Course Overview.md`.
+
+Packs, one per MDSP ROADMAP section 3.1 to 3.8: D3B.2 Stress, Strain and Mechanical Properties; D3B.3 Axial Loading; D3B.4 Torsion; D3B.5 Bending; D3B.6 Transverse Shear; D3B.7 Combined Loadings and Thin-Walled Pressure Vessels; D3B.8 Stress and Strain Transformation; D3B.9 Deflection of Beams. About 9,300 to 13,800 words each by the lint count (math included).
+
+Sources: Khurmi & Gupta, Machine Design, Ch. 4 Simple Stresses and Ch. 5 Torsional and Bending Stresses (text layer from the Drive copy), cited by printed page; every Khurmi example used was re-solved in Python and the book errors are footnoted (for example Ex. 4.10 percent elongation, Ex. 5.2 twist, Ex. 5.27 I-section moment of inertia, and Art. 5.14 distortion-energy formula printed with the Tresca factor). Topics Khurmi does not cover (transverse shear distribution, shear center, Mohr's circle, rosettes, deflection methods, thin vessels, composite and curved beams) come from Hibbeler, Pytel & Singer, Gere and Timoshenko, cited by chapter only (Appendix C says page numbers were not checked).
+
+Checks: pack_lint 0 errors and 0 warnings on all eight; no em dashes; all 111 images present; wikilinks to D5A.* and M3B.* resolve against notes/. Worked numbers checked in Python by the writers.
+
+To file on the PC: copy the packs and Images into `READINGS\Machine Design, Materials and Shop Practice (MDSP)\Mechanics of Deformable Bodies\`, apply `OVERVIEW-ROWS.md`, run `writing_ladder.py`, then lint, build and tests. No drill (not a drill subject).
+
+## Job 16: Machine Elements packs D4A.1 to D4A.5 (cloud, 2026-11-30, done)
+
+Branch `claude/project-thread-snoq7y`. Folder `packs-machine-elements/Machine Elements/` (five packs, 75 figures in `Images/`), plus `OVERVIEW-ROWS.md` for `D4A.0 Course Overview.md`.
+
+Packs, one per MDSP ROADMAP section 8.1 to 8.5: D4A.1 Mechanisms, Linkages and Mobility; D4A.2 Position, Velocity and Acceleration Analysis; D4A.3 Cams and Followers; D4A.4 Gears and Gear Trains; D4A.5 Force Analysis, Balancing and Flywheels. About 11,700 to 12,000 words each by the lint count.
+
+Sources: Mode B. John's Drive copy holds no kinematics-of-machinery textbook, so Norton, Uicker et al., Myszka and Khurmi & Gupta (Theory of Machines) are cited by chapter only (Appendix C says so). Paged sources used: Faires, Solution to Problems on Design of Machine Elements (text layer, PDF pages) in D4A.4 and D4A.5, and the Francis "MDSP Practice Problems 1" review set (numbered items, no pages).
+
+Key checks against Francis (footnoted in the packs): No. 36 key 23.97 deg does not reproduce (data give 21.94 deg); No. 39 key 486.66 lb against a computed 490.2 lb (option b); No. 44 key (c) is wrong, arctan(14/42) = 18.43 deg (option a); Nos. 34 and 35 reproduce only when the rim is taken as W/1.1.
+
+Checks: pack_lint 0 errors on D4A.4 and D4A.5. D4A.1 to D4A.3 each show one error, "no slide/page citations found", because their only sources are chapter-cited textbooks; no page was invented. Remaining warnings are sections without a figure. No em dashes; all 75 images present; wikilinks resolve against notes/ and the new packs.
+
+To file on the PC: copy the packs and Images into `READINGS\Machine Design, Materials and Shop Practice (MDSP)\Machine Elements\`, apply `OVERVIEW-ROWS.md`, add textbook page numbers if a kinematics book is at hand (this clears the three lint errors), run `writing_ladder.py`, then lint, build and tests. No drill (not a drill subject).
+
+## Job 17: Engineering Economics packs M5B.1 to M5B.5 (cloud, 2026-11-30, done)
+
+Branch `claude/project-thread-snoq7y`. Folder `packs-engineering-economics/Engineering Economics/` (five packs, 79 figures in `Images/`), plus `OVERVIEW-ROWS.md` for `M5B.0 Course Overview.md`.
+
+Packs, one per MESL ROADMAP section 15.1 to 15.5: M5B.1 Time Value of Money, Interest and Cash Flow Equivalence; M5B.2 Evaluating Engineering Alternatives; M5B.3 Depreciation, Depletion and Taxes; M5B.4 Replacement, Breakeven and Risk; M5B.5 Financial Accounting and Capital Financing. About 11,900 words each by the lint count.
+
+Sources: Mandawe & Capote, Engineering Mathematics and Sciences reviewer, Engineering Economy chapter (text layer from the Drive copy, printed pp. about 325 to 336, PDF pp. 169 to 179), cited by page; its printed PW inflow P506,370 is P507,440 when recomputed (footnoted). Topics it does not cover come from Blank & Tarquin, Sullivan et al. and Sta. Maria, cited by chapter only. The 25 % Philippine corporate tax rate (CREATE Act) is stated from memory and web summaries, not a staged statute.
+
+Checks: pack_lint 0 errors and 0 warnings on all five (with notes/ as vault); no em dashes; all 79 images present. Every worked number checked in Python by the writers. No drill (Engineering Economics is not a drill subject).
+
+Bank keys to look at (found by the writers while scanning; bank not edited; the first and the bond YTM item were re-checked in Python by the main thread):
+
+- AERC Problem Sets|504 (5.5% compounded daily, P7,000 due in 5 yr): key B P5,356 is the annual-compounding value; daily gives P5,317 (checked in Python). Card basis line already notes it. Not changed.
+- From M5B.4 writer (not independently re-checked): inflation-adjusted rate convention split. Multiply (1+i)(1+f): AERC Problem Sets 490, 508, 509, 536; AERC Day Exams 332; Prime Coaching 93, 96, 97; Weekly Exam 5|52; Refresher Set 11|29. Divide: Day Problems 1764, AERC Problem Sets 553.
+- Break-even rounding: Problem 1|207 key 222,223 vs exact 221,311; Day Problems 1873 key 2368 (2369 if rounded up); Prime Coaching 30 key 6400 vs 6,429 (nearest option).
+- Day Problems 1827: answer text unit label "Php 2,200.00/unit" on a fixed cost (value right, label wrong).
+- From M5B.3 writer: Prime Coaching 73 / Day Problems 532 (MACRS, 50,000 over 10 years) computes 18,432 against option 18,500; the card basis says P18,430. Day Problems 1862: basis 183,897 against option 183,892. Mandawe p. 332 prints PW inflow P506,370; recomputed P507,440 (footnoted in pack).
+- From M5B.2 writer: MESL|AERC Handouts MESL|133 keyed 1.83 (modified B/C per Mandawe) while conventional B/C gives 1.45 (option C); siblings 36, 98, 612 use conventional, so this is a convention split. MESL|MESL 5|40 keyed P7,164.37 vs exact P7,157.44. MESL|Day Problems|1823 keyed 2.16 yr vs 2.17 (table) / 2.15 (closed form).
+- From M5B.5 writer: Day Problems 1849 (P1,000,000 bond, 3.5%, 15 yr, sold at 80%) keyed 4.375% (coupon over price); yield to maturity is 5.49% (checked in Python). Day Problems 1874 (3%, sold at 95%) keyed 3%; current yield 3.16%, YTM 3.43%. Problem 3|80 stem wording inconsistent (12 dividends, final at year 10) though key P1,129.69 reproduces the literal reading. Day Problems 1843 sinking-fund stem cut off in the bank.
+
+To file on the PC: copy the packs and Images into `READINGS\Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)\Engineering Economics\`, apply `OVERVIEW-ROWS.md`, run `writing_ladder.py`, then lint, build and tests. The bank items above can go to a `verification` pass.
+
+## Job 18: Engineering Management packs M6.1 to M6.5 (cloud, 2026-11-30, done)
+
+Branch `claude/project-thread-snoq7y`. Folder `packs-engineering-management/Engineering Management/` (five packs, 94 figures in `Images/`), plus `OVERVIEW-ROWS.md` for `M6.0 Course Overview.md`.
+
+Packs, one per MESL ROADMAP section 16.1 to 16.5: M6.1 Foundations of Engineering Management; M6.2 Decision Making and Planning; M6.3 Organizing, Staffing and Leading; M6.4 Controlling and Project Management; M6.5 Managing Engineering Operations and Innovation. About 10,900 to 12,000 words each by the lint count.
+
+Sources: no engineering management textbook text is on the Drive copy, so these are Mode B packs, cited by chapter only (Morse & Babcock; Robbins & Coulter; PMI PMBOK Guide; Heizer & Render; Stevenson; Taha). Appendix C of each pack says page numbers were not checked. RA 8293 terms for patent, utility model, industrial design and trademark were checked against the statute text; copyright terms came from a secondary source.
+
+Checks: pack_lint shows only the accepted "no slide/page citations found" error on each pack (one extra warning on M6.1: a short dates list has no figure). No em dashes. Every worked number checked in Python by the writers. No drill (not a drill subject).
+
+Bank notes (bank not edited):
+
+- The bank holds almost no management-theory, project-scheduling or quality cards, so the Solving Guides rest on standard board treatment for those parts. The real management cards are labor terms and business forms.
+- MESL Elements 1268 (minimum incorporators, keyed 5): follows the old Corporation Code; RA 11232 (2019) allows as few as 2. Dated, not wrong for the old law.
+- MESL Elements 1227 ("highest position in the corporation", keyed Chairman of the Board): arguable.
+- PIPE Bank 2746: stem fused from two questions (fire prevention plus another).
+- Engineering Management.json index 30 (speed of sound): stem says "all of the following properties" with no "except", though key D only fits an except item.
+- MESL ECON Elements 3 ("accounting term that represents an inventory account adjustment", keyed Cost of goods sold): not confirmed either way.
+- Misfiled under Management & organization / Network Scheduling (thermo, fluid or maintenance cards): PIPE Bank 1-2399 ids 20, 445, 476, 563, 570, 573, 643, 696, 1238, 1270, 1323, 1567, 2094, 2362, 2367, 2745, 2746, 3288, 3429. These can go to a `topic-tagging` pass.
+- A writer reported MESL Elements 1183 (non-union plant) as keyed Closed shop; the main thread checked the bank and it is keyed B Open shop, so no change is needed.
+
+To file on the PC: copy the packs and Images into `READINGS\Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)\Engineering Management\`, apply `OVERVIEW-ROWS.md`, run `writing_ladder.py`, then lint, build and tests.
+
+## Handover to Antigravity (cloud, 2026-12-01, done)
+
+John asked for a complete handover of the project to Antigravity. Written to `_CONTEXT/ANTIGRAVITY-HANDOVER/` (index in its `README.md`), with a copy on Google Drive in `ME REVIEW/ANTIGRAVITY-HANDOVER (copy of GitHub, 2026-12-01)`. Also updated at John's request: `HANDOFF.md` (new entries, note for the other tool, stale skill-swap note removed), `START-HERE.md` (one row), `AGENTS.md` (read-first pointer). PC step: paste `ANTIGRAVITY-HANDOVER/PC-RULEBOOK-UPDATES.md` into `Desktop\ME REVIEW\AGENTS.md`.
+
+## Antigravity cloud handover setup (cloud, 2026-12-02, done)
+
+Branch: `antigravity/handover-setup-2026-12-02`.
+
+- Installed all 7 QBank skills (`card-builder`, `declauding`, `question-extraction`, `reading-pack-builder`, `reviewer-builder`, `topic-tagging`, `verification`) into Antigravity.
+- Fixed a YAML frontmatter syntax error on line 3 of `QBank App/skills/reading-pack-builder/SKILL.md` (quoted `description` because of an unquoted colon in `in use: every pack`), which had prevented Antigravity from loading that skill.
+- Verified cloud toolchain (`python3`, `matplotlib`, `scipy`, `CoolProp`, `pymupdf`, `openpyxl`, `PIL`, `node` v22.23.5), Google Drive read-only access to `ME REVIEW`, `bank/*.json` (39 files, 24,537 cards), and `node tools/test-logic.js` against published `app/www/data` (ALL TESTS PASSED).
+- Cloud note on helpers: `QBank App/agents-antigravity/*.md` files list PC tool names (`read_file`, `write_file`, `edit_file`, `search_web`), which Antigravity Cloud rejects (`no tool converter registered for read_file`). Left untouched so PC Antigravity is not affected; cloud sessions can define runtime helpers with `define_subagent` when needed.
+
+## Thermodynamics 2 reading packs: missing items finished (cloud, 2026-12-02, done)
+
+Branch `antigravity/thermo2-finish`. Folder `packs-thermo2-finish/Thermodynamics 2/` (updated `P2A.2`, `P2A.3`, `P2A.6` and 5 new PNG figures in `Images/`).
+
+All 6 Thermodynamics 2 packs (`P2A.2` to `P2A.7`) were already written (`P2A.1` Exergy is covered in `P1.8 Entropy`). What was missing on the existing packs:
+
+- `P2A.2 Gas Power Cycles.md`: added `Board-Exam Solving Guide (Under 3 Minutes)` (5 patterns grounded in the 298 bank cards), 5 `> [!tip] Quick fact` callouts, 2 missing figures (`2.2-11-reciprocating-geometry.png` in Section 1.1, `2.2-12-octane-cetane-scales.png` in Section 7), and cleaned the Section 1 comma-clause header.
+- `P2A.3 Vapor and Combined Power Cycles.md`: added `Board-Exam Solving Guide (Under 3 Minutes)` (4 patterns grounded in the 101 bank cards), 4 `> [!tip] Quick fact` callouts, 2 missing figures (`2.3-37-carnot-vs-rankine-ts.png` in Section 2, `2.3-38-combined-brayton-rankine.png` in Section 9.3), and tightened Trap 1 cadence.
+- `P2A.6 Introductory Compressible Flow.md`: added the missing Section 10 figure (`2.6-16-plant-compressible-map.png`).
+
+Checks: `pack_lint.py --vault` passes with **0 errors, 0 warnings** on `P2A.2`, `P2A.3`, and `P2A.6` (matching `P2A.4`, `P2A.5`, and `P2A.7`). No drill (Thermodynamics 2 is not a drill subject).
+
+To file on the PC: copy the 3 updated packs and 5 new figures from `_CONTEXT/cloud-results/packs-thermo2-finish/Thermodynamics 2/` into `READINGS\Power and Industrial Plant Engineering (PIPE)\Thermodynamics 2\`, then run `writing_ladder.py`, lint, build, and tests.
+
+## Job 19: Materials Science packs D3D.3 to D3D.5 (cloud, 2026-12-02, done)
+
+Branch `antigravity/materials-science-packs`. Folder `packs-materials-science/Materials Science and Engineering/` (completing the set alongside D3D.1 and D3D.2 from PR 17; 57 new figures for D3D.3 to D3D.5 in `Images/`, 87 total in the folder), plus `OVERVIEW-ROWS.md` for `D3D.0 Course Overview.md`.
+
+Packs finished (MDSP ROADMAP 4.3 to 4.5, Mode B):
+- `D3D.3 Mechanical Properties, Dislocations and Strengthening.md` (10,245 words, 21 figures `4.3-01` to `4.3-21`, 14 Python-verified worked examples in `_work/d3d3/solve.py`).
+- `D3D.4 Phase Diagrams, Phase Transformations and Heat Treatment.md` (11,935 words, 16 figures `4.4-01` to `4.4-16`, 13 Python-verified worked examples in `_work/d3d4/solve/s01.py`).
+- `D3D.5 Engineering Materials and Corrosion.md` (11,947 words, 20 figures `4.5-01` to `4.5-20`, 11 Python-verified worked examples in `_work/d3d5/solve.py`).
+
+Sources: Mode B (no materials science textbook text on Drive). Standard texts (Callister & Rethwisch, Askeland, Smith & Hashemi, Faires, ASM Handbook) are cited by chapter title only; Appendix C of each pack notes that page numbers were not checked in the cloud.
+
+Checks: `pack_lint.py` shows only the accepted `no slide/page citations found` error on each of D3D.3 to D3D.5 (0 image, math, or footnote warnings; only the 2 cross-course links to `M1C.0` and `D3B.2` when linted against `packs-materials-science`, which exist in `notes/`). `declaude_lint.py` targeted edits applied; 0 em dashes in all three packs.
+
+Bank notes recorded in `packs-materials-science/_work/card-findings.md` (not edited in `bank/`):
+- `MD|MD Terms Refresher|54` (mild steel UTS > UCS), `MD|MD Elements & MCQ|922` (Curie temperature 723 deg C vs 768-770 deg C), `MD|MD Elements & MCQ|969, 970, 808, 912` (decimal vs percent transcription), `MD|Pang Malakasang MD Elements 08|4` (white cast iron tensile/compressive strength swapped) and `3` (cementite iron keyed as malleable instead of white cast iron), `MD|MD Elements & MCQ|1007` (graphite keyed as best conductor), `MD|MDSP IBONG|887` (`Ax7XXX` typo).
+
+To file on the PC: copy D3D.3 to D3D.5 and `Images/4.3-*`, `4.4-*`, `4.5-*` into `READINGS\Machine Design, Materials and Shop Practice (MDSP)\Materials Science and Engineering\`, apply `OVERVIEW-ROWS.md` to `D3D.0 Course Overview.md`, run `writing_ladder.py`, then lint, build and tests. No drill (not a drill subject).
+>>>>>>> origin/antigravity/materials-science-packs

@@ -1871,3 +1871,283 @@ One entry per sync in which an app or tool file, the bank count, the app version
 - removed `web/lib/katex/desktop.ini`
 - removed `web/lib/katex/fonts/desktop.ini`
 - app published as version 20261128-153039 (was 20261128-150043); note: Synced from the PC
+
+## 2026-11-28 16:15
+- app published as version 20261128-160041 (was 20261128-153039); note: Synced from the PC
+
+## 2026-11-28 16:45
+- app published as version 20261128-163056 (was 20261128-160041); note: Synced from the PC
+
+## 2026-11-28 17:15
+- app published as version 20261128-170105 (was 20261128-163056); note: Synced from the PC
+
+## 2026-11-28 17:45
+- app published as version 20261128-173027 (was 20261128-170105); note: Synced from the PC
+
+## 2026-11-28 18:15
+- app published as version 20261128-180103 (was 20261128-173027); note: Synced from the PC
+
+## 2026-11-28 18:45
+- app published as version 20261128-183041 (was 20261128-180103); note: Synced from the PC
+
+## 2026-11-28 19:15
+- app published as version 20261128-190035 (was 20261128-183041); note: Synced from the PC
+
+## 2026-11-28 19:45
+- app published as version 20261128-193028 (was 20261128-190035); note: Synced from the PC
+
+## 2026-11-28 20:15
+- app published as version 20261128-200026 (was 20261128-193028); note: Synced from the PC
+
+## 2026-11-28 20:45
+- app published as version 20261128-203035 (was 20261128-200026); note: Synced from the PC
+
+## 2026-11-28 21:15
+- app published as version 20261128-210031 (was 20261128-203035); note: Synced from the PC
+
+## 2026-11-28 21:45
+- app published as version 20261128-213031 (was 20261128-210031); note: Synced from the PC
+
+## 2026-11-28 22:15
+- app published as version 20261128-220036 (was 20261128-213031); note: Synced from the PC
+
+## 2026-11-28 23:29
+- app published as version 20261128-223034 (was 20261128-220036); note: Synced from the PC
+
+## 2026-11-28 23:45
+- app published as version 20261128-232958 (was 20261128-223034); note: Synced from the PC
+
+## 2026-11-29 00:15
+- app published as version 20261129-000032 (was 20261128-232958); note: Synced from the PC
+
+## 2026-11-29 00:45
+- app published as version 20261129-003051 (was 20261129-000032); note: Synced from the PC
+
+## 2026-11-29 01:15
+- app published as version 20261129-010036 (was 20261129-003051); note: Synced from the PC
+
+## 2026-11-29 01:45
+- app published as version 20261129-013031 (was 20261129-010036); note: Synced from the PC
+
+## 2026-11-29 02:15
+- app published as version 20261129-020027 (was 20261129-013031); note: Synced from the PC
+
+## 2026-11-29 02:45
+- app published as version 20261129-023029 (was 20261129-020027); note: Synced from the PC
+
+## 2026-11-29 03:15
+- app published as version 20261129-030032 (was 20261129-023029); note: Synced from the PC
+- vault reading packs: 102 -> 103
+
+## 2026-12-06 20:15
+- added `APPLY-CLOUD-FILES.bat` (md5 ed20b69aa01ee4b60378a30d3a4026d8)
+- added `web/js/app.js` (md5 30fd821f07000a8122e5dda6a2e63b6a)
+- added `web/js/db.js` (md5 b19aaf897ce02123d6b26561f1cccac5)
+- added `web/js/drill.js` (md5 ee732a4fd16d5375e2b5227c40af08b3)
+- added `web/js/parser.js` (md5 68ff767158412eb69f8874134560c371)
+- added `web/js/reskin.js` (md5 db6fcd685c941aca1d24cff14a3cf4cb)
+- added `web/js/sr.js` (md5 6f795b9c03c18db0ca217813568785a0)
+- added `web/js/store.js` (md5 ae25acb2261b2008353b584d998a8265)
+- added `web/js/sync.js` (md5 21d3d8ddf02dfd7abfaab2748529e144)
+- added `web/js/ui.js` (md5 de22c5d077c153b99c7cda127a25494d)
+- added `web/js/update.js` (md5 2af10058951adc852d2cc5fcd8dcf552)
+- added `web/js/views.js` (md5 0eb2b427696c0e8169a307dd7eaab8c4)
+- added `web/lib/katex/fonts/KaTeX_AMS-Regular.woff2` (md5 66c678209ce93b6e2b583f02ce41529e)
+- added `web/lib/katex/fonts/KaTeX_Caligraphic-Bold.woff2` (md5 a9e9b0953b078cd40f5e19ef4face6fc)
+- added `web/lib/katex/fonts/KaTeX_Caligraphic-Regular.woff2` (md5 08d95d99bf4a2b2dc7a876653857f154)
+- added `web/lib/katex/fonts/KaTeX_Fraktur-Bold.woff2` (md5 796f3797cdf36fcaea18c3070a608378)
+- added `web/lib/katex/fonts/KaTeX_Fraktur-Regular.woff2` (md5 f9e6a99f4a543b7d6cad1efb6cf1e4b1)
+- added `web/lib/katex/fonts/KaTeX_Main-Bold.woff2` (md5 a9382e25bcf75d856718fcef54d7acdb)
+- added `web/lib/katex/fonts/KaTeX_Main-BoldItalic.woff2` (md5 d873734390c716d6e18ff3f71ac6eb8b)
+- added `web/lib/katex/fonts/KaTeX_Main-Italic.woff2` (md5 652970624cde999882102fa2b6a8871f)
+- added `web/lib/katex/fonts/KaTeX_Main-Regular.woff2` (md5 f8a7f19f45060f7a177314855b8c7aa3)
+- added `web/lib/katex/fonts/KaTeX_Math-BoldItalic.woff2` (md5 1320454d951ec809a7dbccb4f23fccf0)
+- added `web/lib/katex/fonts/KaTeX_Math-Italic.woff2` (md5 d8b7a801bd87b324efcbae7394119c24)
+- added `web/lib/katex/fonts/KaTeX_SansSerif-Bold.woff2` (md5 ad546b4719bcf690a3604944b90b7e42)
+- added `web/lib/katex/fonts/KaTeX_SansSerif-Italic.woff2` (md5 e934cbc86e2d59ceaf04102c43dc0b50)
+- added `web/lib/katex/fonts/KaTeX_SansSerif-Regular.woff2` (md5 1ac3ed6ebe34e473519ca1da86f7a384)
+- added `web/lib/katex/fonts/KaTeX_Script-Regular.woff2` (md5 1b3161eb8cc67462d6e8c2fb96c68507)
+- added `web/lib/katex/fonts/KaTeX_Size1-Regular.woff2` (md5 82ef26dc680ba60d884e051c73d9a42d)
+- added `web/lib/katex/fonts/KaTeX_Size2-Regular.woff2` (md5 95a1da914c20455a07b7c9e2dcf2836d)
+- added `web/lib/katex/fonts/KaTeX_Size3-Regular.woff2` (md5 9108a400f4787cffdcc3a3b813401e6a)
+- added `web/lib/katex/fonts/KaTeX_Size4-Regular.woff2` (md5 61522cd3d9043622e235ab57762754f2)
+- added `web/lib/katex/fonts/KaTeX_Typewriter-Regular.woff2` (md5 b8b8393d2e65fcebda5fa99fa3264f41)
+- added `web/lib/katex/katex.min.css` (md5 d0d6077daa8d0c3b3aa3a5dca49e8031)
+- added `web/lib/katex/katex.min.js` (md5 f4e1ebdc2d32cfb3d40663302c96c4ff)
+- added `web/lib/marked.min.js` (md5 c69e14e81a788e7ad92a8a1dc817db8a)
+- added `web/lib/xlsx.full.min.js` (md5 31e9848e80e1ddf43c5aa31009cd2b7b)
+- vault reviewers: 0 -> 11
+- vault drills: 1 -> 39
+
+## 2026-12-06 20:45
+- app published as version 20261206-204017 (was 20261129-020027); note: 
+- vault reading packs: 102 -> 144
+
+## 2026-12-06 21:15
+- app published as version 20261206-210039 (was 20261206-204017); note: Synced from the PC
+- vault reading packs: 144 -> 152
+
+## 2026-12-06 21:45
+- added `tools/rename_packs.py` (md5 9a3bec91fef732891b9e4e3c4dadbeef)
+- added `tools/topic_web.py` (md5 5cd4521f1fa8d10274d69c044148b2b4)
+- app published as version 20261206-213027 (was 20261206-210039); note: Synced from the PC
+
+## 2026-12-06 22:15
+- changed `tools/build-data.js` (md5 92ec35533b6fa49bebb79a64393cc196, was ab45db94; file time 2026-12-06 21:50)
+- changed `web/js/reskin.js` (md5 ce2323bb775b0373f95a31e53ff7a82e, was db6fcd68; file time 2026-12-06 21:50)
+- changed `web/js/store.js` (md5 3814ba49dc0eb1b310eae11b6ae909b5, was ae25acb2; file time 2026-12-06 21:50)
+- changed `web/js/ui.js` (md5 ab01c57129fcd9194e0b82b5e5ecd702, was de22c5d0; file time 2026-12-06 21:50)
+- changed `web/js/views.js` (md5 aa9b1ce63e5a50c24771387e7ba69e3c, was 0eb2b427; file time 2026-12-06 21:50)
+- app published as version 20261206-220031 (was 20261206-213027); note: Synced from the PC
+
+## 2026-12-06 22:45
+- changed `tools/test-ui.js` (md5 df8ae535ebb28f2b74cb4a776883891b, was 64ea7123; file time 2026-12-06 22:16)
+- app published as version 20261206-223038 (was 20261206-220031); note: Synced from the PC
+
+## 2026-12-06 23:15
+- app published as version 20261206-230030 (was 20261206-223038); note: Synced from the PC
+
+## 2026-12-06 23:45
+- app published as version 20261206-233016 (was 20261206-230030); note: Synced from the PC
+
+## 2026-12-07 00:15
+- app published as version 20261207-000211 (was 20261206-233016); note: Synced from the PC
+- vault reading packs: 152 -> 159
+- vault drills: 39 -> 46
+
+## 2026-12-07 00:45
+- app published as version 20261207-003044 (was 20261207-000211); note: Synced from the PC
+
+## 2026-12-07 01:15
+- app published as version 20261207-010040 (was 20261207-003044); note: Synced from the PC
+
+## 2026-12-07 01:45
+- app published as version 20261207-013033 (was 20261207-010040); note: Synced from the PC
+
+## 2026-12-07 02:15
+- app published as version 20261207-020033 (was 20261207-013033); note: Synced from the PC
+
+## 2026-12-07 02:45
+- app published as version 20261207-023034 (was 20261207-020033); note: Synced from the PC
+
+## 2026-12-07 03:15
+- app published as version 20261207-030038 (was 20261207-023034); note: Synced from the PC
+
+## 2026-12-07 03:45
+- app published as version 20261207-033036 (was 20261207-030038); note: Synced from the PC
+
+## 2026-12-07 04:15
+- app published as version 20261207-040042 (was 20261207-033036); note: Synced from the PC
+
+## 2026-12-07 04:45
+- app published as version 20261207-043038 (was 20261207-040042); note: Synced from the PC
+
+## 2026-12-07 05:15
+- app published as version 20261207-050035 (was 20261207-043038); note: Synced from the PC
+
+## 2026-12-07 14:16
+- app published as version 20261207-051830 (was 20261207-050035); note: 
+
+## 2026-12-07 14:45
+- app published as version 20261207-143049 (was 20261207-051830); note: Synced from the PC
+
+## 2026-12-07 15:15
+- app published as version 20261207-150040 (was 20261207-143049); note: Synced from the PC
+
+## 2026-12-07 15:45
+- app published as version 20261207-153036 (was 20261207-150040); note: Synced from the PC
+
+## 2026-12-07 16:37
+- app published as version 20261207-163158 (was 20261207-153036); note: Synced from the PC
+
+## 2026-12-07 17:15
+- app published as version 20261207-170038 (was 20261207-163158); note: Synced from the PC
+
+## 2026-12-07 17:45
+- app published as version 20261207-173053 (was 20261207-170038); note: Synced from the PC
+
+## 2026-12-07 18:15
+- app published as version 20261207-180035 (was 20261207-173053); note: Synced from the PC
+
+## 2026-12-07 18:45
+- app published as version 20261207-183046 (was 20261207-180035); note: Synced from the PC
+
+## 2026-12-07 19:15
+- app published as version 20261207-190045 (was 20261207-183046); note: Synced from the PC
+
+## 2026-12-07 19:45
+- app published as version 20261207-193040 (was 20261207-190045); note: Synced from the PC
+- vault reading packs: 159 -> 167
+
+## 2026-12-08 07:09
+- app published as version 20261207-200035 (was 20261207-193040); note: Synced from the PC
+- vault reading packs: 167 -> 205
+- vault drills: 46 -> 47
+
+## 2026-12-08 07:45
+- app published as version 20261208-073053 (was 20261207-200035); note: Synced from the PC
+
+## 2026-12-08 08:15
+- app published as version 20261208-080053 (was 20261208-073053); note: Synced from the PC
+
+## 2026-12-08 08:45
+- app published as version 20261208-083046 (was 20261208-080053); note: Synced from the PC
+
+## 2026-12-08 09:15
+- app published as version 20261208-090049 (was 20261208-083046); note: Synced from the PC
+
+## 2026-12-08 09:45
+- app published as version 20261208-093047 (was 20261208-090049); note: Synced from the PC
+
+## 2026-12-08 10:15
+- app published as version 20261208-100036 (was 20261208-093047); note: Synced from the PC
+
+## 2026-12-08 10:45
+- app published as version 20261208-103032 (was 20261208-100036); note: Synced from the PC
+
+## 2026-12-08 11:15
+- app published as version 20261208-110032 (was 20261208-103032); note: Synced from the PC
+
+## 2026-12-08 11:45
+- app published as version 20261208-113039 (was 20261208-110032); note: Synced from the PC
+
+## 2026-12-08 12:15
+- app published as version 20261208-120100 (was 20261208-113039); note: Synced from the PC
+
+## 2026-12-08 12:45
+- app published as version 20261208-123041 (was 20261208-120100); note: Synced from the PC
+
+## 2026-12-08 13:15
+- app published as version 20261208-130037 (was 20261208-123041); note: Synced from the PC
+
+## 2026-12-08 13:45
+- app published as version 20261208-133035 (was 20261208-130037); note: Synced from the PC
+
+## 2026-12-08 14:15
+- app published as version 20261208-140031 (was 20261208-133035); note: Synced from the PC
+
+## 2026-12-08 14:45
+- app published as version 20261208-143029 (was 20261208-140031); note: Synced from the PC
+
+## 2026-12-08 15:15
+- app published as version 20261208-150037 (was 20261208-143029); note: Synced from the PC
+
+## 2026-12-08 15:45
+- app published as version 20261208-153042 (was 20261208-150037); note: Synced from the PC
+- vault reading packs: 205 -> 211
+
+## 2026-12-08 16:15
+- app published as version 20261208-160407 (was 20261208-153042); note: Synced from the PC
+- vault reading packs: 211 -> 250
+- vault drills: 47 -> 56
+
+## 2026-12-08 16:45
+- changed `tools/topic_web.py` (md5 f1cbafb7093d74331b61afa3ab3049e4, was 5cd4521f; file time 2026-12-08 16:43)
+- app published as version 20261208-163105 (was 20261208-160407); note: Synced from the PC
+
+## 2026-12-08 17:15
+- app published as version 20261208-170036 (was 20261208-163105); note: Synced from the PC
+
+## 2026-12-08 17:45
+- changed `tools/test-ui.js` (md5 fb629cf31208816870f15a3d5067786c, was df8ae535; file time 2026-12-08 17:39)
+- app published as version 20261208-173035 (was 20261208-170036); note: Synced from the PC

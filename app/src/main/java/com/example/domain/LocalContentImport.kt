@@ -1108,7 +1108,7 @@ object LocalContentImport {
         existingType: String,
     ): String {
         if (fileName.equals("Scratchpad.md", ignoreCase = true)) return "scratch"
-        if (fileName.endsWith("Course Overview.md", ignoreCase = true)) return "overview"
+        if (fileName.endsWith("Overview.md", ignoreCase = true)) return "overview"
         if (PACK_NAME_RE.matches(fileName)) return "pack"
         return when (fm["type"]?.trim()?.lowercase()) {
             "reading-pack", "pack", "reviewer" -> "pack"

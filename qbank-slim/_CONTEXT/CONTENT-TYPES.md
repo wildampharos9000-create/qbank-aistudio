@@ -57,3 +57,4 @@ Whenever a lesson contains material that does not fit cleanly into Section 2 (fo
 
 ## Types added during Phase 3c
 *(Append new content types here as encountered during Phase 3c.)*
+- **Chart-reading workflow** (2026-11-29, P2A.5 psychrometrics): when a lesson relies on reading a chart (psychrometric, Mollier, Moody), give a `> [!note]` block with a table "to read X, move along line Y", then numbered steps, and an accuracy caveat comparing the chart reading with the equation value. Feeds the Solving Guide (chart vs equation trap).

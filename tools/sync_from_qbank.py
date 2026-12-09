@@ -15,6 +15,10 @@ The drill file is normalised here, so the Kotlin side only parses one shape: eve
 numeric item has "parts", every variable is a {min,max,step,pick,exact} object, every
 answer "value" is an expression string, and solving guides arrive as Markdown.
 
+Reading packs are recognised by their front matter (`type: reading-pack`), not by a code in
+the file name (the M1.2 / P3A.4 codes were dropped in the main repository on 2026-12-06). Their
+reading order inside a course comes from the `needs:` links in each pack's front matter.
+
 Figures (Images/ folders) are not copied: there are about a thousand of them and
 AI Studio refuses projects with that many files. The reader shows a placeholder.
 """
@@ -36,6 +40,7 @@ GROUP_OF_FOLDER = {
 }
 GROUP_ORDER = {'MESL': 0, 'PIPE': 1, 'MDSP': 2, 'Other': 3, '': 4}
 PACK_NAME = re.compile(r'^([A-Z][0-9A-Z]*)\.(\d+)\s+(.+)\.md$')
+PACK_TYPES = {'reading-pack', 'pack', 'reviewer'}
 TIERS = ['easy', 'average', 'difficult', 'exam']
 
 
@@ -65,6 +70,68 @@ def frontmatter(text):
         if m and m.group(2).strip():
             out[m.group(1)] = m.group(2).strip().strip('"').strip("'")
     return out
+
+
+def needs_of(text):
+    """Titles listed under `needs:` in the YAML header, e.g. - "[[Fluid Statics]]"."""
+    text = text.lstrip('\ufeff')
+    if not text.startswith('---'):
+        return []
+    end = text.find('\n---', 3)
+    if end < 0:
+        return []
+    out, inside = [], False
+    for line in text[3:end].splitlines():
+        if re.match(r'^needs:\s*$', line):
+            inside = True
+            continue
+        if inside:
+            m = re.match(r'^\s+-\s*(.+?)\s*$', line)
+            if not m:
+                break
+            t = m.group(1).strip('"').strip("'")
+            t = re.sub(r'^\[\[|\]\]$', '', t).split('|')[0].split('#')[0].strip()
+            if t:
+                out.append(t)
+    return out
+
+
+def reading_order(titles, needs):
+    """Order a course's pack titles so each pack comes after the packs it needs.
+
+    Packs with no (known) prerequisite come first; ties keep alphabetical order, and a cycle
+    never loops: whatever is left is appended alphabetically.
+    """
+    pending = sorted(titles, key=str.lower)
+    known = set(pending)
+    done, ordered = set(), []
+    while pending:
+        ready = [t for t in pending if all(n in done or n not in known or n == t for n in needs.get(t, []))]
+        if not ready:
+            ordered.extend(pending)
+            break
+        t = ready[0]
+        ordered.append(t)
+        done.add(t)
+        pending.remove(t)
+    return {t: i + 1 for i, t in enumerate(ordered)}
+
+
+def prune(dst_dir, keep_rel, suffixes):
+    """Delete files under dst_dir that the main repository no longer has (renamed or removed),
+    so the app never shows a stale copy next to the new one. Empty folders go too."""
+    removed = 0
+    for root, _dirs, files in os.walk(dst_dir):
+        for name in files:
+            full = os.path.join(root, name)
+            rel = os.path.relpath(full, dst_dir).replace(os.sep, '/')
+            if name.endswith(suffixes) and rel not in keep_rel:
+                os.remove(full)
+                removed += 1
+    for root, dirs, files in os.walk(dst_dir, topdown=False):
+        if root != dst_dir and not os.listdir(root):
+            os.rmdir(root)
+    return removed
 
 
 # ---------------------------------------------------------------- bank
@@ -128,9 +195,13 @@ def sync_bank(src):
     src_dir = os.path.join(src, 'bank')
     dst_dir = os.path.join(APP_ASSETS, 'bank')
     os.makedirs(dst_dir, exist_ok=True)
-    for name in sorted(os.listdir(src_dir)):
-        if name.endswith('.json') and name != 'bank_index.json':
-            shutil.copyfile(os.path.join(src_dir, name), os.path.join(dst_dir, name))
+    outline = os.path.join(src, 'TOPIC OUTLINE.md')  # the filing order comes from the main repository
+    if os.path.isfile(outline):
+        shutil.copyfile(outline, os.path.join(APP_ASSETS, 'topic_outline.md'))
+    names = [n for n in sorted(os.listdir(src_dir)) if n.endswith('.json') and n != 'bank_index.json']
+    for name in names:
+        shutil.copyfile(os.path.join(src_dir, name), os.path.join(dst_dir, name))
+    prune(dst_dir, set(names) | {'bank_index.json'}, ('.json',))
     return regroup_bank(dst_dir, outline_groups(os.path.join(APP_ASSETS, 'topic_outline.md')))
 
 
@@ -145,7 +216,7 @@ def note_entry(rel, text, kind):
         group = GROUP_OF_FOLDER.get(top, '')
     title = os.path.splitext(parts[-1])[0]
     lesson = 0
-    m = PACK_NAME.match(parts[-1])
+    m = PACK_NAME.match(parts[-1])  # old-style "M1.2 Title.md" names still carry their number
     if m:
         lesson = int(m.group(2))
     return {
@@ -178,10 +249,30 @@ def sync_notes(src):
                 continue
             for name in sorted(os.listdir(course_dir)):
                 rel = '/'.join([top, course, name])
-                if name.endswith('Course Overview.md'):
+                if not name.endswith('.md'):
+                    continue
+                if name.endswith('Overview.md'):  # "Course Overview.md" or "<Course> Overview.md"
                     picked.append((rel, 'overview'))
                 elif PACK_NAME.match(name):
                     picked.append((rel, 'pack'))
+                else:
+                    with open(os.path.join(course_dir, name), encoding='utf-8') as f:
+                        if frontmatter(f.read()).get('type') in PACK_TYPES:
+                            picked.append((rel, 'pack'))
+
+    # Reading order of the packs in each course, from their `needs:` links.
+    course_titles, course_needs = {}, {}
+    for rel, kind in picked:
+        if kind == 'pack':
+            with open(os.path.join(src_dir, *rel.split('/')), encoding='utf-8') as f:
+                text = f.read()
+            course = rel.rsplit('/', 1)[0]
+            title = os.path.splitext(rel.rsplit('/', 1)[1])[0]
+            course_titles.setdefault(course, []).append(title)
+            course_needs.setdefault(course, {})[title] = needs_of(text)
+    order_of = {c: reading_order(t, course_needs[c]) for c, t in course_titles.items()}
+
+    prune(dst_dir, {rel for rel, _ in picked} | {'notes_index.json'}, ('.md', '.json'))
 
     entries = []
     for rel, kind in picked:
@@ -191,7 +282,10 @@ def sync_notes(src):
         dst_path = os.path.join(dst_dir, *rel.split('/'))
         os.makedirs(os.path.dirname(dst_path), exist_ok=True)
         shutil.copyfile(src_path, dst_path)  # byte copy keeps the source line endings
-        entries.append(note_entry(rel, text, kind))
+        entry = note_entry(rel, text, kind)
+        if kind == 'pack' and not entry['_lesson']:
+            entry['_lesson'] = order_of[rel.rsplit('/', 1)[0]][entry['title']]
+        entries.append(entry)
 
     # Root pages first, then board group, course and lesson number (overview is lesson 0).
     def key(e):

@@ -1,6 +1,6 @@
 # QBank (slim copy for Google AI Studio)
 
-This is a trimmed, read-only copy of the private `qbank` repository, made on 2026-11-28 so it fits under Google AI Studio's 1000-file limit. It holds about 370 files. Nothing here is synced back; make real changes in the full `qbank` repository.
+This is a trimmed, read-only copy of the private `qbank` repository, made on 2026-11-28 and refreshed from `qbank` on 2026-12-09, so it fits under Google AI Studio's 1000-file limit. It holds about 400 files. Nothing here is synced back; make real changes in the full `qbank` repository.
 
 ## What is included
 
@@ -9,7 +9,7 @@ This is a trimmed, read-only copy of the private `qbank` repository, made on 202
 - `_CONTEXT/`: start-here, decisions, handoff, roadmap and log files, plus the `summary.md` of each cloud job and `cloud-results/REPORT.md`
 - `QBank App/`: app screens (`web/`), PC tools (`tools/`), skills, agents, the card editor, Android source files and the small config files
 - `.claude/` and `.agents/`: the skill and helper definitions
-- `notes/`: only the Master Topic Index and each course's Course Overview page
+- `notes/`: the root pages (Home, Master Topic Index, Topic Web Roadmap) and each course's Overview page. The reading packs themselves are bundled in the app: `app/src/main/assets/notes/`
 
 ## What was left out
 

@@ -1,35 +1,32 @@
-# STATE (written by tools\context.py at 2026-11-28 15:45; do not edit, it is rewritten every sync)
+# STATE (written by tools\context.py at 2026-12-08 17:45; do not edit, it is rewritten every sync)
 
 ## Question bank (MASTER Question Bank.xlsx)
-- **24537 cards** in 154 sheets; workbook saved 2026-11-27 19:01
+- **24537 cards** in 154 sheets; workbook saved 2026-12-08 17:37
 - by group: MD 7451, MESL 7939, PIPE 9147
 - by status: CONFIRMED 23874, UNCHECKED 642, UNKNOWN 21
 - by type: Problem solving 11968, Theory 10994, (blank) 915, Direct answer 660
 - _QUARANTINE sheet: 103 rows
-- newest backup: `backups\master-pre-classify-20261127-033102.xlsx` (96 backups kept)
+- newest backup: `backups\master-pre-classify-20261208-173703.xlsx` (98 backups kept)
 
 ## App
-- web/manifest.json version **20261128-153039** (built 2026-11-28T07:30:39.682Z, minShell 2, 1103 files); note: Synced from the PC
+- web/manifest.json version **20261208-173035** (built 2026-12-08T09:30:35.615Z, minShell 2, 2256 files); note: Synced from the PC
   (a direct publish from a chat puts a newer version on GitHub than this until the PC publishes again)
-- last background sync: unfinished or running at 2026-11-28 15:31
-- phone-edits.json from 2026-11-28 15:30: 0 edits, 6 tag changes
+- last background sync: unfinished or running at 2026-12-08 17:30
+- phone-edits.json from 2026-12-08 17:30: 0 edits, 6 tag changes
 
 ## Tools on the PC
-- reading program (To extract\_READ\STATUS.md, 2026-11-28 15:35): 6682 questions found, 660 already in the bank, 6014 new
+- reading program (To extract\_READ\STATUS.md, 2026-12-08 17:35): 6682 questions found, 659 already in the bank, 6015 new
 - card classifier last run 2026-11-27 19:02; nothing applied
-- study vault: 102 reading packs, 11 reviewers, 39 drills
+- study vault: 250 reading packs, 11 reviewers, 56 drills
 
 ## Changes seen at this run
-- removed `web/css/desktop.ini`
-- removed `web/js/desktop.ini`
-- removed `web/lib/desktop.ini`
-- removed `web/lib/katex/desktop.ini`
-- removed `web/lib/katex/fonts/desktop.ini`
-- app published as version 20261128-153039 (was 20261128-150043); note: Synced from the PC
+- changed `tools/test-ui.js` (md5 fb629cf31208816870f15a3d5067786c, was df8ae535; file time 2026-12-08 17:39)
+- app published as version 20261208-173035 (was 20261208-170036); note: Synced from the PC
 
 ## File fingerprints (QBank App)
 | File | md5 | Modified |
 |---|---|---|
+| APPLY-CLOUD-FILES.bat | ed20b69aa01ee4b60378a30d3a4026d8 | 2026-12-06 20:14 |
 | APPLY-EDITS.bat | 98d51636dad781091947e44b5f052a88 | 2026-07-23 22:20 |
 | BUILD-APK.bat | 677d9ffe14854fd9b515f4b6c334d8e6 | 2026-11-12 08:17 |
 | CLASSIFY-CARDS.bat | f90e0a4592a039ec6dab235c57fc36e5 | 2026-11-12 18:45 |
@@ -46,9 +43,10 @@
 | package.json | 4e71be859337e0ddf99100249cbc4529 | 2026-11-15 03:45 |
 | tools/apply-edits.py | 2d3c2d5ad837d991500a76689126e41b | 2026-07-23 22:42 |
 | tools/apply_card_edits.py | dd20840774770b5c6cf802c42f3dfbc9 | 2026-11-26 23:49 |
+| tools/apply_pc_pending.py | 209161cfd057c88027e3adb93d26a1da | 2026-12-06 20:14 |
 | tools/bank_search.py | 4379d5ec19420759e3416141e9023e52 | 2026-11-26 23:49 |
 | tools/build-apk.ps1 | aa7ce2cc6228c340f759fe0cf60a6730 | 2026-11-07 00:03 |
-| tools/build-data.js | ab45db943cfc614dd41e1287d6baa679 | 2026-11-27 23:15 |
+| tools/build-data.js | 92ec35533b6fa49bebb79a64393cc196 | 2026-12-06 21:50 |
 | tools/build-master.py | a2d3c0ec8daa0fd6e85ea3b26278acff | 2026-11-26 23:49 |
 | tools/classify-cards.ps1 | db6cb2d35f1a3006828c5c000bc8db24 | 2026-11-12 18:45 |
 | tools/classify.py | 8bec254b7d6723d80d17a106f723ee42 | 2026-11-26 23:49 |
@@ -84,6 +82,7 @@
 | tools/read-reviewers.ps1 | 7b544ce57ffec812b69db30bc7879ee3 | 2026-11-15 02:16 |
 | tools/reextract.py | 9bb94c3f15862c7ca2b6025816ba84fc | 2026-08-09 04:36 |
 | tools/rename-to-me-review.ps1 | 5e069b1073c7abe3fe34880c3f7822b7 | 2026-11-24 16:18 |
+| tools/rename_packs.py | 9a3bec91fef732891b9e4e3c4dadbeef | 2026-12-06 21:38 |
 | tools/save-work.ps1 | e773b8ef7261a6bd5ec2df9f4e27b8f9 | 2026-11-15 02:16 |
 | tools/setup-auto-sync.ps1 | 43b7c4b7675bb4a8728dfc1b549b4765 | 2026-11-15 02:16 |
 | tools/srcmap.py | f75e4957443486dd12b15e5308172797 | 2026-08-09 04:36 |
@@ -92,47 +91,48 @@
 | tools/sync-pull.js | 1d401c610d58744a1ae149b5dd3c0748 | 2026-11-08 12:01 |
 | tools/sync.ps1 | e7446059b3243d0719b4d7ba7c19cadc | 2026-11-15 02:16 |
 | tools/test-logic.js | 154d61239ec2a5ad6b3d12c88f63dc47 | 2026-11-26 23:49 |
-| tools/test-ui.js | 64ea7123e8b4b797bcd4dab521b9a98f | 2026-11-28 04:44 |
+| tools/test-ui.js | fb629cf31208816870f15a3d5067786c | 2026-12-08 17:39 |
 | tools/topic_brief.py | a667edac6d10e11931aad10d67bc9dbf | 2026-11-26 23:10 |
+| tools/topic_web.py | f1cbafb7093d74331b61afa3ab3049e4 | 2026-12-08 16:45 |
 | tools/with-progress.ps1 | 36c32eee7588f05e29f1214a1fdf4fcf | 2026-11-12 08:17 |
 | tools/writing_ladder.py | a928d92e4841571c7ad83b5286e202cc | 2026-11-26 23:10 |
 | update-config.json | 9d1731314c82ebe94650443728b0fff6 | 2026-11-06 23:44 |
-| web/css/app.css | 9a1dc66a6a3ead8bd60aaa6dce025a17 | 2026-11-26 23:49 |
-| web/css/reskin.css | 1ff781101612a16d32893a6bf6359e36 | 2026-11-28 04:33 |
+| web/css/app.css | 9a1dc66a6a3ead8bd60aaa6dce025a17 | 2026-12-06 20:14 |
+| web/css/reskin.css | 1ff781101612a16d32893a6bf6359e36 | 2026-12-06 20:14 |
 | web/index.html | 4c2d47fca71fd80fb5dd22d891daff21 | 2026-11-27 23:15 |
-| web/js/app.js | 30fd821f07000a8122e5dda6a2e63b6a | 2026-11-13 19:56 |
-| web/js/cards.js | 055e41917bd4a6b5a3642d1515f3446c | 2026-11-26 23:49 |
-| web/js/db.js | b19aaf897ce02123d6b26561f1cccac5 | 2026-11-15 10:07 |
-| web/js/drill.js | ee732a4fd16d5375e2b5227c40af08b3 | 2026-11-28 04:33 |
-| web/js/parser.js | 68ff767158412eb69f8874134560c371 | 2026-11-26 23:49 |
-| web/js/reskin.js | db6fcd685c941aca1d24cff14a3cf4cb | 2026-11-28 04:39 |
-| web/js/sr.js | 6f795b9c03c18db0ca217813568785a0 | 2026-11-08 09:11 |
-| web/js/store.js | ae25acb2261b2008353b584d998a8265 | 2026-11-26 23:49 |
-| web/js/sync.js | 21d3d8ddf02dfd7abfaab2748529e144 | 2026-11-14 19:41 |
-| web/js/ui.js | de22c5d077c153b99c7cda127a25494d | 2026-11-28 04:33 |
-| web/js/update.js | 2af10058951adc852d2cc5fcd8dcf552 | 2026-11-08 09:11 |
-| web/js/views.js | 0eb2b427696c0e8169a307dd7eaab8c4 | 2026-11-27 23:15 |
-| web/lib/katex/fonts/KaTeX_AMS-Regular.woff2 | 66c678209ce93b6e2b583f02ce41529e | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Caligraphic-Bold.woff2 | a9e9b0953b078cd40f5e19ef4face6fc | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Caligraphic-Regular.woff2 | 08d95d99bf4a2b2dc7a876653857f154 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Fraktur-Bold.woff2 | 796f3797cdf36fcaea18c3070a608378 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Fraktur-Regular.woff2 | f9e6a99f4a543b7d6cad1efb6cf1e4b1 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Main-Bold.woff2 | a9382e25bcf75d856718fcef54d7acdb | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Main-BoldItalic.woff2 | d873734390c716d6e18ff3f71ac6eb8b | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Main-Italic.woff2 | 652970624cde999882102fa2b6a8871f | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Main-Regular.woff2 | f8a7f19f45060f7a177314855b8c7aa3 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Math-BoldItalic.woff2 | 1320454d951ec809a7dbccb4f23fccf0 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Math-Italic.woff2 | d8b7a801bd87b324efcbae7394119c24 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_SansSerif-Bold.woff2 | ad546b4719bcf690a3604944b90b7e42 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_SansSerif-Italic.woff2 | e934cbc86e2d59ceaf04102c43dc0b50 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_SansSerif-Regular.woff2 | 1ac3ed6ebe34e473519ca1da86f7a384 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Script-Regular.woff2 | 1b3161eb8cc67462d6e8c2fb96c68507 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Size1-Regular.woff2 | 82ef26dc680ba60d884e051c73d9a42d | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Size2-Regular.woff2 | 95a1da914c20455a07b7c9e2dcf2836d | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Size3-Regular.woff2 | 9108a400f4787cffdcc3a3b813401e6a | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Size4-Regular.woff2 | 61522cd3d9043622e235ab57762754f2 | 2026-07-19 01:35 |
-| web/lib/katex/fonts/KaTeX_Typewriter-Regular.woff2 | b8b8393d2e65fcebda5fa99fa3264f41 | 2026-07-19 01:35 |
-| web/lib/katex/katex.min.css | d0d6077daa8d0c3b3aa3a5dca49e8031 | 2026-07-19 01:35 |
-| web/lib/katex/katex.min.js | f4e1ebdc2d32cfb3d40663302c96c4ff | 2026-07-19 01:35 |
-| web/lib/marked.min.js | c69e14e81a788e7ad92a8a1dc817db8a | 2026-07-16 22:27 |
-| web/lib/xlsx.full.min.js | 31e9848e80e1ddf43c5aa31009cd2b7b | 2026-07-16 22:27 |
+| web/js/app.js | 30fd821f07000a8122e5dda6a2e63b6a | 2026-12-06 20:14 |
+| web/js/cards.js | 055e41917bd4a6b5a3642d1515f3446c | 2026-12-06 20:14 |
+| web/js/db.js | b19aaf897ce02123d6b26561f1cccac5 | 2026-12-06 20:14 |
+| web/js/drill.js | ee732a4fd16d5375e2b5227c40af08b3 | 2026-12-06 20:14 |
+| web/js/parser.js | 68ff767158412eb69f8874134560c371 | 2026-12-06 20:14 |
+| web/js/reskin.js | ce2323bb775b0373f95a31e53ff7a82e | 2026-12-06 21:50 |
+| web/js/sr.js | 6f795b9c03c18db0ca217813568785a0 | 2026-12-06 20:14 |
+| web/js/store.js | 3814ba49dc0eb1b310eae11b6ae909b5 | 2026-12-06 21:50 |
+| web/js/sync.js | 21d3d8ddf02dfd7abfaab2748529e144 | 2026-12-06 20:14 |
+| web/js/ui.js | ab01c57129fcd9194e0b82b5e5ecd702 | 2026-12-06 21:50 |
+| web/js/update.js | 2af10058951adc852d2cc5fcd8dcf552 | 2026-12-06 20:14 |
+| web/js/views.js | aa9b1ce63e5a50c24771387e7ba69e3c | 2026-12-06 21:50 |
+| web/lib/katex/fonts/KaTeX_AMS-Regular.woff2 | 66c678209ce93b6e2b583f02ce41529e | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Caligraphic-Bold.woff2 | a9e9b0953b078cd40f5e19ef4face6fc | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Caligraphic-Regular.woff2 | 08d95d99bf4a2b2dc7a876653857f154 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Fraktur-Bold.woff2 | 796f3797cdf36fcaea18c3070a608378 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Fraktur-Regular.woff2 | f9e6a99f4a543b7d6cad1efb6cf1e4b1 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Main-Bold.woff2 | a9382e25bcf75d856718fcef54d7acdb | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Main-BoldItalic.woff2 | d873734390c716d6e18ff3f71ac6eb8b | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Main-Italic.woff2 | 652970624cde999882102fa2b6a8871f | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Main-Regular.woff2 | f8a7f19f45060f7a177314855b8c7aa3 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Math-BoldItalic.woff2 | 1320454d951ec809a7dbccb4f23fccf0 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Math-Italic.woff2 | d8b7a801bd87b324efcbae7394119c24 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_SansSerif-Bold.woff2 | ad546b4719bcf690a3604944b90b7e42 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_SansSerif-Italic.woff2 | e934cbc86e2d59ceaf04102c43dc0b50 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_SansSerif-Regular.woff2 | 1ac3ed6ebe34e473519ca1da86f7a384 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Script-Regular.woff2 | 1b3161eb8cc67462d6e8c2fb96c68507 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Size1-Regular.woff2 | 82ef26dc680ba60d884e051c73d9a42d | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Size2-Regular.woff2 | 95a1da914c20455a07b7c9e2dcf2836d | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Size3-Regular.woff2 | 9108a400f4787cffdcc3a3b813401e6a | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Size4-Regular.woff2 | 61522cd3d9043622e235ab57762754f2 | 2026-12-06 20:14 |
+| web/lib/katex/fonts/KaTeX_Typewriter-Regular.woff2 | b8b8393d2e65fcebda5fa99fa3264f41 | 2026-12-06 20:14 |
+| web/lib/katex/katex.min.css | d0d6077daa8d0c3b3aa3a5dca49e8031 | 2026-12-06 20:14 |
+| web/lib/katex/katex.min.js | f4e1ebdc2d32cfb3d40663302c96c4ff | 2026-12-06 20:14 |
+| web/lib/marked.min.js | c69e14e81a788e7ad92a8a1dc817db8a | 2026-12-06 20:14 |
+| web/lib/xlsx.full.min.js | 31e9848e80e1ddf43c5aa31009cd2b7b | 2026-12-06 20:14 |

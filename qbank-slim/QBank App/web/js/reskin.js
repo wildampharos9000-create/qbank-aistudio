@@ -558,6 +558,9 @@
 
     function buildSubjectAcc(subjName, rawItems) {
       var items = rawItems.slice().sort(function (a, b) {
+        var ao = typeof a.order === 'number', bo = typeof b.order === 'number';
+        if (ao && bo && a.order !== b.order) return a.order - b.order;
+        if (ao !== bo) return ao ? -1 : 1;
         return QBUI.cmpText(a.lesson || a.num || a.title, b.lesson || b.num || b.title);
       });
       var acc = document.createElement('div');

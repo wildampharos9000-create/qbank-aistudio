@@ -5,8 +5,9 @@
 **In a cloud environment** (Antigravity's "QBANK REMOTE" project, or any clone of `qbank` that is not on the PC), follow this file. It matches the Claude cloud rules in `_CONTEXT/claude-project-setup/PROJECT-INSTRUCTIONS.md`; read that file's "In GitHub cloud threads" and "Hard safety rules" sections too.
 
 ## Read first
-1. `_CONTEXT/START-HERE.md`, then only the files your job needs.
-2. The Notion page "QBank Roadmap (where we are)" (link in START-HERE). Pick only tasks tagged **cloud**.
+0. Once: `_CONTEXT/ANTIGRAVITY-HANDOVER/README.md` (Claude's full handover of 2026-12-01: how to work like Claude, architecture, scripts, skills and helpers with porting steps, current state).
+1. `_CONTEXT/HANDOFF.md`, then only the files your job needs.
+2. The Notion page "QBank Roadmap (where we are)" (link in `_CONTEXT/HANDOFF.md`). Pick only tasks tagged **cloud**.
 3. John is not a developer. Decide card, code and format questions yourself, and report in a few plain lines.
 
 ## Google Drive is read-only
@@ -18,7 +19,7 @@ The mounted Drive folder `ME REVIEW` is John's live PC backup, and Google Drive 
 - App or tool code changes go on the same branch, with the tests run: `cd "QBank App" && node tools/build-data.js && node tools/test-logic.js && node --experimental-require-module tools/test-ui.js`.
 - Open a pull request when the job is done. The PC session merges it and writes any cards into the workbook.
 - Do not edit `bank/`, `notes/`, `app/` or `sync/` (the PC sync overwrites them), and do not create `.xlsx` files.
-- Do not edit `_CONTEXT/HANDOFF.md`, `OPEN.md`, `START-HERE.md`, `DECISIONS.md` or `_CONTEXT/logs/`. The PC session updates them.
+- Do not edit `_CONTEXT/HANDOFF.md`, `DECISIONS.md` or `_CONTEXT/logs/`. The PC session updates them.
 
 ## Skills and helpers
 Skills are in `QBank App/skills/<name>/` (read each `SKILL.md`). Antigravity helper definitions are in `QBank App/agents-antigravity/`. Use `python3` where the files say `py`; PC paths mean the same folders in this clone or on the Drive mount.

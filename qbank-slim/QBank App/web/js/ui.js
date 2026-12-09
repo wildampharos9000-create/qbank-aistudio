@@ -419,10 +419,27 @@ var QBUI = (function () {
   }
   // ---------- recents: the last things opened anywhere in the app (shown on Today) ----------
   var _recents = null;
+  function migrateList(list) {
+    var ren = (typeof QBStore !== 'undefined' && QBStore.state.primerRenames) || {};
+    var changed = false;
+    list.forEach(function (x) {
+      var nw = x && x.path && ren[x.path];
+      if (nw && QBStore.state.primerByPath[nw.path]) {
+        if (x.hash) x.hash = x.hash.replace(encodeURIComponent(x.path), encodeURIComponent(nw.path));
+        x.path = nw.path;
+        if (nw.title) x.title = nw.title;
+        changed = true;
+      }
+    });
+    return changed;
+  }
   function loadRecents() {
     if (_recents) return Promise.resolve(_recents);
-    return QBDB.get('kv', 'recents').then(function (v) { _recents = Array.isArray(v) ? v : []; return _recents; },
-      function () { _recents = []; return _recents; });
+    return QBDB.get('kv', 'recents').then(function (v) {
+      _recents = Array.isArray(v) ? v : [];
+      if (migrateList(_recents)) QBDB.set('kv', 'recents', _recents);
+      return _recents;
+    }, function () { _recents = []; return _recents; });
   }
   /** e: { kind, title, hash, path? }. The newest entry for a screen replaces its older one. */
   function recent(e) {
@@ -444,8 +461,11 @@ var QBUI = (function () {
   var _pins = null;
   function loadPins() {
     if (_pins) return Promise.resolve(_pins);
-    return QBDB.get('kv', 'libPins').then(function (v) { _pins = Array.isArray(v) ? v : []; return _pins; },
-      function () { _pins = []; return _pins; });
+    return QBDB.get('kv', 'libPins').then(function (v) {
+      _pins = Array.isArray(v) ? v : [];
+      if (migrateList(_pins)) QBDB.set('kv', 'libPins', _pins);
+      return _pins;
+    }, function () { _pins = []; return _pins; });
   }
   function isPinned(hash) { return !!(_pins && _pins.some(function (x) { return x.hash === hash; })); }
   /** e: { kind, title, hash, path?, key? }. Pins it, or unpins it when already pinned; returns true when now pinned. */

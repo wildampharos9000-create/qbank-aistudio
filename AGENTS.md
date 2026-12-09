@@ -39,6 +39,7 @@ All paths are under `app/src/main/java/com/example/` unless they start with `app
 
 ## Where the work stands (update this line when you finish a phase)
 - Done: Phases 1 to 4 of [docs/BRIDGE-PLAN.md](docs/BRIDGE-PLAN.md), the board-group data fix, [docs/CORRECTIONS-1.md](docs/CORRECTIONS-1.md) Fix 1 to Fix 5, and Phases 5, 6, 7 (7a–7g), 8, 9, and 10 (10a, 10b, 10c, 10d) of [docs/PHASE-GUIDE.md](docs/PHASE-GUIDE.md).
+- Content merge of 2026-12-09: bank, drills, topic outline and all 210 reading packs refreshed from `qbank` with `tools/sync_from_qbank.py` (packs now found by front matter, ordered by `needs:`, stale files pruned); `qbank-slim/` refreshed to match.
 - **Next: All planned phases in [docs/BRIDGE-PLAN.md](docs/BRIDGE-PLAN.md) and [docs/PHASE-GUIDE.md](docs/PHASE-GUIDE.md) are complete.**
 
 ## How to do a phase

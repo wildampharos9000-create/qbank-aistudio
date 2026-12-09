@@ -1,5 +1,5 @@
 {
-  "totalNotes": 157,
+  "totalNotes": 266,
   "notes": [
     {
       "path": "Home.md",
@@ -38,17 +38,44 @@
       "folder": ""
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Advanced Engineering Mathematics/M4A.0 Course Overview.md",
-      "title": "M4A.0 Course Overview",
-      "subject": "Advanced Engineering Mathematics",
+      "path": "Topic Web Roadmap.md",
+      "title": "Topic Web Roadmap",
+      "subject": "",
+      "boardGroup": "",
+      "semester": "",
+      "type": "index",
+      "folder": ""
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Advanced Mathematics for ME/Advanced Mathematics for ME Overview.md",
+      "title": "Advanced Mathematics for ME Overview",
+      "subject": "Advanced Mathematics for ME",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
       "type": "overview",
-      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Advanced Engineering Mathematics"
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Advanced Mathematics for ME"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electrical Engineering/M3C.0 Course Overview.md",
-      "title": "M3C.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Advanced Mathematics for ME/Advanced math- matrices, vectors & complex numbers.md",
+      "title": "Advanced math- matrices, vectors & complex numbers",
+      "subject": "Advanced Mathematics for ME",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Advanced Mathematics for ME"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Advanced Mathematics for ME/Fourier analysis, PDEs & numerical methods.md",
+      "title": "Fourier analysis, PDEs & numerical methods",
+      "subject": "Advanced Mathematics for ME",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Advanced Mathematics for ME"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electrical Engineering/Basic Electrical Engineering Overview.md",
+      "title": "Basic Electrical Engineering Overview",
       "subject": "Basic Electrical Engineering",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -56,8 +83,17 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electrical Engineering"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electronics/M4C.0 Course Overview.md",
-      "title": "M4C.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electrical Engineering/Electrical fundamentals & circuits.md",
+      "title": "Electrical fundamentals & circuits",
+      "subject": "Basic Electrical Engineering",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electrical Engineering"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electronics/Basic Electronics Overview.md",
+      "title": "Basic Electronics Overview",
       "subject": "Basic Electronics",
       "boardGroup": "MESL",
       "semester": "3rd Year - 1st Semester",
@@ -65,8 +101,17 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electronics"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Occupational Safety and Health/M5C.0 Course Overview.md",
-      "title": "M5C.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electronics/Electronics & instrumentation devices.md",
+      "title": "Electronics & instrumentation devices",
+      "subject": "Basic Electronics",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Electronics"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Occupational Safety and Health/Basic Occupational Safety and Health Overview.md",
+      "title": "Basic Occupational Safety and Health Overview",
       "subject": "Basic Occupational Safety and Health",
       "boardGroup": "MESL",
       "semester": "4th Year - 2nd Semester",
@@ -74,8 +119,26 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Occupational Safety and Health"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/M1B.0 Course Overview.md",
-      "title": "M1B.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Occupational Safety and Health/Fire protection & industrial safety.md",
+      "title": "Fire protection & industrial safety",
+      "subject": "Basic Occupational Safety and Health",
+      "boardGroup": "MESL",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Occupational Safety and Health"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Occupational Safety and Health/OSH legislation, HIRAC & industrial hygiene.md",
+      "title": "OSH legislation, HIRAC & industrial hygiene",
+      "subject": "Basic Occupational Safety and Health",
+      "boardGroup": "MESL",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Basic Occupational Safety and Health"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/Calculus 1 Overview.md",
+      "title": "Calculus 1 Overview",
       "subject": "Calculus 1",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -83,8 +146,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/M1B.1 Limits and Continuity.md",
-      "title": "M1B.1 Limits and Continuity",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/Limits and Continuity.md",
+      "title": "Limits and Continuity",
       "subject": "Calculus 1",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -92,8 +155,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/M1B.2 Differentiation Fundamentals and Techniques.md",
-      "title": "M1B.2 Differentiation Fundamentals and Techniques",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/Differentiation Fundamentals and Techniques.md",
+      "title": "Differentiation Fundamentals and Techniques",
       "subject": "Calculus 1",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -101,8 +164,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/M1B.3 Differential Geometry of Plane Curves and Foundational Theorems.md",
-      "title": "M1B.3 Differential Geometry of Plane Curves and Foundational Theorems",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/Curve Sketching, Rates and Optimization.md",
+      "title": "Curve Sketching, Rates and Optimization",
       "subject": "Calculus 1",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -110,8 +173,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/M1B.4 Curve Sketching, Rates and Optimization.md",
-      "title": "M1B.4 Curve Sketching, Rates and Optimization",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/Differential Geometry of Plane Curves and Foundational Theorems.md",
+      "title": "Differential Geometry of Plane Curves and Foundational Theorems",
       "subject": "Calculus 1",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -119,8 +182,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/M1B.5 Differentials, Newton-Raphson and Indeterminate Forms.md",
-      "title": "M1B.5 Differentials, Newton-Raphson and Indeterminate Forms",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/Differentials, Newton-Raphson and Indeterminate Forms.md",
+      "title": "Differentials, Newton-Raphson and Indeterminate Forms",
       "subject": "Calculus 1",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -128,8 +191,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/M1B.6 Partial Differentiation.md",
-      "title": "M1B.6 Partial Differentiation",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1/Partial Differentiation.md",
+      "title": "Partial Differentiation",
       "subject": "Calculus 1",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -137,8 +200,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 1"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/M2A.0 Course Overview.md",
-      "title": "M2A.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/Calculus 2 Overview.md",
+      "title": "Calculus 2 Overview",
       "subject": "Calculus 2",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -146,8 +209,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/M2A.1 Foundations of Integration.md",
-      "title": "M2A.1 Foundations of Integration",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/Foundations of Integration.md",
+      "title": "Foundations of Integration",
       "subject": "Calculus 2",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -155,8 +218,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/M2A.2 Techniques of Integration.md",
-      "title": "M2A.2 Techniques of Integration",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/Parametric and Polar Calculus.md",
+      "title": "Parametric and Polar Calculus",
       "subject": "Calculus 2",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -164,8 +227,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/M2A.3 Applications of Integration.md",
-      "title": "M2A.3 Applications of Integration",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/Sequences and Infinite Series.md",
+      "title": "Sequences and Infinite Series",
       "subject": "Calculus 2",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -173,8 +236,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/M2A.4 Parametric and Polar Calculus.md",
-      "title": "M2A.4 Parametric and Polar Calculus",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/Techniques of Integration.md",
+      "title": "Techniques of Integration",
       "subject": "Calculus 2",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -182,8 +245,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/M2A.5 Sequences and Infinite Series.md",
-      "title": "M2A.5 Sequences and Infinite Series",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/Applications of Integration.md",
+      "title": "Applications of Integration",
       "subject": "Calculus 2",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -191,8 +254,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/M2A.6 Multiple Integrals.md",
-      "title": "M2A.6 Multiple Integrals",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2/Multiple Integrals.md",
+      "title": "Multiple Integrals",
       "subject": "Calculus 2",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -200,8 +263,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Calculus 2"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/M1C.0 Course Overview.md",
-      "title": "M1C.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/Chemistry for Engineers Overview.md",
+      "title": "Chemistry for Engineers Overview",
       "subject": "Chemistry for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -209,8 +272,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/M1C.1 Matter, Atomic Structure, Periodicity, and Chemical Bonding.md",
-      "title": "M1C.1 Matter, Atomic Structure, Periodicity, and Chemical Bonding",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/Matter, Atomic Structure, Periodicity, and Chemical Bonding.md",
+      "title": "Matter, Atomic Structure, Periodicity, and Chemical Bonding",
       "subject": "Chemistry for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -218,8 +281,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/M1C.2 Chemical Equations, Stoichiometry, Gases, and Solutions.md",
-      "title": "M1C.2 Chemical Equations, Stoichiometry, Gases, and Solutions",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/Chemical Equations, Stoichiometry, Gases, and Solutions.md",
+      "title": "Chemical Equations, Stoichiometry, Gases, and Solutions",
       "subject": "Chemistry for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -227,8 +290,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/M1C.3 Energy, Thermochemistry, and Chemical Thermodynamics.md",
-      "title": "M1C.3 Energy, Thermochemistry, and Chemical Thermodynamics",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/Energy, Thermochemistry, and Chemical Thermodynamics.md",
+      "title": "Energy, Thermochemistry, and Chemical Thermodynamics",
       "subject": "Chemistry for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -236,8 +299,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/M1C.4 Chemical Kinetics, Equilibrium, and Acid-Base Chemistry.md",
-      "title": "M1C.4 Chemical Kinetics, Equilibrium, and Acid-Base Chemistry",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/Chemical Kinetics, Equilibrium, and Acid-Base Chemistry.md",
+      "title": "Chemical Kinetics, Equilibrium, and Acid-Base Chemistry",
       "subject": "Chemistry for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -245,8 +308,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/M1C.5 Electrochemistry and Corrosion.md",
-      "title": "M1C.5 Electrochemistry and Corrosion",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/Electrochemistry and Corrosion.md",
+      "title": "Electrochemistry and Corrosion",
       "subject": "Chemistry for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -254,8 +317,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/M1C.6 Nuclear Chemistry and Radiochemistry.md",
-      "title": "M1C.6 Nuclear Chemistry and Radiochemistry",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/Hydrocarbons, Engineering Materials, and Fuels.md",
+      "title": "Hydrocarbons, Engineering Materials, and Fuels",
       "subject": "Chemistry for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -263,8 +326,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/M1C.7 Hydrocarbons, Engineering Materials, and Fuels.md",
-      "title": "M1C.7 Hydrocarbons, Engineering Materials, and Fuels",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/Nuclear Chemistry and Radiochemistry.md",
+      "title": "Nuclear Chemistry and Radiochemistry",
       "subject": "Chemistry for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -272,8 +335,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/M1C.8 Water and Environmental Chemistry.md",
-      "title": "M1C.8 Water and Environmental Chemistry",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers/Water and Environmental Chemistry.md",
+      "title": "Water and Environmental Chemistry",
       "subject": "Chemistry for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -281,8 +344,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Chemistry for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Computer Fundamentals and Programming/M5A.0 Course Overview.md",
-      "title": "M5A.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Computer Fundamentals and Programming/Computer Fundamentals and Programming Overview.md",
+      "title": "Computer Fundamentals and Programming Overview",
       "subject": "Computer Fundamentals and Programming",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -290,8 +353,26 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Computer Fundamentals and Programming"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/DC and AC Machinery/M4D.0 Course Overview.md",
-      "title": "M4D.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Computer Fundamentals and Programming/Computer fundamentals.md",
+      "title": "Computer fundamentals",
+      "subject": "Computer Fundamentals and Programming",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Computer Fundamentals and Programming"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Computer Fundamentals and Programming/Programming, data structures & engineering computing.md",
+      "title": "Programming, data structures & engineering computing",
+      "subject": "Computer Fundamentals and Programming",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Computer Fundamentals and Programming"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/DC and AC Machinery/DC and AC Machinery Overview.md",
+      "title": "DC and AC Machinery Overview",
       "subject": "DC and AC Machinery",
       "boardGroup": "MESL",
       "semester": "3rd Year - 1st Semester",
@@ -299,8 +380,26 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/DC and AC Machinery"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/M3A.0 Course Overview.md",
-      "title": "M3A.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/DC and AC Machinery/DC & AC machinery.md",
+      "title": "DC & AC machinery",
+      "subject": "DC and AC Machinery",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/DC and AC Machinery"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/DC and AC Machinery/Power transmission & distribution.md",
+      "title": "Power transmission & distribution",
+      "subject": "DC and AC Machinery",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/DC and AC Machinery"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/Differential Equations Overview.md",
+      "title": "Differential Equations Overview",
       "subject": "Differential Equations",
       "boardGroup": "MESL",
       "semester": "2nd Year - 1st Semester",
@@ -308,8 +407,89 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Dynamics of Rigid Bodies/M4B.0 Course Overview.md",
-      "title": "M4B.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/ODE Fundamentals and Qualitative Analysis.md",
+      "title": "ODE Fundamentals and Qualitative Analysis",
+      "subject": "Differential Equations",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/First-Order ODEs.md",
+      "title": "First-Order ODEs",
+      "subject": "Differential Equations",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/Applications of First-Order ODEs.md",
+      "title": "Applications of First-Order ODEs",
+      "subject": "Differential Equations",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/Higher-Order Linear ODEs.md",
+      "title": "Higher-Order Linear ODEs",
+      "subject": "Differential Equations",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/Applications of Higher-Order ODEs.md",
+      "title": "Applications of Higher-Order ODEs",
+      "subject": "Differential Equations",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/Laplace Transforms.md",
+      "title": "Laplace Transforms",
+      "subject": "Differential Equations",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/Numerical Methods for ODEs.md",
+      "title": "Numerical Methods for ODEs",
+      "subject": "Differential Equations",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/Series Solutions and Special Functions.md",
+      "title": "Series Solutions and Special Functions",
+      "subject": "Differential Equations",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations/Systems of ODEs.md",
+      "title": "Systems of ODEs",
+      "subject": "Differential Equations",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Differential Equations"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Dynamics of Rigid Bodies/Dynamics of Rigid Bodies Overview.md",
+      "title": "Dynamics of Rigid Bodies Overview",
       "subject": "Dynamics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "3rd Year - 1st Semester",
@@ -317,8 +497,35 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Dynamics of Rigid Bodies"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Data Analysis/M2C.0 Course Overview.md",
-      "title": "M2C.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Dynamics of Rigid Bodies/Kinematics of particles.md",
+      "title": "Kinematics of particles",
+      "subject": "Dynamics of Rigid Bodies",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Dynamics of Rigid Bodies"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Dynamics of Rigid Bodies/Kinetics, work-energy & momentum.md",
+      "title": "Kinetics, work-energy & momentum",
+      "subject": "Dynamics of Rigid Bodies",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Dynamics of Rigid Bodies"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Dynamics of Rigid Bodies/Rotation & rigid-body dynamics.md",
+      "title": "Rotation & rigid-body dynamics",
+      "subject": "Dynamics of Rigid Bodies",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Dynamics of Rigid Bodies"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Data Analysis/Engineering Data Analysis Overview.md",
+      "title": "Engineering Data Analysis Overview",
       "subject": "Engineering Data Analysis",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -326,8 +533,26 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Data Analysis"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics/M5B.0 Course Overview.md",
-      "title": "M5B.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Data Analysis/Probability & statistics.md",
+      "title": "Probability & statistics",
+      "subject": "Engineering Data Analysis",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Data Analysis"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Data Analysis/Statistical inference, regression & DOE.md",
+      "title": "Statistical inference, regression & DOE",
+      "subject": "Engineering Data Analysis",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Data Analysis"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics/Engineering Economics Overview.md",
+      "title": "Engineering Economics Overview",
       "subject": "Engineering Economics",
       "boardGroup": "MESL",
       "semester": "3rd Year - 1st Semester",
@@ -335,8 +560,53 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management/M6.0 Course Overview.md",
-      "title": "M6.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics/Time Value of Money, Interest and Cash Flow Equivalence.md",
+      "title": "Time Value of Money, Interest and Cash Flow Equivalence",
+      "subject": "Engineering Economics",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics/Evaluating Engineering Alternatives.md",
+      "title": "Evaluating Engineering Alternatives",
+      "subject": "Engineering Economics",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics/Depreciation, Depletion and Taxes.md",
+      "title": "Depreciation, Depletion and Taxes",
+      "subject": "Engineering Economics",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics/Financial Accounting and Capital Financing.md",
+      "title": "Financial Accounting and Capital Financing",
+      "subject": "Engineering Economics",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics/Replacement, Breakeven and Risk.md",
+      "title": "Replacement, Breakeven and Risk",
+      "subject": "Engineering Economics",
+      "boardGroup": "MESL",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Economics"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management/Engineering Management Overview.md",
+      "title": "Engineering Management Overview",
       "subject": "Engineering Management",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -344,17 +614,62 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/M1A.0 Course Overview.md",
-      "title": "M1A.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management/Foundations of Engineering Management.md",
+      "title": "Foundations of Engineering Management",
+      "subject": "Engineering Management",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management/Decision Making and Planning.md",
+      "title": "Decision Making and Planning",
+      "subject": "Engineering Management",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management/Organizing, Staffing and Leading.md",
+      "title": "Organizing, Staffing and Leading",
+      "subject": "Engineering Management",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management/Controlling and Project Management.md",
+      "title": "Controlling and Project Management",
+      "subject": "Engineering Management",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management/Managing Engineering Operations and Innovation.md",
+      "title": "Managing Engineering Operations and Innovation",
+      "subject": "Engineering Management",
+      "boardGroup": "MESL",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Engineering Management"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/General Mathematics Overview.md",
+      "title": "General Mathematics Overview",
       "subject": "General Mathematics",
       "boardGroup": "MESL",
-      "semester": "",
+      "semester": "1st Year - 1st Semester",
       "type": "overview",
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/M1A.1 Algebra and Equations.md",
-      "title": "M1A.1 Algebra and Equations",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/Algebra and Equations.md",
+      "title": "Algebra and Equations",
       "subject": "General Mathematics",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -362,8 +677,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/M1A.2 Sequences, Series, and Progressions.md",
-      "title": "M1A.2 Sequences, Series, and Progressions",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/Plane and Spherical Trigonometry.md",
+      "title": "Plane and Spherical Trigonometry",
       "subject": "General Mathematics",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -371,8 +686,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/M1A.3 Plane and Spherical Trigonometry.md",
-      "title": "M1A.3 Plane and Spherical Trigonometry",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/Analytic Geometry.md",
+      "title": "Analytic Geometry",
       "subject": "General Mathematics",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -380,8 +695,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/M1A.4 Plane and Solid Geometry (Mensuration).md",
-      "title": "M1A.4 Plane and Solid Geometry (Mensuration)",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/Plane and Solid Geometry (Mensuration).md",
+      "title": "Plane and Solid Geometry (Mensuration)",
       "subject": "General Mathematics",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -389,8 +704,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/M1A.5 Analytic Geometry.md",
-      "title": "M1A.5 Analytic Geometry",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics/Sequences, Series, and Progressions.md",
+      "title": "Sequences, Series, and Progressions",
       "subject": "General Mathematics",
       "boardGroup": "MESL",
       "semester": "1st Year - 1st Semester",
@@ -398,8 +713,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/General Mathematics"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/ME Laws, Ethics, Codes and Standards/M5D.0 Course Overview.md",
-      "title": "M5D.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/ME Laws, Ethics, Codes and Standards/ME Laws, Ethics, Codes and Standards Overview.md",
+      "title": "ME Laws, Ethics, Codes and Standards Overview",
       "subject": "ME Laws, Ethics, Codes and Standards",
       "boardGroup": "MESL",
       "semester": "4th Year - 2nd Semester",
@@ -407,8 +722,26 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/ME Laws, Ethics, Codes and Standards"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/M2B.0 Course Overview.md",
-      "title": "M2B.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/ME Laws, Ethics, Codes and Standards/ME laws, codes & professional practice.md",
+      "title": "ME laws, codes & professional practice",
+      "subject": "ME Laws, Ethics, Codes and Standards",
+      "boardGroup": "MESL",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/ME Laws, Ethics, Codes and Standards"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/ME Laws, Ethics, Codes and Standards/RA 8495, contracts & international codes.md",
+      "title": "RA 8495, contracts & international codes",
+      "subject": "ME Laws, Ethics, Codes and Standards",
+      "boardGroup": "MESL",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/ME Laws, Ethics, Codes and Standards"
+    },
+    {
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/Physics for Engineers Overview.md",
+      "title": "Physics for Engineers Overview",
       "subject": "Physics for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -416,8 +749,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/M2B.1 Units, Dimensions, Conversions, and Measurement.md",
-      "title": "M2B.1 Units, Dimensions, Conversions, and Measurement",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/Units, Dimensions, Conversions, and Measurement.md",
+      "title": "Units, Dimensions, Conversions, and Measurement",
       "subject": "Physics for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -425,8 +758,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/M2B.2 Vectors and Kinematics.md",
-      "title": "M2B.2 Vectors and Kinematics",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/Vectors and Kinematics.md",
+      "title": "Vectors and Kinematics",
       "subject": "Physics for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -434,8 +767,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/M2B.3 Newton's Laws of Motion and Particle Dynamics.md",
-      "title": "M2B.3 Newton's Laws of Motion and Particle Dynamics",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/Newton's Laws of Motion and Particle Dynamics.md",
+      "title": "Newton's Laws of Motion and Particle Dynamics",
       "subject": "Physics for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -443,8 +776,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/M2B.4 Work, Energy, Power, and Linear Momentum.md",
-      "title": "M2B.4 Work, Energy, Power, and Linear Momentum",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/Oscillations, Mechanical Waves, and Sound.md",
+      "title": "Oscillations, Mechanical Waves, and Sound",
       "subject": "Physics for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -452,8 +785,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/M2B.5 Rotational Motion, Static Equilibrium, Elasticity, and Gravitation.md",
-      "title": "M2B.5 Rotational Motion, Static Equilibrium, Elasticity, and Gravitation",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/Work, Energy, Power, and Linear Momentum.md",
+      "title": "Work, Energy, Power, and Linear Momentum",
       "subject": "Physics for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -461,8 +794,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/M2B.6 Fluid Mechanics (Physics Level).md",
-      "title": "M2B.6 Fluid Mechanics (Physics Level)",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/Heat, Kinetic Theory, and Thermodynamics (Physics Level).md",
+      "title": "Heat, Kinetic Theory, and Thermodynamics (Physics Level)",
       "subject": "Physics for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -470,8 +803,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/M2B.7 Oscillations, Mechanical Waves, and Sound.md",
-      "title": "M2B.7 Oscillations, Mechanical Waves, and Sound",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/Rotational Motion, Static Equilibrium, Elasticity, and Gravitation.md",
+      "title": "Rotational Motion, Static Equilibrium, Elasticity, and Gravitation",
       "subject": "Physics for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -479,8 +812,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/M2B.8 Heat, Kinetic Theory, and Thermodynamics (Physics Level).md",
-      "title": "M2B.8 Heat, Kinetic Theory, and Thermodynamics (Physics Level)",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers/Fluid Mechanics (Physics Level).md",
+      "title": "Fluid Mechanics (Physics Level)",
       "subject": "Physics for Engineers",
       "boardGroup": "MESL",
       "semester": "1st Year - 2nd Semester",
@@ -488,8 +821,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Physics for Engineers"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/M3B.0 Course Overview.md",
-      "title": "M3B.0 Course Overview",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/Statics of Rigid Bodies Overview.md",
+      "title": "Statics of Rigid Bodies Overview",
       "subject": "Statics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -497,8 +830,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/M3B.1 Force Vectors and Particle Equilibrium.md",
-      "title": "M3B.1 Force Vectors and Particle Equilibrium",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/Force Vectors and Particle Equilibrium.md",
+      "title": "Force Vectors and Particle Equilibrium",
       "subject": "Statics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -506,8 +839,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/M3B.2 Force System Resultants.md",
-      "title": "M3B.2 Force System Resultants",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/Force System Resultants.md",
+      "title": "Force System Resultants",
       "subject": "Statics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -515,8 +848,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/M3B.3 Equilibrium of Rigid Bodies.md",
-      "title": "M3B.3 Equilibrium of Rigid Bodies",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/Centroids, Center of Gravity, and Moments of Inertia.md",
+      "title": "Centroids, Center of Gravity, and Moments of Inertia",
       "subject": "Statics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -524,8 +857,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/M3B.4 Structural Analysis (Trusses, Frames, and Machines).md",
-      "title": "M3B.4 Structural Analysis (Trusses, Frames, and Machines)",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/Equilibrium of Rigid Bodies.md",
+      "title": "Equilibrium of Rigid Bodies",
       "subject": "Statics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -533,8 +866,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/M3B.5 Internal Forces, Beams, and Cables.md",
-      "title": "M3B.5 Internal Forces, Beams, and Cables",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/Dry Friction and Applications.md",
+      "title": "Dry Friction and Applications",
       "subject": "Statics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -542,8 +875,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/M3B.6 Dry Friction and Applications.md",
-      "title": "M3B.6 Dry Friction and Applications",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/Internal Forces, Beams, and Cables.md",
+      "title": "Internal Forces, Beams, and Cables",
       "subject": "Statics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -551,8 +884,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/M3B.7 Centroids, Center of Gravity, and Moments of Inertia.md",
-      "title": "M3B.7 Centroids, Center of Gravity, and Moments of Inertia",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/Principle of Virtual Work and Stability.md",
+      "title": "Principle of Virtual Work and Stability",
       "subject": "Statics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -560,8 +893,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies"
     },
     {
-      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/M3B.8 Principle of Virtual Work and Stability.md",
-      "title": "M3B.8 Principle of Virtual Work and Stability",
+      "path": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies/Structural Analysis (Trusses, Frames, and Machines).md",
+      "title": "Structural Analysis (Trusses, Frames, and Machines)",
       "subject": "Statics of Rigid Bodies",
       "boardGroup": "MESL",
       "semester": "2nd Year - 2nd Semester",
@@ -569,8 +902,8 @@
       "folder": "Mathematics, Engineering Economics and Basic Engineering Sciences (MESL)/Statics of Rigid Bodies"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Air Conditioning and Ventilation/P4B.0 Course Overview.md",
-      "title": "P4B.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Air Conditioning and Ventilation/Air Conditioning and Ventilation Overview.md",
+      "title": "Air Conditioning and Ventilation Overview",
       "subject": "Air Conditioning and Ventilation",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -578,8 +911,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Air Conditioning and Ventilation"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Air Conditioning and Ventilation/P4B.1 Psychrometrics and Air Conditioning Processes.md",
-      "title": "P4B.1 Psychrometrics and Air Conditioning Processes",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Air Conditioning and Ventilation/Psychrometrics and Air Conditioning Processes.md",
+      "title": "Psychrometrics and Air Conditioning Processes",
       "subject": "Air Conditioning and Ventilation",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -587,8 +920,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Air Conditioning and Ventilation"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Combustion Engineering/P3B.0 Course Overview.md",
-      "title": "P3B.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Combustion Engineering/Combustion Engineering Overview.md",
+      "title": "Combustion Engineering Overview",
       "subject": "Combustion Engineering",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -596,8 +929,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Combustion Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Combustion Engineering/P3B.1 Fuels and Their Properties.md",
-      "title": "P3B.1 Fuels and Their Properties",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Combustion Engineering/Fuels and Their Properties.md",
+      "title": "Fuels and Their Properties",
       "subject": "Combustion Engineering",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -605,8 +938,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Combustion Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Combustion Engineering/P3B.2 Combustion and Flue Gas Analysis.md",
-      "title": "P3B.2 Combustion and Flue Gas Analysis",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Combustion Engineering/Combustion and Flue Gas Analysis.md",
+      "title": "Combustion and Flue Gas Analysis",
       "subject": "Combustion Engineering",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -614,8 +947,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Combustion Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/P3C.0 Course Overview.md",
-      "title": "P3C.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/Fluid Machineries Overview.md",
+      "title": "Fluid Machineries Overview",
       "subject": "Fluid Machineries",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -623,8 +956,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/P3C.1 Pumps.md",
-      "title": "P3C.1 Pumps",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/Turbomachinery Fundamentals.md",
+      "title": "Turbomachinery Fundamentals",
       "subject": "Fluid Machineries",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -632,8 +965,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/P3C.2 Fans and Blowers.md",
-      "title": "P3C.2 Fans and Blowers",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/Compressors.md",
+      "title": "Compressors",
       "subject": "Fluid Machineries",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -641,8 +974,44 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/P2B.0 Course Overview.md",
-      "title": "P2B.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/Fans and Blowers.md",
+      "title": "Fans and Blowers",
+      "subject": "Fluid Machineries",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/Hydraulic Turbines.md",
+      "title": "Hydraulic Turbines",
+      "subject": "Fluid Machineries",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/Pumps.md",
+      "title": "Pumps",
+      "subject": "Fluid Machineries",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries/Positive Displacement Pumps.md",
+      "title": "Positive Displacement Pumps",
+      "subject": "Fluid Machineries",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Machineries"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/Fluid Mechanics Overview.md",
+      "title": "Fluid Mechanics Overview",
       "subject": "Fluid Mechanics",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 1st Semester",
@@ -650,8 +1019,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/P2B.1 Fluid Statics, Flow and Pipe Losses.md",
-      "title": "P2B.1 Fluid Statics, Flow and Pipe Losses",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/Fluid Properties and Fundamentals.md",
+      "title": "Fluid Properties and Fundamentals",
       "subject": "Fluid Mechanics",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 1st Semester",
@@ -659,8 +1028,71 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Heat Transfer/P3A.0 Course Overview.md",
-      "title": "P3A.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/Dimensional Analysis and Similitude.md",
+      "title": "Dimensional Analysis and Similitude",
+      "subject": "Fluid Mechanics",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/Fluid Statics.md",
+      "title": "Fluid Statics",
+      "subject": "Fluid Mechanics",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/Fluid Kinematics, Bernoulli, Energy and Momentum.md",
+      "title": "Fluid Kinematics, Bernoulli, Energy and Momentum",
+      "subject": "Fluid Mechanics",
+      "boardGroup": "PIPE",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/External Flow, Boundary Layers, Drag and Lift.md",
+      "title": "External Flow, Boundary Layers, Drag and Lift",
+      "subject": "Fluid Mechanics",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/Pipe Flow, Losses and Networks.md",
+      "title": "Pipe Flow, Losses and Networks",
+      "subject": "Fluid Mechanics",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/Fluid Statics, Flow and Pipe Losses.md",
+      "title": "Fluid Statics, Flow and Pipe Losses",
+      "subject": "Fluid Mechanics",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics/Open Channel Flow and Flow Measurement.md",
+      "title": "Open Channel Flow and Flow Measurement",
+      "subject": "Fluid Mechanics",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Fluid Mechanics"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Heat Transfer/Heat Transfer Overview.md",
+      "title": "Heat Transfer Overview",
       "subject": "Heat Transfer",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 1st Semester",
@@ -668,8 +1100,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Heat Transfer"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Heat Transfer/P3A.1 Conduction, Convection, Radiation and Heat Exchangers.md",
-      "title": "P3A.1 Conduction, Convection, Radiation and Heat Exchangers",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Heat Transfer/Conduction, Convection, Radiation and Heat Exchangers.md",
+      "title": "Conduction, Convection, Radiation and Heat Exchangers",
       "subject": "Heat Transfer",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 1st Semester",
@@ -677,8 +1109,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Heat Transfer"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/P5B.0 Course Overview.md",
-      "title": "P5B.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Industrial Plant Engineering Overview.md",
+      "title": "Industrial Plant Engineering Overview",
       "subject": "Industrial Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 2nd Semester",
@@ -686,8 +1118,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/P5B.1 Piping Systems.md",
-      "title": "P5B.1 Piping Systems",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Material Handling Systems.md",
+      "title": "Material Handling Systems",
       "subject": "Industrial Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 2nd Semester",
@@ -695,8 +1127,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/P5B.2 Air Compressors.md",
-      "title": "P5B.2 Air Compressors",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Piping Systems.md",
+      "title": "Piping Systems",
       "subject": "Industrial Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 2nd Semester",
@@ -704,8 +1136,71 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Instrumentation and Control/P5A.0 Course Overview.md",
-      "title": "P5A.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Air Compressors.md",
+      "title": "Air Compressors",
+      "subject": "Industrial Plant Engineering",
+      "boardGroup": "PIPE",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Compressed Air and Industrial Gas Systems.md",
+      "title": "Compressed Air and Industrial Gas Systems",
+      "subject": "Industrial Plant Engineering",
+      "boardGroup": "PIPE",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Industrial Energy Management and Maintenance Engineering.md",
+      "title": "Industrial Energy Management and Maintenance Engineering",
+      "subject": "Industrial Plant Engineering",
+      "boardGroup": "PIPE",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Industrial Water Supply, Fire Protection, and Wastewater.md",
+      "title": "Industrial Water Supply, Fire Protection, and Wastewater",
+      "subject": "Industrial Plant Engineering",
+      "boardGroup": "PIPE",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Plant Site Selection, Layout, and Building Utilities.md",
+      "title": "Plant Site Selection, Layout, and Building Utilities",
+      "subject": "Industrial Plant Engineering",
+      "boardGroup": "PIPE",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Unit Operations and Industrial Process Equipment.md",
+      "title": "Unit Operations and Industrial Process Equipment",
+      "subject": "Industrial Plant Engineering",
+      "boardGroup": "PIPE",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering/Major Process Industries and Industrial Plants.md",
+      "title": "Major Process Industries and Industrial Plants",
+      "subject": "Industrial Plant Engineering",
+      "boardGroup": "PIPE",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Industrial Plant Engineering"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Instrumentation and Control/Instrumentation and Control Overview.md",
+      "title": "Instrumentation and Control Overview",
       "subject": "Instrumentation and Control",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -713,8 +1208,26 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Instrumentation and Control"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.0 Course Overview.md",
-      "title": "P4C.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Instrumentation and Control/Control systems.md",
+      "title": "Control systems",
+      "subject": "Instrumentation and Control",
+      "boardGroup": "PIPE",
+      "semester": "4th Year - 1st Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Instrumentation and Control"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Instrumentation and Control/Modeling, stability & PID controllers.md",
+      "title": "Modeling, stability & PID controllers",
+      "subject": "Instrumentation and Control",
+      "boardGroup": "PIPE",
+      "semester": "4th Year - 1st Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Instrumentation and Control"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Power Plant Engineering Overview.md",
+      "title": "Power Plant Engineering Overview",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -722,8 +1235,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.1 Introduction to Power Plants.md",
-      "title": "P4C.1 Introduction to Power Plants",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Diesel Power Plants.md",
+      "title": "Diesel Power Plants",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -731,8 +1244,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.2 Steam Power Plant Layout, Circuits and Components.md",
-      "title": "P4C.2 Steam Power Plant Layout, Circuits and Components",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Draft Systems and Chimneys.md",
+      "title": "Draft Systems and Chimneys",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -740,8 +1253,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.3 Steam Generators (Boilers).md",
-      "title": "P4C.3 Steam Generators (Boilers)",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Gas Turbine Power Plants.md",
+      "title": "Gas Turbine Power Plants",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -749,8 +1262,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.4 Steam Prime Movers (Nozzles, Turbines and Engines).md",
-      "title": "P4C.4 Steam Prime Movers (Nozzles, Turbines and Engines)",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Hydroelectric Power Plants.md",
+      "title": "Hydroelectric Power Plants",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -758,8 +1271,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.5 Condensers, Cooling Towers and Feedwater Pumps.md",
-      "title": "P4C.5 Condensers, Cooling Towers and Feedwater Pumps",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Introduction to Power Plants.md",
+      "title": "Introduction to Power Plants",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -767,8 +1280,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.6 Draft Systems and Chimneys.md",
-      "title": "P4C.6 Draft Systems and Chimneys",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Machine Foundations.md",
+      "title": "Machine Foundations",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -776,8 +1289,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.7 Variable Load Problems.md",
-      "title": "P4C.7 Variable Load Problems",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Steam Power Plant Layout, Circuits and Components.md",
+      "title": "Steam Power Plant Layout, Circuits and Components",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -785,8 +1298,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.8 Diesel Power Plants.md",
-      "title": "P4C.8 Diesel Power Plants",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Combined Cycle Power Plants.md",
+      "title": "Combined Cycle Power Plants",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -794,8 +1307,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.9 Gas Turbine Power Plants.md",
-      "title": "P4C.9 Gas Turbine Power Plants",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Non-conventional and Nuclear Power Plants.md",
+      "title": "Non-conventional and Nuclear Power Plants",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -803,8 +1316,17 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.10 Hydroelectric Power Plants.md",
-      "title": "P4C.10 Hydroelectric Power Plants",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Nuclear energy & advanced reactors.md",
+      "title": "Nuclear energy & advanced reactors",
+      "subject": "Power Plant Engineering",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Steam Generators (Boilers).md",
+      "title": "Steam Generators (Boilers)",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -812,8 +1334,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.11 Geothermal Power Plants.md",
-      "title": "P4C.11 Geothermal Power Plants",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Steam Prime Movers (Nozzles, Turbines and Engines).md",
+      "title": "Steam Prime Movers (Nozzles, Turbines and Engines)",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -821,8 +1343,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.12 Combined Cycle Power Plants.md",
-      "title": "P4C.12 Combined Cycle Power Plants",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Condensers, Cooling Towers and Feedwater Pumps.md",
+      "title": "Condensers, Cooling Towers and Feedwater Pumps",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -830,8 +1352,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.13 Non-conventional and Nuclear Power Plants.md",
-      "title": "P4C.13 Non-conventional and Nuclear Power Plants",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Geothermal Power Plants.md",
+      "title": "Geothermal Power Plants",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -839,8 +1361,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.14 Power Plant Economics.md",
-      "title": "P4C.14 Power Plant Economics",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Variable Load Problems.md",
+      "title": "Variable Load Problems",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -848,8 +1370,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/P4C.15 Machine Foundations.md",
-      "title": "P4C.15 Machine Foundations",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering/Power Plant Economics.md",
+      "title": "Power Plant Economics",
       "subject": "Power Plant Engineering",
       "boardGroup": "PIPE",
       "semester": "4th Year - 1st Semester",
@@ -857,8 +1379,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Power Plant Engineering"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Refrigeration Systems/P3D.0 Course Overview.md",
-      "title": "P3D.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Refrigeration Systems/Refrigeration Systems Overview.md",
+      "title": "Refrigeration Systems Overview",
       "subject": "Refrigeration Systems",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -866,8 +1388,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Refrigeration Systems"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Refrigeration Systems/P3D.1 Vapor Compression Refrigeration.md",
-      "title": "P3D.1 Vapor Compression Refrigeration",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Refrigeration Systems/Vapor Compression Refrigeration.md",
+      "title": "Vapor Compression Refrigeration",
       "subject": "Refrigeration Systems",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -875,8 +1397,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Refrigeration Systems"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Refrigeration Systems/P3D.2 Multi-Stage, Cascade, and Absorption Refrigeration.md",
-      "title": "P3D.2 Multi-Stage, Cascade, and Absorption Refrigeration",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Refrigeration Systems/Multi-Stage, Cascade, and Absorption Refrigeration.md",
+      "title": "Multi-Stage, Cascade, and Absorption Refrigeration",
       "subject": "Refrigeration Systems",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -884,8 +1406,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Refrigeration Systems"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management/P4A.0 Course Overview.md",
-      "title": "P4A.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management/Renewable Energy and Energy Management Overview.md",
+      "title": "Renewable Energy and Energy Management Overview",
       "subject": "Renewable Energy and Energy Management",
       "boardGroup": "PIPE",
       "semester": "3rd Year - 2nd Semester",
@@ -893,8 +1415,62 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.0 Course Overview.md",
-      "title": "P1.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management/Energy management & auditing.md",
+      "title": "Energy management & auditing",
+      "subject": "Renewable Energy and Energy Management",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management/Energy resources & Philippine framework.md",
+      "title": "Energy resources & Philippine framework",
+      "subject": "Renewable Energy and Energy Management",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management/Energy storage & grid integration.md",
+      "title": "Energy storage & grid integration",
+      "subject": "Renewable Energy and Energy Management",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management/Micro-hydro, geothermal, biomass & ocean energy.md",
+      "title": "Micro-hydro, geothermal, biomass & ocean energy",
+      "subject": "Renewable Energy and Energy Management",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management/Solar energy engineering.md",
+      "title": "Solar energy engineering",
+      "subject": "Renewable Energy and Energy Management",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management/Wind energy engineering.md",
+      "title": "Wind energy engineering",
+      "subject": "Renewable Energy and Energy Management",
+      "boardGroup": "PIPE",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Renewable Energy and Energy Management"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/Thermodynamics 1 Overview.md",
+      "title": "Thermodynamics 1 Overview",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -902,8 +1478,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.1 Introduction, Systems, and Basic Concepts.md",
-      "title": "P1.1 Introduction, Systems, and Basic Concepts",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/Introduction, Systems, and Basic Concepts.md",
+      "title": "Introduction, Systems, and Basic Concepts",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -911,8 +1487,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.2 Temperature and the Zeroth Law.md",
-      "title": "P1.2 Temperature and the Zeroth Law",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/Temperature and the Zeroth Law.md",
+      "title": "Temperature and the Zeroth Law",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -920,8 +1496,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.3 Properties of Pure Compressible Substances.md",
-      "title": "P1.3 Properties of Pure Compressible Substances",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/Properties of Pure Compressible Substances.md",
+      "title": "Properties of Pure Compressible Substances",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -929,8 +1505,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.4 Equations of State; Ideal and Real Gases.md",
-      "title": "P1.4 Equations of State; Ideal and Real Gases",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/Equations of State; Ideal and Real Gases.md",
+      "title": "Equations of State; Ideal and Real Gases",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -938,8 +1514,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.5 Energy, Work, Heat, and the First Law for Closed Systems.md",
-      "title": "P1.5 Energy, Work, Heat, and the First Law for Closed Systems",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/Energy, Work, Heat, and the First Law for Closed Systems.md",
+      "title": "Energy, Work, Heat, and the First Law for Closed Systems",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -947,8 +1523,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.6 First Law for Open Systems (Control Volumes).md",
-      "title": "P1.6 First Law for Open Systems (Control Volumes)",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/First Law for Open Systems (Control Volumes).md",
+      "title": "First Law for Open Systems (Control Volumes)",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -956,8 +1532,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.7 The Second Law of Thermodynamics.md",
-      "title": "P1.7 The Second Law of Thermodynamics",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/The Second Law of Thermodynamics.md",
+      "title": "The Second Law of Thermodynamics",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -965,8 +1541,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.8 Entropy.md",
-      "title": "P1.8 Entropy",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/Entropy.md",
+      "title": "Entropy",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -974,8 +1550,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/P1.9 Thermodynamic Properties and Processes of Gases and Vapors.md",
-      "title": "P1.9 Thermodynamic Properties and Processes of Gases and Vapors",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1/Thermodynamic Properties and Processes of Gases and Vapors.md",
+      "title": "Thermodynamic Properties and Processes of Gases and Vapors",
       "subject": "Thermodynamics 1",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 1st Semester",
@@ -983,8 +1559,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 1"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2/P2A.0 Course Overview.md",
-      "title": "P2A.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2/Thermodynamics 2 Overview.md",
+      "title": "Thermodynamics 2 Overview",
       "subject": "Thermodynamics 2",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 2nd Semester",
@@ -992,8 +1568,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2/P2A.2 Gas Power Cycles.md",
-      "title": "P2A.2 Gas Power Cycles",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2/Gas Power Cycles.md",
+      "title": "Gas Power Cycles",
       "subject": "Thermodynamics 2",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 2nd Semester",
@@ -1001,8 +1577,8 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2"
     },
     {
-      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2/P2A.3 Vapor and Combined Power Cycles.md",
-      "title": "P2A.3 Vapor and Combined Power Cycles",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2/Introductory Compressible Flow.md",
+      "title": "Introductory Compressible Flow",
       "subject": "Thermodynamics 2",
       "boardGroup": "PIPE",
       "semester": "2nd Year - 2nd Semester",
@@ -1010,8 +1586,35 @@
       "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Computer-Aided Drafting/D2A.0 Course Overview.md",
-      "title": "D2A.0 Course Overview",
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2/Refrigeration and Heat Pump Cycles.md",
+      "title": "Refrigeration and Heat Pump Cycles",
+      "subject": "Thermodynamics 2",
+      "boardGroup": "PIPE",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2/Thermodynamic Property Relations.md",
+      "title": "Thermodynamic Property Relations",
+      "subject": "Thermodynamics 2",
+      "boardGroup": "PIPE",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2"
+    },
+    {
+      "path": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2/Vapor and Combined Power Cycles.md",
+      "title": "Vapor and Combined Power Cycles",
+      "subject": "Thermodynamics 2",
+      "boardGroup": "PIPE",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Power and Industrial Plant Engineering (PIPE)/Thermodynamics 2"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Computer-Aided Drafting/Computer-Aided Drafting Overview.md",
+      "title": "Computer-Aided Drafting Overview",
       "subject": "Computer-Aided Drafting",
       "boardGroup": "MDSP",
       "semester": "2nd Year - 1st Semester",
@@ -1019,8 +1622,35 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Computer-Aided Drafting"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Engineering Drawing/D1.0 Course Overview.md",
-      "title": "D1.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Computer-Aided Drafting/2D CAD fundamentals.md",
+      "title": "2D CAD fundamentals",
+      "subject": "Computer-Aided Drafting",
+      "boardGroup": "MDSP",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Computer-Aided Drafting"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Computer-Aided Drafting/3D parametric & assembly modeling.md",
+      "title": "3D parametric & assembly modeling",
+      "subject": "Computer-Aided Drafting",
+      "boardGroup": "MDSP",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Computer-Aided Drafting"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Computer-Aided Drafting/Specialized CAD & GD&T.md",
+      "title": "Specialized CAD & GD&T",
+      "subject": "Computer-Aided Drafting",
+      "boardGroup": "MDSP",
+      "semester": "2nd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Computer-Aided Drafting"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Engineering Drawing/Engineering Drawing Overview.md",
+      "title": "Engineering Drawing Overview",
       "subject": "Engineering Drawing",
       "boardGroup": "MDSP",
       "semester": "1st Year - 2nd Semester",
@@ -1028,8 +1658,26 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Engineering Drawing"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.0 Course Overview.md",
-      "title": "D5A.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Engineering Drawing/Engineering drawing & standards.md",
+      "title": "Engineering drawing & standards",
+      "subject": "Engineering Drawing",
+      "boardGroup": "MDSP",
+      "semester": "1st Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Engineering Drawing"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Engineering Drawing/Projections, sections & working drawings.md",
+      "title": "Projections, sections & working drawings",
+      "subject": "Engineering Drawing",
+      "boardGroup": "MDSP",
+      "semester": "1st Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Engineering Drawing"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Machine Design 1 Overview.md",
+      "title": "Machine Design 1 Overview",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1037,8 +1685,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.1 Introduction to Machine Design.md",
-      "title": "D5A.1 Introduction to Machine Design",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Introduction to Machine Design.md",
+      "title": "Introduction to Machine Design",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1046,8 +1694,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.2 Tolerances and Manufacturing Allowances.md",
-      "title": "D5A.2 Tolerances and Manufacturing Allowances",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Screws and Fasteners.md",
+      "title": "Screws and Fasteners",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1055,8 +1703,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.3 Shaft Design.md",
-      "title": "D5A.3 Shaft Design",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Cotter and Knuckle Joints.md",
+      "title": "Cotter and Knuckle Joints",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1064,8 +1712,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.4 Keys and Couplings.md",
-      "title": "D5A.4 Keys and Couplings",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Power Screws.md",
+      "title": "Power Screws",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1073,8 +1721,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.5 Screws and Fasteners.md",
-      "title": "D5A.5 Screws and Fasteners",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Tolerances and Manufacturing Allowances.md",
+      "title": "Tolerances and Manufacturing Allowances",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1082,8 +1730,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.6 Power Screws.md",
-      "title": "D5A.6 Power Screws",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Variable Stresses and Fatigue.md",
+      "title": "Variable Stresses and Fatigue",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1091,8 +1739,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.7 Mechanical Springs.md",
-      "title": "D5A.7 Mechanical Springs",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Mechanical Springs.md",
+      "title": "Mechanical Springs",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1100,8 +1748,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.8 Variable Stresses and Fatigue.md",
-      "title": "D5A.8 Variable Stresses and Fatigue",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Shaft Design.md",
+      "title": "Shaft Design",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1109,8 +1757,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/D5A.9 Cotter and Knuckle Joints.md",
-      "title": "D5A.9 Cotter and Knuckle Joints",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1/Keys and Couplings.md",
+      "title": "Keys and Couplings",
       "subject": "Machine Design 1",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1118,8 +1766,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 1"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.0 Course Overview.md",
-      "title": "D6.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Machine Design 2 Overview.md",
+      "title": "Machine Design 2 Overview",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1127,8 +1775,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.1 Pressure Vessels.md",
-      "title": "D6.1 Pressure Vessels",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Clutches.md",
+      "title": "Clutches",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1136,8 +1784,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.2 Riveted Joints.md",
-      "title": "D6.2 Riveted Joints",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Flat Belt Drives and Pulleys.md",
+      "title": "Flat Belt Drives and Pulleys",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1145,8 +1793,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.3 Welded Joints.md",
-      "title": "D6.3 Welded Joints",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Brakes.md",
+      "title": "Brakes",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1154,8 +1802,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.4 Levers.md",
-      "title": "D6.4 Levers",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Flywheels.md",
+      "title": "Flywheels",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1163,8 +1811,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.5 Flat Belt Drives and Pulleys.md",
-      "title": "D6.5 Flat Belt Drives and Pulleys",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Levers.md",
+      "title": "Levers",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1172,8 +1820,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.6 V-belt, Rope and Chain Drives.md",
-      "title": "D6.6 V-belt, Rope and Chain Drives",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Pressure Vessels.md",
+      "title": "Pressure Vessels",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1181,8 +1829,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.7 Flywheels.md",
-      "title": "D6.7 Flywheels",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Riveted Joints.md",
+      "title": "Riveted Joints",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1190,8 +1838,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.8 Clutches.md",
-      "title": "D6.8 Clutches",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Rolling Contact Bearings.md",
+      "title": "Rolling Contact Bearings",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1199,8 +1847,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.9 Brakes.md",
-      "title": "D6.9 Brakes",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Sliding Contact Bearings.md",
+      "title": "Sliding Contact Bearings",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1208,8 +1856,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.10 Sliding Contact Bearings.md",
-      "title": "D6.10 Sliding Contact Bearings",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Internal Combustion Engine Parts.md",
+      "title": "Internal Combustion Engine Parts",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1217,8 +1865,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.11 Rolling Contact Bearings.md",
-      "title": "D6.11 Rolling Contact Bearings",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Spur Gears.md",
+      "title": "Spur Gears",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1226,8 +1874,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.12 Spur Gears.md",
-      "title": "D6.12 Spur Gears",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Helical, Bevel and Worm Gears.md",
+      "title": "Helical, Bevel and Worm Gears",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1235,8 +1883,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.13 Helical, Bevel and Worm Gears.md",
-      "title": "D6.13 Helical, Bevel and Worm Gears",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/V-belt, Rope and Chain Drives.md",
+      "title": "V-belt, Rope and Chain Drives",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1244,8 +1892,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/D6.14 Internal Combustion Engine Parts.md",
-      "title": "D6.14 Internal Combustion Engine Parts",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2/Welded Joints.md",
+      "title": "Welded Joints",
       "subject": "Machine Design 2",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1253,8 +1901,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Design 2"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements/D4A.0 Course Overview.md",
-      "title": "D4A.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements/Machine Elements Overview.md",
+      "title": "Machine Elements Overview",
       "subject": "Machine Elements",
       "boardGroup": "MDSP",
       "semester": "3rd Year - 2nd Semester",
@@ -1262,8 +1910,53 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Shop Theory/D3A.0 Course Overview.md",
-      "title": "D3A.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements/Mechanisms, Linkages and Mobility.md",
+      "title": "Mechanisms, Linkages and Mobility",
+      "subject": "Machine Elements",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements/Position, Velocity and Acceleration Analysis.md",
+      "title": "Position, Velocity and Acceleration Analysis",
+      "subject": "Machine Elements",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements/Cams and Followers.md",
+      "title": "Cams and Followers",
+      "subject": "Machine Elements",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements/Force Analysis, Balancing and Flywheels.md",
+      "title": "Force Analysis, Balancing and Flywheels",
+      "subject": "Machine Elements",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements/Gears and Gear Trains.md",
+      "title": "Gears and Gear Trains",
+      "subject": "Machine Elements",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Elements"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Shop Theory/Machine Shop Theory Overview.md",
+      "title": "Machine Shop Theory Overview",
       "subject": "Machine Shop Theory",
       "boardGroup": "MDSP",
       "semester": "3rd Year - 1st Semester",
@@ -1271,8 +1964,35 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Shop Theory"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/D4B.0 Course Overview.md",
-      "title": "D4B.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Shop Theory/Measuring tools & metrology.md",
+      "title": "Measuring tools & metrology",
+      "subject": "Machine Shop Theory",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Shop Theory"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Shop Theory/Tolerances, fits & standards.md",
+      "title": "Tolerances, fits & standards",
+      "subject": "Machine Shop Theory",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Shop Theory"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Machine Shop Theory/Machine tools & operations.md",
+      "title": "Machine tools & operations",
+      "subject": "Machine Shop Theory",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Machine Shop Theory"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/Manufacturing and Industrial Processes Overview.md",
+      "title": "Manufacturing and Industrial Processes Overview",
       "subject": "Manufacturing and Industrial Processes",
       "boardGroup": "MDSP",
       "semester": "4th Year - 2nd Semester",
@@ -1280,8 +2000,80 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering/D3D.0 Course Overview.md",
-      "title": "D3D.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/Advanced Joining and Welding Processes.md",
+      "title": "Advanced Joining and Welding Processes",
+      "subject": "Manufacturing and Industrial Processes",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/Bulk Deformation and Metal Forming.md",
+      "title": "Bulk Deformation and Metal Forming",
+      "subject": "Manufacturing and Industrial Processes",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/Metal Casting Processes.md",
+      "title": "Metal Casting Processes",
+      "subject": "Manufacturing and Industrial Processes",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/Powder Metallurgy, Polymer, and Composite Processing.md",
+      "title": "Powder Metallurgy, Polymer, and Composite Processing",
+      "subject": "Manufacturing and Industrial Processes",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/Production Systems and Process Selection.md",
+      "title": "Production Systems and Process Selection",
+      "subject": "Manufacturing and Industrial Processes",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/Non-Traditional Machining and Additive Manufacturing.md",
+      "title": "Non-Traditional Machining and Additive Manufacturing",
+      "subject": "Manufacturing and Industrial Processes",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/Sheet Metal Forming Processes.md",
+      "title": "Sheet Metal Forming Processes",
+      "subject": "Manufacturing and Industrial Processes",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes/Surface Engineering, Automation, and Quality Systems.md",
+      "title": "Surface Engineering, Automation, and Quality Systems",
+      "subject": "Manufacturing and Industrial Processes",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Manufacturing and Industrial Processes"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering/Materials Science and Engineering Overview.md",
+      "title": "Materials Science and Engineering Overview",
       "subject": "Materials Science and Engineering",
       "boardGroup": "MDSP",
       "semester": "3rd Year - 2nd Semester",
@@ -1289,8 +2081,53 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/D3B.0 Course Overview.md",
-      "title": "D3B.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering/Atomic Structure, Bonding and Crystallography.md",
+      "title": "Atomic Structure, Bonding and Crystallography",
+      "subject": "Materials Science and Engineering",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering/Imperfections and Diffusion in Solids.md",
+      "title": "Imperfections and Diffusion in Solids",
+      "subject": "Materials Science and Engineering",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering/Mechanical Properties, Dislocations and Strengthening.md",
+      "title": "Mechanical Properties, Dislocations and Strengthening",
+      "subject": "Materials Science and Engineering",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering/Phase Diagrams, Phase Transformations and Heat Treatment.md",
+      "title": "Phase Diagrams, Phase Transformations and Heat Treatment",
+      "subject": "Materials Science and Engineering",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering/Engineering Materials and Corrosion.md",
+      "title": "Engineering Materials and Corrosion",
+      "subject": "Materials Science and Engineering",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 2nd Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Materials Science and Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Mechanics of Deformable Bodies Overview.md",
+      "title": "Mechanics of Deformable Bodies Overview",
       "subject": "Mechanics of Deformable Bodies",
       "boardGroup": "MDSP",
       "semester": "3rd Year - 1st Semester",
@@ -1298,8 +2135,8 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/D3B.1 Columns and Struts.md",
-      "title": "D3B.1 Columns and Struts",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Stress, Strain and Mechanical Properties.md",
+      "title": "Stress, Strain and Mechanical Properties",
       "subject": "Mechanics of Deformable Bodies",
       "boardGroup": "MDSP",
       "semester": "3rd Year - 1st Semester",
@@ -1307,8 +2144,80 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering/D5B.0 Course Overview.md",
-      "title": "D5B.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Axial Loading.md",
+      "title": "Axial Loading",
+      "subject": "Mechanics of Deformable Bodies",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Bending.md",
+      "title": "Bending",
+      "subject": "Mechanics of Deformable Bodies",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Deflection of Beams.md",
+      "title": "Deflection of Beams",
+      "subject": "Mechanics of Deformable Bodies",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Columns and Struts.md",
+      "title": "Columns and Struts",
+      "subject": "Mechanics of Deformable Bodies",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Torsion.md",
+      "title": "Torsion",
+      "subject": "Mechanics of Deformable Bodies",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Transverse Shear.md",
+      "title": "Transverse Shear",
+      "subject": "Mechanics of Deformable Bodies",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Combined Loadings and Thin-Walled Pressure Vessels.md",
+      "title": "Combined Loadings and Thin-Walled Pressure Vessels",
+      "subject": "Mechanics of Deformable Bodies",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies/Stress and Strain Transformation.md",
+      "title": "Stress and Strain Transformation",
+      "subject": "Mechanics of Deformable Bodies",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechanics of Deformable Bodies"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering/Mechatronics Engineering Overview.md",
+      "title": "Mechatronics Engineering Overview",
       "subject": "Mechatronics Engineering",
       "boardGroup": "MDSP",
       "semester": "4th Year - 1st Semester",
@@ -1316,8 +2225,53 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Vibration Engineering/D3C.0 Course Overview.md",
-      "title": "D3C.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering/Actuators, power electronics & drives.md",
+      "title": "Actuators, power electronics & drives",
+      "subject": "Mechatronics Engineering",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering/Mechatronic architecture & interfacing.md",
+      "title": "Mechatronic architecture & interfacing",
+      "subject": "Mechatronics Engineering",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering/Digital logic, microcontrollers & PLCs.md",
+      "title": "Digital logic, microcontrollers & PLCs",
+      "subject": "Mechatronics Engineering",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering/Robotics kinematics, dynamics & control.md",
+      "title": "Robotics kinematics, dynamics & control",
+      "subject": "Mechatronics Engineering",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering/Sensors, encoders & signal conditioning.md",
+      "title": "Sensors, encoders & signal conditioning",
+      "subject": "Mechatronics Engineering",
+      "boardGroup": "MDSP",
+      "semester": "4th Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Mechatronics Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Vibration Engineering/Vibration Engineering Overview.md",
+      "title": "Vibration Engineering Overview",
       "subject": "Vibration Engineering",
       "boardGroup": "MDSP",
       "semester": "3rd Year - 1st Semester",
@@ -1325,12 +2279,39 @@
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Vibration Engineering"
     },
     {
-      "path": "Machine Design, Materials and Shop Practice (MDSP)/Workshop Theory and Practice/D2B.0 Course Overview.md",
-      "title": "D2B.0 Course Overview",
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Vibration Engineering/Vibrations.md",
+      "title": "Vibrations",
+      "subject": "Vibration Engineering",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Vibration Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Vibration Engineering/SDOF, MDOF, continuous & diagnostics.md",
+      "title": "SDOF, MDOF, continuous & diagnostics",
+      "subject": "Vibration Engineering",
+      "boardGroup": "MDSP",
+      "semester": "3rd Year - 1st Semester",
+      "type": "pack",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Vibration Engineering"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Workshop Theory and Practice/Workshop Theory and Practice Overview.md",
+      "title": "Workshop Theory and Practice Overview",
       "subject": "Workshop Theory and Practice",
       "boardGroup": "MDSP",
       "semester": "2nd Year - 2nd Semester",
       "type": "overview",
+      "folder": "Machine Design, Materials and Shop Practice (MDSP)/Workshop Theory and Practice"
+    },
+    {
+      "path": "Machine Design, Materials and Shop Practice (MDSP)/Workshop Theory and Practice/Hand tools & bench work.md",
+      "title": "Hand tools & bench work",
+      "subject": "Workshop Theory and Practice",
+      "boardGroup": "MDSP",
+      "semester": "2nd Year - 2nd Semester",
+      "type": "pack",
       "folder": "Machine Design, Materials and Shop Practice (MDSP)/Workshop Theory and Practice"
     },
     {

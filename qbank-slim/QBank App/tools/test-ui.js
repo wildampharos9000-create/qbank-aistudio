@@ -348,7 +348,7 @@ const GM_MATH = STUDYABLE.filter(q => q.subjectArea === 'General Mathematics' &&
     ok(screenText().includes('Physics for Engineers') && !screenText().includes('Physics for Engineers 1'), 'Physics is unified as Physics for Engineers');
     ok(screenText().includes('Calculus 1'), 'ladder lists Calculus 1');
     const calc2Head = $$('#screen details.year-group:not(.lib-rev-year) .acc-head').find(b => barTitle(b) === 'Calculus 2');
-    ok(!!calc2Head && calc2Head.textContent.includes('article'), 'Calculus 2 row is marked as an article');
+    ok(!!calc2Head && calc2Head.textContent.includes('6 reading packs'), 'Calculus 2 row is marked as 6 reading packs');
     const calcHead = $$('#screen details.year-group:not(.lib-rev-year) .acc-head').find(b => barTitle(b) === 'Calculus 1');
     ok(['Open', 'Pin', 'Edit'].every(l => calcHead.querySelector('.bar-ico[aria-label="' + l + '"]')), 'a subject bar carries Open, Pin and Edit icons');
     ok(!$$('#screen .btn').some(b => b.textContent.includes('Open the full page')), 'the old blue Open button is gone');
@@ -419,10 +419,12 @@ const GM_MATH = STUDYABLE.filter(q => q.subjectArea === 'General Mathematics' &&
       const ppHead = $$('#screen details.year-group:not(.lib-rev-year) .acc-head').find(b => b.textContent.includes('Power Plant Design with Renewable Energy'));
       ok(!!ppHead && /reading packs?/.test(ppHead.textContent), 'a subject area with packs is labelled with its reading packs');
       ppHead.click(); await sleep(40);
-      const titles = $$('#screen details.year-group:not(.lib-rev-year) .acc-head .title').map(t => t.textContent).filter(t => /^P4C\.\d+ /.test(t));
-      ok(titles.length >= 3 && titles.indexOf('P4C.1 Introduction to Power Plants') < titles.findIndex(t => t.startsWith('P4C.2 ')) &&
-        titles.findIndex(t => t.startsWith('P4C.9 ')) < titles.findIndex(t => t.startsWith('P4C.10 ')), 'packs are listed in note-number order (P4C.9 before P4C.10)');
-      const pkHead = $$('#screen details.year-group:not(.lib-rev-year) .acc-head').find(b => b.textContent.startsWith('P4C.8 Diesel'));
+      const titles = $$('#screen details.year-group:not(.lib-rev-year) .acc-head .title').map(t => t.textContent);
+      ok(titles.indexOf('Introduction to Power Plants') !== -1 &&
+        titles.indexOf('Introduction to Power Plants') < titles.indexOf('Steam Power Plant Layout, Circuits and Components') &&
+        titles.indexOf('Steam Power Plant Layout, Circuits and Components') < titles.indexOf('Steam Generators (Boilers)'),
+        'packs are listed in topic-web order (Introduction before Layout before Boilers)');
+      const pkHead = $$('#screen details.year-group:not(.lib-rev-year) .acc-head').find(b => b.textContent.startsWith('Diesel Power Plants'));
       pkHead.click(); await sleep(40);
       ok(!!pkHead.querySelector('.ico-open'), 'a pack bar offers to open it');
       const pkBody = pkHead.parentNode.children[1];   // this pack's own rows (other areas may still be open)
@@ -430,8 +432,8 @@ const GM_MATH = STUDYABLE.filter(q => q.subjectArea === 'General Mathematics' &&
       // Pin: the pack goes to the top of the subject section and into Recents on Today
       pkHead.querySelector('.ico-pin').click(); await sleep(60);
       const pins = await new Promise(r => w.QBDB.get('kv', 'libPins').then(r));
-      ok(Array.isArray(pins) && pins.length === 1 && pins[0].path.includes('_packs') && pins[0].title.startsWith('P4C.8 '), 'Pin stores the reading pack');
-      ok(!!$('#screen .lib-pins') && $('#screen .lib-pins').textContent.includes('P4C.8 Diesel'), 'a pinned pack shows at the top of the subject section');
+      ok(Array.isArray(pins) && pins.length === 1 && pins[0].path.includes('_packs') && pins[0].title === 'Diesel Power Plants', 'Pin stores the reading pack');
+      ok(!!$('#screen .lib-pins') && $('#screen .lib-pins').textContent.includes('Diesel Power Plants'), 'a pinned pack shows at the top of the subject section');
       // Edit: rename the sections under a pack (names only)
       pkHead.querySelector('.ico-edit').click(); await sleep(30);
       const inputs = $$('#screen .lib-edit input');
@@ -440,10 +442,10 @@ const GM_MATH = STUDYABLE.filter(q => q.subjectArea === 'General Mathematics' &&
       $$('#screen .lib-edit .btn').find(b => b.textContent === 'Save').click(); await sleep(150);
       ok(screenText().includes('My renamed section'), 'a renamed item shows its new name');
       await go('#/home'); await sleep(80);
-      const rec = $$('#screen .group-row.nav').find(r => r.textContent.includes('P4C.8 Diesel'));
+      const rec = $$('#screen .group-row.nav').find(r => r.textContent.includes('Diesel Power Plants'));
       ok(!!rec && rec.textContent.includes('Pinned'), 'the pinned pack is in Recents on Today');
       await go('#/primers?r=packs2'); await sleep(80);
-      const pkHead2 = $$('#screen details.year-group .acc-head').find(b => b.textContent.startsWith('P4C.8 Diesel') && !b.closest('.lib-pins'));
+      const pkHead2 = $$('#screen details.year-group .acc-head').find(b => b.textContent.startsWith('Diesel Power Plants') && !b.closest('.lib-pins'));
       ok(!!pkHead2 && pkHead2.classList.contains('open'), 'an open pack stays open after a repaint');
       pkHead2.querySelector('.ico-edit').click(); await sleep(30);
       $$('#screen .lib-edit input')[0].value = '';
@@ -748,7 +750,7 @@ const GM_MATH = STUDYABLE.filter(q => q.subjectArea === 'General Mathematics' &&
     }
   }
   // the standalone formula sheet was folded into the 9.11 pack's Appendix A (2026-11-25)
-  for (const t of ['Combined Cycle Power Plant - Reviewer', 'P4C.11 Geothermal Power Plants']) {
+  for (const t of ['Combined Cycle Power Plant - Reviewer', 'Geothermal Power Plants']) {
     const n = w.QBStore.state.primers.find(x => x.title === t);
     await go(w.QBUI.noteHref(n)); await sleep(80);
     ok(!!n && $$('#screen .katex-error').length === 0 && $$('#screen span[style*="#cc0000"]').length === 0, t + ' renders without maths errors');

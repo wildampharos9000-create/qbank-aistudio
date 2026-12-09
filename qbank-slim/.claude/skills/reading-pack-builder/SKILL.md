@@ -1,6 +1,6 @@
 ---
 name: reading-pack-builder
-description: Write reading packs for John's ME board vault - long teaching notes that let a reader skip the lecture and still answer the problem set. Three shapes - a lesson pack built from named decks, lesson PDFs or reviewer chapters (continuous, or split into days when a day count is given); a subject-area page in the manner of an encyclopedia article; and a numbered note tree that digests a book or standard. Use when the user asks for a reading pack, lecture material, a primer, study notes on a named source, an article page for a subject, or to make a book or chapter digestible. Replaces the old article-page-creator and primer-builder skills. Short exam-focused reviewers belong to reviewer-builder (on hold until next semester); bank cards belong to card-builder. Since 2026-11-19 this is the one writing skill in use: every pack also gets a lesson drill (the app's Drill tab) and a Markdown copy of it, and packs are written in curriculum order (QBANK\_CONTEXT\WRITING-LADDER.md).
+description: "Write reading packs for John's ME board vault - long teaching notes that let a reader skip the lecture and still answer the problem set. Three shapes - a lesson pack built from named decks, lesson PDFs or reviewer chapters (continuous, or split into days when a day count is given); a subject-area page in the manner of an encyclopedia article; and a numbered note tree that digests a book or standard. Use when the user asks for a reading pack, lecture material, a primer, study notes on a named source, an article page for a subject, or to make a book or chapter digestible. Replaces the old article-page-creator and primer-builder skills. Short exam-focused reviewers belong to reviewer-builder (on hold until next semester); bank cards belong to card-builder. Since 2026-11-19 this is the one writing skill in use: every pack also gets a lesson drill (the app's Drill tab) and a Markdown copy of it, and packs are written in curriculum order (QBANK\\_CONTEXT\\WRITING-LADDER.md)."
 ---
 
 # Reading Pack Builder
@@ -38,11 +38,12 @@ when asked for. The old primer, article-page and Wikipedia-lead prose is retired
   `Power Plant Engineering` (`Power Plant Design with Renewable Energy`), and
   `Industrial Plant Engineering`. Paused until next semester for all other
   subjects.
-- **Order**: the curriculum's course order. `QBANK\_CONTEXT\WRITING-LADDER.md`
-  lists the courses (1st Year 1st Semester first) with their pack counts and
-  names the next course; `py QBank App\tools\writing_ladder.py` rebuilds it
-  after packs are added. Take lessons from the next course in that list unless
-  John names a lesson. Lesson sources come from `SOURCES\` and the topic map.
+- **Order**: the topic web order (John, 2026-12-06). `READINGS\Topic Web Roadmap.md`
+  lists every topic across all subjects by prerequisite level and names the
+  next topics to write under `## Next to write`; `py QBank App\tools\topic_web.py`
+  rebuilds it (and `QBank App\topic-web\order.json`) from each pack's `needs:`
+  and `QBANK\TOPIC WEB.md`. Take lessons from `## Next to write` unless John
+  names a lesson. Lesson sources come from `SOURCES\` and the topic map.
 - **Each pack feeds** its `Board-Exam Solving Guide (Under 3 Minutes)`, Appendix A
   formula sheet, and—for the 4 priority subjects—its lesson drill and Markdown
   copy (`drill_to_md.py`).
@@ -59,7 +60,7 @@ when asked for. The old primer, article-page and Wikipedia-lead prose is retired
 If it is genuinely ambiguous and expensive, ask once; otherwise pick and say
 which. Compressing N days into fewer is reorganizing, never deleting.
 
-## The content standard (John, 2026-11-14, every pack from now on)
+## The content standard (John, 2026-11-14; updated 2026-12-06)
 
 Two layers in every section:
 
@@ -68,10 +69,32 @@ Two layers in every section:
    value range, a board-fixed convention, a one-line rule. Use `> [!tip] Quick
    fact` (one fact per box, or a short list of related facts). They come on top
    of the callouts already in use; they never replace the teaching prose.
-2. **In-depth discussion and worked examples, in the manner of Agulan, Mallare,
-   Cengel and Boles, Khurmi and Gupta.** The mechanism explained through
-   physics, derivations where the board needs them, every worked example in
-   full.
+2. **In-depth discussion and worked examples, using the Axler + Physical-First
+   approach** (with the engineering depth of Agulan, Mallare, Cengel and Boles,
+   Khurmi and Gupta):
+   - **Meaning before mechanics (Axler style):** Explain what an object, law, or
+     idea *does* and *why* it must be true from basic definitions or physics
+     before introducing plug-and-chug formulas. Avoid "magic rabbit" equations
+     that appear without motivation.
+   - **Physical-first opener for applied / hardware subjects (Machine Design,
+     PIPE, Power Plant, HVAC, Manufacturing, Shop Practice):** Never assume the
+     reader has seen or handled the part in person. Before the textbook
+     definition or formula, give a tight 2 to 4 sentence physical picture:
+     (a) what the part looks like and what it touches, (b) where it lives in a
+     real machine, and (c) what job it does and what happens without it (or how
+     it physically breaks).
+   - **Attach the "why" to practical engineering details:** Keep every concrete
+     detail from the sources (materials used, standard proportions, tolerances,
+     maintenance features, typical values, applications), and tie each detail to
+     its engineering reason (e.g., why a key is mild steel: so it shears first
+     like a mechanical fuse and protects the shaft; why a Woodruff key fits
+     tapered shafts: it tilts in its curved seat).
+   - **Formulas as translations:** Present each working equation as the direct
+     math translation of the physical behavior or failure mode just explained,
+     followed by board-exam traps, units, and full worked examples.
+   - **Keep the buildup tight:** Clarify the concept or part in a few crisp
+     paragraphs (plus a diagram), then move cleanly into the equations and
+     problems so board-review speed is never lost.
 
 **Diagrams are required, not optional** (John, 2026-11-15, after the Machine
 Design packs came out with almost none). Every diagram in the lesson that
@@ -214,14 +237,14 @@ Write the plan and confirm it with the user before writing prose:
   `C:\Users\mqrkd\Desktop\ME REVIEW\READINGS\`, four group folders:
   `Power and Industrial Plant Engineering`, `Machine Design, Materials and Shop Practice`,
   `Mathematics, Engineering Economics and Basic Engineering Sciences`, `Other Subjects`
-  (curriculum courses outside the board groups). Each course folder (flattened
-  2026-11-24, John's request) holds `N.0 Course Overview.md` first (description,
-  reading-pack list, topic list; courses with no number yet keep `Course Overview.md`),
-  then the packs **straight in the course folder** as `N.1 Title.md`, `N.2 ...` in
-  study order; each pack's formulas sit in its own `Appendix A`, never in a separate
-  formula-sheet note. No `Reading Packs\` subfolder.
-  `Notes\` (topic and concept notes), `Images\` (every picture) and `Reference\`
-  (book notes, corrections registers) only where a course still has them.
+  (curriculum courses outside the board groups). Each course folder holds
+  `<Course> Overview.md` first (description, reading-pack list, topic list),
+  then the packs **straight in the course folder** with plain topic titles
+  (`<Title>.md`, no `M`/`P`/`D` ladder codes) and a `needs:` list in YAML front
+  matter pointing to prerequisite packs (`[[...]]`, or `needs: []`). Each pack's
+  formulas sit in its own `Appendix A`, never in a separate formula-sheet note.
+  No `Reading Packs\` or `Notes\` subfolder. `Images\` (every picture) and
+  `Reference\` (book notes, corrections registers) only where a course still has them.
   **Reviewers, lesson drills (`.drill.json`) and their Markdown copies are app
   material and never go in the vault**: they live in `QBANK\QBank App\study\<course folder name>\`.
   Every note carries `area`, `subject`, `semester` and `type` properties (for
@@ -600,8 +623,8 @@ topic) go into the same drill as another section, not into a new file.
 - `scripts/drill_to_md.py DRILL.json | --all [--check]`: the Markdown copy of a
   lesson drill (see "The drill that goes with a pack"). Uses the app's formula
   rules; exit code 1 when a problem cannot draw numbers.
-- `QBank App\tools\writing_ladder.py`: rebuilds `_CONTEXT\WRITING-LADDER.md`
-  (courses in curriculum order, packs and drills per course, the next course).
+- `QBank App\tools\topic_web.py`: rebuilds `READINGS\Topic Web Roadmap.md` and
+  `QBank App\topic-web\order.json` from pack `needs:` and `QBANK\TOPIC WEB.md`.
 
 ---
 
@@ -610,10 +633,10 @@ topic) go into the same drill as another section, not into a new file.
 - John: BS ME at NEUST, preparing for the Philippine ME board. Groups: I
   Mathematics (MESL in the bank), II Power and Industrial Plant Engineering
   (PIPE), III Machine Design (MD).
-- Subject prefixes: Thermodynamics 1 = 1.x, Thermodynamics 2 = 2.x, Combustion
-  Engineering = 5.x, Fluid Machineries = 6.x, Power Plant Engineering = 9.x,
-  Machine Design 1 = 14.x, Industrial Plant Engineering = 10.x. Check a subject's
-  `N.0 Course Overview.md` for others.
+- Naming: plain topic titles (`<Title>.md`) and `<Course> Overview.md` (no
+  `M`/`P`/`D` or `N.x` codes, per 2026-12-06 topic-web decision). Check the
+  course's `<Course> Overview.md` and `READINGS\Topic Web Roadmap.md` for
+  existing packs and prerequisites (`needs:`).
 - Sources: Agulan ME 414 Lesson decks and Problem Solving handouts; Mallare
   decks; Capote and Mandawe *Power Plant Engineering Reviewer*; Cengel 7e SI
   appendix; Khurmi and Gupta *Machine Design*. Philippine sources use older

@@ -150,7 +150,7 @@ class LibraryGroupingTest {
         val firstYearGenMath = groups.first { it.yearLabel == "1st Year" }
             .courses.firstOrNull { it.subject == "General Mathematics" }
         assertNotNull(firstYearGenMath)
-        assertEquals("M1A.0 Course Overview", firstYearGenMath!!.notes.first().title)
+        assertEquals("General Mathematics Overview", firstYearGenMath!!.notes.first().title)
         assertEquals(6, firstYearGenMath.notes.size)
     }
 }

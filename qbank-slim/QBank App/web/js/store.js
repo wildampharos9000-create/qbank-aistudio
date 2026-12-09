@@ -486,6 +486,10 @@
 
       var primers = ovPrimers && ovPrimers.notes ? ovPrimers.notes : (data.primers.notes || []);
       S.importedPrimersInfo = ovPrimers ? { at: ovPrimers.importedAt, count: ovPrimers.notes.length } : null;
+      S.primerRenames = {};
+      (data.primers.renames || []).forEach(function (r) {
+        if (r && r.old && r.new) S.primerRenames[r.old] = { path: r.new, title: r.title || '' };
+      });
       indexPrimers(primers);
 
       // image attachments always come from the bundle (md imports don't carry images)
