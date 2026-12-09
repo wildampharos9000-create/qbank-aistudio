@@ -25,8 +25,16 @@ class ContentSource(private val context: Context) {
         }
     }
 
+    fun openDownloadedStream(relativePath: String): InputStream? {
+        val downloaded = ContentUpdateEngine.resolveDownloadedFile(contentDir, relativePath)
+        return downloaded?.let { FileInputStream(it) }
+    }
+
     fun readText(relativePath: String): String =
         openStream(relativePath).bufferedReader(Charsets.UTF_8).use { it.readText() }
+
+    fun readDownloadedText(relativePath: String): String? =
+        openDownloadedStream(relativePath)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
 
     fun hasDownloadedContent(): Boolean {
         val dir = contentDir

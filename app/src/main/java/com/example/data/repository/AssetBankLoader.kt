@@ -20,38 +20,55 @@ class AssetBankLoader(
     private val contentSource: ContentSource = ContentSource(context),
 ) {
 
-    suspend fun loadBankIndex(): Pair<Int, List<SubjectBankMeta>> = withContext(Dispatchers.IO) {
-        val raw = contentSource.readText("bank/bank_index.json")
-        val root = JSONObject(raw)
-        val total = root.optInt("totalCards", 0)
-        val arr = root.getJSONArray("subjects")
-        val list = ArrayList<SubjectBankMeta>(arr.length())
-        for (i in 0 until arr.length()) {
-            val obj = arr.getJSONObject(i)
-            list.add(
-                SubjectBankMeta(
-                    file = obj.getString("file"),
-                    subject = obj.getString("subject"),
-                    group = obj.optString("group", "OTHER"),
-                    count = obj.optInt("count", 0),
-                ),
-            )
-        }
-        total to list
-    }
-
-    suspend fun loadAllQuestions(subjects: List<SubjectBankMeta>): List<QuestionCard> =
+    suspend fun loadBankIndex(downloadedOnly: Boolean = false): Pair<Int, List<SubjectBankMeta>> =
         withContext(Dispatchers.IO) {
-            val all = ArrayList<QuestionCard>(25_000)
+            val raw = if (downloadedOnly) {
+                contentSource.readDownloadedText("bank/bank_index.json") ?: return@withContext 0 to emptyList()
+            } else {
+                contentSource.readText("bank/bank_index.json")
+            }
+            val root = JSONObject(raw)
+            val total = root.optInt("totalCards", 0)
+            val arr = root.getJSONArray("subjects")
+            val list = ArrayList<SubjectBankMeta>(arr.length())
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                list.add(
+                    SubjectBankMeta(
+                        file = obj.getString("file"),
+                        subject = obj.getString("subject"),
+                        group = obj.optString("group", "OTHER"),
+                        count = obj.optInt("count", 0),
+                    ),
+                )
+            }
+            total to list
+        }
+
+    suspend fun loadAllQuestions(
+        subjects: List<SubjectBankMeta>,
+        downloadedOnly: Boolean = false,
+    ): List<QuestionCard> =
+        withContext(Dispatchers.IO) {
+            val all = ArrayList<QuestionCard>(if (downloadedOnly) 2_000 else 25_000)
             for (meta in subjects) {
-                loadSubjectFile(meta.file, all)
+                loadSubjectFile(meta.file, all, downloadedOnly)
             }
             all
         }
 
-    private fun loadSubjectFile(fileName: String, out: MutableList<QuestionCard>) {
-        contentSource.openStream("bank/$fileName").use { stream ->
-            BufferedReader(InputStreamReader(stream, Charsets.UTF_8), 32 * 1024).use { reader ->
+    private fun loadSubjectFile(
+        fileName: String,
+        out: MutableList<QuestionCard>,
+        downloadedOnly: Boolean,
+    ) {
+        val stream = if (downloadedOnly) {
+            contentSource.openDownloadedStream("bank/$fileName") ?: return
+        } else {
+            contentSource.openStream("bank/$fileName")
+        }
+        stream.use { s ->
+            BufferedReader(InputStreamReader(s, Charsets.UTF_8), 32 * 1024).use { reader ->
                 var line: String? = reader.readLine()
                 while (line != null) {
                     val trimmed = line.trim().removeSuffix(",")
@@ -72,18 +89,34 @@ class AssetBankLoader(
         }
     }
 
-    suspend fun loadNotesIndex(): List<PrimerNoteMeta> = withContext(Dispatchers.IO) {
-        parseNotesIndex(contentSource.readText("notes/notes_index.json"))
-    }
+    suspend fun loadNotesIndex(downloadedOnly: Boolean = false): List<PrimerNoteMeta> =
+        withContext(Dispatchers.IO) {
+            val raw = if (downloadedOnly) {
+                contentSource.readDownloadedText("notes/notes_index.json") ?: return@withContext emptyList()
+            } else {
+                contentSource.readText("notes/notes_index.json")
+            }
+            parseNotesIndex(raw)
+        }
 
-    suspend fun loadNoteBody(relativePath: String): String = withContext(Dispatchers.IO) {
-        val raw = contentSource.readText("notes/$relativePath")
-        stripFrontmatter(raw)
-    }
+    suspend fun loadNoteBody(relativePath: String, downloadedOnly: Boolean = false): String =
+        withContext(Dispatchers.IO) {
+            val raw = if (downloadedOnly) {
+                contentSource.readDownloadedText("notes/$relativePath") ?: return@withContext ""
+            } else {
+                contentSource.readText("notes/$relativePath")
+            }
+            stripFrontmatter(raw)
+        }
 
-    suspend fun loadTopicOutline(): String = withContext(Dispatchers.IO) {
-        contentSource.readText("topic_outline.md")
-    }
+    suspend fun loadTopicOutline(downloadedOnly: Boolean = false): String =
+        withContext(Dispatchers.IO) {
+            if (downloadedOnly) {
+                contentSource.readDownloadedText("topic_outline.md").orEmpty()
+            } else {
+                contentSource.readText("topic_outline.md")
+            }
+        }
 
     companion object {
         fun parseCardObject(obj: JSONObject): QuestionCard? {

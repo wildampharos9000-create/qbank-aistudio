@@ -95,6 +95,12 @@ class FigureRepository(
         decodeDownsampled(file, maxWidthPx)
     }
 
+    suspend fun clearCache(): Boolean = withContext(Dispatchers.IO) {
+        val dir = cacheDir
+        if (!dir.exists()) return@withContext true
+        dir.deleteRecursively()
+    }
+
     private fun cacheFileFor(repoPath: String): File =
         File(cacheDir, FigureHelper.cacheKeySha1(repoPath))
 

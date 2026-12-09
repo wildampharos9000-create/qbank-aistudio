@@ -24,6 +24,7 @@ class LocalContentImporter(
     suspend fun importCardJsonUris(
         uris: List<Uri>,
         onProgress: (String) -> Unit,
+        downloadedOnly: Boolean = false,
     ): LocalContentImport.Outcome {
         if (uris.isEmpty()) return LocalContentImport.Outcome.Failure("", "No card files selected")
 
@@ -45,7 +46,11 @@ class LocalContentImporter(
         }
 
         val (existingIndex, outlineText) = withContext(Dispatchers.IO) {
-            val idx = runCatching { contentSource.readText("bank/bank_index.json") }.getOrDefault("")
+            val idx = if (downloadedOnly) {
+                contentSource.readDownloadedText("bank/bank_index.json").orEmpty()
+            } else {
+                runCatching { contentSource.readText("bank/bank_index.json") }.getOrDefault("")
+            }
             val outline = runCatching { contentSource.readText("topic_outline.md") }.getOrDefault("")
             idx to outline
         }
@@ -65,6 +70,7 @@ class LocalContentImporter(
     suspend fun importNoteUris(
         uris: List<Uri>,
         onProgress: (String) -> Unit,
+        downloadedOnly: Boolean = false,
     ): LocalContentImport.Outcome {
         if (uris.isEmpty()) return LocalContentImport.Outcome.Failure("", "No note files selected")
 
@@ -85,7 +91,11 @@ class LocalContentImporter(
         }
 
         val (existingIndex, outlineText) = withContext(Dispatchers.IO) {
-            val idx = runCatching { contentSource.readText("notes/notes_index.json") }.getOrDefault("")
+            val idx = if (downloadedOnly) {
+                contentSource.readDownloadedText("notes/notes_index.json").orEmpty()
+            } else {
+                runCatching { contentSource.readText("notes/notes_index.json") }.getOrDefault("")
+            }
             val outline = runCatching { contentSource.readText("topic_outline.md") }.getOrDefault("")
             idx to outline
         }
@@ -105,6 +115,7 @@ class LocalContentImporter(
     suspend fun importWorkbookUris(
         uris: List<Uri>,
         onProgress: (String) -> Unit,
+        downloadedOnly: Boolean = false,
     ): LocalContentImport.Outcome {
         if (uris.isEmpty()) return LocalContentImport.Outcome.Failure("", "No workbook selected")
 
@@ -139,7 +150,11 @@ class LocalContentImporter(
             }
 
             val (existingIndex, outlineText) = withContext(Dispatchers.IO) {
-                val idx = runCatching { contentSource.readText("bank/bank_index.json") }.getOrDefault("")
+                val idx = if (downloadedOnly) {
+                    contentSource.readDownloadedText("bank/bank_index.json").orEmpty()
+                } else {
+                    runCatching { contentSource.readText("bank/bank_index.json") }.getOrDefault("")
+                }
                 val outline = runCatching { contentSource.readText("topic_outline.md") }.getOrDefault("")
                 idx to outline
             }

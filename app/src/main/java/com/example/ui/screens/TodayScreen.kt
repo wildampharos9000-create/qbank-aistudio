@@ -32,7 +32,9 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -62,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.AppSettings
+import com.example.domain.ContentMode
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.RecentEntry
 import com.example.domain.StudyMode
@@ -105,6 +108,8 @@ fun TodayScreen(
     contentUpdateReady: Boolean = false,
     contentUpdateMessage: String = "",
     onRestartForContentUpdate: () -> Unit = {},
+    onQuickLoadBuiltIn: () -> Unit = {},
+    onOpenSetupWizard: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val extras = QBankTheme.extras
@@ -170,6 +175,71 @@ fun TodayScreen(
                             variant = QBankButtonVariant.Primary,
                             modifier = Modifier.testTag("today_update_restart_button"),
                         )
+                    }
+                }
+            }
+        }
+
+        // Fresh Start empty-content card when user chose an empty slate
+        if (!isLoadingBank && settings.contentMode == ContentMode.EMPTY && metrics.totalCards == 0) {
+            item(key = "fresh_start_empty_card") {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("today_fresh_start_empty_card"),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = "Fresh start",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp),
+                            )
+                            Text(
+                                text = "Fresh Start — Ready for Content",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                        Text(
+                            text = "You're starting from an empty slate. Load the built-in ME Board Exam library anytime, or reopen the setup wizard to import local files or sync from GitHub.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            QBankButton(
+                                text = "Load Built-in",
+                                leadingIcon = Icons.Outlined.LibraryBooks,
+                                onClick = onQuickLoadBuiltIn,
+                                variant = QBankButtonVariant.Primary,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_empty_load_builtin_button"),
+                            )
+                            QBankButton(
+                                text = "Setup Wizard",
+                                onClick = onOpenSetupWizard,
+                                variant = QBankButtonVariant.Secondary,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("today_empty_open_setup_button"),
+                            )
+                        }
                     }
                 }
             }

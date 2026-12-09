@@ -63,6 +63,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.example.ui.components.FloatingPillNavBar
+import com.example.ui.components.InteractiveTabTourPopup
+import com.example.ui.components.SetupProcedurePopups
 import com.example.ui.theme.PlusJakartaSansFamily
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
@@ -154,6 +156,14 @@ fun QBankApp(viewModel: QBankViewModel) {
     val isCheckingContent by viewModel.isCheckingContent.collectAsStateWithLifecycle()
     val hasDownloadedContent by viewModel.hasDownloadedContent.collectAsStateWithLifecycle()
     val localImportProgress by viewModel.localImportProgress.collectAsStateWithLifecycle()
+    val isSetupReady by viewModel.isSetupReady.collectAsStateWithLifecycle()
+    val showSetupWizard by viewModel.showSetupWizard.collectAsStateWithLifecycle()
+    val setupStep by viewModel.setupStep.collectAsStateWithLifecycle()
+    val setupSelectedContent by viewModel.setupSelectedContent.collectAsStateWithLifecycle()
+    val setupWantTour by viewModel.setupWantTour.collectAsStateWithLifecycle()
+    val setupCanDismiss by viewModel.setupCanDismiss.collectAsStateWithLifecycle()
+    val setupImportSummary by viewModel.setupImportSummary.collectAsStateWithLifecycle()
+    val activeTourStep by viewModel.activeTourStep.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val layoutDirection = LocalLayoutDirection.current
@@ -197,8 +207,9 @@ fun QBankApp(viewModel: QBankViewModel) {
                 )
             },
     ) {
-        AnimatedContent(
-            targetState = overlay,
+        if (isSetupReady) {
+            AnimatedContent(
+                targetState = overlay,
             transitionSpec = {
                 fadeIn(spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)) togetherWith
                     fadeOut(spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium))
@@ -556,18 +567,68 @@ fun QBankApp(viewModel: QBankViewModel) {
                         onBuildProgressJson = viewModel::buildProgressJson,
                         onBuildEditsJson = viewModel::buildEditsJson,
                         onResetProgress = viewModel::resetAllProgress,
+                        onOpenSetupWizard = { viewModel.openSetupWizard() },
+                        onStartGuidedTour = viewModel::startGuidedTour,
+                        onTriggerFreshStart = viewModel::triggerFullFreshStart,
                     )
                 }
             }
         }
+        }
 
-        // Overlay Snackbar host when full-screen overlays are active
-        if (overlay != ActiveOverlay.None) {
+        // Interactive post-setup 5-tab tour pop-up
+        val tourStep = activeTourStep
+        if (isSetupReady && !showSetupWizard && tourStep != null && overlay == ActiveOverlay.None) {
+            InteractiveTabTourPopup(
+                step = tourStep,
+                onNext = viewModel::nextTourStep,
+                onBack = viewModel::prevTourStep,
+                onJumpTo = viewModel::jumpToTourStep,
+                onSkip = viewModel::skipTour,
+            )
+        }
+
+        // Interactive fresh-start setup procedure pop-ups
+        if (isSetupReady && showSetupWizard) {
+            SetupProcedurePopups(
+                step = setupStep,
+                settings = settings,
+                selectedContentMode = setupSelectedContent,
+                wantTour = setupWantTour,
+                canDismiss = setupCanDismiss,
+                isCheckingContent = isCheckingContent,
+                localImportProgress = localImportProgress,
+                importSummary = setupImportSummary,
+                onSetStep = viewModel::setSetupStep,
+                onNext = viewModel::nextSetupStep,
+                onBack = viewModel::prevSetupStep,
+                onDismiss = viewModel::dismissSetupWizard,
+                onSelectContentMode = viewModel::selectSetupContentMode,
+                onSelectStudyMode = viewModel::setStudyMode,
+                onSetThemeMode = viewModel::setThemeMode,
+                onSetPalette = viewModel::setPalette,
+                onSetReaderSerif = viewModel::setReaderSerif,
+                onSetReaderFontStep = viewModel::setReaderFontStep,
+                onSetNewPerDay = viewModel::setNewPerDay,
+                onSetShuffleOptions = viewModel::setShuffleOptions,
+                onSetWantTour = viewModel::setSetupWantTour,
+                onSaveContentSource = viewModel::saveContentSourceConfig,
+                onSaveGitHubToken = viewModel::saveGitHubConfig,
+                onCheckContentUpdates = { viewModel.checkForContentUpdates(manual = true) },
+                onImportCardFiles = viewModel::importCardFiles,
+                onImportNoteFiles = viewModel::importNoteFiles,
+                onImportWorkbookFiles = viewModel::importWorkbookFiles,
+                onComplete = viewModel::completeSetupWizard,
+            )
+        }
+
+        // Overlay Snackbar host when full-screen overlays or setup wizard are active
+        if (overlay != ActiveOverlay.None || showSetupWizard) {
             QBankSnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 84.dp),
+                    .padding(bottom = if (showSetupWizard) 24.dp else 84.dp),
             )
         }
     }
@@ -832,6 +893,8 @@ private fun TabContentHost(
                 contentUpdateReady = contentUpdateReady,
                 contentUpdateMessage = contentUpdateMessage,
                 onRestartForContentUpdate = onRestartForContentUpdate,
+                onQuickLoadBuiltIn = viewModel::quickLoadBuiltInContent,
+                onOpenSetupWizard = { viewModel.openSetupWizard() },
             )
             MainTab.LIBRARY -> LibraryScreen(
                 studyMode = studyMode,

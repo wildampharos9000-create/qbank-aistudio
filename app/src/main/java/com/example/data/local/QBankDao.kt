@@ -98,6 +98,9 @@ interface QBankDao {
     @Query("DELETE FROM card_edits WHERE cardId IN (:cardIds)")
     suspend fun deleteCardEdits(cardIds: List<String>)
 
+    @Query("DELETE FROM card_edits")
+    suspend fun clearCardEdits()
+
     @Transaction
     suspend fun applyCardEditsBatch(upserts: List<CardEditEntity>, deleteIds: List<String>) {
         if (upserts.isNotEmpty()) upsertAllCardEdits(upserts)
@@ -130,6 +133,9 @@ interface QBankDao {
     @Query("DELETE FROM saved_sets WHERE id = :id")
     suspend fun deleteSavedSet(id: String)
 
+    @Query("DELETE FROM saved_sets")
+    suspend fun clearSavedSets()
+
     // Recent items
     @Query("SELECT * FROM recent_items ORDER BY timestamp DESC LIMIT 12")
     fun observeRecentItems(): Flow<List<RecentItemEntity>>
@@ -152,6 +158,9 @@ interface QBankDao {
 
     @Query("DELETE FROM drill_sets WHERE id = :id")
     suspend fun deleteDrillSet(id: String)
+
+    @Query("DELETE FROM drill_sets")
+    suspend fun clearDrillSets()
 
     // Per-item drill stats (Phase 10c)
     @Query("SELECT * FROM drill_stats")

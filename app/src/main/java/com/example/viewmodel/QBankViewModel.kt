@@ -15,6 +15,7 @@ import com.example.domain.CardEditOverride
 import com.example.domain.CardFilterPreset
 import com.example.domain.CardQuery
 import com.example.domain.CardSortOption
+import com.example.domain.ContentMode
 import com.example.domain.ContentUpdateEngine
 import com.example.domain.DrillGradeResult
 import com.example.domain.DrillItemSpec
@@ -37,6 +38,7 @@ import com.example.domain.SavedBrowserSearch
 import com.example.domain.SavedDrillSet
 import com.example.domain.SavedNoteSection
 import com.example.domain.SavedReviewSet
+import com.example.domain.SetupWizardEngine
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
 import com.example.domain.StudyMode
@@ -180,7 +182,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    private val _drillPacks = MutableStateFlow(BuiltInDrills.packs)
+    private val _drillPacks = MutableStateFlow<List<DrillPack>>(emptyList())
 
     /** Lesson drills, topic drill bank, and built-in packs scoped to the active StudyMode. */
     val drillPacks: StateFlow<List<DrillPack>> = combine(_drillPacks, _topicOutline, activeStudyMode) { packs, outline, mode ->
@@ -522,13 +524,86 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     private val _localImportProgress = MutableStateFlow<String?>(null)
     val localImportProgress: StateFlow<String?> = _localImportProgress.asStateFlow()
 
+    // Interactive Fresh-Start Setup & Guided Tour state
+    private val _isSetupReady = MutableStateFlow(false)
+    val isSetupReady: StateFlow<Boolean> = _isSetupReady.asStateFlow()
+
+    private val _showSetupWizard = MutableStateFlow(false)
+    val showSetupWizard: StateFlow<Boolean> = _showSetupWizard.asStateFlow()
+
+    private val _setupStep = MutableStateFlow(SetupWizardEngine.SetupStep.WELCOME)
+    val setupStep: StateFlow<SetupWizardEngine.SetupStep> = _setupStep.asStateFlow()
+
+    private val _setupSelectedContent = MutableStateFlow(ContentMode.BUILT_IN)
+    val setupSelectedContent: StateFlow<ContentMode> = _setupSelectedContent.asStateFlow()
+
+    private val _setupWantTour = MutableStateFlow(true)
+    val setupWantTour: StateFlow<Boolean> = _setupWantTour.asStateFlow()
+
+    private val _setupCanDismiss = MutableStateFlow(false)
+    val setupCanDismiss: StateFlow<Boolean> = _setupCanDismiss.asStateFlow()
+
+    private val _setupImportSummary = MutableStateFlow<String?>(null)
+    val setupImportSummary: StateFlow<String?> = _setupImportSummary.asStateFlow()
+
+    private val _activeTourStep = MutableStateFlow<SetupWizardEngine.TourStep?>(null)
+    val activeTourStep: StateFlow<SetupWizardEngine.TourStep?> = _activeTourStep.asStateFlow()
+
     private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarMessages: SharedFlow<String> = _snackbarMessages.asSharedFlow()
 
     init {
-        loadBundledAssets()
-        scheduleDailyContentCheck()
+        bootstrapFreshStartAndContent()
         startDrillTimerLoop()
+    }
+
+    private fun bootstrapFreshStartAndContent() {
+        viewModelScope.launch {
+            val cfg = repo.settingsFlow.first()
+            if (SetupWizardEngine.needsFreshStartReset(cfg.freshStartEpoch)) {
+                repo.performFreshStartReset(
+                    options = SetupWizardEngine.FreshStartOptions(),
+                    epoch = SetupWizardEngine.CURRENT_FRESH_START_EPOCH,
+                )
+                clearLoadedContentInMemory()
+                _hasDownloadedContent.value = repo.hasDownloadedContent()
+                _setupSelectedContent.value = ContentMode.BUILT_IN
+                _setupStep.value = SetupWizardEngine.SetupStep.WELCOME
+                _setupWantTour.value = true
+                _setupCanDismiss.value = false
+                _setupImportSummary.value = null
+                _showSetupWizard.value = true
+                _isSetupReady.value = true
+            } else if (!cfg.setupCompleted) {
+                loadContentForMode(cfg.contentMode)
+                _setupSelectedContent.value = when (cfg.contentMode) {
+                    ContentMode.IMPORTED -> ContentMode.IMPORTED
+                    ContentMode.BUILT_IN -> ContentMode.BUILT_IN
+                    ContentMode.EMPTY -> ContentMode.BUILT_IN
+                }
+                _setupStep.value = SetupWizardEngine.SetupStep.WELCOME
+                _setupWantTour.value = !cfg.tourCompleted
+                _setupCanDismiss.value = false
+                _showSetupWizard.value = true
+                _isSetupReady.value = true
+            } else {
+                loadContentForMode(cfg.contentMode)
+                _isSetupReady.value = true
+                if (cfg.contentMode != ContentMode.EMPTY) {
+                    scheduleDailyContentCheck()
+                }
+            }
+        }
+    }
+
+    private fun clearLoadedContentInMemory() {
+        synchronized(noteHeadingsCache) { noteHeadingsCache.clear() }
+        _subjects.value = emptyList()
+        _notes.value = emptyList()
+        _drillPacks.value = emptyList()
+        _topicOutline.value = Taxonomy.Outline()
+        _rawCards.value = emptyList()
+        _isLoadingBank.value = false
     }
 
     private fun startDrillTimerLoop() {
@@ -550,26 +625,43 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun loadBundledAssets() {
+    private fun loadContentForMode(mode: ContentMode) {
         viewModelScope.launch {
+            if (mode == ContentMode.EMPTY) {
+                clearLoadedContentInMemory()
+                _hasDownloadedContent.value = repo.hasDownloadedContent()
+                return@launch
+            }
+            val downloadedOnly = mode == ContentMode.IMPORTED
             _isLoadingBank.value = true
             synchronized(noteHeadingsCache) { noteHeadingsCache.clear() }
-            val (_, subjList) = repo.loadBankIndex()
+            val (_, subjList) = runCatching { repo.loadBankIndex(downloadedOnly) }
+                .getOrDefault(0 to emptyList())
             _subjects.value = subjList
-            _notes.value = repo.loadNotesIndex()
-            _drillPacks.value = repo.loadDrillPacks() + BuiltInDrills.packs
-            val outlineText = runCatching { repo.loadTopicOutline() }.getOrDefault("")
+            _notes.value = runCatching { repo.loadNotesIndex(downloadedOnly) }
+                .getOrDefault(emptyList())
+            val assetDrills = runCatching { repo.loadDrillPacks(downloadedOnly) }
+                .getOrDefault(emptyList())
+            _drillPacks.value = if (downloadedOnly) assetDrills else assetDrills + BuiltInDrills.packs
+            val outlineText = runCatching { repo.loadTopicOutline(downloadedOnly = false) }.getOrDefault("")
             _topicOutline.value = withContext(Dispatchers.Default) { Taxonomy.parseOutline(outlineText) }
-            val questions = repo.loadAllQuestions(subjList)
+            val questions = runCatching { repo.loadAllQuestions(subjList, downloadedOnly) }
+                .getOrDefault(emptyList())
             _rawCards.value = questions
             _hasDownloadedContent.value = repo.hasDownloadedContent()
             _isLoadingBank.value = false
         }
     }
 
+    private fun loadBundledAssets() {
+        val currentMode = settings.value.contentMode
+        loadContentForMode(currentMode)
+    }
+
     private fun scheduleDailyContentCheck() {
         viewModelScope.launch {
             val cfg = repo.settingsFlow.first()
+            if (cfg.contentMode == ContentMode.EMPTY || !cfg.setupCompleted) return@launch
             if (cfg.contentUpdateReady) return@launch
             if (!ContentUpdateEngine.shouldAutoCheck(cfg.lastContentCheckAt, System.currentTimeMillis())) {
                 return@launch
@@ -676,7 +768,8 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             if (meta.type == "pack") {
                 repo.setLastPack(meta.path)
             }
-            val body = repo.loadNoteBody(meta.path)
+            val downloadedOnly = settings.value.contentMode == ContentMode.IMPORTED
+            val body = repo.loadNoteBody(meta.path, downloadedOnly)
             val headings = parseNoteHeadings(body)
             _noteReader.value = NoteReaderState(
                 meta = meta,
@@ -1759,8 +1852,9 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 if (!explicitHeading.isNullOrBlank()) {
                     return@withContext ReadMore.Target(note = note, heading = explicitHeading)
                 }
+                val downloadedOnly = settings.value.contentMode == ContentMode.IMPORTED
                 val headings = synchronized(noteHeadingsCache) { noteHeadingsCache[note.path] } ?: run {
-                    val body = repo.loadNoteBody(note.path)
+                    val body = repo.loadNoteBody(note.path, downloadedOnly)
                     val parsed = ReadMore.parseHeadings(body)
                     synchronized(noteHeadingsCache) { noteHeadingsCache[note.path] = parsed }
                     parsed
@@ -2241,11 +2335,25 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             val result = repo.checkForContentUpdates()
             _hasDownloadedContent.value = repo.hasDownloadedContent()
             _isCheckingContent.value = false
+            if (result is ContentUpdateResult.Updated && _showSetupWizard.value) {
+                _setupSelectedContent.value = ContentMode.IMPORTED
+                _setupImportSummary.value = "Downloaded ${result.downloadedCount} file${if (result.downloadedCount == 1) "" else "s"} from GitHub"
+            }
             if (manual) {
                 when (result) {
-                    is ContentUpdateResult.UpToDate -> emitToast("Cards and notes are up to date.")
+                    is ContentUpdateResult.UpToDate -> {
+                        if (_showSetupWizard.value && _hasDownloadedContent.value) {
+                            _setupSelectedContent.value = ContentMode.IMPORTED
+                            _setupImportSummary.value = "Content repository is up to date"
+                        }
+                        emitToast("Cards and notes are up to date.")
+                    }
                     is ContentUpdateResult.Updated -> emitToast(
-                        "Downloaded ${result.downloadedCount} file${if (result.downloadedCount == 1) "" else "s"}. Tap Restart on Today to apply.",
+                        if (_showSetupWizard.value) {
+                            "Downloaded ${result.downloadedCount} file${if (result.downloadedCount == 1) "" else "s"} for setup."
+                        } else {
+                            "Downloaded ${result.downloadedCount} file${if (result.downloadedCount == 1) "" else "s"}. Tap Restart on Today to apply."
+                        },
                     )
                     is ContentUpdateResult.Failed -> emitToast(result.message)
                 }
@@ -2256,15 +2364,25 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun applyDownloadedContentAndClearBanner() {
         viewModelScope.launch {
             repo.setContentUpdateReady(false)
-            loadBundledAssets()
+            val targetMode = if (settings.value.contentMode == ContentMode.EMPTY && repo.hasDownloadedContent()) {
+                ContentMode.IMPORTED
+            } else {
+                settings.value.contentMode
+            }
+            if (targetMode != settings.value.contentMode) {
+                repo.setContentMode(targetMode)
+            }
+            loadContentForMode(targetMode)
         }
     }
 
     fun useBuiltInContent() {
         viewModelScope.launch {
             repo.resetToBuiltInContent()
+            repo.setContentMode(ContentMode.BUILT_IN)
+            repo.setSetupCompleted(true)
             _hasDownloadedContent.value = repo.hasDownloadedContent()
-            loadBundledAssets()
+            loadContentForMode(ContentMode.BUILT_IN)
             emitToast("Switched back to built-in content")
         }
     }
@@ -2272,10 +2390,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun importCardFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _localImportProgress.value != null) return
         viewModelScope.launch {
+            val downloadedOnly = settings.value.contentMode != ContentMode.BUILT_IN || _showSetupWizard.value
             _localImportProgress.value = "Reading card files…"
-            val outcome = repo.importLocalCardFiles(uris) { msg ->
+            val outcome = repo.importLocalCardFiles(uris, { msg ->
                 _localImportProgress.value = msg
-            }
+            }, downloadedOnly = downloadedOnly)
             finishLocalImport(outcome)
         }
     }
@@ -2283,10 +2402,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun importNoteFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _localImportProgress.value != null) return
         viewModelScope.launch {
+            val downloadedOnly = settings.value.contentMode != ContentMode.BUILT_IN || _showSetupWizard.value
             _localImportProgress.value = "Reading note files…"
-            val outcome = repo.importLocalNoteFiles(uris) { msg ->
+            val outcome = repo.importLocalNoteFiles(uris, { msg ->
                 _localImportProgress.value = msg
-            }
+            }, downloadedOnly = downloadedOnly)
             finishLocalImport(outcome)
         }
     }
@@ -2294,10 +2414,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun importWorkbookFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _localImportProgress.value != null) return
         viewModelScope.launch {
+            val downloadedOnly = settings.value.contentMode != ContentMode.BUILT_IN || _showSetupWizard.value
             _localImportProgress.value = "Opening workbook…"
-            val outcome = repo.importLocalWorkbookFiles(uris) { msg ->
+            val outcome = repo.importLocalWorkbookFiles(uris, { msg ->
                 _localImportProgress.value = msg
-            }
+            }, downloadedOnly = downloadedOnly)
             finishLocalImport(outcome)
         }
     }
@@ -2306,9 +2427,187 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         _localImportProgress.value = null
         _hasDownloadedContent.value = repo.hasDownloadedContent()
         when (outcome) {
-            is LocalContentImport.Outcome.Success -> emitToast(outcome.summaryMessage)
+            is LocalContentImport.Outcome.Success -> {
+                if (_showSetupWizard.value) {
+                    _setupSelectedContent.value = ContentMode.IMPORTED
+                    _setupImportSummary.value = outcome.summaryMessage.substringBefore(". Restart")
+                    viewModelScope.launch { repo.setContentUpdateReady(false) }
+                } else if (settings.value.contentMode == ContentMode.EMPTY) {
+                    viewModelScope.launch {
+                        repo.setContentMode(ContentMode.IMPORTED)
+                        repo.setContentUpdateReady(false)
+                        loadContentForMode(ContentMode.IMPORTED)
+                    }
+                }
+                emitToast(
+                    if (_showSetupWizard.value) {
+                        outcome.summaryMessage.substringBefore(". Restart")
+                    } else {
+                        outcome.summaryMessage
+                    },
+                )
+            }
             is LocalContentImport.Outcome.Failure -> emitToast(outcome.message)
         }
+    }
+
+    // ---- Fresh Start & Interactive Setup Wizard ----
+
+    fun openSetupWizard(startStep: SetupWizardEngine.SetupStep = SetupWizardEngine.SetupStep.WELCOME) {
+        val cfg = settings.value
+        _setupStep.value = startStep
+        _setupSelectedContent.value = if (cfg.contentMode == ContentMode.EMPTY) {
+            ContentMode.BUILT_IN
+        } else {
+            cfg.contentMode
+        }
+        _setupWantTour.value = !cfg.tourCompleted
+        _setupCanDismiss.value = cfg.setupCompleted
+        _setupImportSummary.value = null
+        _activeTourStep.value = null
+        _showSetupWizard.value = true
+    }
+
+    fun dismissSetupWizard() {
+        if (!_setupCanDismiss.value) return
+        _showSetupWizard.value = false
+    }
+
+    fun setSetupStep(step: SetupWizardEngine.SetupStep) {
+        _setupStep.value = step
+    }
+
+    fun nextSetupStep() {
+        val next = SetupWizardEngine.nextStep(_setupStep.value)
+        if (next != null) {
+            _setupStep.value = next
+        } else {
+            completeSetupWizard()
+        }
+    }
+
+    fun prevSetupStep() {
+        val prev = SetupWizardEngine.previousStep(_setupStep.value)
+        if (prev != null) {
+            _setupStep.value = prev
+        }
+    }
+
+    fun selectSetupContentMode(mode: ContentMode) {
+        _setupSelectedContent.value = mode
+    }
+
+    fun setSetupWantTour(enabled: Boolean) {
+        _setupWantTour.value = enabled
+    }
+
+    fun completeSetupWizard() {
+        val chosenMode = _setupSelectedContent.value
+        val startTour = _setupWantTour.value
+        viewModelScope.launch {
+            repo.setContentMode(chosenMode)
+            repo.setSetupCompleted(true)
+            repo.setContentUpdateReady(false)
+            if (!startTour) {
+                repo.setTourCompleted(true)
+            }
+            _showSetupWizard.value = false
+            _setupCanDismiss.value = true
+            setRootOverlay(ActiveOverlay.None)
+            _currentTab.value = MainTab.TODAY
+            loadContentForMode(chosenMode)
+            if (startTour) {
+                _activeTourStep.value = SetupWizardEngine.TourStep.TODAY
+            }
+            val msg = when (chosenMode) {
+                ContentMode.BUILT_IN -> "Setup complete — ME Board Exam library loaded"
+                ContentMode.IMPORTED -> "Setup complete — imported content ready"
+                ContentMode.EMPTY -> "Setup complete — starting with a clean empty slate"
+            }
+            emitToast(msg)
+        }
+    }
+
+    fun quickLoadBuiltInContent() {
+        viewModelScope.launch {
+            repo.setContentMode(ContentMode.BUILT_IN)
+            repo.setSetupCompleted(true)
+            repo.setContentUpdateReady(false)
+            loadContentForMode(ContentMode.BUILT_IN)
+            emitToast("Built-in ME Board Exam library loaded")
+        }
+    }
+
+    fun triggerFullFreshStart(options: SetupWizardEngine.FreshStartOptions = SetupWizardEngine.FreshStartOptions()) {
+        viewModelScope.launch {
+            repo.performFreshStartReset(
+                options = options,
+                epoch = SetupWizardEngine.CURRENT_FRESH_START_EPOCH,
+            )
+            clearLoadedContentInMemory()
+            _studySession.value = null
+            _drillSession.value = null
+            _noteReader.value = NoteReaderState()
+            _browserFilter.value = BrowserFilterState()
+            _globalQuery.value = ""
+            _cardsSetsExpanded.value = false
+            _drillSetsExpanded.value = false
+            _overlayStack.value = emptyList()
+            _currentTab.value = MainTab.TODAY
+            _activeTourStep.value = null
+            _hasDownloadedContent.value = repo.hasDownloadedContent()
+            _setupImportSummary.value = null
+            _setupSelectedContent.value = ContentMode.BUILT_IN
+            _setupStep.value = SetupWizardEngine.SetupStep.WELCOME
+            _setupWantTour.value = true
+            _setupCanDismiss.value = false
+            _showSetupWizard.value = true
+            emitToast("App reset for a fresh start")
+        }
+    }
+
+    fun startGuidedTour() {
+        setRootOverlay(ActiveOverlay.None)
+        _currentTab.value = MainTab.TODAY
+        _activeTourStep.value = SetupWizardEngine.TourStep.TODAY
+    }
+
+    fun nextTourStep() {
+        val current = _activeTourStep.value ?: return
+        val next = SetupWizardEngine.nextTourStep(current)
+        if (next != null) {
+            _activeTourStep.value = next
+            syncTabForTourStep(next)
+        } else {
+            finishTour()
+        }
+    }
+
+    fun prevTourStep() {
+        val current = _activeTourStep.value ?: return
+        val prev = SetupWizardEngine.previousTourStep(current) ?: return
+        _activeTourStep.value = prev
+        syncTabForTourStep(prev)
+    }
+
+    fun jumpToTourStep(step: SetupWizardEngine.TourStep) {
+        _activeTourStep.value = step
+        syncTabForTourStep(step)
+    }
+
+    fun skipTour() {
+        finishTour()
+    }
+
+    private fun finishTour() {
+        _activeTourStep.value = null
+        _currentTab.value = MainTab.TODAY
+        viewModelScope.launch { repo.setTourCompleted(true) }
+    }
+
+    private fun syncTabForTourStep(step: SetupWizardEngine.TourStep) {
+        val target = MainTab.entries.firstOrNull { it.route == step.tabRoute } ?: MainTab.TODAY
+        _currentTab.value = target
     }
 
     suspend fun loadFigure(folder: String, file: String, reqWidthPx: Int): FigureLoadResult =

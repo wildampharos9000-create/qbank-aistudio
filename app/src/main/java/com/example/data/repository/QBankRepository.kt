@@ -19,6 +19,7 @@ import com.example.data.remote.GitHubSyncClient
 import com.example.domain.AppSettings
 import com.example.domain.AttemptSummary
 import com.example.domain.CardEditOverride
+import com.example.domain.ContentMode
 import com.example.domain.DrillItemStat
 import com.example.domain.DrillPack
 import com.example.domain.DrillTier
@@ -31,6 +32,7 @@ import com.example.domain.SavedBrowserSearch
 import com.example.domain.SavedDrillSet
 import com.example.domain.SavedNoteSection
 import com.example.domain.SavedReviewSet
+import com.example.domain.SetupWizardEngine
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
 import com.example.domain.StudyMode
@@ -147,12 +149,25 @@ class QBankRepository(context: Context) {
         }
     }
 
-    suspend fun loadBankIndex(): Pair<Int, List<SubjectBankMeta>> = assetLoader.loadBankIndex()
-    suspend fun loadAllQuestions(subjects: List<SubjectBankMeta>): List<QuestionCard> = assetLoader.loadAllQuestions(subjects)
-    suspend fun loadNotesIndex(): List<PrimerNoteMeta> = assetLoader.loadNotesIndex()
-    suspend fun loadNoteBody(relativePath: String): String = assetLoader.loadNoteBody(relativePath)
-    suspend fun loadTopicOutline(): String = assetLoader.loadTopicOutline()
-    suspend fun loadDrillPacks(): List<DrillPack> = drillLoader.loadPacks()
+    suspend fun loadBankIndex(downloadedOnly: Boolean = false): Pair<Int, List<SubjectBankMeta>> =
+        assetLoader.loadBankIndex(downloadedOnly)
+
+    suspend fun loadAllQuestions(
+        subjects: List<SubjectBankMeta>,
+        downloadedOnly: Boolean = false,
+    ): List<QuestionCard> = assetLoader.loadAllQuestions(subjects, downloadedOnly)
+
+    suspend fun loadNotesIndex(downloadedOnly: Boolean = false): List<PrimerNoteMeta> =
+        assetLoader.loadNotesIndex(downloadedOnly)
+
+    suspend fun loadNoteBody(relativePath: String, downloadedOnly: Boolean = false): String =
+        assetLoader.loadNoteBody(relativePath, downloadedOnly)
+
+    suspend fun loadTopicOutline(downloadedOnly: Boolean = false): String =
+        assetLoader.loadTopicOutline(downloadedOnly)
+
+    suspend fun loadDrillPacks(downloadedOnly: Boolean = false): List<DrillPack> =
+        drillLoader.loadPacks(downloadedOnly)
 
     fun applyEditOverlay(card: QuestionCard, edit: CardEditOverride?): QuestionCard {
         if (edit == null) return card
@@ -378,6 +393,31 @@ class QBankRepository(context: Context) {
         dao.clearRecentItems()
     }
 
+    suspend fun performFreshStartReset(
+        options: SetupWizardEngine.FreshStartOptions = SetupWizardEngine.FreshStartOptions(),
+        epoch: Int = SetupWizardEngine.CURRENT_FRESH_START_EPOCH,
+    ) {
+        if (options.clearProgress) {
+            resetAllProgress()
+        }
+        if (options.clearSavedSets) {
+            dao.clearSavedSets()
+            dao.clearDrillSets()
+        }
+        if (options.clearCardEdits) {
+            dao.clearCardEdits()
+        }
+        if (options.clearDownloadedContent) {
+            contentUpdater.resetToBuiltIn()
+            figureRepository.clearCache()
+        }
+        settingsStore.resetForFreshStart(
+            epoch = epoch,
+            clearPreferences = options.clearPreferences,
+            clearProgressState = options.clearProgress,
+        )
+    }
+
     // Settings
     suspend fun setThemeMode(mode: ThemeMode) = settingsStore.setThemeMode(mode)
     suspend fun setStudyMode(mode: StudyMode) = settingsStore.setStudyMode(mode)
@@ -389,6 +429,9 @@ class QBankRepository(context: Context) {
     suspend fun setNewPerDay(count: Int) = settingsStore.setNewPerDay(count)
     suspend fun setReaderFontStep(step: Int) = settingsStore.setReaderFontStep(step)
     suspend fun setReaderSerif(serif: Boolean) = settingsStore.setReaderSerif(serif)
+    suspend fun setSetupCompleted(completed: Boolean) = settingsStore.setSetupCompleted(completed)
+    suspend fun setContentMode(mode: ContentMode) = settingsStore.setContentMode(mode)
+    suspend fun setTourCompleted(completed: Boolean) = settingsStore.setTourCompleted(completed)
     suspend fun saveGitHubConfig(owner: String, repo: String, token: String) =
         settingsStore.saveGitHubConfig(owner, repo, token)
     suspend fun clearGitHubToken() = settingsStore.clearGitHubToken()
@@ -430,8 +473,9 @@ class QBankRepository(context: Context) {
     suspend fun importLocalCardFiles(
         uris: List<Uri>,
         onProgress: (String) -> Unit,
+        downloadedOnly: Boolean = false,
     ): LocalContentImport.Outcome {
-        val outcome = localImporter.importCardJsonUris(uris, onProgress)
+        val outcome = localImporter.importCardJsonUris(uris, onProgress, downloadedOnly)
         if (outcome is LocalContentImport.Outcome.Success) {
             settingsStore.recordContentCheck(outcome.summaryMessage, updateReady = true)
         }
@@ -441,8 +485,9 @@ class QBankRepository(context: Context) {
     suspend fun importLocalNoteFiles(
         uris: List<Uri>,
         onProgress: (String) -> Unit,
+        downloadedOnly: Boolean = false,
     ): LocalContentImport.Outcome {
-        val outcome = localImporter.importNoteUris(uris, onProgress)
+        val outcome = localImporter.importNoteUris(uris, onProgress, downloadedOnly)
         if (outcome is LocalContentImport.Outcome.Success) {
             settingsStore.recordContentCheck(outcome.summaryMessage, updateReady = true)
         }
@@ -452,8 +497,9 @@ class QBankRepository(context: Context) {
     suspend fun importLocalWorkbookFiles(
         uris: List<Uri>,
         onProgress: (String) -> Unit,
+        downloadedOnly: Boolean = false,
     ): LocalContentImport.Outcome {
-        val outcome = localImporter.importWorkbookUris(uris, onProgress)
+        val outcome = localImporter.importWorkbookUris(uris, onProgress, downloadedOnly)
         if (outcome is LocalContentImport.Outcome.Success) {
             settingsStore.recordContentCheck(outcome.summaryMessage, updateReady = true)
         }
