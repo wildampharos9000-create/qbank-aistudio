@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.AppSettings
 import com.example.domain.CardFilterPreset
 import com.example.domain.CardSortOption
+import com.example.domain.ContentMode
 import com.example.domain.ContentUpdateEngine
 import com.example.domain.PaletteOption
 import com.example.domain.SavedBrowserSearch
@@ -58,6 +59,10 @@ class SettingsDataStore(private val context: Context) {
         val LAST_CONTENT_CHECK_AT = longPreferencesKey("last_content_check_at")
         val LAST_CONTENT_UPDATE_MSG = stringPreferencesKey("last_content_update_msg")
         val CONTENT_UPDATE_READY = booleanPreferencesKey("content_update_ready")
+        val SETUP_COMPLETED = booleanPreferencesKey("setup_completed")
+        val CONTENT_MODE = stringPreferencesKey("content_mode")
+        val FRESH_START_EPOCH = intPreferencesKey("fresh_start_epoch")
+        val TOUR_COMPLETED = booleanPreferencesKey("tour_completed")
     }
 
     val settingsFlow: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
@@ -94,6 +99,10 @@ class SettingsDataStore(private val context: Context) {
             lastContentCheckAt = prefs[Keys.LAST_CONTENT_CHECK_AT] ?: 0L,
             lastContentUpdateMsg = prefs[Keys.LAST_CONTENT_UPDATE_MSG] ?: "",
             contentUpdateReady = prefs[Keys.CONTENT_UPDATE_READY] ?: false,
+            setupCompleted = prefs[Keys.SETUP_COMPLETED] ?: false,
+            contentMode = ContentMode.fromKey(prefs[Keys.CONTENT_MODE]),
+            freshStartEpoch = prefs[Keys.FRESH_START_EPOCH] ?: 0,
+            tourCompleted = prefs[Keys.TOUR_COMPLETED] ?: false,
         )
     }
 
@@ -423,6 +432,70 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setContentUpdateReady(ready: Boolean) {
         context.settingsDataStore.edit {
             it[Keys.CONTENT_UPDATE_READY] = ready
+        }
+    }
+
+    suspend fun setSetupCompleted(completed: Boolean) {
+        context.settingsDataStore.edit {
+            it[Keys.SETUP_COMPLETED] = completed
+        }
+    }
+
+    suspend fun setContentMode(mode: ContentMode) {
+        context.settingsDataStore.edit {
+            it[Keys.CONTENT_MODE] = mode.key
+        }
+    }
+
+    suspend fun setFreshStartEpoch(epoch: Int) {
+        context.settingsDataStore.edit {
+            it[Keys.FRESH_START_EPOCH] = epoch
+        }
+    }
+
+    suspend fun setTourCompleted(completed: Boolean) {
+        context.settingsDataStore.edit {
+            it[Keys.TOUR_COMPLETED] = completed
+        }
+    }
+
+    suspend fun resetForFreshStart(
+        epoch: Int,
+        clearPreferences: Boolean,
+        clearProgressState: Boolean,
+    ) {
+        context.settingsDataStore.edit { prefs ->
+            if (clearPreferences) {
+                val savedSearches = prefs[Keys.SAVED_SEARCHES_JSON]
+                val packsDone = prefs[Keys.PACKS_DONE]
+                val lastPack = prefs[Keys.LAST_PACK]
+                val notePositions = prefs[Keys.NOTE_POSITIONS_JSON]
+                val lastNotePath = prefs[Keys.LAST_NOTE_PATH]
+                val savedSections = prefs[Keys.SAVED_SECTIONS_JSON]
+                prefs.clear()
+                if (!clearProgressState) {
+                    if (savedSearches != null) prefs[Keys.SAVED_SEARCHES_JSON] = savedSearches
+                    if (packsDone != null) prefs[Keys.PACKS_DONE] = packsDone
+                    if (lastPack != null) prefs[Keys.LAST_PACK] = lastPack
+                    if (notePositions != null) prefs[Keys.NOTE_POSITIONS_JSON] = notePositions
+                    if (lastNotePath != null) prefs[Keys.LAST_NOTE_PATH] = lastNotePath
+                    if (savedSections != null) prefs[Keys.SAVED_SECTIONS_JSON] = savedSections
+                }
+            } else if (clearProgressState) {
+                prefs.remove(Keys.SAVED_SEARCHES_JSON)
+                prefs.remove(Keys.PACKS_DONE)
+                prefs.remove(Keys.LAST_PACK)
+                prefs.remove(Keys.NOTE_POSITIONS_JSON)
+                prefs.remove(Keys.LAST_NOTE_PATH)
+                prefs.remove(Keys.SAVED_SECTIONS_JSON)
+                prefs.remove(Keys.LAST_CONTENT_UPDATE_MSG)
+                prefs.remove(Keys.CONTENT_UPDATE_READY)
+            }
+            prefs[Keys.FRESH_START_EPOCH] = epoch
+            prefs[Keys.SETUP_COMPLETED] = false
+            prefs[Keys.CONTENT_MODE] = ContentMode.EMPTY.key
+            prefs[Keys.TOUR_COMPLETED] = false
+            prefs[Keys.CONTENT_UPDATE_READY] = false
         }
     }
 }

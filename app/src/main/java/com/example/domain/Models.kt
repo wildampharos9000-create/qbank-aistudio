@@ -23,6 +23,17 @@ enum class ThemeMode(val key: String, val label: String) {
     }
 }
 
+enum class ContentMode(val key: String, val label: String) {
+    EMPTY("empty", "Empty slate"),
+    BUILT_IN("built_in", "Built-in ME bank"),
+    IMPORTED("imported", "Imported files");
+
+    companion object {
+        fun fromKey(key: String?): ContentMode =
+            entries.firstOrNull { it.key == key } ?: EMPTY
+    }
+}
+
 enum class CardSortOption(val key: String, val label: String) {
     BANK("bank", "Bank order"),
     AZ("az", "Question A–Z"),
@@ -239,6 +250,10 @@ data class AppSettings(
     val lastContentCheckAt: Long = 0L,
     val lastContentUpdateMsg: String = "",
     val contentUpdateReady: Boolean = false,
+    val setupCompleted: Boolean = false,
+    val contentMode: ContentMode = ContentMode.EMPTY,
+    val freshStartEpoch: Int = 0,
+    val tourCompleted: Boolean = false,
 ) {
     fun paletteFor(mode: StudyMode): PaletteOption = when (mode) {
         StudyMode.PIPE -> pipePalette

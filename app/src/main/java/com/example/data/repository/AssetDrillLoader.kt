@@ -24,9 +24,13 @@ class AssetDrillLoader(
     private val contentSource: ContentSource = ContentSource(context),
 ) {
 
-    suspend fun loadPacks(): List<DrillPack> = withContext(Dispatchers.IO) {
+    suspend fun loadPacks(downloadedOnly: Boolean = false): List<DrillPack> = withContext(Dispatchers.IO) {
         val raw = try {
-            contentSource.readText(PATH)
+            if (downloadedOnly) {
+                contentSource.readDownloadedText(PATH) ?: return@withContext emptyList()
+            } else {
+                contentSource.readText(PATH)
+            }
         } catch (_: Exception) {
             return@withContext emptyList()
         }

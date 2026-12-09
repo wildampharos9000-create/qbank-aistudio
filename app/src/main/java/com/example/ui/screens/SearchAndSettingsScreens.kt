@@ -38,9 +38,12 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
+import androidx.compose.material.icons.outlined.TipsAndUpdates
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
@@ -79,11 +82,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.domain.AppSettings
+import com.example.domain.ContentMode
 import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
+import com.example.domain.SetupWizardEngine
 import com.example.domain.StudyMode
 import com.example.domain.ThemeMode
 import com.example.ui.components.EmptyStateBlock
+import com.example.ui.components.FreshStartResetDialog
 import com.example.ui.components.LoadFromFilesSheet
 import com.example.ui.components.QBankButton
 import com.example.ui.components.SectionHeader
@@ -263,6 +269,9 @@ fun SettingsScreen(
     onBuildProgressJson: suspend () -> String,
     onBuildEditsJson: suspend () -> String,
     onResetProgress: () -> Unit,
+    onOpenSetupWizard: () -> Unit = {},
+    onStartGuidedTour: () -> Unit = {},
+    onTriggerFreshStart: (SetupWizardEngine.FreshStartOptions) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
@@ -281,6 +290,7 @@ fun SettingsScreen(
     var contentRepo by remember(settings.contentRepo) { mutableStateOf(settings.contentRepo) }
     var contentBranch by remember(settings.contentBranch) { mutableStateOf(settings.contentBranch) }
     var showResetDialog by remember { mutableStateOf(false) }
+    var showFreshStartDialog by remember { mutableStateOf(false) }
     var showUseBuiltInDialog by remember { mutableStateOf(false) }
     var showLoadFilesSheet by remember { mutableStateOf(false) }
 
@@ -675,9 +685,10 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        val canSwitchBuiltIn = hasDownloadedContent || settings.contentMode != ContentMode.BUILT_IN
                         OutlinedButton(
                             onClick = { showUseBuiltInDialog = true },
-                            enabled = !isCheckingContent && localImportProgress == null && hasDownloadedContent,
+                            enabled = !isCheckingContent && localImportProgress == null && canSwitchBuiltIn,
                             shape = CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -687,7 +698,7 @@ fun SettingsScreen(
                             Icon(Icons.Outlined.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                if (hasDownloadedContent) "Use the built-in content"
+                                if (canSwitchBuiltIn) "Use the built-in content"
                                 else "Using built-in content",
                             )
                         }
@@ -838,19 +849,68 @@ fun SettingsScreen(
                             Text("Export Card Edits & Notes JSON")
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        OutlinedButton(
+                            onClick = onOpenSetupWizard,
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_run_setup_wizard_button"),
+                        ) {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Run interactive setup wizard")
+                        }
+                        OutlinedButton(
+                            onClick = onStartGuidedTour,
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_start_tour_button"),
+                        ) {
+                            Icon(Icons.Outlined.TipsAndUpdates, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Take 5-tab interactive tour")
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         TextButton(
                             onClick = { showResetDialog = true },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_reset_progress_button"),
                         ) {
                             Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = extras.bad)
                             Spacer(Modifier.width(8.dp))
                             Text("Reset all study progress", color = extras.bad)
+                        }
+                        TextButton(
+                            onClick = { showFreshStartDialog = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_full_fresh_start_button"),
+                        ) {
+                            Icon(Icons.Outlined.RestartAlt, contentDescription = null, tint = extras.bad)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Full fresh start (reset everything)", color = extras.bad)
                         }
                     }
                 }
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    if (showFreshStartDialog) {
+        FreshStartResetDialog(
+            onDismiss = { showFreshStartDialog = false },
+            onConfirmFreshStart = { options ->
+                showFreshStartDialog = false
+                onTriggerFreshStart(options)
+            },
+        )
     }
 
     if (showResetDialog) {
