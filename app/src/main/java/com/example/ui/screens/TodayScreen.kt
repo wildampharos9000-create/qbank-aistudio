@@ -32,6 +32,8 @@ import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PrecisionManufacturing
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -61,6 +63,7 @@ import com.example.ui.components.QBankButtonVariant
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.TonalShortcutTile
 import com.example.ui.theme.PlusJakartaSansFamily
+import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
 import com.example.viewmodel.TodayMetrics
 import java.text.NumberFormat
@@ -93,6 +96,7 @@ fun TodayScreen(
     onRestartForContentUpdate: () -> Unit = {},
     onOpenAddContent: () -> Unit = {},
     onOpenSetupWizard: () -> Unit = {},
+    onToggleConfirmedOnly: (Boolean) -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier,
 ) {
@@ -227,16 +231,42 @@ fun TodayScreen(
         // Expressive Hero Card (mode is already selected in top bar dropdown)
         item(key = "hero") {
             HeroCardContainer {
-                Text(
-                    text = todayLabel.uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontFamily = PlusJakartaSansFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        letterSpacing = 0.9.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = todayLabel.uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = PlusJakartaSansFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            letterSpacing = 0.9.sp,
+                        ),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    FilterChip(
+                        selected = settings.confirmedOnlyStudy,
+                        onClick = { onToggleConfirmedOnly(!settings.confirmedOnlyStudy) },
+                        label = {
+                            Text(
+                                text = "Confirmed only",
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Verified,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                        shape = QBankTheme.shapes.pill,
+                        colors = QBankDefaults.filterChipColors(),
+                        modifier = Modifier.testTag("today_confirmed_only_chip"),
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 Row(
                     verticalAlignment = Alignment.Bottom,

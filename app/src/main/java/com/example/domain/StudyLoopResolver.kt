@@ -64,7 +64,7 @@ object StudyLoopResolver {
             .orEmpty()
         if (files.isEmpty()) return emptyMap()
 
-        val slugHint = subjectHint.trim().lowercase().replace(NON_ALNUM_RE, "-").trim('-')
+        val slugHint = SubjectAliases.wikiMapSlug(subjectHint)
         val preferred = if (slugHint.isNotBlank()) {
             files.filter { it.name.lowercase().removeSuffix(".map.json") == slugHint }
         } else {
@@ -490,15 +490,14 @@ object StudyLoopResolver {
     private fun cleanNoteTitle(title: String): String =
         STRIP_REVIEWER_SUFFIX_RE.replace(title.trim(), "").trim()
 
-    private fun subjectsMatch(a: String, b: String): Boolean {
-        val na = a.trim().lowercase()
-        val nb = b.trim().lowercase()
+    internal fun subjectsMatch(a: String, b: String): Boolean {
+        val na = SubjectAliases.canonicalKey(a)
+        val nb = SubjectAliases.canonicalKey(b)
         if (na.isEmpty() || nb.isEmpty()) return false
         if (na == nb) return true
         val normA = na.replace(NON_ALNUM_RE, " ").trim()
         val normB = nb.replace(NON_ALNUM_RE, " ").trim()
         if (normA == normB) return true
-        // Handle common short/long subject names (e.g. "Power Plant Engineering" vs "Power Plant Design with Renewable Energy")
         return ReadMore.wordOverlap(normA, normB) >= 0.75 || ReadMore.wordOverlap(normB, normA) >= 0.75
     }
 

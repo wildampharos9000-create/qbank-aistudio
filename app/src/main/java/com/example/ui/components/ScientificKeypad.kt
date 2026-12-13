@@ -104,6 +104,7 @@ fun ScientificKeypad(
     onAddScratch: () -> Unit,
     onNextBox: () -> Unit,
     onHide: () -> Unit,
+    highlightNegative: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -181,12 +182,14 @@ fun ScientificKeypad(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     row.forEach { key ->
-                        val (bg, fg) = when (key.kind) {
-                            KeyKind.NUM -> MaterialTheme.colorScheme.surfaceContainerLowest to MaterialTheme.colorScheme.onSurface
-                            KeyKind.OP -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-                            KeyKind.FN -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant
-                            KeyKind.ACTION -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
-                            KeyKind.PRIMARY -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+                        val isNegAccent = highlightNegative && key.token == "-"
+                        val (bg, fg) = when {
+                            isNegAccent -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+                            key.kind == KeyKind.NUM -> MaterialTheme.colorScheme.surfaceContainerLowest to MaterialTheme.colorScheme.onSurface
+                            key.kind == KeyKind.OP -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+                            key.kind == KeyKind.FN -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant
+                            key.kind == KeyKind.ACTION -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+                            else -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
                         }
                         Surface(
                             onClick = {

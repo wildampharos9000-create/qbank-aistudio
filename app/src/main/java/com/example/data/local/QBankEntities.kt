@@ -47,6 +47,17 @@ data class CardEditEntity(
     val updatedAt: Long = System.currentTimeMillis(),
 )
 
+@Entity(tableName = "tag_changes")
+data class TagChangeEntity(
+    @PrimaryKey val id: String,
+    val area: String,
+    val level: String,
+    val topic: String,
+    val fromValue: String,
+    val toValue: String,
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
 @Entity(tableName = "drill_progress", primaryKeys = ["drillId", "itemId"])
 data class DrillProgressEntity(
     val drillId: String,

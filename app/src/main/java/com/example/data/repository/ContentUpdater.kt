@@ -141,10 +141,14 @@ class ContentUpdater(
             }
         }
 
+        val schemaOutdated = layout == QBankRepoSyncEngine.RepoLayout.NATIVE_QBANK &&
+            QBankRepoSyncEngine.readIndexSchemaVersion(rootDir) < QBankRepoSyncEngine.INDEX_SCHEMA_VERSION
+
         val needsIndexRebuild = layout == QBankRepoSyncEngine.RepoLayout.NATIVE_QBANK && (
             toDownload.isNotEmpty() ||
                 removed.isNotEmpty() ||
                 layoutChanged ||
+                schemaOutdated ||
                 !File(rootDir, "bank/bank_index.json").isFile ||
                 !File(rootDir, "notes/notes_index.json").isFile
             )

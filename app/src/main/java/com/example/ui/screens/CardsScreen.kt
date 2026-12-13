@@ -64,6 +64,7 @@ import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.ViewList
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -1081,6 +1082,8 @@ fun CardsSetsHomeScreen(
     onRestartSet: (SavedReviewSet) -> Unit,
     onRedealRestSet: (SavedReviewSet) -> Unit,
     onDeleteSavedSet: (String) -> Unit,
+    confirmedOnlyStudy: Boolean = false,
+    onToggleConfirmedOnly: (Boolean) -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier,
 ) {
@@ -1109,36 +1112,56 @@ fun CardsSetsHomeScreen(
                 border = BorderStroke(1.dp, extras.glassBorder),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = if (metrics.dueCount > 0) "${nf.format(metrics.dueCount)} due" else "All caught up",
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            text = "${nf.format(metrics.inRotationCount)} in rotation",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Button(
-                        onClick = onStartDueReview,
-                        shape = CircleShape,
-                        modifier = Modifier
-                            .heightIn(min = 42.dp)
-                            .testTag("review_start_due_button"),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Study")
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = if (metrics.dueCount > 0) "${nf.format(metrics.dueCount)} due" else "All caught up",
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = "${nf.format(metrics.inRotationCount)} in rotation",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Button(
+                            onClick = onStartDueReview,
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .heightIn(min = 42.dp)
+                                .testTag("review_start_due_button"),
+                        ) {
+                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Study")
+                        }
                     }
+                    FilterChip(
+                        selected = confirmedOnlyStudy,
+                        onClick = { onToggleConfirmedOnly(!confirmedOnlyStudy) },
+                        label = { Text("Confirmed only", style = MaterialTheme.typography.labelSmall) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Verified,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        },
+                        shape = QBankTheme.shapes.pill,
+                        colors = QBankDefaults.filterChipColors(),
+                        modifier = Modifier.testTag("cards_confirmed_only_chip"),
+                    )
                 }
             }
         }
@@ -1906,130 +1929,3 @@ fun QuestionDetailScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
-@Composable
-fun CardEditorBottomSheet(
-    card: QuestionCard,
-    outline: Taxonomy.Outline,
-    topicTree: List<TopicNode>,
-    onDismiss: () -> Unit,
-    onSave: (String, Map<String, String>) -> Unit,
-    onRevert: (String) -> Unit,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var q by remember(card.id) { mutableStateOf(card.q) }
-    var a by remember(card.id) { mutableStateOf(card.choices["A"].orEmpty()) }
-    var b by remember(card.id) { mutableStateOf(card.choices["B"].orEmpty()) }
-    var c by remember(card.id) { mutableStateOf(card.choices["C"].orEmpty()) }
-    var d by remember(card.id) { mutableStateOf(card.choices["D"].orEmpty()) }
-    var answer by remember(card.id) { mutableStateOf(card.answer) }
-    var filing by remember(card.id) {
-        mutableStateOf(
-            FiledUnder.FilingValue(
-                subjectArea = card.subjectArea,
-                topic = card.topic,
-                subtopic = card.subtopic,
-                subsubtopics = Taxonomy.splitSubsubtopics(card.subsubtopic),
-            ),
-        )
-    }
-    var cardType by remember(card.id) { mutableStateOf(FiledUnder.CardTypeOption.fromCard(card)) }
-    var notes by remember(card.id) { mutableStateOf(card.myNotes) }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = QBankTheme.shapes.bottomSheet,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Edit card", style = MaterialTheme.typography.titleLarge)
-                if (card.edited) {
-                    TextButton(
-                        onClick = {
-                            onRevert(card.id)
-                            onDismiss()
-                        },
-                    ) { Text("Undo edits") }
-                }
-            }
-            OutlinedTextField(value = q, onValueChange = { q = it }, label = { Text("Question") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-            OutlinedTextField(value = a, onValueChange = { a = it }, label = { Text("A") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = b, onValueChange = { b = it }, label = { Text("B") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = c, onValueChange = { c = it }, label = { Text("C") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = d, onValueChange = { d = it }, label = { Text("D") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = answer, onValueChange = { answer = it.uppercase().take(1) }, label = { Text("Answer (A–D)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = "CARD TYPE",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    FiledUnder.CardTypeOption.entries.forEach { opt ->
-                        FilterChip(
-                            selected = cardType == opt,
-                            onClick = { cardType = opt },
-                            label = { Text(opt.shortLabel) },
-                            shape = QBankTheme.shapes.pill,
-                            colors = QBankDefaults.filterChipColors(),
-                            modifier = Modifier.testTag("editor_type_${opt.queryKey}"),
-                        )
-                    }
-                }
-            }
-
-            FiledUnderPicker(
-                value = filing,
-                outline = outline,
-                topicTree = topicTree,
-                onValueChange = { filing = it },
-            )
-
-            OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-
-            Button(
-                onClick = {
-                    onSave(
-                        card.id,
-                        mapOf(
-                            "q" to q.trim(),
-                            "A" to a.trim(),
-                            "B" to b.trim(),
-                            "C" to c.trim(),
-                            "D" to d.trim(),
-                            "answer" to answer.trim(),
-                            "subjectArea" to filing.subjectArea.trim(),
-                            "topic" to filing.topic.trim(),
-                            "subtopic" to filing.subtopic.trim(),
-                            "subsubtopic" to filing.subsubtopicJoined,
-                            "type" to cardType.storedValue,
-                            "myNotes" to notes.trim(),
-                        ),
-                    )
-                    onDismiss()
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("editor_save_button"),
-                shape = CircleShape,
-            ) {
-                Text("Save")
-            }
-        }
-    }
-}

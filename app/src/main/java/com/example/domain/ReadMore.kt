@@ -137,7 +137,7 @@ object ReadMore {
             }
             if (base <= 0.0) return 0.0
             val sameSubject = query.packSubject.isBlank() ||
-                note.subject.equals(query.packSubject, ignoreCase = true)
+                SubjectAliases.canonicalKey(note.subject) == SubjectAliases.canonicalKey(query.packSubject)
             return if (sameSubject) base else base * CROSS_SUBJECT_MULTIPLIER
         }
 
@@ -159,14 +159,8 @@ object ReadMore {
 
         // Step 3: fallback to Subject Wiki Reference article for the matching subject
         if (query.packSubject.isNotBlank()) {
-            val subjectLow = query.packSubject.trim().lowercase()
-            val directWiki = notes.firstOrNull { note ->
-                note.type.equals("article", ignoreCase = true) && (
-                    note.subject.trim().equals(subjectLow, ignoreCase = true) ||
-                        note.title.trim().equals(subjectLow, ignoreCase = true)
-                    )
-            }
-            if (directWiki != null) return directWiki to null
+            val wikiMap = LibraryGrouping.subjectWikiArticles(notes)
+            SubjectAliases.resolveWikiArticle(query.packSubject, wikiMap)?.let { return it to null }
         }
         var bestWiki: PrimerNoteMeta? = null
         var bestWikiScore = 0.0

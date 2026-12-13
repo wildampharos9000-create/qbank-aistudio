@@ -189,14 +189,19 @@ object LibraryGrouping {
     fun filterLibraryNotes(notes: List<PrimerNoteMeta>): List<PrimerNoteMeta> =
         notes.filter(::isLibraryNote)
 
-    /** Maps lowercase subject name -> synced Subject Wiki Reference article (`type == "article"`). */
+    /** Maps lowercase subject name (both raw and canonical) -> synced Subject Wiki Reference article (`type == "article"`). */
     fun subjectWikiArticles(allNotes: List<PrimerNoteMeta>): Map<String, PrimerNoteMeta> {
         val out = LinkedHashMap<String, PrimerNoteMeta>()
         for (note in allNotes) {
             if (!note.type.equals("article", ignoreCase = true)) continue
-            val key = note.subject.ifBlank { note.title }.trim().lowercase()
+            val rawSubj = note.subject.ifBlank { note.title }.trim()
+            val key = rawSubj.lowercase()
             if (key.isNotEmpty() && key !in out) {
                 out[key] = note
+            }
+            val canonicalKey = SubjectAliases.canonicalKey(rawSubj)
+            if (canonicalKey.isNotEmpty() && canonicalKey !in out) {
+                out[canonicalKey] = note
             }
             val titleKey = note.title.trim().lowercase()
             if (titleKey.isNotEmpty() && titleKey !in out) {
@@ -490,15 +495,16 @@ object LibraryGrouping {
 
         val plannedNodes = modePlannedEntries.map { entry ->
             val cleanTitle = entry.title.removeSuffix(" (optional)").trim()
+            val canonicalSubj = SubjectAliases.canonicalSubject(entry.subject).ifBlank { entry.subject }
             val prereqs = resolvePrerequisites(entry.needs)
             val syntheticMeta = PrimerNoteMeta(
-                path = "planned://${mode.code}/${entry.subject}/$cleanTitle",
+                path = "planned://${mode.code}/$canonicalSubj/$cleanTitle",
                 title = cleanTitle,
-                subject = entry.subject,
+                subject = canonicalSubj,
                 boardGroup = entry.boardGroup.ifBlank { mode.code },
                 semester = "",
                 type = if (entry.status == TopicWebPackStatus.OPTIONAL) "optional" else "planned",
-                folder = "${entry.boardGroup}/${entry.subject}",
+                folder = "${entry.boardGroup}/$canonicalSubj",
                 needs = entry.needs,
                 topicWebLevel = entry.globalLevel,
             )
@@ -601,7 +607,7 @@ object LibraryGrouping {
         val itemsBySubjKey = LinkedHashMap<String, MutableList<SubjectTopicItem>>()
 
         fun registerSubject(rawName: String): String {
-            val clean = rawName.trim().ifBlank { "General" }
+            val clean = SubjectAliases.canonicalSubject(rawName, outline).trim().ifBlank { "General" }
             val key = clean.lowercase()
             if (key !in canonicalSubject) {
                 canonicalSubject[key] = outline.bySubjectLower[key]?.name ?: clean
@@ -612,15 +618,25 @@ object LibraryGrouping {
         for (note in libNotes) {
             val subjName = note.subject.ifBlank { note.folder.ifBlank { "General" } }
             val key = registerSubject(subjName)
-            writtenBySubjKey.getOrPut(key) { ArrayList() }.add(note)
-            val normKey = QBankRepoSyncEngine.normalizeTopicKey(note.title)
-            val resolvedLevel = roadmapLevelByKey[normKey] ?: note.topicWebLevel
+            val displaySubj = canonicalSubject[key] ?: subjName
+            val normalizedNote = if (note.subject != displaySubj && displaySubj != "General") {
+                note.copy(subject = displaySubj)
+            } else {
+                note
+            }
+            writtenBySubjKey.getOrPut(key) { ArrayList() }.add(normalizedNote)
+            val normKey = QBankRepoSyncEngine.normalizeTopicKey(normalizedNote.title)
+            val resolvedLevel = roadmapLevelByKey[normKey] ?: normalizedNote.topicWebLevel
             itemsBySubjKey.getOrPut(key) { ArrayList() }.add(
                 SubjectTopicItem(
-                    note = if (resolvedLevel != note.topicWebLevel) note.copy(topicWebLevel = resolvedLevel) else note,
+                    note = if (resolvedLevel != normalizedNote.topicWebLevel) {
+                        normalizedNote.copy(topicWebLevel = resolvedLevel)
+                    } else {
+                        normalizedNote
+                    },
                     status = TopicWebPackStatus.WRITTEN,
                     globalLevel = resolvedLevel,
-                    needs = note.needs,
+                    needs = normalizedNote.needs,
                 ),
             )
         }
@@ -633,20 +649,22 @@ object LibraryGrouping {
             val normKey = QBankRepoSyncEngine.normalizeTopicKey(cleanTitle)
             if (normKey.isEmpty() || normKey in writtenTitleKeys) continue
 
+            val canonicalEntrySubj = SubjectAliases.canonicalSubject(entry.subject, outline)
             val resolvedGroup = entry.boardGroup.ifBlank {
-                outline.groupForSubject(entry.subject).orEmpty()
+                outline.groupForSubject(canonicalEntrySubj)
+                    ?: SubjectAliases.fallbackBoardGroup(canonicalEntrySubj).orEmpty()
             }
             if (mode != null && resolvedGroup.isNotBlank() && !mode.matchesGroup(resolvedGroup)) {
                 continue
             }
+            val canonicalEntryKey = canonicalEntrySubj.trim().lowercase()
             if (mode != null && resolvedGroup.isBlank()) {
                 // Only include ungrouped planned entry if its subject already exists in this mode's written notes
-                val subjKey = entry.subject.trim().lowercase()
-                if (subjKey !in writtenBySubjKey) continue
+                if (canonicalEntryKey !in writtenBySubjKey) continue
             }
-            if (!seenPlannedKeys.add("$normKey|${entry.subject.trim().lowercase()}")) continue
+            if (!seenPlannedKeys.add("$normKey|$canonicalEntryKey")) continue
 
-            val subjName = entry.subject.ifBlank { "General" }
+            val subjName = canonicalEntrySubj.ifBlank { "General" }
             val subjKey = registerSubject(subjName)
             val displaySubj = canonicalSubject[subjKey] ?: subjName
             val syntheticMeta = PrimerNoteMeta(
@@ -675,13 +693,17 @@ object LibraryGrouping {
             val seenWikiPaths = HashSet<String>()
             for ((_, wiki) in subjectWikiBySubject) {
                 if (!seenWikiPaths.add(wiki.path)) continue
-                val subj = wiki.subject.ifBlank { wiki.title }.trim()
-                if (subj.isEmpty()) continue
-                val resolvedGroup = wiki.boardGroup.ifBlank { outline.groupForSubject(subj).orEmpty() }
+                val rawSubj = wiki.subject.ifBlank { wiki.title }.trim()
+                if (rawSubj.isEmpty()) continue
+                val canonicalSubj = SubjectAliases.canonicalSubject(rawSubj, outline)
+                val resolvedGroup = wiki.boardGroup.ifBlank {
+                    outline.groupForSubject(canonicalSubj)
+                        ?: SubjectAliases.fallbackBoardGroup(canonicalSubj).orEmpty()
+                }
                 if (resolvedGroup.isBlank() || !mode.matchesGroup(resolvedGroup)) continue
-                val subjKey = subj.lowercase()
+                val subjKey = canonicalSubj.lowercase()
                 if (subjKey !in itemsBySubjKey) {
-                    registerSubject(subj)
+                    registerSubject(canonicalSubj)
                     itemsBySubjKey[subjKey] = ArrayList()
                 }
             }

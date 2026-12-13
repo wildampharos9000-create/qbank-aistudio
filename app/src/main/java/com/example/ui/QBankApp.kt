@@ -171,6 +171,7 @@ fun QBankApp(viewModel: QBankViewModel) {
     val globalQuery by viewModel.globalQuery.collectAsStateWithLifecycle()
     val globalSearchResult by viewModel.globalSearchResult.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
+    val isImportingSync by viewModel.isImportingSync.collectAsStateWithLifecycle()
     val isCheckingContent by viewModel.isCheckingContent.collectAsStateWithLifecycle()
     val contentCheckProgress by viewModel.contentCheckProgress.collectAsStateWithLifecycle()
     val hasDownloadedContent by viewModel.hasDownloadedContent.collectAsStateWithLifecycle()
@@ -643,6 +644,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                     SettingsScreen(
                         settings = settings,
                         isSyncing = isSyncing,
+                        isImportingSync = isImportingSync,
                         isCheckingContent = isCheckingContent,
                         contentCheckProgress = contentCheckProgress,
                         hasDownloadedContent = hasDownloadedContent,
@@ -667,6 +669,12 @@ fun QBankApp(viewModel: QBankViewModel) {
                         onImportCardFiles = viewModel::importCardFiles,
                         onImportNoteFiles = viewModel::importNoteFiles,
                         onImportWorkbookFiles = viewModel::importWorkbookFiles,
+                        cardEditsCount = viewModel.cardEdits.collectAsStateWithLifecycle().value.size,
+                        tagChangesCount = viewModel.tagChangesCount.collectAsStateWithLifecycle().value,
+                        suspendedCardsCount = srsMap.values.count { it.suspended },
+                        studiedCardsCount = srsMap.values.count { it.reps > 0 || it.lapses > 0 || it.last > 0L },
+                        onBuildMasterbankEditsJson = viewModel::buildMasterbankEditsJson,
+                        onBuildStudyStateJson = viewModel::buildStudyStateJson,
                         onBuildProgressJson = viewModel::buildProgressJson,
                         onBuildEditsJson = viewModel::buildEditsJson,
                         onImportPhoneSyncFromGitHub = viewModel::importPhoneSyncFromGitHub,
@@ -1033,6 +1041,7 @@ private fun TabContentHost(
                 onRestartForContentUpdate = onRestartForContentUpdate,
                 onOpenAddContent = { viewModel.openSetupWizard(com.example.domain.SetupWizardEngine.SetupStep.CONTENT) },
                 onOpenSetupWizard = { viewModel.openSetupWizard() },
+                onToggleConfirmedOnly = viewModel::setConfirmedOnlyStudy,
                 listState = tabListStates.getValue(MainTab.TODAY),
             )
             MainTab.LIBRARY -> LibraryScreen(
@@ -1118,6 +1127,8 @@ private fun TabContentHost(
                 onRestartSet = viewModel::restartReviewSet,
                 onRedealRestSet = viewModel::redealRestOfReviewSet,
                 onDeleteSavedSet = viewModel::deleteReviewSet,
+                confirmedOnlyStudy = settings.confirmedOnlyStudy,
+                onToggleConfirmedOnly = viewModel::setConfirmedOnlyStudy,
                 listState = tabListStates.getValue(MainTab.CARDS),
             )
         }

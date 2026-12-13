@@ -479,6 +479,7 @@ object DrillMathEngine {
                         tol = ans.tol,
                         isInt = ans.isInt,
                         dp = finalDp,
+                        allowNegative = ans.allowNegative || finalVal < 0.0,
                     )
                 },
             )

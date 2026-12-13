@@ -66,6 +66,7 @@ class SettingsDataStore(private val context: Context) {
         val CONTENT_MODE = stringPreferencesKey("content_mode")
         val FRESH_START_EPOCH = intPreferencesKey("fresh_start_epoch")
         val TOUR_COMPLETED = booleanPreferencesKey("tour_completed")
+        val CONFIRMED_ONLY_STUDY = booleanPreferencesKey("confirmed_only_study")
     }
 
     val settingsFlow: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
@@ -107,6 +108,7 @@ class SettingsDataStore(private val context: Context) {
             contentMode = ContentMode.fromKey(prefs[Keys.CONTENT_MODE]),
             freshStartEpoch = prefs[Keys.FRESH_START_EPOCH] ?: 0,
             tourCompleted = prefs[Keys.TOUR_COMPLETED] ?: false,
+            confirmedOnlyStudy = prefs[Keys.CONFIRMED_ONLY_STUDY] ?: false,
         )
     }
 
@@ -574,6 +576,12 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setTourCompleted(completed: Boolean) {
         context.settingsDataStore.edit {
             it[Keys.TOUR_COMPLETED] = completed
+        }
+    }
+
+    suspend fun setConfirmedOnlyStudy(enabled: Boolean) {
+        context.settingsDataStore.edit {
+            it[Keys.CONFIRMED_ONLY_STUDY] = enabled
         }
     }
 

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -571,11 +572,43 @@ fun SetEditorScreen(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                         )
 
-                        Text(
-                            text = "ANSWER QUALITY",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "ANSWER QUALITY",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            val isConfirmedOnly = includeVerified && !includeSourceOnly && !includeWarned
+                            FilterChip(
+                                selected = isConfirmedOnly,
+                                onClick = {
+                                    if (isConfirmedOnly) {
+                                        includeVerified = true
+                                        includeSourceOnly = true
+                                        includeWarned = false
+                                    } else {
+                                        includeVerified = true
+                                        includeSourceOnly = false
+                                        includeWarned = false
+                                    }
+                                },
+                                label = { Text("Confirmed only", style = MaterialTheme.typography.labelSmall) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Verified,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                },
+                                shape = QBankTheme.shapes.pill,
+                                colors = QBankDefaults.filterChipColors(),
+                                modifier = Modifier.testTag("set_editor_confirmed_only_chip"),
+                            )
+                        }
                         EditorSwitchRow("Verified", includeVerified) { includeVerified = it }
                         EditorSwitchRow("Source-only", includeSourceOnly) { includeSourceOnly = it }
                         EditorSwitchRow("Warned / disputed", includeWarned) { includeWarned = it }

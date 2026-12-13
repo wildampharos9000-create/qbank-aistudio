@@ -81,14 +81,20 @@ data class QuestionCard(
     val isProblemType: Boolean
         get() = Regex("problem|solv|comput", RegexOption.IGNORE_CASE).containsMatchIn(type)
 
+    val isDirectType: Boolean
+        get() = Regex("direct|ident", RegexOption.IGNORE_CASE).containsMatchIn(type)
+
     val isMcq: Boolean
-        get() = !isProblemType && choices.isNotEmpty()
+        get() = !isProblemType && !isDirectType && choices.isNotEmpty()
 
     val warningHeadline: String?
         get() {
             val match = Regex("^\\s*([A-Z][A-Z ]{3,}?)\\s+-\\s+see MY NOTES").find(flag)
             return match?.groupValues?.getOrNull(1)
         }
+
+    val isConfirmed: Boolean
+        get() = status.equals("confirmed", ignoreCase = true) && warningHeadline == null
 
     val acceptedKeys: List<String>
         get() = when {
@@ -259,6 +265,7 @@ data class AppSettings(
     val contentMode: ContentMode = ContentMode.EMPTY,
     val freshStartEpoch: Int = 0,
     val tourCompleted: Boolean = false,
+    val confirmedOnlyStudy: Boolean = false,
 ) {
     fun paletteFor(mode: StudyMode): PaletteOption = when (mode) {
         StudyMode.PIPE -> pipePalette
@@ -308,6 +315,7 @@ data class DrillAnswerSpec(
     val tol: Double = 0.01,
     val isInt: Boolean = false,
     val dp: Int? = 2,
+    val allowNegative: Boolean = false,
 )
 
 data class DrillPartSpec(
@@ -368,6 +376,7 @@ data class InstantiatedAnswer(
     val tol: Double,
     val isInt: Boolean,
     val dp: Int?,
+    val allowNegative: Boolean = false,
 )
 
 data class InstantiatedPart(

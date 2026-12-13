@@ -249,6 +249,7 @@ fun GlobalSearchScreen(
 fun SettingsScreen(
     settings: AppSettings,
     isSyncing: Boolean,
+    isImportingSync: Boolean = false,
     isCheckingContent: Boolean = false,
     contentCheckProgress: String? = null,
     hasDownloadedContent: Boolean = false,
@@ -281,8 +282,14 @@ fun SettingsScreen(
     onImportCardFiles: (List<Uri>) -> Unit = {},
     onImportNoteFiles: (List<Uri>) -> Unit = {},
     onImportWorkbookFiles: (List<Uri>) -> Unit = {},
+    cardEditsCount: Int = 0,
+    tagChangesCount: Int = 0,
+    suspendedCardsCount: Int = 0,
+    studiedCardsCount: Int = 0,
     onBuildProgressJson: suspend () -> String,
     onBuildEditsJson: suspend () -> String,
+    onBuildMasterbankEditsJson: suspend () -> String = onBuildEditsJson,
+    onBuildStudyStateJson: suspend () -> String = onBuildProgressJson,
     onImportPhoneSyncFromGitHub: () -> Unit = {},
     onImportPhoneSyncFiles: (List<Uri>) -> Unit = {},
     onResetProgress: () -> Unit,
@@ -863,6 +870,7 @@ fun SettingsScreen(
                         }
 
                         val canUpload = !isSyncing &&
+                            !isImportingSync &&
                             settings.ghUploadEnabled &&
                             !QBankRepoSyncEngine.isProtectedMainRepo(ghRepo)
                         QBankButton(
@@ -899,9 +907,9 @@ fun SettingsScreen(
                 }
             }
 
-            // Local Backup & Reset
+            // Masterbank Edits (PC Workbook — strictly bank content edits & tag changes, zero suspensions)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(title = "Backup & Data")
+                SectionHeader(title = "Masterbank Edits (PC Workbook)")
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -911,44 +919,127 @@ fun SettingsScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        Text(
+                            text = "$cardEditsCount edited card${if (cardEditsCount == 1) "" else "s"} · $tagChangesCount tag change${if (tagChangesCount == 1) "" else "s"}",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = "Permanent card & taxonomy fixes for MASTER Question Bank.xlsx. Excludes suspensions and personal study state.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        FilledTonalButton(
+                            onClick = {
+                                scope.launch {
+                                    shareJson("qbank-masterbank-edits.json", onBuildMasterbankEditsJson())
+                                }
+                            },
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_export_masterbank_edits_button"),
+                        ) {
+                            Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Export Masterbank Edits JSON")
+                        }
+                    }
+                }
+            }
+
+            // Personal Card Study State & Progress (Suspensions, Flags, Notes, Stars, SRS)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(title = "Card Study State & Backup")
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = "$suspendedCardsCount suspended · $studiedCardsCount studied card${if (studiedCardsCount == 1) "" else "s"}",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = "Personal suspensions, flags, notes, stars, and SRS schedules — kept separate from the masterbank.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        FilledTonalButton(
+                            onClick = {
+                                scope.launch {
+                                    shareJson("qbank-study-state.json", onBuildStudyStateJson())
+                                }
+                            },
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_export_study_state_button"),
+                        ) {
+                            Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Export Study State & Progress")
+                        }
                         OutlinedButton(
                             onClick = {
                                 scope.launch { shareJson("qbank-phone-progress.json", onBuildProgressJson()) }
                             },
                             shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_export_progress_button"),
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Export progress JSON")
+                            Text("Export SRS progress JSON")
                         }
                         OutlinedButton(
                             onClick = {
                                 scope.launch { shareJson("qbank-phone-edits.json", onBuildEditsJson()) }
                             },
                             shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_export_legacy_edits_button"),
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Export edits & notes JSON")
+                            Text("Export combined phone-edits JSON")
                         }
                         OutlinedButton(
                             onClick = onImportPhoneSyncFromGitHub,
-                            enabled = !isSyncing,
+                            enabled = !isSyncing && !isImportingSync,
                             shape = CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .testTag("settings_import_sync_github_button"),
                         ) {
-                            Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Import sync/ from GitHub")
+                            if (isImportingSync) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("Importing sync…")
+                            } else {
+                                Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("Import sync/ from GitHub")
+                            }
                         }
                         OutlinedButton(
                             onClick = { syncFilesLauncher.launch(arrayOf("application/json", "*/*")) },
-                            enabled = !isSyncing,
+                            enabled = !isSyncing && !isImportingSync,
                             shape = CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -957,7 +1048,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Import progress / edits JSON")
+                            Text("Import backup / edits JSON")
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         OutlinedButton(

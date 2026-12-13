@@ -1147,12 +1147,14 @@ fun DrillRunnerScreen(
         },
         bottomBar = {
             if (!state.completed && state.keypadVisible && item?.isRecall != true) {
+                val hasNegativeAnswer = item?.parts?.any { p -> p.answers.any { it.allowNegative } } == true
                 ScientificKeypad(
                     onKey = onKey,
                     onMoveCaret = onMoveCaret,
                     onAddScratch = onAddScratch,
                     onNextBox = onNextBox,
                     onHide = { onToggleKeypad(false) },
+                    highlightNegative = hasNegativeAnswer,
                 )
             }
         },

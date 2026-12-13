@@ -14,6 +14,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         BookmarkEntity::class,
         UserNoteEntity::class,
         CardEditEntity::class,
+        TagChangeEntity::class,
         DrillProgressEntity::class,
         SavedSetEntity::class,
         RecentItemEntity::class,
@@ -24,7 +25,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         LectureDrillPrefEntity::class,
         CustomLectureDrillEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 abstract class QBankDatabase : RoomDatabase() {
@@ -147,6 +148,25 @@ abstract class QBankDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_5_6: Migration = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `tag_changes` (
+                        `id` TEXT NOT NULL,
+                        `area` TEXT NOT NULL,
+                        `level` TEXT NOT NULL,
+                        `topic` TEXT NOT NULL,
+                        `fromValue` TEXT NOT NULL,
+                        `toValue` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: QBankDatabase? = null
 
@@ -157,7 +177,7 @@ abstract class QBankDatabase : RoomDatabase() {
                     QBankDatabase::class.java,
                     "qbank_local.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .build()
                     .also { INSTANCE = it }
             }

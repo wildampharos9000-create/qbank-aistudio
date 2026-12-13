@@ -76,6 +76,9 @@ interface QBankDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertUserNote(entity: UserNoteEntity)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAllUserNotes(entities: List<UserNoteEntity>)
+
     @Query("DELETE FROM user_notes WHERE cardId = :cardId")
     suspend fun deleteUserNote(cardId: String)
 
@@ -113,6 +116,22 @@ interface QBankDao {
         if (deleteIds.isNotEmpty()) deleteIds.chunked(400).forEach { deleteCardEdits(it) }
     }
 
+    // Tag changes (global taxonomy rename/delete history for masterbank sync)
+    @Query("SELECT * FROM tag_changes ORDER BY createdAt ASC")
+    fun observeTagChanges(): Flow<List<TagChangeEntity>>
+
+    @Query("SELECT * FROM tag_changes ORDER BY createdAt ASC")
+    suspend fun getAllTagChangesOnce(): List<TagChangeEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertTagChange(entity: TagChangeEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAllTagChanges(entities: List<TagChangeEntity>)
+
+    @Query("DELETE FROM tag_changes")
+    suspend fun clearTagChanges()
+
     // Drill progress
     @Query("SELECT * FROM drill_progress")
     fun observeDrillProgress(): Flow<List<DrillProgressEntity>>
@@ -129,6 +148,9 @@ interface QBankDao {
     // Saved review sets
     @Query("SELECT * FROM saved_sets ORDER BY lastUsedAt DESC, createdAt DESC")
     fun observeSavedSets(): Flow<List<SavedSetEntity>>
+
+    @Query("SELECT * FROM saved_sets")
+    suspend fun getAllSavedSetsOnce(): List<SavedSetEntity>
 
     @Query("SELECT * FROM saved_sets WHERE id = :id LIMIT 1")
     suspend fun getSavedSetById(id: String): SavedSetEntity?
@@ -155,6 +177,9 @@ interface QBankDao {
     // Custom drill sets (Phase 10c)
     @Query("SELECT * FROM drill_sets ORDER BY updatedAt DESC, createdAt DESC")
     fun observeDrillSets(): Flow<List<DrillSetEntity>>
+
+    @Query("SELECT * FROM drill_sets")
+    suspend fun getAllDrillSetsOnce(): List<DrillSetEntity>
 
     @Query("SELECT * FROM drill_sets WHERE id = :id LIMIT 1")
     suspend fun getDrillSetById(id: String): DrillSetEntity?
@@ -248,5 +273,39 @@ interface QBankDao {
 
     @Query("DELETE FROM custom_lecture_drills WHERE id = :id")
     suspend fun deleteCustomLectureDrill(id: String)
+
+    @Transaction
+    suspend fun applyPhoneEditsBatch(
+        cardEditUpserts: List<CardEditEntity>,
+        srsUpdates: List<SrsEntity>,
+        newBookmarks: List<BookmarkEntity>,
+        noteUpserts: List<UserNoteEntity>,
+        tagChangeUpserts: List<TagChangeEntity> = emptyList(),
+    ) {
+        if (cardEditUpserts.isNotEmpty()) upsertAllCardEdits(cardEditUpserts)
+        if (srsUpdates.isNotEmpty()) upsertAllSrs(srsUpdates)
+        if (newBookmarks.isNotEmpty()) insertBookmarks(newBookmarks)
+        if (noteUpserts.isNotEmpty()) upsertAllUserNotes(noteUpserts)
+        if (tagChangeUpserts.isNotEmpty()) upsertAllTagChanges(tagChangeUpserts)
+    }
+
+    @Query(
+        """
+        SELECT EXISTS(SELECT 1 FROM srs_states)
+            OR EXISTS(SELECT 1 FROM attempt_logs)
+            OR EXISTS(SELECT 1 FROM bookmarks)
+            OR EXISTS(SELECT 1 FROM card_edits)
+            OR EXISTS(SELECT 1 FROM tag_changes)
+            OR EXISTS(SELECT 1 FROM user_notes)
+            OR EXISTS(SELECT 1 FROM saved_sets)
+            OR EXISTS(SELECT 1 FROM drill_sets)
+            OR EXISTS(SELECT 1 FROM drill_progress)
+            OR EXISTS(SELECT 1 FROM drill_stats)
+            OR EXISTS(SELECT 1 FROM custom_lecture_drills)
+            OR EXISTS(SELECT 1 FROM lecture_drill_sources)
+            OR EXISTS(SELECT 1 FROM lecture_drill_versions)
+        """,
+    )
+    suspend fun hasAnyUserStudyData(): Boolean
 }
 

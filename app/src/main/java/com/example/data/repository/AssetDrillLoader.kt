@@ -123,6 +123,7 @@ class AssetDrillLoader(
                     tol = a.optDouble("tol", 0.01),
                     isInt = a.optBoolean("int", false),
                     dp = if (a.isNull("dp")) null else a.optInt("dp"),
+                    allowNegative = a.optBoolean("neg", false),
                 )
             },
         )

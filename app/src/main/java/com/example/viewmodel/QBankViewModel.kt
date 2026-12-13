@@ -51,6 +51,7 @@ import com.example.domain.SrsState
 import com.example.domain.StudyLoopResolver
 import com.example.domain.StudyMode
 import com.example.domain.StudyModeScope
+import com.example.domain.SubjectAliases
 import com.example.domain.SubjectBankMeta
 import com.example.domain.Taxonomy
 import com.example.domain.ThemeMode
@@ -341,15 +342,26 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val todayMetrics: StateFlow<TodayMetrics> = combine(
-        combine(modeCards, activeStudyMode, _topicOutline, ::Triple),
+        combine(modeCards, activeStudyMode, _topicOutline, settings) { cards, mode, outline, cfg ->
+            listOf(cards, mode, outline, cfg)
+        },
         srsMap,
         attemptMap,
         bookmarks,
         cardEdits,
-    ) { (cards, mode, outline), srs, attempts, bms, edits ->
+    ) { tuple, srs, attempts, bms, edits ->
+        @Suppress("UNCHECKED_CAST")
+        val cards = tuple[0] as List<QuestionCard>
+        val mode = tuple[1] as StudyMode
+        val outline = tuple[2] as Taxonomy.Outline
+        val cfg = tuple[3] as AppSettings
         val now = System.currentTimeMillis()
         val modeIds = HashSet<String>(cards.size * 2)
-        for (c in cards) modeIds.add(c.id)
+        val confirmedIds = HashSet<String>(cards.size * 2)
+        for (c in cards) {
+            modeIds.add(c.id)
+            if (c.isConfirmed) confirmedIds.add(c.id)
+        }
 
         var due = 0
         var inRotation = 0
@@ -359,7 +371,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             if (st.flagColor > 0) flagged++
             if (!SpacedRepetitionEngine.isNew(st) && !SpacedRepetitionEngine.isHidden(st, now)) {
                 inRotation++
-                if (st.due <= now) due++
+                if (st.due <= now && (!cfg.confirmedOnlyStudy || id in confirmedIds)) due++
             }
         }
         val modeBookmarkCount = bms.count { it in modeIds }
@@ -616,6 +628,9 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
 
+    private val _isImportingSync = MutableStateFlow(false)
+    val isImportingSync: StateFlow<Boolean> = _isImportingSync.asStateFlow()
+
     private val _isCheckingContent = MutableStateFlow(false)
     val isCheckingContent: StateFlow<Boolean> = _isCheckingContent.asStateFlow()
 
@@ -753,6 +768,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             }
             _isLoadingBank.value = true
             synchronized(noteHeadingsCache) { noteHeadingsCache.clear() }
+            runCatching { repo.ensureNativeIndexesUpToDate() }
             val (_, subjList) = runCatching { repo.loadBankIndex(downloadedOnly = true) }
                 .getOrDefault(0 to emptyList())
             _subjects.value = subjList
@@ -984,7 +1000,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
      * that best matches [topicTitle] when available (used when tapping an unwritten Topic Web topic).
      */
     fun openWikiReferenceForTopic(subject: String, topicTitle: String) {
-        val wiki = subjectWikiBySubject.value[subject.trim().lowercase()]
+        val wiki = SubjectAliases.resolveWikiArticle(
+            subject = subject,
+            wikiBySubject = subjectWikiBySubject.value,
+            outline = _topicOutline.value,
+        )
         if (wiki == null) {
             emitToast("No Subject Reference available yet.")
             return
@@ -1096,6 +1116,22 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
             repo.saveCardEditsBulk(edits)
+            val area = nodePath.getOrNull(1).orEmpty()
+            val level = when (nodePath.size) {
+                3 -> "topic"
+                4 -> "subtopic"
+                5 -> "subsubtopic"
+                else -> "topic"
+            }
+            val parentTopic = if (nodePath.size >= 4) nodePath.getOrNull(2).orEmpty() else ""
+            val oldName = nodePath.lastOrNull().orEmpty()
+            repo.recordTagChange(
+                area = area,
+                level = level,
+                topic = parentTopic,
+                fromValue = oldName,
+                toValue = cleanName,
+            )
             emitToast("Renamed to \"$cleanName\" on ${edits.size} cards")
         }
     }
@@ -1161,11 +1197,13 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val now = System.currentTimeMillis()
         val srs = srsMap.value
         val mode = activeStudyMode.value
-        val cards = modeCards.value
+        val confirmedOnly = settings.value.confirmedOnlyStudy
+        val baseCards = modeCards.value
         if (allCards.value.isEmpty()) {
             emitToast("Bank still loading…")
             return
         }
+        val cards = if (confirmedOnly) baseCards.filter { it.isConfirmed } else baseCards
         val dueIds = cards.filter { SpacedRepetitionEngine.isDue(srs[it.id], now) }
             .sortedBy { srs[it.id]?.due ?: 0L }
             .map { it.id }
@@ -1183,10 +1221,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 .toList()
         }
         if (queue.isEmpty()) {
-            emitToast("All caught up in ${mode.code}.")
+            emitToast(if (confirmedOnly) "All caught up in ${mode.code} (Confirmed)." else "All caught up in ${mode.code}.")
             return
         }
-        val title = if (dueIds.isNotEmpty()) "${mode.code} Due Review" else "${mode.code} New Cards"
+        val suffix = if (confirmedOnly) " · Confirmed" else ""
+        val title = if (dueIds.isNotEmpty()) "${mode.code} Due Review$suffix" else "${mode.code} New Cards$suffix"
         launchStudySession(title, "srs", queue)
     }
 
@@ -1194,19 +1233,25 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val now = System.currentTimeMillis()
         val srs = srsMap.value
         val mode = activeStudyMode.value
+        val confirmedOnly = settings.value.confirmedOnlyStudy
         val effectiveGroup = boardGroup ?: mode.code
         val pool = modeCards.value.filter { card ->
             !SpacedRepetitionEngine.isHidden(srs[card.id], now) &&
                 card.isMcq && card.acceptedKeys.isNotEmpty() &&
+                (!confirmedOnly || card.isConfirmed) &&
                 card.group.equals(effectiveGroup, ignoreCase = true) &&
                 (subjectArea == null || card.subjectArea.equals(subjectArea, ignoreCase = true))
         }
         if (pool.isEmpty()) {
-            emitToast("No matching ${mode.code} cards found.")
+            emitToast(
+                if (confirmedOnly) "No confirmed ${mode.code} cards match."
+                else "No matching ${mode.code} cards found.",
+            )
             return
         }
         val picked = pool.shuffled().take(count).map { it.id }
-        launchStudySession(title, "quiz", picked)
+        val sessionTitle = if (confirmedOnly && !title.contains("Confirmed", ignoreCase = true)) "$title · Confirmed" else title
+        launchStudySession(sessionTitle, "quiz", picked)
     }
 
     /**
@@ -1834,6 +1879,24 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             }
             if (edits.isEmpty()) return@launch
             repo.saveCardEditsBulk(edits)
+            val levelName = when (level) {
+                FiledUnder.TagLevel.SUBJECT -> "subjectArea"
+                FiledUnder.TagLevel.TOPIC -> "topic"
+                FiledUnder.TagLevel.SUBTOPIC -> "subtopic"
+                FiledUnder.TagLevel.SUBSUBTOPIC -> "subsubtopic"
+            }
+            val parentTopic = if (level == FiledUnder.TagLevel.SUBTOPIC || level == FiledUnder.TagLevel.SUBSUBTOPIC) {
+                topic
+            } else {
+                ""
+            }
+            repo.recordTagChange(
+                area = subject,
+                level = levelName,
+                topic = parentTopic,
+                fromValue = oldName,
+                toValue = cleanNew,
+            )
             val n = edits.size
             val noun = if (n == 1) "1 card" else "$n cards"
             emitToast(
@@ -3163,6 +3226,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         emitToast("Option order reshuffled")
     }
     fun setNewPerDay(count: Int) = viewModelScope.launch { repo.setNewPerDay(count) }
+    fun setConfirmedOnlyStudy(enabled: Boolean) = viewModelScope.launch { repo.setConfirmedOnlyStudy(enabled) }
     fun setReaderFontStep(step: Int) = viewModelScope.launch { repo.setReaderFontStep(step) }
     fun setReaderSerif(serif: Boolean) = viewModelScope.launch { repo.setReaderSerif(serif) }
 
@@ -3185,58 +3249,70 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun uploadToGitHub() {
-        if (_isSyncing.value) return
+        if (_isSyncing.value || _isImportingSync.value) return
         viewModelScope.launch {
             _isSyncing.value = true
-            val res = repo.uploadToGitHub()
-            _isSyncing.value = false
+            val res = try {
+                repo.uploadToGitHub()
+            } finally {
+                _isSyncing.value = false
+            }
             emitToast(res.getOrElse { it.message ?: "Sync failed" })
         }
     }
 
     fun saveAndUploadToGitHub(owner: String, repoName: String, token: String) {
-        if (_isSyncing.value) return
+        if (_isSyncing.value || _isImportingSync.value) return
         viewModelScope.launch {
             _isSyncing.value = true
-            repo.saveGitHubConfig(owner, repoName, token)
-            val res = repo.uploadToGitHub()
-            _isSyncing.value = false
+            val res = try {
+                repo.saveGitHubConfig(owner, repoName, token)
+                repo.uploadToGitHub()
+            } finally {
+                _isSyncing.value = false
+            }
             emitToast(res.getOrElse { it.message ?: "Sync failed" })
         }
     }
 
     fun importPhoneSyncFromGitHub() {
-        if (_isSyncing.value) return
+        if (_isImportingSync.value || _isSyncing.value) return
         viewModelScope.launch {
-            _isSyncing.value = true
-            val res = repo.importPhoneSyncFromGitHub()
-            _isSyncing.value = false
+            _isImportingSync.value = true
+            val res = try {
+                repo.importPhoneSyncFromGitHub()
+            } finally {
+                _isImportingSync.value = false
+            }
             emitToast(res.getOrElse { it.message ?: "Import failed" })
         }
     }
 
     fun importPhoneSyncFiles(uris: List<Uri>) {
-        if (uris.isEmpty() || _isSyncing.value) return
+        if (uris.isEmpty() || _isImportingSync.value || _isSyncing.value) return
         viewModelScope.launch {
-            _isSyncing.value = true
+            _isImportingSync.value = true
             val app = getApplication<Application>()
             val messages = ArrayList<String>()
             var lastError: String? = null
-            withContext(Dispatchers.IO) {
-                for (uri in uris) {
-                    val text = runCatching {
-                        app.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                    }.getOrNull()
-                    if (text.isNullOrBlank()) {
-                        lastError = "Could not read selected file."
-                        continue
+            try {
+                withContext(Dispatchers.IO) {
+                    for (uri in uris) {
+                        val text = runCatching {
+                            app.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                        }.getOrNull()
+                        if (text.isNullOrBlank()) {
+                            lastError = "Could not read selected file."
+                            continue
+                        }
+                        val res = repo.importPhoneSyncJson(text)
+                        res.onSuccess { messages.add(it) }
+                            .onFailure { lastError = it.message ?: "Import failed" }
                     }
-                    val res = repo.importPhoneSyncJson(text)
-                    res.onSuccess { messages.add(it) }
-                        .onFailure { lastError = it.message ?: "Import failed" }
                 }
+            } finally {
+                _isImportingSync.value = false
             }
-            _isSyncing.value = false
             val toast = when {
                 messages.isNotEmpty() && lastError == null -> messages.joinToString(" ")
                 messages.isNotEmpty() -> "${messages.joinToString(" ")} ($lastError)"
@@ -3567,6 +3643,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun decodeFigureForZoom(file: java.io.File, maxWidthPx: Int): android.graphics.Bitmap? =
         repo.decodeFigureForZoom(file, maxWidthPx)
 
+    val tagChangesCount: StateFlow<Int> = repo.tagChangesCountFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    suspend fun buildMasterbankEditsJson(): String = repo.buildMasterbankEditsJson()
+    suspend fun buildStudyStateJson(): String = repo.buildStudyStateJson()
     suspend fun buildProgressJson(): String = repo.buildPhoneProgressJson()
     suspend fun buildEditsJson(): String = repo.buildPhoneEditsJson()
 

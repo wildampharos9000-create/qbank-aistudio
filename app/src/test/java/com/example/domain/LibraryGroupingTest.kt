@@ -554,7 +554,7 @@ class LibraryGroupingTest {
         )
 
         assertEquals(
-            listOf("Refrigeration Systems", "Industrial Plant Engineering", "Power Plant Engineering"),
+            listOf("Refrigeration Systems", "Industrial Plant Engineering", "Power Plant Design with Renewable Energy"),
             groups.map { it.subject },
         )
 

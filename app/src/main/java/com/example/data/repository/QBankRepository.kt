@@ -19,7 +19,9 @@ import com.example.data.local.RecentItemEntity
 import com.example.data.local.SavedSetEntity
 import com.example.data.local.SettingsDataStore
 import com.example.data.local.SrsEntity
+import com.example.data.local.TagChangeEntity
 import com.example.data.local.UserNoteEntity
+import com.example.data.remote.GitHubHttpException
 import com.example.data.remote.GitHubSyncClient
 import com.example.domain.AppSettings
 import com.example.domain.AttemptSummary
@@ -76,6 +78,7 @@ class QBankRepository(context: Context) {
     private val contentUpdater = ContentUpdater(context, syncClient)
     private val localImporter = LocalContentImporter(context, contentSource)
     private val figureRepository = FigureRepository(context, syncClient)
+    private val syncDelegate = SyncRepositoryDelegate(dao, settingsStore, syncClient)
 
     val settingsFlow: Flow<AppSettings> = settingsStore.settingsFlow
     val savedSearchesFlow: Flow<List<SavedBrowserSearch>> = settingsStore.savedSearchesFlow
@@ -131,6 +134,8 @@ class QBankRepository(context: Context) {
             )
         }
     }
+
+    val tagChangesCountFlow: Flow<Int> = dao.observeTagChanges().map { it.size }
 
     val drillProgressFlow: Flow<Map<String, Map<String, Pair<Boolean, Int>>>> =
         dao.observeDrillProgress().map { list ->
@@ -255,6 +260,11 @@ class QBankRepository(context: Context) {
     suspend fun loadWikiMaps(subjectHint: String = ""): Map<String, List<String>> = withContext(Dispatchers.IO) {
         val contentDir = File(appContext.filesDir, ContentSource.CONTENT_DIR_NAME)
         StudyLoopResolver.loadWikiMapsFromDir(contentDir, subjectHint)
+    }
+
+    suspend fun ensureNativeIndexesUpToDate(): Boolean = withContext(Dispatchers.IO) {
+        val contentDir = File(appContext.filesDir, ContentSource.CONTENT_DIR_NAME)
+        QBankRepoSyncEngine.ensureLocalNativeIndexesUpToDate(contentDir)
     }
 
     fun applyEditOverlay(card: QuestionCard, edit: CardEditOverride?): QuestionCard {
@@ -503,6 +513,7 @@ class QBankRepository(context: Context) {
         }
         if (options.clearCardEdits) {
             dao.clearCardEdits()
+            dao.clearTagChanges()
         }
         if (options.clearDownloadedContent) {
             contentUpdater.clearDownloadedContent()
@@ -515,13 +526,7 @@ class QBankRepository(context: Context) {
         )
     }
 
-    suspend fun hasAnyUserStudyData(): Boolean =
-        dao.getAllSrsOnce().isNotEmpty() ||
-            dao.getAllBookmarksOnce().isNotEmpty() ||
-            dao.getAllCardEditsOnce().isNotEmpty() ||
-            dao.getAllUserNotesOnce().isNotEmpty() ||
-            dao.getAllSavedSetsOnce().isNotEmpty() ||
-            dao.getAllDrillSetsOnce().isNotEmpty()
+    suspend fun hasAnyUserStudyData(): Boolean = dao.hasAnyUserStudyData()
 
     suspend fun setFreshStartEpoch(epoch: Int) = settingsStore.setFreshStartEpoch(epoch)
 
@@ -539,6 +544,7 @@ class QBankRepository(context: Context) {
     suspend fun setSetupCompleted(completed: Boolean) = settingsStore.setSetupCompleted(completed)
     suspend fun setContentMode(mode: ContentMode) = settingsStore.setContentMode(mode)
     suspend fun setTourCompleted(completed: Boolean) = settingsStore.setTourCompleted(completed)
+    suspend fun setConfirmedOnlyStudy(enabled: Boolean) = settingsStore.setConfirmedOnlyStudy(enabled)
     suspend fun saveGitHubConfig(owner: String, repo: String, token: String) =
         settingsStore.saveGitHubConfig(owner, repo, token)
     suspend fun setGitHubUploadEnabled(enabled: Boolean) =
@@ -642,251 +648,52 @@ class QBankRepository(context: Context) {
     suspend fun decodeFigureForZoom(file: java.io.File, maxWidthPx: Int): android.graphics.Bitmap? =
         figureRepository.decodeFullForZoom(file, maxWidthPx)
 
-    suspend fun buildPhoneEditsJson(): String {
-        val edits = dao.getAllCardEditsOnce()
-        val srs = dao.getAllSrsOnce()
-        val notes = dao.getAllUserNotesOnce()
-        val bookmarks = dao.getAllBookmarksOnce()
-        val now = System.currentTimeMillis()
-
-        val editsObj = JSONObject()
-        for (e in edits) {
-            editsObj.put(
-                e.cardId,
-                JSONObject().apply {
-                    put("fields", JSONObject(e.fieldsJson))
-                    put("original", JSONObject(e.originalJson))
-                    put("at", isoTimestamp(e.updatedAt))
-                },
-            )
-        }
-        val cardsObj = JSONObject()
-        for (s in srs) {
-            val m = JSONObject()
-            if (s.flagColor > 0) m.put("flag", s.flagColor)
-            if (s.suspended) m.put("suspended", true)
-            if (s.buriedUntil > now) m.put("buriedUntil", isoTimestamp(s.buriedUntil))
-            if (m.length() > 0) cardsObj.put(s.cardId, m)
-        }
-        val notesObj = JSONObject()
-        for (n in notes) notesObj.put(n.cardId, n.noteText)
-
-        val starredArr = JSONArray()
-        bookmarks.map { it.cardId }.sorted().forEach { starredArr.put(it) }
-
-        return JSONObject().apply {
-            put("format", "qbank-phone-edits/1")
-            put("note", "Written by the native QBank Android app.")
-            put("exportedAt", isoTimestamp(now))
-            put("edits", editsObj)
-            put("cards", cardsObj)
-            put("notes", notesObj)
-            put("starred", starredArr)
-            put("tagChanges", JSONArray())
-        }.toString(2)
-    }
-
-    suspend fun importPhoneSyncJson(jsonText: String): Result<String> {
-        val format = com.example.domain.SyncMergeEngine.detectFormat(jsonText)
-        if (format.isEmpty()) {
-            return Result.failure(IllegalArgumentException("Unrecognized sync JSON. Expected phone-progress or phone-edits."))
-        }
-        return when (format) {
-            "qbank-phone-progress/1" -> applyPhoneProgressJson(jsonText).map { count ->
-                if (count == 0) "Progress JSON was already up to date."
-                else "Imported SRS progress for $count card${if (count == 1) "" else "s"}."
-            }
-            "qbank-phone-edits/1" -> applyPhoneEditsJson(jsonText).map { res ->
-                if (res.totalApplied == 0) {
-                    "Edits JSON had no new changes to apply."
-                } else {
-                    buildList {
-                        if (res.editsCount > 0) add("${res.editsCount} card edit(s)")
-                        if (res.cardsFlaggedOrSuspendedCount > 0) add("${res.cardsFlaggedOrSuspendedCount} flag/suspend(s)")
-                        if (res.notesCount > 0) add("${res.notesCount} note(s)")
-                        if (res.starredCount > 0) add("${res.starredCount} star(s)")
-                    }.joinToString(", ", prefix = "Imported ") + "."
-                }
-            }
-            else -> Result.failure(IllegalArgumentException("Unsupported sync format: $format"))
-        }
-    }
-
-    suspend fun importPhoneSyncFromGitHub(): Result<String> {
-        val cfg = settingsStore.settingsFlow.first()
-        val owner = cfg.contentOwner.trim().ifEmpty { cfg.ghOwner.trim() }
-        val repo = cfg.contentRepo.trim().ifEmpty { cfg.ghRepo.trim() }
-        val branch = cfg.contentBranch.trim().ifEmpty { com.example.domain.ContentUpdateEngine.DEFAULT_CONTENT_BRANCH }
-        if (owner.isEmpty() || repo.isEmpty()) {
-            return Result.failure(IllegalStateException("Configure a GitHub content or sync repository first."))
-        }
-
-        val progResp = syncClient.downloadRawFile(
-            owner = owner,
-            repo = repo,
-            branch = branch,
-            path = "sync/phone-progress.json",
-            token = cfg.ghToken,
+    suspend fun recordTagChange(
+        area: String,
+        level: String,
+        topic: String,
+        fromValue: String,
+        toValue: String,
+        createdAt: Long = System.currentTimeMillis(),
+    ) = withContext(Dispatchers.IO) {
+        val cleanFrom = fromValue.trim()
+        if (level.isBlank() || cleanFrom.isEmpty()) return@withContext
+        val cleanArea = area.trim()
+        val cleanTopic = topic.trim()
+        val cleanTo = toValue.trim()
+        dao.upsertTagChange(
+            TagChangeEntity(
+                id = com.example.domain.SyncMergeEngine.tagChangeId(
+                    area = cleanArea,
+                    level = level.trim(),
+                    topic = cleanTopic,
+                    fromValue = cleanFrom,
+                    toValue = cleanTo,
+                    createdAt = createdAt,
+                ),
+                area = cleanArea,
+                level = level.trim(),
+                topic = cleanTopic,
+                fromValue = cleanFrom,
+                toValue = cleanTo,
+                createdAt = createdAt,
+            ),
         )
-        val editsResp = syncClient.downloadRawFile(
-            owner = owner,
-            repo = repo,
-            branch = branch,
-            path = "sync/phone-edits.json",
-            token = cfg.ghToken,
-        )
-
-        if (progResp.isFailure && editsResp.isFailure) {
-            val msg = progResp.exceptionOrNull()?.message ?: editsResp.exceptionOrNull()?.message ?: "Could not fetch sync files."
-            return Result.failure(IllegalStateException(msg))
-        }
-
-        val parts = ArrayList<String>()
-        if (progResp.isSuccess) {
-            val text = progResp.getOrThrow().toString(Charsets.UTF_8)
-            val count = applyPhoneProgressJson(text).getOrElse {
-                return Result.failure(it)
-            }
-            parts.add("$count SRS card(s)")
-        }
-        if (editsResp.isSuccess) {
-            val text = editsResp.getOrThrow().toString(Charsets.UTF_8)
-            val res = applyPhoneEditsJson(text).getOrElse {
-                return Result.failure(it)
-            }
-            if (res.editsCount > 0) parts.add("${res.editsCount} edit(s)")
-            if (res.cardsFlaggedOrSuspendedCount > 0) parts.add("${res.cardsFlaggedOrSuspendedCount} flag/suspend(s)")
-            if (res.notesCount > 0) parts.add("${res.notesCount} note(s)")
-            if (res.starredCount > 0) parts.add("${res.starredCount} star(s)")
-        }
-
-        val summary = if (parts.isEmpty()) {
-            "Synced with $owner/$repo: already up to date."
-        } else {
-            "Merged from $owner/$repo: ${parts.joinToString(", ")}."
-        }
-        return Result.success(summary)
     }
 
-    private suspend fun applyPhoneProgressJson(jsonText: String): Result<Int> {
-        val existingSrs = dao.getAllSrsOnce().associateBy { it.cardId }
-        val merged = com.example.domain.SyncMergeEngine.mergePhoneProgress(jsonText, existingSrs)
-            .getOrElse { return Result.failure(it) }
-        if (merged.mergedSrs.isNotEmpty()) {
-            dao.upsertAllSrs(merged.mergedSrs)
-        }
-        return Result.success(merged.importedCount)
-    }
+    suspend fun buildMasterbankEditsJson(): String = syncDelegate.buildMasterbankEditsJson()
 
-    private suspend fun applyPhoneEditsJson(jsonText: String): Result<com.example.domain.SyncMergeEngine.EditsMergeResult> {
-        val existingSrs = dao.getAllSrsOnce().associateBy { it.cardId }
-        val existingEdits = dao.getAllCardEditsOnce().associateBy { it.cardId }
-        val existingNotes = dao.getAllUserNotesOnce().associateBy { it.cardId }
-        val existingBookmarks = dao.getAllBookmarksOnce().mapTo(HashSet()) { it.cardId }
-        val merged = com.example.domain.SyncMergeEngine.mergePhoneEdits(
-            jsonText = jsonText,
-            existingSrs = existingSrs,
-            existingEdits = existingEdits,
-            existingNotes = existingNotes,
-            existingBookmarks = existingBookmarks,
-        ).getOrElse { return Result.failure(it) }
+    suspend fun buildStudyStateJson(): String = syncDelegate.buildStudyStateJson()
 
-        if (merged.cardEditUpserts.isNotEmpty()) {
-            dao.upsertAllCardEdits(merged.cardEditUpserts)
-        }
-        if (merged.srsUpdates.isNotEmpty()) {
-            dao.upsertAllSrs(merged.srsUpdates)
-        }
-        if (merged.newBookmarks.isNotEmpty()) {
-            dao.insertBookmarks(merged.newBookmarks)
-        }
-        for (note in merged.noteUpserts) {
-            dao.upsertUserNote(note)
-        }
-        return Result.success(merged)
-    }
+    suspend fun buildPhoneEditsJson(): String = syncDelegate.buildPhoneEditsJson()
 
-    suspend fun buildPhoneProgressJson(): String {
-        val srs = dao.getAllSrsOnce()
-        val progressObj = JSONObject()
-        for (s in srs) {
-            if (s.reps > 0 || s.lapses > 0 || s.last > 0L) {
-                progressObj.put(
-                    s.cardId,
-                    JSONObject().apply {
-                        put("ef", s.ef)
-                        put("ivl", s.ivl)
-                        put("reps", s.reps)
-                        put("lapses", s.lapses)
-                        put("due", s.due)
-                        put("last", s.last)
-                    },
-                )
-            }
-        }
-        return JSONObject().apply {
-            put("format", "qbank-phone-progress/1")
-            put("exportedAt", isoTimestamp(System.currentTimeMillis()))
-            put("srs", progressObj)
-        }.toString(2)
-    }
+    suspend fun buildPhoneProgressJson(): String = syncDelegate.buildPhoneProgressJson()
 
-    suspend fun uploadToGitHub(): Result<String> {
-        val cfg = settingsStore.settingsFlow.first()
-        val blockReason = QBankRepoSyncEngine.validateUploadAllowed(
-            uploadEnabled = cfg.ghUploadEnabled,
-            owner = cfg.ghOwner,
-            repo = cfg.ghRepo,
-            token = cfg.ghToken,
-        )
-        if (blockReason != null) {
-            settingsStore.recordSyncResult(false, blockReason)
-            return Result.failure(IllegalStateException(blockReason))
-        }
-        val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
-        }.format(Date())
+    suspend fun importPhoneSyncJson(jsonText: String): Result<String> = syncDelegate.importPhoneSyncJson(jsonText)
 
-        val editsJson = buildPhoneEditsJson()
-        val progJson = buildPhoneProgressJson()
+    suspend fun importPhoneSyncFromGitHub(): Result<String> = syncDelegate.importPhoneSyncFromGitHub()
 
-        val r1 = syncClient.uploadJsonFile(
-            owner = cfg.ghOwner,
-            repo = cfg.ghRepo,
-            token = cfg.ghToken,
-            path = "sync/phone-edits.json",
-            jsonText = editsJson,
-            commitMessage = "Phone: phone-edits $stamp",
-        )
-        if (r1.isFailure) {
-            val msg = r1.exceptionOrNull()?.message ?: "Upload failed."
-            settingsStore.recordSyncResult(false, msg)
-            return Result.failure(IllegalStateException(msg))
-        }
-
-        val r2 = syncClient.uploadJsonFile(
-            owner = cfg.ghOwner,
-            repo = cfg.ghRepo,
-            token = cfg.ghToken,
-            path = "sync/phone-progress.json",
-            jsonText = progJson,
-            commitMessage = "Phone: phone-progress $stamp",
-        )
-        if (r2.isFailure) {
-            val msg = r2.exceptionOrNull()?.message ?: "Progress upload failed."
-            settingsStore.recordSyncResult(false, msg)
-            return Result.failure(IllegalStateException(msg))
-        }
-
-        val msg = "Uploaded edits & progress to ${cfg.ghOwner}/${cfg.ghRepo}."
-        settingsStore.recordSyncResult(true, msg)
-        return Result.success(msg)
-    }
-
-    private fun isoTimestamp(ms: Long): String =
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
-        }.format(Date(ms))
+    suspend fun uploadToGitHub(): Result<String> = syncDelegate.uploadToGitHub()
 
     private fun SrsEntity.toDomain() = SrsState(
         cardId = cardId, ef = ef, ivl = ivl, reps = reps, lapses = lapses,

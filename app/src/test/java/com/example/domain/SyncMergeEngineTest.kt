@@ -130,4 +130,91 @@ class SyncMergeEngineTest {
         assertEquals("qbank-phone-edits/1", SyncMergeEngine.detectFormat("""{"edits":{},"starred":[]}"""))
         assertEquals("", SyncMergeEngine.detectFormat("not json"))
     }
+
+    @Test
+    fun mergePhoneEdits_skipsExpiredBuryPhantomRowsDuplicatesAndUndatedOverwrites() {
+        val nowMs = SyncMergeEngine.parseIsoTimestamp("2026-12-13T10:00:00Z")
+        val existingEdits = mapOf(
+            "c1" to CardEditEntity(
+                cardId = "c1",
+                fieldsJson = """{"answer":"Local"}""",
+                originalJson = """{"answer":"Orig"}""",
+                updatedAt = nowMs - 10_000L,
+            ),
+        )
+        val json = """
+            {
+              "format": "qbank-phone-edits/1",
+              "edits": {
+                "c1": {"fields": {"answer": "Undated remote"}, "original": {"answer": "Orig"}},
+                "c2": {"fields": {"answer": "Undated new"}, "original": {"answer": "Orig"}}
+              },
+              "cards": {
+                "expired_only": {"buriedUntil": "2026-12-01T04:00:00Z"},
+                "empty_entry": {},
+                "active_bury": {"buriedUntil": "2026-12-14T04:00:00Z"}
+              },
+              "starred": ["dup1", "dup1", "dup2"]
+            }
+        """.trimIndent()
+
+        val res = SyncMergeEngine.mergePhoneEdits(
+            jsonText = json,
+            existingSrs = emptyMap(),
+            existingEdits = existingEdits,
+            existingNotes = emptyMap(),
+            existingBookmarks = emptySet(),
+            nowMs = nowMs,
+        ).getOrThrow()
+
+        // c1 local edit kept because remote had no valid timestamp; c2 inserted because it's new
+        assertEquals(1, res.editsCount)
+        assertEquals("c2", res.cardEditUpserts.single().cardId)
+
+        // expired_only and empty_entry do NOT create phantom SrsEntity rows
+        assertEquals(1, res.cardsFlaggedOrSuspendedCount)
+        assertEquals("active_bury", res.srsUpdates.single().cardId)
+
+        // dup1 counted once
+        assertEquals(2, res.starredCount)
+        assertEquals(listOf("dup1", "dup2"), res.newBookmarks.map { it.cardId })
+    }
+
+    @Test
+    fun mergePhoneProgress_skipsBlankRecordsAndBreaksTiesByLapses() {
+        val existing = mapOf(
+            "c1" to SrsEntity(cardId = "c1", reps = 0, lapses = 1, last = 2000L),
+        )
+        val json = """
+            {
+              "format": "qbank-phone-progress/1",
+              "srs": {
+                "blank": {"ef": 2.5, "ivl": 0, "reps": 0, "lapses": 0, "due": 0, "last": 0},
+                "c1": {"ef": 2.1, "ivl": 0, "reps": 0, "lapses": 2, "due": 2600, "last": 2000}
+              }
+            }
+        """.trimIndent()
+
+        val res = SyncMergeEngine.mergePhoneProgress(json, existing).getOrThrow()
+        assertEquals(1, res.importedCount)
+        assertEquals("c1", res.mergedSrs.single().cardId)
+        assertEquals(2, res.mergedSrs.single().lapses)
+    }
+
+    @Test
+    fun parseIsoTimestamp_supportsUtcFractionalAndTimezoneOffsets() {
+        val base = SyncMergeEngine.parseIsoTimestamp("2026-12-12T10:00:00Z")
+        val withMs = SyncMergeEngine.parseIsoTimestamp("2026-12-12T10:00:00.250Z")
+        val withMicros = SyncMergeEngine.parseIsoTimestamp("2026-12-12T10:00:00.250999Z")
+        val withPlus8 = SyncMergeEngine.parseIsoTimestamp("2026-12-12T18:00:00+08:00")
+        val withMinus5 = SyncMergeEngine.parseIsoTimestamp("2026-12-12T05:00:00-05:00")
+
+        assertTrue(base > 0L)
+        assertEquals(base + 250L, withMs)
+        assertEquals(withMs, withMicros)
+        assertEquals(base, withPlus8)
+        assertEquals(base, withMinus5)
+        assertEquals(0L, SyncMergeEngine.parseIsoTimestamp("2026-02-30T10:00:00Z"))
+        assertEquals(0L, SyncMergeEngine.parseIsoTimestamp("not-a-timestamp"))
+    }
 }
