@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material.icons.outlined.TipsAndUpdates
+import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -282,6 +283,8 @@ fun SettingsScreen(
     onImportWorkbookFiles: (List<Uri>) -> Unit = {},
     onBuildProgressJson: suspend () -> String,
     onBuildEditsJson: suspend () -> String,
+    onImportPhoneSyncFromGitHub: () -> Unit = {},
+    onImportPhoneSyncFiles: (List<Uri>) -> Unit = {},
     onResetProgress: () -> Unit,
     onOpenSetupWizard: () -> Unit = {},
     onStartGuidedTour: () -> Unit = {},
@@ -330,6 +333,13 @@ fun SettingsScreen(
         if (uris.isNotEmpty()) {
             showLoadFilesSheet = false
             onImportWorkbookFiles(uris)
+        }
+    }
+    val syncFilesLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        if (uris.isNotEmpty()) {
+            onImportPhoneSyncFiles(uris)
         }
     }
 
@@ -922,6 +932,32 @@ fun SettingsScreen(
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text("Export edits & notes JSON")
+                        }
+                        OutlinedButton(
+                            onClick = onImportPhoneSyncFromGitHub,
+                            enabled = !isSyncing,
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_import_sync_github_button"),
+                        ) {
+                            Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Import sync/ from GitHub")
+                        }
+                        OutlinedButton(
+                            onClick = { syncFilesLauncher.launch(arrayOf("application/json", "*/*")) },
+                            enabled = !isSyncing,
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_import_sync_json_button"),
+                        ) {
+                            Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Import progress / edits JSON")
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         OutlinedButton(
