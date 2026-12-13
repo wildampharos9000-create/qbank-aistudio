@@ -9,26 +9,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
-val PlusJakartaSansFamily = FontFamily(
-    Font(R.font.plus_jakarta_sans, FontWeight.Normal),
-    Font(R.font.plus_jakarta_sans, FontWeight.Medium),
-    Font(R.font.plus_jakarta_sans, FontWeight.SemiBold),
-    Font(R.font.plus_jakarta_sans, FontWeight.Bold),
-    Font(R.font.plus_jakarta_sans, FontWeight.ExtraBold),
-)
+// Bundled plus_jakarta_sans.ttf and dm_sans.ttf contain only Regular (400) weight.
+// Binding Medium/SemiBold/Bold/ExtraBold to a Regular-only TTF disables Android bold synthesis
+// and flattens every heading and label to weight 400. Using Android's variable SansSerif family
+// restores crisp optical weights (400–800), while keeping JetBrains Mono for tabular math/code
+// with only Normal registered so FontSynthesis can bold it cleanly when requested.
+val PlusJakartaSansFamily: FontFamily = FontFamily.SansSerif
 
-val DMSansFamily = FontFamily(
-    Font(R.font.dm_sans, FontWeight.Normal),
-    Font(R.font.dm_sans, FontWeight.Medium),
-    Font(R.font.dm_sans, FontWeight.SemiBold),
-    Font(R.font.dm_sans, FontWeight.Bold),
-)
+val DMSansFamily: FontFamily = FontFamily.SansSerif
 
 val JetBrainsMonoFamily = FontFamily(
     Font(R.font.jetbrains_mono, FontWeight.Normal),
-    Font(R.font.jetbrains_mono, FontWeight.Medium),
-    Font(R.font.jetbrains_mono, FontWeight.SemiBold),
-    Font(R.font.jetbrains_mono, FontWeight.Bold),
 )
 
 /**

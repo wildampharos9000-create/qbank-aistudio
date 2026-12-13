@@ -309,7 +309,7 @@ fun SetEditorScreen(
                         text = if (counts == null) {
                             "Counting…"
                         } else {
-                            "${nf.format(counts.total)} matching cards · ${nf.format(counts.due)} due · ${nf.format(counts.fresh)} new"
+                            "${nf.format(counts.total)} cards · ${nf.format(counts.due)} due · ${nf.format(counts.fresh)} new"
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -326,7 +326,7 @@ fun SetEditorScreen(
                                 .heightIn(min = 50.dp)
                                 .testTag("set_editor_save_button"),
                         ) {
-                            Text(if (isEditing) "Save changes" else "Create set")
+                            Text(if (isEditing) "Save" else "Create")
                         }
                         Button(
                             onClick = { onSave(draftSet, true) },
@@ -371,7 +371,7 @@ fun SetEditorScreen(
                         ) {
                             Icon(Icons.Outlined.Info, contentDescription = null, tint = extras.info, modifier = Modifier.size(20.dp))
                             Text(
-                                text = "Run in progress (${initialSet.runDoneCount}/${initialSet.runQueue.size} done). Saving keeps your answered cards and redeals the rest.",
+                                text = "In progress (${initialSet.runDoneCount}/${initialSet.runQueue.size}). Answered cards stay; rest redeal.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -413,13 +413,13 @@ fun SetEditorScreen(
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text("Picked card list", style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    text = "Limited to ${nf.format(cardIds!!.size)} cards saved from the browser",
+                                    text = "${nf.format(cardIds!!.size)} cards from browser",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             TextButton(onClick = { cardIds = null }) {
-                                Text("Remove limit")
+                                Text("Clear")
                             }
                         }
                     }
@@ -482,7 +482,7 @@ fun SetEditorScreen(
                                 Text("Subjects & topics", style = MaterialTheme.typography.titleSmall)
                                 val summary = ReviewSetEngine.summarizeTaxSelection(taxSel)
                                 Text(
-                                    text = if (summary.isEmpty()) "All subjects (tick any to narrow)" else summary,
+                                    text = if (summary.isEmpty()) "All subjects" else summary,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2,
@@ -499,7 +499,7 @@ fun SetEditorScreen(
                         OutlinedTextField(
                             value = treeQuery,
                             onValueChange = { treeQuery = it },
-                            placeholder = { Text("Filter subjects and topics…") },
+                            placeholder = { Text("Filter topics…") },
                             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                             trailingIcon = {
                                 if (treeQuery.isNotEmpty()) {
@@ -518,7 +518,7 @@ fun SetEditorScreen(
 
                         if (visibleTree.isEmpty()) {
                             Text(
-                                text = "No matching subjects or topics for the current filters.",
+                                text = "No matching topics.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 8.dp),
@@ -563,8 +563,8 @@ fun SetEditorScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        EditorSwitchRow("Multiple-choice (MCQ)", includeMcq) { includeMcq = it }
-                        EditorSwitchRow("Problem solving / open", includeOpen) { includeOpen = it }
+                        EditorSwitchRow("MCQ", includeMcq) { includeMcq = it }
+                        EditorSwitchRow("Problem solving", includeOpen) { includeOpen = it }
 
                         HorizontalDivider(
                             modifier = Modifier.padding(vertical = 6.dp),
@@ -576,9 +576,9 @@ fun SetEditorScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        EditorSwitchRow("Fact-verified answers", includeVerified) { includeVerified = it }
-                        EditorSwitchRow("Source-only answers", includeSourceOnly) { includeSourceOnly = it }
-                        EditorSwitchRow("Warned / disputed keys", includeWarned) { includeWarned = it }
+                        EditorSwitchRow("Verified", includeVerified) { includeVerified = it }
+                        EditorSwitchRow("Source-only", includeSourceOnly) { includeSourceOnly = it }
+                        EditorSwitchRow("Warned / disputed", includeWarned) { includeWarned = it }
 
                         HorizontalDivider(
                             modifier = Modifier.padding(vertical = 6.dp),
@@ -586,12 +586,12 @@ fun SetEditorScreen(
                         )
 
                         Text(
-                            text = "EXTRA FILTERS",
+                            text = "FILTERS",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        EditorSwitchRow("Bookmarked cards only", bookmarksOnly) { bookmarksOnly = it }
-                        EditorSwitchRow("Missed on last attempt only", mistakesOnly) { mistakesOnly = it }
+                        EditorSwitchRow("Bookmarked only", bookmarksOnly) { bookmarksOnly = it }
+                        EditorSwitchRow("Missed last attempt", mistakesOnly) { mistakesOnly = it }
                     }
                 }
             }
@@ -655,7 +655,7 @@ fun SetEditorScreen(
                     ) {
                         Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Delete this card set")
+                        Text("Delete set")
                     }
                 }
             }
@@ -666,7 +666,7 @@ fun SetEditorScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete \"${initialSet.name}\"?") },
-            text = { Text("Your card study history stays safe — only this saved card set will be removed.") },
+            text = { Text("Card progress is kept.") },
             confirmButton = {
                 TextButton(
                     onClick = {

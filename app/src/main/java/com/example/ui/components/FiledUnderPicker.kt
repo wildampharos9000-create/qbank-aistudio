@@ -372,7 +372,7 @@ private fun SingleLevelPickerSheet(
                 if (allowClear) {
                     item(key = "clear_none") {
                         PickerOptionRow(
-                            label = "None (clear)",
+                            label = "None",
                             selected = currentValue.isBlank(),
                             onClick = { onSelect("") },
                         )
@@ -455,7 +455,7 @@ private fun SubsubtopicMultiPickerSheet(
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("Sub-subtopics", style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "Pick up to ${FiledUnder.MAX_SUBSUBTOPICS} (${selected.size}/${FiledUnder.MAX_SUBSUBTOPICS}) · $subtitle",
+                        text = "Max ${FiledUnder.MAX_SUBSUBTOPICS} (${selected.size}/${FiledUnder.MAX_SUBSUBTOPICS}) · $subtitle",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

@@ -1,18 +1,8 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -47,38 +39,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.AppSettings
-import com.example.domain.ContentMode
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.RecentEntry
 import com.example.domain.StudyMode
-import com.example.domain.ThemeMode
-import com.example.ui.components.ContinueReadingCard
+import com.example.ui.components.CompactContinueReadingBar
 import com.example.ui.components.HeroCardContainer
 import com.example.ui.components.QBankButton
 import com.example.ui.components.QBankButtonVariant
 import com.example.ui.components.SectionHeader
-import com.example.ui.components.StatusPill
 import com.example.ui.components.TonalShortcutTile
 import com.example.ui.theme.PlusJakartaSansFamily
 import com.example.ui.theme.QBankTheme
-import com.example.ui.theme.colorSchemeFor
 import com.example.viewmodel.TodayMetrics
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -108,8 +91,9 @@ fun TodayScreen(
     contentUpdateReady: Boolean = false,
     contentUpdateMessage: String = "",
     onRestartForContentUpdate: () -> Unit = {},
-    onQuickLoadBuiltIn: () -> Unit = {},
+    onOpenAddContent: () -> Unit = {},
     onOpenSetupWizard: () -> Unit = {},
+    listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier,
 ) {
     val extras = QBankTheme.extras
@@ -117,14 +101,9 @@ fun TodayScreen(
     val todayLabel = remember {
         SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date())
     }
-    val systemDark = isSystemInDarkTheme()
-    val isDark = when (settings.themeMode) {
-        ThemeMode.AUTO -> systemDark
-        ThemeMode.DARK -> true
-        ThemeMode.LIGHT -> false
-    }
 
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
@@ -132,7 +111,7 @@ fun TodayScreen(
             top = contentPadding.calculateTopPadding() + 8.dp,
             bottom = contentPadding.calculateBottomPadding() + 28.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         // Phase 8 / 10d Content Update Ready banner
         if (contentUpdateReady) {
@@ -140,7 +119,7 @@ fun TodayScreen(
                 val bannerText = if (contentUpdateMessage.startsWith("Loaded ")) {
                     contentUpdateMessage
                 } else {
-                    "New cards and notes are ready"
+                    "Content update ready"
                 }
                 Surface(
                     shape = MaterialTheme.shapes.large,
@@ -180,8 +159,8 @@ fun TodayScreen(
             }
         }
 
-        // Fresh Start empty-content card when user chose an empty slate
-        if (!isLoadingBank && settings.contentMode == ContentMode.EMPTY && metrics.totalCards == 0) {
+        // Fresh Start empty-content card when workspace has no cards loaded
+        if (!isLoadingBank && metrics.totalCards == 0) {
             item(key = "fresh_start_empty_card") {
                 Surface(
                     shape = MaterialTheme.shapes.large,
@@ -208,13 +187,13 @@ fun TodayScreen(
                                 modifier = Modifier.size(22.dp),
                             )
                             Text(
-                                text = "Fresh Start — Ready for Content",
+                                text = "Empty workspace",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
                         Text(
-                            text = "You're starting from an empty slate. Load the built-in ME Board Exam library anytime, or reopen the setup wizard to import local files or sync from GitHub.",
+                            text = "Import files or sync from GitHub.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                         )
@@ -223,13 +202,13 @@ fun TodayScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             QBankButton(
-                                text = "Load Built-in",
+                                text = "Add Content",
                                 leadingIcon = Icons.Outlined.LibraryBooks,
-                                onClick = onQuickLoadBuiltIn,
+                                onClick = onOpenAddContent,
                                 variant = QBankButtonVariant.Primary,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .testTag("today_empty_load_builtin_button"),
+                                    .testTag("today_empty_add_content_button"),
                             )
                             QBankButton(
                                 text = "Setup Wizard",
@@ -245,25 +224,15 @@ fun TodayScreen(
             }
         }
 
-        // Focused Study Mode Selector (PIPE / MESL / MDSP)
-        item(key = "study_mode_selector") {
-            StudyModeSelectorCard(
-                activeMode = studyMode,
-                settings = settings,
-                isDark = isDark,
-                onSelectMode = onSelectStudyMode,
-            )
-        }
-
-        // Expressive Hero Card (scoped to active StudyMode)
+        // Expressive Hero Card (mode is already selected in top bar dropdown)
         item(key = "hero") {
             HeroCardContainer {
                 Text(
-                    text = "${studyMode.code} · ${todayLabel.uppercase()}",
+                    text = todayLabel.uppercase(),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = PlusJakartaSansFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.5.sp,
+                        fontSize = 12.sp,
                         letterSpacing = 0.9.sp,
                     ),
                     color = MaterialTheme.colorScheme.primary,
@@ -291,17 +260,19 @@ fun TodayScreen(
                     )
                     Column(modifier = Modifier.padding(bottom = 6.dp)) {
                         Text(
-                            text = if (metrics.dueCount == 1) "card due today" else "cards due today",
+                            text = if (metrics.dueCount == 1) "card due" else "cards due",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
                             text = if (metrics.inRotationCount > 0) {
-                                "${nf.format(metrics.inRotationCount)} in rotation · ${nf.format(metrics.totalCards)} ${studyMode.code} cards"
+                                "${nf.format(metrics.inRotationCount)} in rotation · ${nf.format(metrics.totalCards)} total"
                             } else if (isLoadingBank) {
-                                "Loading ${studyMode.code} board exam bank…"
+                                "Loading…"
+                            } else if (metrics.totalCards == 0) {
+                                "No cards loaded"
                             } else {
-                                "${nf.format(metrics.totalCards)} ${studyMode.code} questions ready offline"
+                                "${nf.format(metrics.totalCards)} cards"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -310,7 +281,7 @@ fun TodayScreen(
                 }
                 Spacer(Modifier.height(18.dp))
                 QBankButton(
-                    text = if (metrics.dueCount > 0) "Review ${studyMode.code} now" else "Study ${studyMode.code} cards",
+                    text = if (metrics.dueCount > 0) "Review now" else "Study cards",
                     leadingIcon = Icons.Rounded.PlayArrow,
                     onClick = onStartDueReview,
                     variant = QBankButtonVariant.Primary,
@@ -324,14 +295,13 @@ fun TodayScreen(
         // 2x2 Tonal Shortcut Grid
         item(key = "shortcuts") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(title = "Jump in · ${studyMode.code}")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     TonalShortcutTile(
                         title = "Quick 10",
-                        subtitle = "Random ${studyMode.code} sprint",
+                        subtitle = "10 random",
                         icon = Icons.Rounded.Bolt,
                         iconBg = extras.tile1Bg,
                         iconFg = extras.tile1Fg,
@@ -340,8 +310,8 @@ fun TodayScreen(
                         testTagName = "today_quick_10_tile",
                     )
                     TonalShortcutTile(
-                        title = "Build a quiz",
-                        subtitle = "${studyMode.code} card sets",
+                        title = "Card sets",
+                        subtitle = "Saved decks",
                         icon = Icons.Outlined.Build,
                         iconBg = extras.tile2Bg,
                         iconFg = extras.tile2Fg,
@@ -366,7 +336,7 @@ fun TodayScreen(
                     )
                     TonalShortcutTile(
                         title = "Mistakes",
-                        subtitle = "${nf.format(metrics.mistakeCount)} to retry",
+                        subtitle = "${nf.format(metrics.mistakeCount)} missed",
                         icon = Icons.Outlined.ErrorOutline,
                         iconBg = extras.tile4Bg,
                         iconFg = extras.tile4Fg,
@@ -378,19 +348,13 @@ fun TodayScreen(
             }
         }
 
-        // Continue reading (scoped to active StudyMode)
+        // Compact 1-line Continue reading strip
         if (continueNote != null) {
             item(key = "continue_reading") {
-                val pct = (continueNoteProgress * 100f).toInt().coerceIn(0, 100)
-                ContinueReadingCard(
-                    kicker = "Continue reading",
-                    title = continueNote.title,
-                    subtitle = listOf(continueNote.boardGroup, continueNote.subject)
-                        .filter { it.isNotBlank() }
-                        .joinToString(" · "),
-                    progressFraction = if (continueNoteProgress > 0.01f) continueNoteProgress else null,
-                    progressLabel = if (pct > 0) "$pct% read" else null,
-                    compact = true,
+                CompactContinueReadingBar(
+                    subject = continueNote.subject,
+                    topic = continueNote.title,
+                    progressFraction = continueNoteProgress,
                     onClick = { onOpenContinueNote(continueNote) },
                     testTagName = "today_continue_reading_card",
                 )
@@ -401,7 +365,7 @@ fun TodayScreen(
         if (recents.isNotEmpty()) {
             item(key = "recents") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionHeader(title = "Pick up where you left off")
+                    SectionHeader(title = "Recents")
                     Surface(
                         shape = MaterialTheme.shapes.large,
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -457,11 +421,11 @@ fun TodayScreen(
             }
         }
 
-        // Focused Progress in Active Mode + Per-Subject Breakdown
+        // Card review progress by subject
         item(key = "mode_progress") {
             val activeStat = metrics.activeGroupStat ?: metrics.groupStats.firstOrNull()
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(title = "${studyMode.code} progress by subject")
+                SectionHeader(title = "Progress")
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -487,26 +451,17 @@ fun TodayScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Row(
+                                    Text(
+                                        text = activeStat.label,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        StatusPill(
-                                            text = activeStat.group,
-                                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        )
-                                        Text(
-                                            text = activeStat.label,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
+                                    )
+                                    Spacer(Modifier.width(8.dp))
                                     Text(
                                         text = if (activeStat.accuracyPct != null) {
-                                            "${activeStat.accuracyPct}% acc"
+                                            "${activeStat.accuracyPct}%"
                                         } else {
                                             "${nf.format(activeStat.total)} cards"
                                         },
@@ -518,13 +473,13 @@ fun TodayScreen(
                                     progress = { groupFrac.coerceIn(0f, 1f) },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(7.dp)
+                                        .height(6.dp)
                                         .clip(CircleShape),
                                     color = MaterialTheme.colorScheme.primary,
                                     trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                 )
                                 Text(
-                                    text = "${nf.format(activeStat.tried)} / ${nf.format(activeStat.total)} tried overall",
+                                    text = "${nf.format(activeStat.tried)} / ${nf.format(activeStat.total)} tried",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -561,7 +516,7 @@ fun TodayScreen(
                                         Spacer(Modifier.width(8.dp))
                                         Text(
                                             text = if (subj.accuracyPct != null) {
-                                                "${subj.accuracyPct}% acc · ${nf.format(subj.tried)}/${nf.format(subj.total)}"
+                                                "${nf.format(subj.tried)}/${nf.format(subj.total)} · ${subj.accuracyPct}%"
                                             } else {
                                                 "${nf.format(subj.tried)}/${nf.format(subj.total)}"
                                             },
@@ -586,136 +541,6 @@ fun TodayScreen(
                                     )
                                 }
                             }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StudyModeSelectorCard(
-    activeMode: StudyMode,
-    settings: AppSettings,
-    isDark: Boolean,
-    onSelectMode: (StudyMode) -> Unit,
-) {
-    val extras = QBankTheme.extras
-    val reducedMotion = QBankTheme.reducedMotion
-
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, extras.glassBorder),
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("today_mode_selector_card"),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "STUDY MODE",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontFamily = PlusJakartaSansFamily,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.9.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = activeMode.fullName,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                StudyMode.entries.forEach { mode ->
-                    val isSelected = mode == activeMode
-                    val modeScheme = colorSchemeFor(settings.paletteFor(mode), isDark)
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val pressed by interactionSource.collectIsPressedAsState()
-
-                    val scale by animateFloatAsState(
-                        targetValue = if (pressed && !reducedMotion) 0.96f else 1f,
-                        animationSpec = if (reducedMotion) tween(0) else spring(
-                            dampingRatio = 0.72f,
-                            stiffness = Spring.StiffnessMedium,
-                        ),
-                        label = "mode_tile_scale_${mode.code}",
-                    )
-                    val containerColor by animateColorAsState(
-                        targetValue = if (isSelected) modeScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
-                        animationSpec = if (reducedMotion) tween(0) else spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "mode_tile_bg_${mode.code}",
-                    )
-                    val borderColor by animateColorAsState(
-                        targetValue = if (isSelected) modeScheme.primary else extras.glassBorder,
-                        animationSpec = if (reducedMotion) tween(0) else spring(stiffness = Spring.StiffnessMediumLow),
-                        label = "mode_tile_border_${mode.code}",
-                    )
-
-                    Surface(
-                        onClick = { onSelectMode(mode) },
-                        interactionSource = interactionSource,
-                        shape = MaterialTheme.shapes.medium,
-                        color = containerColor,
-                        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor),
-                        modifier = Modifier
-                            .weight(1f)
-                            .scale(scale)
-                            .heightIn(min = 66.dp)
-                            .semantics { selected = isSelected }
-                            .testTag("today_mode_${mode.code.lowercase()}"),
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .clip(CircleShape)
-                                        .background(modeScheme.primary),
-                                )
-                                Icon(
-                                    imageVector = studyModeIcon(mode),
-                                    contentDescription = "${mode.code} — ${mode.fullName}",
-                                    tint = if (isSelected) modeScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                            Text(
-                                text = mode.label,
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontFamily = PlusJakartaSansFamily,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                ),
-                                color = if (isSelected) modeScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                            )
                         }
                     }
                 }

@@ -85,6 +85,7 @@ import com.example.domain.AppSettings
 import com.example.domain.ContentMode
 import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
+import com.example.domain.QBankRepoSyncEngine
 import com.example.domain.SetupWizardEngine
 import com.example.domain.StudyMode
 import com.example.domain.ThemeMode
@@ -142,7 +143,7 @@ fun GlobalSearchScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .testTag("global_search_input"),
-                placeholder = { Text("Search ${studyMode.code} questions, packs & notes…") },
+                placeholder = { Text("Search ${studyMode.code}…") },
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
@@ -160,8 +161,8 @@ fun GlobalSearchScreen(
                 Box(modifier = Modifier.padding(16.dp)) {
                     EmptyStateBlock(
                         icon = Icons.Outlined.Search,
-                        title = "Instant offline search",
-                        subtitle = "Type at least 2 characters — e.g. Brayton, Rankine, gear tooth, annuity, or boiler.",
+                        title = "Offline search",
+                        subtitle = "Type 2+ characters (e.g. Brayton, Rankine, annuity).",
                     )
                 }
             } else if (result.notes.isEmpty() && result.questions.isEmpty()) {
@@ -169,7 +170,7 @@ fun GlobalSearchScreen(
                     EmptyStateBlock(
                         icon = Icons.Outlined.Search,
                         title = "No matches for \"$query\"",
-                        subtitle = "Try a shorter keyword or engineering term.",
+                        subtitle = "Try a shorter term.",
                     )
                 }
             } else {
@@ -207,7 +208,7 @@ fun GlobalSearchScreen(
                         item(key = "q_hdr") {
                             SectionHeader(
                                 title = if (result.totalQuestionMatches > result.questions.size) {
-                                    "Questions (top ${result.questions.size} of ${result.totalQuestionMatches})"
+                                    "Questions (${result.questions.size}/${result.totalQuestionMatches})"
                                 } else {
                                     "Questions (${result.questions.size})"
                                 },
@@ -248,6 +249,7 @@ fun SettingsScreen(
     settings: AppSettings,
     isSyncing: Boolean,
     isCheckingContent: Boolean = false,
+    contentCheckProgress: String? = null,
     hasDownloadedContent: Boolean = false,
     localImportProgress: String? = null,
     onBack: () -> Unit,
@@ -257,11 +259,23 @@ fun SettingsScreen(
     onReshuffle: () -> Unit,
     onSetNewPerDay: (Int) -> Unit,
     onSaveGitHub: (String, String, String) -> Unit,
+    onSetGitHubUploadEnabled: (Boolean) -> Unit = {},
     onClearGitHubToken: () -> Unit,
     onUploadToGitHub: () -> Unit,
+    onSaveAndUploadToGitHub: (String, String, String) -> Unit = { o, r, t ->
+        onSaveGitHub(o, r, t)
+        onUploadToGitHub()
+    },
     onSaveContentSource: (String, String, String) -> Unit = { _, _, _ -> },
+    onSaveContentConnection: (String, String, String, String) -> Unit = { o, r, b, _ ->
+        onSaveContentSource(o, r, b)
+    },
     onCheckContentUpdates: () -> Unit = {},
-    onUseBuiltInContent: () -> Unit = {},
+    onSaveAndCheckContentUpdates: (String, String, String, String) -> Unit = { o, r, b, t ->
+        onSaveContentConnection(o, r, b, t)
+        onCheckContentUpdates()
+    },
+    onClearImportedContent: () -> Unit = {},
     onRestartForContentUpdate: () -> Unit = {},
     onImportCardFiles: (List<Uri>) -> Unit = {},
     onImportNoteFiles: (List<Uri>) -> Unit = {},
@@ -291,7 +305,7 @@ fun SettingsScreen(
     var contentBranch by remember(settings.contentBranch) { mutableStateOf(settings.contentBranch) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showFreshStartDialog by remember { mutableStateOf(false) }
-    var showUseBuiltInDialog by remember { mutableStateOf(false) }
+    var showClearContentDialog by remember { mutableStateOf(false) }
     var showLoadFilesSheet by remember { mutableStateOf(false) }
 
     val cardFilesLauncher = rememberLauncherForActivityResult(
@@ -382,7 +396,7 @@ fun SettingsScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text("Color Palette (${settings.studyMode.code})", style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    text = "Each study mode keeps its own color theme",
+                                    text = "Saved per study mode",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -437,7 +451,7 @@ fun SettingsScreen(
 
             // Study Options
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(title = "Study & Spaced Repetition")
+                SectionHeader(title = "Study")
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -455,7 +469,7 @@ fun SettingsScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Shuffle answer options", style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    text = "Deterministic shuffle removes source letter-A bias",
+                                    text = "Removes source letter-A bias",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -474,7 +488,7 @@ fun SettingsScreen(
                             ) {
                                 Icon(Icons.Outlined.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Reshuffle option order (Seed #${settings.shuffleSeed})")
+                                Text("Reshuffle · Seed #${settings.shuffleSeed}")
                             }
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -511,9 +525,9 @@ fun SettingsScreen(
                 }
             }
 
-            // GitHub Sync (External REST API — sync.js parity)
+            // Unified Read-Only GitHub Content & Diagrams Pull (works directly with `qbank` or `qbank-aistudio`)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(title = "Sync to GitHub Repo")
+                SectionHeader(title = "GitHub Content (Read-Only)")
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -524,98 +538,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            text = "Upload sync/phone-edits.json and sync/phone-progress.json directly to your GitHub repository using a fine-grained Personal Access Token (Contents: Read & Write). Stored on-device only. Also enables on-demand reading-pack figures.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(
-                                value = ghOwner,
-                                onValueChange = { ghOwner = it },
-                                label = { Text("Owner") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f),
-                            )
-                            OutlinedTextField(
-                                value = ghRepo,
-                                onValueChange = { ghRepo = it },
-                                label = { Text("Repo") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        OutlinedTextField(
-                            value = ghToken,
-                            onValueChange = { ghToken = it },
-                            label = { Text("GitHub PAT (github_pat_...)") },
-                            singleLine = true,
-                            visualTransformation = PasswordVisualTransformation(),
-                            modifier = Modifier.fillMaxWidth().testTag("settings_gh_token_input"),
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilledTonalButton(
-                                onClick = { onSaveGitHub(ghOwner, ghRepo, ghToken) },
-                                shape = CircleShape,
-                                modifier = Modifier.weight(1f),
-                            ) { Text("Save config") }
-                            if (settings.ghToken.isNotBlank()) {
-                                OutlinedButton(
-                                    onClick = {
-                                        ghToken = ""
-                                        onClearGitHubToken()
-                                    },
-                                    shape = CircleShape,
-                                ) { Text("Clear") }
-                            }
-                        }
-                        QBankButton(
-                            onClick = {
-                                onSaveGitHub(ghOwner, ghRepo, ghToken)
-                                onUploadToGitHub()
-                            },
-                            enabled = !isSyncing,
-                            modifier = Modifier.fillMaxWidth().testTag("settings_sync_upload_button"),
-                        ) {
-                            if (isSyncing) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text("Uploading…")
-                            } else {
-                                Icon(Icons.Outlined.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text("Upload edits & progress now")
-                            }
-                        }
-                        if (settings.lastSyncAt > 0L) {
-                            val fmt = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(settings.lastSyncAt))
-                            Text(
-                                text = "$fmt · ${settings.lastSyncMsg}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (settings.lastSyncOk) extras.good else extras.bad,
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Content Updates (Phase 8 — pull bank, notes, drills, topic_outline.md from GitHub)
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(title = "Content Updates (Cards & Notes)")
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, extras.glassBorder),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Text(
-                            text = "Download updated cards, reading packs, drills, and topic outline from GitHub without rebuilding the APK. Checked automatically once a day when online.",
+                            text = "Pull cards, packs, drills, and diagrams from GitHub. Read-only — never pushes.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -624,6 +547,7 @@ fun SettingsScreen(
                                 value = contentOwner,
                                 onValueChange = { contentOwner = it },
                                 label = { Text("Owner") },
+                                placeholder = { Text("wildampharos9000-create") },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
                             )
@@ -631,35 +555,57 @@ fun SettingsScreen(
                                 value = contentRepo,
                                 onValueChange = { contentRepo = it },
                                 label = { Text("Repo") },
+                                placeholder = { Text("qbank") },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            OutlinedTextField(
-                                value = contentBranch,
-                                onValueChange = { contentBranch = it },
-                                label = { Text("Branch") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f),
-                            )
+                        OutlinedTextField(
+                            value = contentBranch,
+                            onValueChange = { contentBranch = it },
+                            label = { Text("Branch") },
+                            placeholder = { Text("main") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = ghToken,
+                            onValueChange = { ghToken = it },
+                            label = { Text("Token (optional, private repos)") },
+                            placeholder = { Text("github_pat_…") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth().testTag("settings_gh_token_input"),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilledTonalButton(
-                                onClick = { onSaveContentSource(contentOwner, contentRepo, contentBranch) },
+                                onClick = {
+                                    onSaveContentConnection(contentOwner, contentRepo, contentBranch, ghToken)
+                                },
                                 shape = CircleShape,
-                                modifier = Modifier.heightIn(min = 48.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                             ) {
-                                Text("Save source")
+                                Text("Save")
+                            }
+                            if (settings.ghToken.isNotBlank() || ghToken.isNotBlank()) {
+                                OutlinedButton(
+                                    onClick = {
+                                        ghToken = ""
+                                        onClearGitHubToken()
+                                    },
+                                    shape = CircleShape,
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                ) {
+                                    Text("Clear token")
+                                }
                             }
                         }
+                        val hasSource = contentOwner.trim().isNotEmpty() && contentRepo.trim().isNotEmpty()
                         QBankButton(
                             onClick = {
-                                onSaveContentSource(contentOwner, contentRepo, contentBranch)
-                                onCheckContentUpdates()
+                                onSaveAndCheckContentUpdates(contentOwner, contentRepo, contentBranch, ghToken)
                             },
-                            enabled = !isCheckingContent,
+                            enabled = !isCheckingContent && hasSource,
                             modifier = Modifier.fillMaxWidth().testTag("settings_check_content_button"),
                         ) {
                             if (isCheckingContent) {
@@ -669,11 +615,31 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onPrimary,
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Checking for updates…")
+                                Text(contentCheckProgress ?: "Checking…")
                             } else {
                                 Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Check for new cards and notes")
+                                Text("Pull latest content")
+                            }
+                        }
+                        if (isCheckingContent && !contentCheckProgress.isNullOrBlank()) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = contentCheckProgress,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                LinearProgressIndicator(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(5.dp)
+                                        .clip(CircleShape),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                )
                             }
                         }
                         if (settings.lastContentCheckAt > 0L) {
@@ -685,10 +651,10 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        val canSwitchBuiltIn = hasDownloadedContent || settings.contentMode != ContentMode.BUILT_IN
+                        val canClearContent = hasDownloadedContent || settings.contentMode == ContentMode.IMPORTED
                         OutlinedButton(
-                            onClick = { showUseBuiltInDialog = true },
-                            enabled = !isCheckingContent && localImportProgress == null && canSwitchBuiltIn,
+                            onClick = { showClearContentDialog = true },
+                            enabled = !isCheckingContent && localImportProgress == null && canClearContent,
                             shape = CircleShape,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -698,8 +664,8 @@ fun SettingsScreen(
                             Icon(Icons.Outlined.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                if (canSwitchBuiltIn) "Use the built-in content"
-                                else "Using built-in content",
+                                if (canClearContent) "Clear imported content"
+                                else "No imported content",
                             )
                         }
 
@@ -732,7 +698,7 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    text = "Card files (.json), notes (.md), or a workbook (.xlsx) offline",
+                                    text = ".json, .md, or .xlsx offline",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -772,7 +738,7 @@ fun SettingsScreen(
                             val readyText = if (settings.lastContentUpdateMsg.startsWith("Loaded ")) {
                                 settings.lastContentUpdateMsg
                             } else {
-                                "New cards and notes are ready"
+                                "Content update ready"
                             }
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
@@ -814,6 +780,115 @@ fun SettingsScreen(
                 }
             }
 
+            // Upload Edits & Progress (Safety-Locked OFF during development so live `qbank` stays untouched)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(title = "Upload Edits (Safety Lock)")
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Allow uploads", style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    text = "Off by default to protect the live qbank repo.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(
+                                checked = settings.ghUploadEnabled,
+                                onCheckedChange = onSetGitHubUploadEnabled,
+                                modifier = Modifier.testTag("settings_gh_upload_switch"),
+                            )
+                        }
+
+                        if (settings.ghUploadEnabled) {
+                            val isProtected = QBankRepoSyncEngine.isProtectedMainRepo(ghRepo)
+                            Text(
+                                text = "Clone/test repo for edits & progress JSON (uses token above).",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = ghOwner,
+                                    onValueChange = { ghOwner = it },
+                                    label = { Text("Upload Owner") },
+                                    placeholder = { Text("your-username") },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                OutlinedTextField(
+                                    value = ghRepo,
+                                    onValueChange = { ghRepo = it },
+                                    label = { Text("Upload Repo") },
+                                    placeholder = { Text("qbank-aistudio") },
+                                    singleLine = true,
+                                    isError = isProtected,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            if (isProtected) {
+                                Text(
+                                    text = "Blocked: cannot push to live 'qbank'. Use a clone repo.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = extras.bad,
+                                )
+                            }
+                            FilledTonalButton(
+                                onClick = { onSaveGitHub(ghOwner, ghRepo, ghToken) },
+                                shape = CircleShape,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) { Text("Save target") }
+                        }
+
+                        val canUpload = !isSyncing &&
+                            settings.ghUploadEnabled &&
+                            !QBankRepoSyncEngine.isProtectedMainRepo(ghRepo)
+                        QBankButton(
+                            onClick = { onSaveAndUploadToGitHub(ghOwner, ghRepo, ghToken) },
+                            enabled = canUpload,
+                            modifier = Modifier.fillMaxWidth().testTag("settings_sync_upload_button"),
+                        ) {
+                            if (isSyncing) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("Uploading…")
+                            } else {
+                                Icon(Icons.Outlined.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    if (settings.ghUploadEnabled) "Upload now"
+                                    else "Uploads locked",
+                                )
+                            }
+                        }
+                        if (settings.lastSyncAt > 0L) {
+                            val fmt = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(settings.lastSyncAt))
+                            Text(
+                                text = "$fmt · ${settings.lastSyncMsg}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (settings.lastSyncOk) extras.good else extras.bad,
+                            )
+                        }
+                    }
+                }
+            }
+
             // Local Backup & Reset
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(title = "Backup & Data")
@@ -835,7 +910,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Export Progress JSON")
+                            Text("Export progress JSON")
                         }
                         OutlinedButton(
                             onClick = {
@@ -846,7 +921,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Export Card Edits & Notes JSON")
+                            Text("Export edits & notes JSON")
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         OutlinedButton(
@@ -859,7 +934,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Run interactive setup wizard")
+                            Text("Setup wizard")
                         }
                         OutlinedButton(
                             onClick = onStartGuidedTour,
@@ -871,7 +946,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Outlined.TipsAndUpdates, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Take 5-tab interactive tour")
+                            Text("App tour")
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         TextButton(
@@ -883,7 +958,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Outlined.DeleteForever, contentDescription = null, tint = extras.bad)
                             Spacer(Modifier.width(8.dp))
-                            Text("Reset all study progress", color = extras.bad)
+                            Text("Reset study progress", color = extras.bad)
                         }
                         TextButton(
                             onClick = { showFreshStartDialog = true },
@@ -894,7 +969,7 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Outlined.RestartAlt, contentDescription = null, tint = extras.bad)
                             Spacer(Modifier.width(8.dp))
-                            Text("Full fresh start (reset everything)", color = extras.bad)
+                            Text("Fresh start reset", color = extras.bad)
                         }
                     }
                 }
@@ -918,8 +993,8 @@ fun SettingsScreen(
             onDismissRequest = { showResetDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             shape = MaterialTheme.shapes.large,
-            title = { Text("Reset all study progress?", style = MaterialTheme.typography.titleLarge) },
-            text = { Text("This clears spaced-repetition schedules, attempt history, bookmarks, personal notes, and drill progress. Local card edits are kept.", style = MaterialTheme.typography.bodyMedium) },
+            title = { Text("Reset study progress?", style = MaterialTheme.typography.titleLarge) },
+            text = { Text("Clears schedules, attempts, bookmarks, notes, and drill progress. Card edits are kept.", style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -944,23 +1019,23 @@ fun SettingsScreen(
         )
     }
 
-    if (showUseBuiltInDialog) {
+    if (showClearContentDialog) {
         AlertDialog(
-            onDismissRequest = { showUseBuiltInDialog = false },
+            onDismissRequest = { showClearContentDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             shape = MaterialTheme.shapes.large,
-            title = { Text("Use the built-in content?", style = MaterialTheme.typography.titleLarge) },
-            text = { Text("This removes downloaded cards and notes and falls back to the copies bundled inside the app. Your study progress, bookmarks, and card edits are never touched.", style = MaterialTheme.typography.bodyMedium) },
+            title = { Text("Clear imported content?", style = MaterialTheme.typography.titleLarge) },
+            text = { Text("Removes imported cards, notes, drills, and cached diagrams.", style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        showUseBuiltInDialog = false
-                        onUseBuiltInContent()
+                        showClearContentDialog = false
+                        onClearImportedContent()
                     },
-                ) { Text("Use built-in") }
+                ) { Text("Clear", color = extras.bad) }
             },
             dismissButton = {
-                TextButton(onClick = { showUseBuiltInDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showClearContentDialog = false }) { Text("Cancel") }
             },
         )
     }

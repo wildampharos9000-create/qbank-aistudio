@@ -3,7 +3,6 @@ package com.example.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,6 +13,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -31,21 +34,39 @@ private data class PadKey(
     val weight: Float = 1f,
 )
 
-private val SCIENTIFIC_ROWS: List<List<PadKey>> = listOf(
-    listOf(
-        PadKey("sin°", "sin(", KeyKind.FN),
-        PadKey("cos°", "cos(", KeyKind.FN),
-        PadKey("tan°", "tan(", KeyKind.FN),
-        PadKey("log", "log(", KeyKind.FN),
-        PadKey("ln", "ln(", KeyKind.FN),
-    ),
-    listOf(
-        PadKey("(", "(", KeyKind.FN),
-        PadKey(")", ")", KeyKind.FN),
-        PadKey("x²", "^2", KeyKind.FN),
-        PadKey("xʸ", "^", KeyKind.FN),
-        PadKey("√", "√(", KeyKind.FN),
-    ),
+private val FN_ROW_PRIMARY: List<PadKey> = listOf(
+    PadKey("a/b", "FRAC", KeyKind.PRIMARY),
+    PadKey("sin°", "sin(", KeyKind.FN),
+    PadKey("cos°", "cos(", KeyKind.FN),
+    PadKey("tan°", "tan(", KeyKind.FN),
+    PadKey("ln", "ln(", KeyKind.FN),
+)
+
+private val FN_ROW_SECOND: List<PadKey> = listOf(
+    PadKey("a/b", "FRAC", KeyKind.PRIMARY),
+    PadKey("sin⁻¹", "sin⁻¹(", KeyKind.FN),
+    PadKey("cos⁻¹", "cos⁻¹(", KeyKind.FN),
+    PadKey("tan⁻¹", "tan⁻¹(", KeyKind.FN),
+    PadKey("eˣ", "exp(", KeyKind.FN),
+)
+
+private val ROW2_PRIMARY: List<PadKey> = listOf(
+    PadKey("(", "(", KeyKind.FN),
+    PadKey(")", ")", KeyKind.FN),
+    PadKey("x²", "^2", KeyKind.FN),
+    PadKey("xʸ", "^", KeyKind.FN),
+    PadKey("√", "√(", KeyKind.FN),
+)
+
+private val ROW2_SECOND: List<PadKey> = listOf(
+    PadKey("log", "log(", KeyKind.FN),
+    PadKey("10ˣ", "10^(", KeyKind.FN),
+    PadKey("|x|", "abs(", KeyKind.FN),
+    PadKey("ⁿ√", "^(1/", KeyKind.FN),
+    PadKey("e", "e", KeyKind.FN),
+)
+
+private val BASE_NUM_ROWS: List<List<PadKey>> = listOf(
     listOf(
         PadKey("7", "7"),
         PadKey("8", "8"),
@@ -86,6 +107,15 @@ fun ScientificKeypad(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
+    var secondMode by remember { mutableStateOf(false) }
+
+    val rows = remember(secondMode) {
+        listOf(
+            if (secondMode) FN_ROW_SECOND else FN_ROW_PRIMARY,
+            if (secondMode) ROW2_SECOND else ROW2_PRIMARY,
+        ) + BASE_NUM_ROWS
+    }
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -98,31 +128,54 @@ fun ScientificKeypad(
                 .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // Utility strip: + Scratch, caret left/right, Next box, Hide
+            // Utility strip: 2nd toggle, + Scratch, caret left/right, Next box, Hide
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                StripChip("+ Scratch", Modifier.weight(1.3f).testTag("keypad_add_scratch")) {
+                StripChip(
+                    label = "2nd",
+                    selected = secondMode,
+                    modifier = Modifier.weight(0.85f).testTag("keypad_2nd"),
+                ) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    secondMode = !secondMode
+                }
+                StripChip(
+                    label = "+ Scratch",
+                    modifier = Modifier.weight(1.2f).testTag("keypad_add_scratch"),
+                ) {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onAddScratch()
                 }
-                StripChip("‹", Modifier.weight(0.75f).testTag("keypad_caret_left")) {
+                StripChip(
+                    label = "‹",
+                    modifier = Modifier.weight(0.65f).testTag("keypad_caret_left"),
+                ) {
                     onMoveCaret(-1)
                 }
-                StripChip("›", Modifier.weight(0.75f).testTag("keypad_caret_right")) {
+                StripChip(
+                    label = "›",
+                    modifier = Modifier.weight(0.65f).testTag("keypad_caret_right"),
+                ) {
                     onMoveCaret(1)
                 }
-                StripChip("Next box", Modifier.weight(1.2f).testTag("keypad_next_box")) {
+                StripChip(
+                    label = "Next",
+                    modifier = Modifier.weight(0.9f).testTag("keypad_next_box"),
+                ) {
                     onNextBox()
                 }
-                StripChip("Hide", Modifier.weight(0.95f).testTag("keypad_hide")) {
+                StripChip(
+                    label = "Hide",
+                    modifier = Modifier.weight(0.8f).testTag("keypad_hide"),
+                ) {
                     onHide()
                 }
             }
 
-            // 6x5 Scientific Engineering Keypad
-            SCIENTIFIC_ROWS.forEach { row ->
+            // 6x5 Scientific Engineering Keypad with stacked fraction (`a/b`) & 2nd shift
+            rows.forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -133,7 +186,7 @@ fun ScientificKeypad(
                             KeyKind.OP -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
                             KeyKind.FN -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant
                             KeyKind.ACTION -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
-                            KeyKind.PRIMARY -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+                            KeyKind.PRIMARY -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
                         }
                         Surface(
                             onClick = {
@@ -151,7 +204,7 @@ fun ScientificKeypad(
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
                                     text = key.label,
-                                    style = if (key.kind == KeyKind.FN) {
+                                    style = if (key.kind == KeyKind.FN || key.kind == KeyKind.PRIMARY) {
                                         QBankTheme.mono.keypadFn
                                     } else {
                                         QBankTheme.mono.keypadDigit
@@ -169,6 +222,7 @@ fun ScientificKeypad(
 @Composable
 private fun StripChip(
     label: String,
+    selected: Boolean = false,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -176,8 +230,8 @@ private fun StripChip(
         onClick = onClick,
         modifier = modifier.heightIn(min = 38.dp),
         shape = QBankTheme.shapes.keypadChip,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),

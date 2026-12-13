@@ -179,7 +179,7 @@ fun ReaderFigureCard(
                 FigurePlaceholderRow(
                     icon = Icons.Outlined.Image,
                     title = if (caption.isBlank()) "Figure" else "Figure: $caption",
-                    subtitle = "Connect GitHub in Settings to see figures",
+                    subtitle = "Connect GitHub in Settings",
                     modifier = Modifier.clickable {
                         result = null
                         shouldLoad = true
@@ -191,8 +191,8 @@ fun ReaderFigureCard(
             is FigureLoadResult.Unavailable -> {
                 FigurePlaceholderRow(
                     icon = Icons.Outlined.BrokenImage,
-                    title = if (caption.isBlank()) "Figure unavailable offline" else "Figure: $caption",
-                    subtitle = "Connect GitHub in Settings to see figures · Tap to retry",
+                    title = if (caption.isBlank()) "Figure unavailable" else "Figure: $caption",
+                    subtitle = "Offline · Tap to retry",
                     modifier = Modifier.clickable {
                         result = null
                         shouldLoad = true
@@ -215,7 +215,7 @@ fun ReaderFigureCard(
                             strokeWidth = 2.dp,
                         )
                         Text(
-                            text = if (caption.isBlank()) "Loading figure…" else "Loading figure: $caption…",
+                            text = if (caption.isBlank()) "Loading…" else "Loading: $caption…",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -225,9 +225,9 @@ fun ReaderFigureCard(
                         icon = Icons.Outlined.Image,
                         title = if (caption.isBlank()) "Figure" else "Figure: $caption",
                         subtitle = if (figureLoader == null) {
-                            "Connect GitHub in Settings to see figures"
+                            "Connect GitHub in Settings"
                         } else {
-                            "Diagram loads when scrolled into view"
+                            "Loads on scroll"
                         },
                     )
                 }
@@ -272,7 +272,7 @@ private fun FigurePlaceholderRow(
 }
 
 @Composable
-private fun FigureFullscreenViewer(
+internal fun FigureFullscreenViewer(
     initialBitmap: Bitmap,
     cachedFile: File,
     caption: String,

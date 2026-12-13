@@ -156,6 +156,31 @@ object ReadMore {
                 return bestNote to null
             }
         }
+
+        // Step 3: fallback to Subject Wiki Reference article for the matching subject
+        if (query.packSubject.isNotBlank()) {
+            val subjectLow = query.packSubject.trim().lowercase()
+            val directWiki = notes.firstOrNull { note ->
+                note.type.equals("article", ignoreCase = true) && (
+                    note.subject.trim().equals(subjectLow, ignoreCase = true) ||
+                        note.title.trim().equals(subjectLow, ignoreCase = true)
+                    )
+            }
+            if (directWiki != null) return directWiki to null
+        }
+        var bestWiki: PrimerNoteMeta? = null
+        var bestWikiScore = 0.0
+        for (note in notes) {
+            if (!note.type.equals("article", ignoreCase = true)) continue
+            val s = scoreNote(note)
+            if (s > bestWikiScore) {
+                bestWikiScore = s
+                bestWiki = note
+            }
+        }
+        if (bestWiki != null && bestWikiScore >= 0.45) {
+            return bestWiki to null
+        }
         return null
     }
 

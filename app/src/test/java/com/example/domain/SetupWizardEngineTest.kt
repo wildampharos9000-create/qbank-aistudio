@@ -10,28 +10,28 @@ class SetupWizardEngineTest {
 
     @Test
     fun freshStartResetTriggeredWhenAppliedEpochBehindCurrent() {
-        assertTrue(SetupWizardEngine.needsFreshStartReset(appliedEpoch = 0, currentEpoch = 1))
-        assertFalse(SetupWizardEngine.needsFreshStartReset(appliedEpoch = 1, currentEpoch = 1))
-        assertFalse(SetupWizardEngine.needsFreshStartReset(appliedEpoch = 2, currentEpoch = 1))
+        assertEquals(2, SetupWizardEngine.CURRENT_FRESH_START_EPOCH)
+        assertTrue(SetupWizardEngine.needsFreshStartReset(appliedEpoch = 0))
+        assertTrue(SetupWizardEngine.needsFreshStartReset(appliedEpoch = 1))
+        assertFalse(SetupWizardEngine.needsFreshStartReset(appliedEpoch = 2))
+        assertFalse(SetupWizardEngine.needsFreshStartReset(appliedEpoch = 3))
     }
 
     @Test
     fun shouldShowSetupWhenIncompleteOrEpochNeedsReset() {
-        assertTrue(SetupWizardEngine.shouldShowSetup(setupCompleted = false, appliedEpoch = 1, currentEpoch = 1))
-        assertTrue(SetupWizardEngine.shouldShowSetup(setupCompleted = true, appliedEpoch = 0, currentEpoch = 1))
-        assertFalse(SetupWizardEngine.shouldShowSetup(setupCompleted = true, appliedEpoch = 1, currentEpoch = 1))
+        assertTrue(SetupWizardEngine.shouldShowSetup(setupCompleted = false, appliedEpoch = 2, currentEpoch = 2))
+        assertTrue(SetupWizardEngine.shouldShowSetup(setupCompleted = true, appliedEpoch = 1, currentEpoch = 2))
+        assertFalse(SetupWizardEngine.shouldShowSetup(setupCompleted = true, appliedEpoch = 2, currentEpoch = 2))
     }
 
     @Test
-    fun contentModeAssetLoadingRules() {
+    fun contentModeAssetLoadingRulesNeverLoadBuiltInAssets() {
         assertFalse(SetupWizardEngine.shouldLoadBuiltInAssets(ContentMode.EMPTY))
         assertFalse(SetupWizardEngine.shouldLoadBuiltInAssets(ContentMode.IMPORTED))
-        assertTrue(SetupWizardEngine.shouldLoadBuiltInAssets(ContentMode.BUILT_IN))
 
         assertFalse(SetupWizardEngine.shouldLoadDownloadedAssets(ContentMode.EMPTY, hasDownloadedFiles = true))
         assertTrue(SetupWizardEngine.shouldLoadDownloadedAssets(ContentMode.IMPORTED, hasDownloadedFiles = true))
         assertFalse(SetupWizardEngine.shouldLoadDownloadedAssets(ContentMode.IMPORTED, hasDownloadedFiles = false))
-        assertTrue(SetupWizardEngine.shouldLoadDownloadedAssets(ContentMode.BUILT_IN, hasDownloadedFiles = true))
     }
 
     @Test
@@ -82,10 +82,31 @@ class SetupWizardEngineTest {
     }
 
     @Test
-    fun contentModeFromKeyDefaultsToEmpty() {
+    fun contentModeFromKeyMapsLegacyBuiltInAndUnknownToEmpty() {
         assertEquals(ContentMode.EMPTY, ContentMode.fromKey(null))
         assertEquals(ContentMode.EMPTY, ContentMode.fromKey("unknown"))
-        assertEquals(ContentMode.BUILT_IN, ContentMode.fromKey("built_in"))
+        assertEquals(ContentMode.EMPTY, ContentMode.fromKey("built_in"))
         assertEquals(ContentMode.IMPORTED, ContentMode.fromKey("imported"))
+    }
+
+    @Test
+    fun defaultsShipCompletelyEmptyWithNoHardcodedExternalRepos() {
+        assertTrue(BuiltInDrills.packs.isEmpty())
+        assertEquals("", ContentUpdateEngine.DEFAULT_CONTENT_OWNER)
+        assertEquals("", ContentUpdateEngine.DEFAULT_CONTENT_REPO)
+        assertFalse(
+            ContentUpdateEngine.hasConfiguredSource(
+                ContentUpdateEngine.DEFAULT_CONTENT_OWNER,
+                ContentUpdateEngine.DEFAULT_CONTENT_REPO,
+            ),
+        )
+        assertEquals("", FigureHelper.DEFAULT_FIGURES_OWNER)
+        assertEquals("", FigureHelper.DEFAULT_FIGURES_REPO)
+        val defaults = AppSettings()
+        assertEquals(ContentMode.EMPTY, defaults.contentMode)
+        assertEquals("", defaults.ghOwner)
+        assertEquals("", defaults.ghRepo)
+        assertEquals("", defaults.contentOwner)
+        assertEquals("", defaults.contentRepo)
     }
 }

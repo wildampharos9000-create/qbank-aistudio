@@ -73,7 +73,7 @@ fun LoadFromFilesSheet(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "Copy updated files onto your phone and load them offline. Study progress, bookmarks, and card edits stay intact, and you can switch back to built-in content anytime.",
+                text = "Load local files offline. Progress and edits stay intact.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -117,7 +117,7 @@ fun LoadFromFilesSheet(
                     LoadFileActionRow(
                         icon = Icons.Outlined.Style,
                         title = "Card files (.json)",
-                        subtitle = "Pick one or more bank/*.json subject files",
+                        subtitle = "Subject bank files",
                         enabled = !isBusy,
                         testTagName = "load_files_cards_action",
                         onClick = onPickCardFiles,
@@ -129,7 +129,7 @@ fun LoadFromFilesSheet(
                     LoadFileActionRow(
                         icon = Icons.Outlined.Description,
                         title = "Notes (.md)",
-                        subtitle = "Pick reading packs or course overview files",
+                        subtitle = "Reading packs & notes",
                         enabled = !isBusy,
                         testTagName = "load_files_notes_action",
                         onClick = onPickNoteFiles,
@@ -141,7 +141,7 @@ fun LoadFromFilesSheet(
                     LoadFileActionRow(
                         icon = Icons.Outlined.TableChart,
                         title = "Workbook (.xlsx)",
-                        subtitle = "Pick an exported question bank spreadsheet",
+                        subtitle = "Question bank spreadsheet",
                         enabled = !isBusy,
                         testTagName = "load_files_workbook_action",
                         onClick = onPickWorkbooks,

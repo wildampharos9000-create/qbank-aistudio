@@ -112,3 +112,52 @@ data class DrillStatEntity(
     val lastOk: Boolean = false,
     val lastAt: Long = 0L,
 )
+
+@Entity(tableName = "lecture_drill_sources")
+data class LectureDrillSourceEntity(
+    @PrimaryKey val id: String,
+    val drillKey: String,
+    val displayName: String,
+    val mimeType: String,
+    val localPath: String,
+    val sizeBytes: Long,
+    val enabled: Boolean,
+    val createdAt: Long,
+)
+
+@Entity(tableName = "lecture_drill_versions")
+data class LectureDrillVersionEntity(
+    @PrimaryKey val versionId: String,
+    val baseDrillId: String,
+    val sourceSignature: String,
+    val useBasePack: Boolean,
+    val enabledSourceIdsJson: String,
+    val drillJson: String,
+    val promptUsed: String,
+    val title: String,
+    val createdAt: Long,
+    val isActive: Boolean,
+)
+
+@Entity(tableName = "lecture_drill_prefs")
+data class LectureDrillPrefEntity(
+    @PrimaryKey val baseDrillId: String,
+    val useBasePack: Boolean,
+    val activeVersionId: String?,
+    val updatedAt: Long,
+)
+
+@Entity(tableName = "custom_lecture_drills")
+data class CustomLectureDrillEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val subject: String,
+    val boardGroup: String,
+    val drillJson: String,
+    val sourceUploadIdsJson: String,
+    val originBaseDrillId: String?,
+    val promptUsed: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+)
+

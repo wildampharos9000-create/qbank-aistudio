@@ -134,4 +134,115 @@ class FiledUnderTest {
             ssEdits.toMap(),
         )
     }
+
+    @Test
+    fun `tagCounts counts tags accurately across all four levels including multi-value fields`() {
+        val cards = listOf(
+            card("c1", "MDSP", "Machine Design 1", "Springs", "Helical; Leaf", "Compression; Fatigue"),
+            card("c2", "MDSP", "Machine Design 1", "Springs", "Helical", "Compression"),
+            card("c3", "MDSP", "Machine Design 1", "Shafts", "Torsion", "Hollow"),
+            card("c4", "MDSP", "Machine Design 2", "Gears", "Spur", "Bending"),
+        )
+
+        assertEquals(
+            mapOf("machine design 1" to 3, "machine design 2" to 1),
+            FiledUnder.tagCounts(cards, FiledUnder.TagLevel.SUBJECT),
+        )
+        assertEquals(
+            mapOf("springs" to 2, "shafts" to 1),
+            FiledUnder.tagCounts(cards, FiledUnder.TagLevel.TOPIC, subject = "Machine Design 1"),
+        )
+        assertEquals(
+            mapOf("helical" to 2, "leaf" to 1),
+            FiledUnder.tagCounts(cards, FiledUnder.TagLevel.SUBTOPIC, subject = "Machine Design 1", topic = "Springs"),
+        )
+        assertEquals(
+            mapOf("compression" to 2, "fatigue" to 1),
+            FiledUnder.tagCounts(
+                cards,
+                FiledUnder.TagLevel.SUBSUBTOPIC,
+                subject = "Machine Design 1",
+                topic = "Springs",
+                subtopic = "Helical",
+            ),
+        )
+    }
+
+    @Test
+    fun `buildTagRenameOrDeleteEdits handles rename and delete with cascading child clears`() {
+        val cards = listOf(
+            card("c1", "MDSP", "Machine Design 1", "Springs", "Helical; Leaf", "Compression; Fatigue"),
+            card("c2", "MDSP", "Machine Design 1", "Springs", "Helical", "Compression"),
+            card("c3", "MDSP", "Machine Design 1", "Shafts", "Torsion", "Hollow"),
+        )
+
+        // Delete Subject -> clears subjectArea, topic, subtopic, subsubtopic
+        val delSubj = FiledUnder.buildTagRenameOrDeleteEdits(
+            cards = cards,
+            level = FiledUnder.TagLevel.SUBJECT,
+            subject = "",
+            topic = "",
+            subtopic = "",
+            oldName = "Machine Design 1",
+            newNameRaw = "",
+        ).toMap()
+        assertEquals(setOf("c1", "c2", "c3"), delSubj.keys)
+        assertEquals(
+            mapOf("subjectArea" to "", "topic" to "", "subtopic" to "", "subsubtopic" to ""),
+            delSubj["c1"],
+        )
+
+        // Delete Topic -> clears topic, subtopic, subsubtopic only on matching topic
+        val delTopic = FiledUnder.buildTagRenameOrDeleteEdits(
+            cards = cards,
+            level = FiledUnder.TagLevel.TOPIC,
+            subject = "Machine Design 1",
+            topic = "",
+            subtopic = "",
+            oldName = "Springs",
+            newNameRaw = "   ",
+        ).toMap()
+        assertEquals(setOf("c1", "c2"), delTopic.keys)
+        assertEquals(mapOf("topic" to "", "subtopic" to "", "subsubtopic" to ""), delTopic["c2"])
+
+        // Delete Subtopic "Helical": c1 keeps "Leaf" and its subsubtopic, c2 becomes empty and clears subsubtopic
+        val delSub = FiledUnder.buildTagRenameOrDeleteEdits(
+            cards = cards,
+            level = FiledUnder.TagLevel.SUBTOPIC,
+            subject = "Machine Design 1",
+            topic = "Springs",
+            subtopic = "",
+            oldName = "Helical",
+            newNameRaw = "",
+        ).toMap()
+        assertEquals(mapOf("subtopic" to "Leaf"), delSub["c1"])
+        assertEquals(mapOf("subtopic" to "", "subsubtopic" to ""), delSub["c2"])
+
+        // Rename Sub-subtopic "Compression" into existing "Fatigue" dedupes case-insensitively on c1
+        val mergeSubsub = FiledUnder.buildTagRenameOrDeleteEdits(
+            cards = cards,
+            level = FiledUnder.TagLevel.SUBSUBTOPIC,
+            subject = "Machine Design 1",
+            topic = "Springs",
+            subtopic = "Helical",
+            oldName = "Compression",
+            newNameRaw = "Fatigue",
+        ).toMap()
+        assertEquals(mapOf("subsubtopic" to "Fatigue"), mergeSubsub["c1"])
+        assertEquals(mapOf("subsubtopic" to "Fatigue"), mergeSubsub["c2"])
+
+        // Delete Sub-subtopic "Compression" removes only that tag
+        val delSubsub = FiledUnder.buildTagRenameOrDeleteEdits(
+            cards = cards,
+            level = FiledUnder.TagLevel.SUBSUBTOPIC,
+            subject = "Machine Design 1",
+            topic = "Springs",
+            subtopic = "Helical",
+            oldName = "Compression",
+            newNameRaw = "",
+        ).toMap()
+        assertEquals(mapOf("subsubtopic" to "Fatigue"), delSubsub["c1"])
+        assertEquals(mapOf("subsubtopic" to ""), delSubsub["c2"])
+    }
 }
+

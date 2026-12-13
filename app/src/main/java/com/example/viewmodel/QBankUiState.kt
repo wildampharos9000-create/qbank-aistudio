@@ -6,9 +6,11 @@ import com.example.domain.DrillGradeResult
 import com.example.domain.DrillPack
 import com.example.domain.DrillTier
 import com.example.domain.InstantiatedDrillItem
+import com.example.domain.MathExpressionState
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
 import com.example.domain.ReadMore
+import com.example.domain.StudyLoopResolver
 
 enum class MainTab(val route: String, val label: String) {
     TODAY("today", "Today"),
@@ -29,7 +31,16 @@ sealed interface ActiveOverlay {
     data object TopicBrowser : ActiveOverlay
     data class SetEditor(val setId: String?) : ActiveOverlay
     data class DrillSetEditor(val setId: String?) : ActiveOverlay
+    data object CardBrowser : ActiveOverlay
 }
+
+data class LectureDrillAiUiState(
+    val isGenerating: Boolean = false,
+    val statusMessage: String = "",
+    val errorMessage: String? = null,
+    val pendingRenameCustomDrillId: String? = null,
+    val pendingRenameDefaultTitle: String = "",
+)
 
 data class BoardGroupStat(
     val group: String,
@@ -60,6 +71,20 @@ data class TodayMetrics(
     val subjectStats: List<SubjectProgressStat> = emptyList(),
 )
 
+data class SessionHistoryEntry(
+    val index: Int,
+    val cardId: String,
+    val previousSrs: com.example.domain.SrsState?,
+    val srsWasSaved: Boolean,
+    val attemptRecorded: Boolean,
+    val prevRelearnIds: Set<String>,
+    val prevAgainCount: Int,
+    val prevAnsweredCount: Int,
+    val prevCorrectCount: Int,
+    val prevResults: Map<String, Boolean>,
+    val prevCardIds: List<String>,
+)
+
 data class StudySessionState(
     val title: String,
     val mode: String, // "srs" | "quiz" | "practice"
@@ -72,10 +97,16 @@ data class StudySessionState(
     val completed: Boolean = false,
     val setId: String? = null,
     val results: Map<String, Boolean> = emptyMap(),
+    val relearnIds: Set<String> = emptySet(),
+    val againCount: Int = 0,
+    val history: List<SessionHistoryEntry> = emptyList(),
+    val attemptRecordedForCurrent: Boolean = false,
 ) {
     val currentCardId: String? get() = cardIds.getOrNull(currentIndex)
     val total: Int get() = cardIds.size
-    val missedCardIds: List<String> get() = cardIds.filter { results[it] == false }
+    val canUndo: Boolean get() = history.isNotEmpty()
+    val remainingCardIds: List<String> get() = if (completed) emptyList() else cardIds.drop(currentIndex)
+    val missedCardIds: List<String> get() = cardIds.distinct().filter { results[it] == false }
 }
 
 data class DrillFieldState(
@@ -83,6 +114,7 @@ data class DrillFieldState(
     val unit: String,
     val expr: String = "",
     val caretPos: Int = 0,
+    val math: MathExpressionState = MathExpressionState(),
     val gradeResult: DrillGradeResult? = null,
     val locked: Boolean = false,
     val expectedDisplay: String = "",
@@ -92,6 +124,7 @@ data class ScratchPadState(
     val id: Int,
     val expr: String = "",
     val caretPos: Int = 0,
+    val math: MathExpressionState = MathExpressionState(),
 )
 
 sealed interface DrillTarget {
@@ -119,6 +152,7 @@ data class DrillSessionState(
     val triesOnPart: Int = 0,
     val showHint: Boolean = false,
     val showGiven: Boolean = true,
+    val stemCollapsed: Boolean = false,
     val feedback: DrillFeedback? = null,
     val partSolved: Boolean = false,
     val keypadVisible: Boolean = true,
@@ -178,6 +212,7 @@ data class NoteReaderState(
     val isLoading: Boolean = false,
     val targetHeading: String? = null,
     val initialScrollFraction: Float = 0f,
+    val studyLoop: StudyLoopResolver.StudyLoopContext = StudyLoopResolver.StudyLoopContext(),
 )
 
 data class GlobalSearchResult(

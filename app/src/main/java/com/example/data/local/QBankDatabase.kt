@@ -19,8 +19,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         RecentItemEntity::class,
         DrillSetEntity::class,
         DrillStatEntity::class,
+        LectureDrillSourceEntity::class,
+        LectureDrillVersionEntity::class,
+        LectureDrillPrefEntity::class,
+        CustomLectureDrillEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class QBankDatabase : RoomDatabase() {
@@ -78,6 +82,71 @@ abstract class QBankDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `lecture_drill_sources` (
+                        `id` TEXT NOT NULL,
+                        `drillKey` TEXT NOT NULL,
+                        `displayName` TEXT NOT NULL,
+                        `mimeType` TEXT NOT NULL,
+                        `localPath` TEXT NOT NULL,
+                        `sizeBytes` INTEGER NOT NULL,
+                        `enabled` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `lecture_drill_versions` (
+                        `versionId` TEXT NOT NULL,
+                        `baseDrillId` TEXT NOT NULL,
+                        `sourceSignature` TEXT NOT NULL,
+                        `useBasePack` INTEGER NOT NULL,
+                        `enabledSourceIdsJson` TEXT NOT NULL,
+                        `drillJson` TEXT NOT NULL,
+                        `promptUsed` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `isActive` INTEGER NOT NULL,
+                        PRIMARY KEY(`versionId`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `lecture_drill_prefs` (
+                        `baseDrillId` TEXT NOT NULL,
+                        `useBasePack` INTEGER NOT NULL,
+                        `activeVersionId` TEXT,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`baseDrillId`)
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `custom_lecture_drills` (
+                        `id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `subject` TEXT NOT NULL,
+                        `boardGroup` TEXT NOT NULL,
+                        `drillJson` TEXT NOT NULL,
+                        `sourceUploadIdsJson` TEXT NOT NULL,
+                        `originBaseDrillId` TEXT,
+                        `promptUsed` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: QBankDatabase? = null
 
@@ -88,7 +157,7 @@ abstract class QBankDatabase : RoomDatabase() {
                     QBankDatabase::class.java,
                     "qbank_local.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { INSTANCE = it }
             }

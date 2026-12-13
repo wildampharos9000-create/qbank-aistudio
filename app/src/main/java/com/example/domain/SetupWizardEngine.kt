@@ -10,7 +10,7 @@ object SetupWizardEngine {
      * Incrementing this epoch triggers a one-time fresh-start reset on launch
      * for devices/builds that have not yet applied this epoch.
      */
-    const val CURRENT_FRESH_START_EPOCH: Int = 1
+    const val CURRENT_FRESH_START_EPOCH: Int = 2
 
     enum class SetupStep(
         val index: Int,
@@ -42,41 +42,41 @@ object SetupWizardEngine {
             index = 0,
             tabRoute = "today",
             tabLabel = "Today",
-            title = "Your daily study hub",
-            body = "Switch between PIPE, MESL, and MDSP anytime, see cards due today, and jump right into Quick 10 or your subject progress.",
-            tip = "Tip: Tap the study mode pill in the top bar from any screen to switch focus.",
+            title = "Daily hub",
+            body = "Check due cards, jump into Quick 10, and track subject progress.",
+            tip = "Tap the mode pill in the top bar anytime to switch groups.",
         ),
         LIBRARY(
             index = 1,
             tabRoute = "library",
             tabLabel = "Library",
-            title = "Free reading & saved sections",
-            body = "Read every course note and study guide offline at your own pace, and bookmark sections to revisit later.",
-            tip = "Tip: Your scroll position is remembered automatically per note.",
+            title = "Notes & reading packs",
+            body = "Read notes and packs offline and save sections with ★.",
+            tip = "Reading position is saved per note.",
         ),
         REVIEW(
             index = 2,
             tabRoute = "review",
             tabLabel = "Review",
-            title = "Reading packs in order",
-            body = "Work through structured lessons sequentially, pick up where you left off with Continue, and check off packs as done.",
-            tip = "Tip: Great for structured topic-by-topic coverage before drilling cards.",
+            title = "Ordered reviewers",
+            body = "Follow reviewers and lectures in order and mark them done.",
+            tip = "Use Continue to pick up where you left off.",
         ),
         DRILL(
             index = 3,
             tabRoute = "drill",
             tabLabel = "Drill",
-            title = "Problem solving with fresh numbers",
-            body = "Practice engineering calculations with randomized givens, step-by-step hints, custom drill sets, and a built-in scientific keypad.",
-            tip = "Tip: Use scratch pads inside a drill to keep intermediate values handy.",
+            title = "Problem solving",
+            body = "Practice calculations with fresh numbers, hints, and a math keypad.",
+            tip = "Use the scratch box for intermediate values.",
         ),
         CARDS(
             index = 4,
             tabRoute = "cards",
             tabLabel = "Cards",
-            title = "Question bank & spaced repetition",
-            body = "Browse by subject, filter with the search bar, manage custom card sets, and memorize with SM-2 spaced repetition.",
-            tip = "Tip: Long-press or tap card actions to flag, edit, bury, or reschedule cards.",
+            title = "Question cards",
+            body = "Study saved sets, browse by subject, and review with SRS.",
+            tip = "Long-press or tap menu to flag, edit, bury, or reschedule.",
         );
     }
 
@@ -102,15 +102,13 @@ object SetupWizardEngine {
         currentEpoch: Int = CURRENT_FRESH_START_EPOCH,
     ): Boolean = !setupCompleted || needsFreshStartReset(appliedEpoch, currentEpoch)
 
-    fun shouldLoadBuiltInAssets(contentMode: ContentMode): Boolean =
-        contentMode == ContentMode.BUILT_IN
+    fun shouldLoadBuiltInAssets(contentMode: ContentMode): Boolean = false
 
     fun shouldLoadDownloadedAssets(
         contentMode: ContentMode,
         hasDownloadedFiles: Boolean,
     ): Boolean = when (contentMode) {
         ContentMode.EMPTY -> false
-        ContentMode.BUILT_IN -> hasDownloadedFiles
         ContentMode.IMPORTED -> hasDownloadedFiles
     }
 
@@ -130,12 +128,11 @@ object SetupWizardEngine {
         TourStep.entries.firstOrNull { it.index == current.index - 1 }
 
     fun contentModeSummary(mode: ContentMode, importedCardCount: Int = 0): String = when (mode) {
-        ContentMode.BUILT_IN -> "Built-in ME Board Exam Bank (39 subjects, notes & drills)"
         ContentMode.IMPORTED -> if (importedCardCount > 0) {
-            "Imported files ($importedCardCount cards ready)"
+            "Imported ($importedCardCount cards)"
         } else {
-            "Imported local / GitHub content"
+            "Imported content"
         }
-        ContentMode.EMPTY -> "Empty fresh slate (add content anytime)"
+        ContentMode.EMPTY -> "Empty slate"
     }
 }

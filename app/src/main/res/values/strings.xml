@@ -14,5 +14,5 @@
     <string name="cd_next_question">Next question</string>
     <string name="cd_close">Close</string>
     <string name="loading_bank">Loading question bank…</string>
-    <string name="empty_search">Search across 24,000+ ME board questions and course notes.</string>
+    <string name="empty_search">Search ME board questions and notes.</string>
 </resources>

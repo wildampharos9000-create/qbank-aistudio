@@ -195,7 +195,7 @@ fun TopicBrowserScreen(
                         ) {
                             Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Study ${nf.format(current.cardIds.size)} cards (${nf.format(tried)} tried)")
+                            Text("Study ${nf.format(current.cardIds.size)} (${nf.format(tried)} tried)")
                         }
                         FilledTonalButton(
                             onClick = { makeSetNode = current },
@@ -207,7 +207,7 @@ fun TopicBrowserScreen(
                         ) {
                             Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Make a card set from these ${nf.format(current.cardIds.size)} cards")
+                            Text("Save as card set")
                         }
                     }
                 }
@@ -239,8 +239,8 @@ fun TopicBrowserScreen(
                 item(key = "loading") {
                     EmptyStateBlock(
                         icon = Icons.Outlined.Search,
-                        title = "Loading the outline",
-                        subtitle = "The question bank is still loading.",
+                        title = "Loading outline…",
+                        subtitle = "Loading cards…",
                     )
                 }
             }
@@ -295,7 +295,7 @@ fun TopicBrowserScreen(
                 Spacer(Modifier.height(8.dp))
                 TopicOptionRow(
                     icon = Icons.Rounded.PlayArrow,
-                    title = "Study these (${nf.format(target.cardIds.size)} cards)",
+                    title = "Study (${nf.format(target.cardIds.size)})",
                     onClick = {
                         optionsNode = null
                         onStudy(target)
@@ -303,7 +303,7 @@ fun TopicBrowserScreen(
                 )
                 TopicOptionRow(
                     icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
-                    title = "Make a card set",
+                    title = "Save as set",
                     onClick = {
                         optionsNode = null
                         makeSetNode = target
@@ -332,7 +332,7 @@ fun TopicBrowserScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Updates ${nf.format(target.cardIds.size)} cards under \"${target.name}\".",
+                        text = "Updates ${nf.format(target.cardIds.size)} cards.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -376,9 +376,9 @@ fun TopicBrowserScreen(
     renameConfirmTarget?.let { (target, newName) ->
         AlertDialog(
             onDismissRequest = { renameConfirmTarget = null },
-            title = { Text("Rename \"${target.name}\" on ${nf.format(target.cardIds.size)} cards?") },
+            title = { Text("Rename on ${nf.format(target.cardIds.size)} cards?") },
             text = {
-                Text("All ${nf.format(target.cardIds.size)} cards here will be updated to \"$newName\".")
+                Text("\"${target.name}\" → \"$newName\"")
             },
             confirmButton = {
                 Button(

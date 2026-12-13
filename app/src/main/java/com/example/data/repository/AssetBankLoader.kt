@@ -172,6 +172,13 @@ class AssetBankLoader(
             val arr = root.getJSONArray("notes")
             val parsed = List(arr.length()) { i ->
                 val obj = arr.getJSONObject(i)
+                val needsArr = obj.optJSONArray("needs")
+                val needs = if (needsArr != null) {
+                    List(needsArr.length()) { idx -> needsArr.optString(idx, "").trim() }
+                        .filter { it.isNotEmpty() }
+                } else {
+                    emptyList()
+                }
                 PrimerNoteMeta(
                     path = obj.getString("path"),
                     title = obj.getString("title"),
@@ -180,6 +187,11 @@ class AssetBankLoader(
                     semester = obj.optString("semester", ""),
                     type = obj.optString("type", "note"),
                     folder = obj.optString("folder", ""),
+                    needs = needs,
+                    topicWebLevel = obj.optInt("topicWebLevel", -1),
+                    topicWebOrder = obj.optInt("topicWebOrder", -1),
+                    companionDrillId = obj.optString("companionDrillId", ""),
+                    cardTopicHint = obj.optString("cardTopicHint", ""),
                 )
             }
             return LibraryGrouping.backfillMissingSemesters(parsed)

@@ -94,18 +94,18 @@ fun MakeReviewSetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Make a card set") },
+        title = { Text("Save card set") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Saves ${nf.format(cardCount)} cards to Cards › Your sets.",
+                    text = "${nf.format(cardCount)} cards",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Card set name") },
+                    label = { Text("Name") },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -156,12 +156,12 @@ fun BrowserOptionsSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Card Browser Options", style = MaterialTheme.typography.titleLarge)
+            Text("Options", style = MaterialTheme.typography.titleLarge)
 
             OptionRow(
                 icon = Icons.Outlined.Bookmarks,
                 title = "Saved searches",
-                subtitle = if (savedSearchCount == 0) "Save filter combinations for quick reuse" else "$savedSearchCount saved",
+                subtitle = if (savedSearchCount == 0) "Reuse filter combos" else "$savedSearchCount saved",
                 onClick = {
                     onDismiss()
                     onOpenSavedSearches()
@@ -187,9 +187,9 @@ fun BrowserOptionsSheet(
                     modifier = Modifier.size(22.dp),
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Find duplicate questions", style = MaterialTheme.typography.titleSmall)
+                    Text("Duplicates", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = "Show cards with matching question wording side-by-side",
+                        text = "Matching question text",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -202,8 +202,8 @@ fun BrowserOptionsSheet(
 
             OptionRow(
                 icon = Icons.Outlined.HelpOutline,
-                title = "Search tips & operators",
-                subtitle = "Try is:due, group:mdsp, subject:\"Machine Design 1\", flag:red",
+                title = "Search operators",
+                subtitle = "is:due, group:, subject:, flag:",
                 onClick = {
                     onDismiss()
                     onOpenSearchTips()
@@ -215,7 +215,7 @@ fun BrowserOptionsSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "FILTER BY FLAG COLOUR",
+                    text = "FLAG",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -271,7 +271,7 @@ fun BrowserOptionsSheet(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text("Clear all filters")
+                Text("Reset filters")
             }
         }
     }
@@ -343,7 +343,7 @@ fun SavedSearchesSheet(
 
             if (savedSearches.isEmpty()) {
                 Text(
-                    text = "No saved searches yet. Set up your search box or filters, then give it a name above.",
+                    text = "No saved searches.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp),
@@ -429,7 +429,7 @@ fun SearchTipsSheet(
         ) {
             Text("Search Tips", style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Tap any example to add it to your search. Combine terms with spaces, or prefix with - to exclude.",
+                text = "Tap to insert. Prefix with - to exclude.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -535,7 +535,7 @@ fun BulkFlagSheet(
                     .heightIn(min = 48.dp)
                     .testTag("bulk_flag_clear"),
             ) {
-                Text("Clear flag on selected cards")
+                Text("Clear flag")
             }
         }
     }
@@ -567,14 +567,14 @@ fun BulkDueDateSheet(
         ) {
             Text("Set due date ($selectedCount cards)", style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Enter days from today (0 = today), or a range like 1-7 to spread cards evenly across those days.",
+                text = "Days from today (0 = today) or range (1-7).",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
-                label = { Text("Days or range (e.g. 3 or 1-7)") },
+                label = { Text("Days or range") },
                 isError = input.isNotBlank() && parsedRange == null,
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
@@ -644,9 +644,9 @@ fun BulkCardTypeSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Change card type ($selectedCount cards)", style = MaterialTheme.typography.titleLarge)
+            Text("Card type ($selectedCount)", style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Saved as local card edits so you can sync or revert anytime.",
+                text = "Saved as local edits.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -716,7 +716,7 @@ fun BulkMoveTopicSheet(
         ) {
             Text("Move $selectedCount cards", style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Changes are saved in your local card edits overlay so they sync and can be reverted.",
+                text = "Saved as local edits.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -783,9 +783,9 @@ fun BulkFindReplaceSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Find and replace (${selectedCards.size} cards)", style = MaterialTheme.typography.titleLarge)
+            Text("Find & replace (${selectedCards.size})", style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Every replacement is saved in your local card edits overlay so you can revert it later.",
+                text = "Saved as local edits.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -812,7 +812,7 @@ fun BulkFindReplaceSheet(
             )
 
             Text(
-                text = "WHERE TO SEARCH",
+                text = "SCOPE",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -839,14 +839,14 @@ fun BulkFindReplaceSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Match capital letters", style = MaterialTheme.typography.bodyMedium)
+                Text("Match case", style = MaterialTheme.typography.bodyMedium)
                 Switch(checked = matchCase, onCheckedChange = { matchCase = it })
             }
 
             if (find.isNotEmpty()) {
                 Text(
-                    text = if (previewCount == 0) "No matches in the selected cards."
-                    else "Will update $previewCount of ${selectedCards.size} selected cards.",
+                    text = if (previewCount == 0) "No matches."
+                    else "Updates $previewCount of ${selectedCards.size} cards.",
                     style = MaterialTheme.typography.labelMedium,
                     color = if (previewCount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -905,13 +905,13 @@ fun BulkMoreActionsSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("More Actions ($selectedCount selected)", style = MaterialTheme.typography.titleLarge)
+            Text("More ($selectedCount selected)", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(6.dp))
 
             OptionRow(
                 icon = Icons.Outlined.SelectAll,
-                title = "Select all shown ($totalVisibleCount)",
-                subtitle = "Select every card matching the current filter",
+                title = "Select all ($totalVisibleCount)",
+                subtitle = "",
                 onClick = {
                     onSelectAllVisible()
                     onDismiss()
@@ -920,7 +920,7 @@ fun BulkMoreActionsSheet(
             OptionRow(
                 icon = Icons.Outlined.Deselect,
                 title = "Clear selection",
-                subtitle = "Exit multi-select mode",
+                subtitle = "",
                 onClick = {
                     onClearSelection()
                     onDismiss()
@@ -932,7 +932,7 @@ fun BulkMoreActionsSheet(
             OptionRow(
                 icon = Icons.Outlined.Schedule,
                 title = "Set due date…",
-                subtitle = "Schedule cards due on one day or spread across a range",
+                subtitle = "",
                 onClick = {
                     onDismiss()
                     onOpenSetDue()
@@ -942,7 +942,7 @@ fun BulkMoreActionsSheet(
             OptionRow(
                 icon = Icons.Outlined.VisibilityOff,
                 title = "Bury until tomorrow",
-                subtitle = "Hide from today's review until 4:00 AM",
+                subtitle = "",
                 onClick = {
                     onBury()
                     onDismiss()
@@ -951,8 +951,8 @@ fun BulkMoreActionsSheet(
             )
             OptionRow(
                 icon = Icons.Outlined.Visibility,
-                title = "Unbury selected",
-                subtitle = "Bring buried cards back into review today",
+                title = "Unbury",
+                subtitle = "",
                 onClick = {
                     onUnbury()
                     onDismiss()
@@ -960,8 +960,8 @@ fun BulkMoreActionsSheet(
             )
             OptionRow(
                 icon = Icons.Outlined.RestartAlt,
-                title = "Forget (reset to New)…",
-                subtitle = "Clear review schedule while keeping flags and edits",
+                title = "Reset to New…",
+                subtitle = "Keeps flags and edits",
                 onClick = { showForgetConfirm = true },
                 testTag = "bulk_action_forget",
             )
@@ -970,8 +970,8 @@ fun BulkMoreActionsSheet(
 
             OptionRow(
                 icon = Icons.Outlined.Category,
-                title = "Change card type…",
-                subtitle = "Switch between MCQ, problem solving, or direct answer",
+                title = "Card type…",
+                subtitle = "",
                 onClick = {
                     onDismiss()
                     onOpenChangeType()
@@ -980,8 +980,8 @@ fun BulkMoreActionsSheet(
             )
             OptionRow(
                 icon = Icons.Outlined.FindReplace,
-                title = "Find and replace text…",
-                subtitle = "Edit wording in questions, options, answers, or notes",
+                title = "Find & replace…",
+                subtitle = "",
                 onClick = {
                     onDismiss()
                     onOpenFindReplace()
@@ -990,8 +990,8 @@ fun BulkMoreActionsSheet(
             )
             OptionRow(
                 icon = Icons.Outlined.BookmarkAdd,
-                title = "Bookmark selected",
-                subtitle = "Add all selected cards to Bookmarks",
+                title = "Bookmark",
+                subtitle = "",
                 onClick = {
                     onBookmarkAll()
                     onDismiss()
@@ -1000,7 +1000,7 @@ fun BulkMoreActionsSheet(
             OptionRow(
                 icon = Icons.Outlined.BookmarkRemove,
                 title = "Remove bookmarks",
-                subtitle = "Unstar all selected cards",
+                subtitle = "",
                 onClick = {
                     onUnbookmarkAll()
                     onDismiss()
@@ -1013,7 +1013,7 @@ fun BulkMoreActionsSheet(
         AlertDialog(
             onDismissRequest = { showForgetConfirm = false },
             title = { Text("Reset $selectedCount cards to New?") },
-            text = { Text("Their review interval and due dates will be cleared. Flag colours and card edits are kept.") },
+            text = { Text("Clears intervals & due dates. Flags and edits stay.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1043,7 +1043,7 @@ private fun OptionRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick)
-            .heightIn(min = 54.dp)
+            .heightIn(min = 50.dp)
             .padding(horizontal = 8.dp, vertical = 10.dp)
             .then(if (testTag.isNotEmpty()) Modifier.testTag(testTag) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
@@ -1057,13 +1057,15 @@ private fun OptionRow(
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

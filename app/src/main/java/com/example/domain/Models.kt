@@ -25,7 +25,6 @@ enum class ThemeMode(val key: String, val label: String) {
 
 enum class ContentMode(val key: String, val label: String) {
     EMPTY("empty", "Empty slate"),
-    BUILT_IN("built_in", "Built-in ME bank"),
     IMPORTED("imported", "Imported files");
 
     companion object {
@@ -129,6 +128,11 @@ data class PrimerNoteMeta(
     val semester: String,
     val type: String,
     val folder: String,
+    val needs: List<String> = emptyList(),
+    val topicWebLevel: Int = -1,
+    val topicWebOrder: Int = -1,
+    val companionDrillId: String = "",
+    val cardTopicHint: String = "",
 )
 
 data class SrsState(
@@ -238,9 +242,10 @@ data class AppSettings(
     val newPerDay: Int = 20,
     val readerFontStep: Int = 2, // 0..4 -> 15,16,17,19,21 sp
     val readerSerif: Boolean = false,
-    val ghOwner: String = "wildampharos9000-create",
-    val ghRepo: String = "qbank",
+    val ghOwner: String = "",
+    val ghRepo: String = "",
     val ghToken: String = "",
+    val ghUploadEnabled: Boolean = false,
     val lastSyncAt: Long = 0L,
     val lastSyncOk: Boolean = true,
     val lastSyncMsg: String = "",
@@ -276,11 +281,11 @@ data class DrillVarSpec(
 /** Numeric items are solved on the keypad; recall items ("formulas from memory", terms) are self-graded. */
 enum class DrillItemKind { NUMERIC, RECALL }
 
-/** Where a pack comes from: hand-built in the app, a lesson drill, a topic of the drill bank, or bank problem cards. */
+/** Where a pack comes from: hand-built in the app, a lecture drill, QBank problems drill, or bank problem cards. */
 enum class DrillPackKind(val label: String) {
     BUILT_IN("Built-in"),
-    LESSON("Lesson drill"),
-    TOPIC("Topic bank"),
+    LESSON("Lecture drill"),
+    TOPIC("QBank problems drill"),
     BANK("Problem bank"),
 }
 
@@ -342,8 +347,12 @@ data class DrillPack(
     val guide: String = "",
     /** Optional [[wikilink]] to a reviewer note or reading pack. */
     val reviewer: String = "",
+    /** True when this lecture drill is a standalone user-created custom lecture drill. */
+    val isCustomLecture: Boolean = false,
+    /** True when this base lecture drill currently has a Gemini-modified version active. */
+    val isModifiedLecture: Boolean = false,
 ) {
-    /** Section names in pack order, for lesson drills. */
+    /** Section names in pack order, for lecture drills. */
     val sections: List<String> get() = items.map { it.section }.filter { it.isNotBlank() }.distinct()
 
     val tiers: List<DrillTier> get() = DrillTier.entries.filter { t -> items.any { it.tier == t } }
@@ -415,4 +424,52 @@ data class DrillItemStat(
     val right: Int = 0,
     val lastOk: Boolean = false,
     val lastAt: Long = 0L,
+)
+
+/** Uploaded lecture file (PDF, image, slide deck, doc, text) persisted locally for a lecture drill. */
+data class LectureDrillSource(
+    val id: String,
+    val drillKey: String,
+    val displayName: String,
+    val mimeType: String,
+    val localPath: String,
+    val sizeBytes: Long,
+    val enabled: Boolean = true,
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+/** Saved Gemini-generated version snapshot for a base reading-pack lecture drill. */
+data class LectureDrillVersion(
+    val versionId: String,
+    val baseDrillId: String,
+    val sourceSignature: String,
+    val useBasePack: Boolean,
+    val enabledSourceIds: List<String>,
+    val drillJson: String,
+    val promptUsed: String,
+    val title: String,
+    val createdAt: Long = System.currentTimeMillis(),
+    val isActive: Boolean = false,
+)
+
+/** Persisted source-toggle preference for a base reading-pack lecture drill. */
+data class LectureDrillPref(
+    val baseDrillId: String,
+    val useBasePack: Boolean = true,
+    val activeVersionId: String? = null,
+    val updatedAt: Long = System.currentTimeMillis(),
+)
+
+/** Standalone custom lecture drill generated from uploaded sources alone (base reading pack OFF). */
+data class CustomLectureDrill(
+    val id: String,
+    val title: String,
+    val subject: String,
+    val boardGroup: String,
+    val drillJson: String,
+    val sourceUploadIds: List<String>,
+    val originBaseDrillId: String? = null,
+    val promptUsed: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis(),
 )

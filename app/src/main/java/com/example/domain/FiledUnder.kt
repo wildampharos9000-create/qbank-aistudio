@@ -22,11 +22,23 @@ object FiledUnder {
         val subjects: List<String>,
     )
 
+    enum class TagLevel(val label: String) {
+        SUBJECT("Subject"),
+        TOPIC("Topic"),
+        SUBTOPIC("Subtopic"),
+        SUBSUBTOPIC("Sub-subtopic"),
+    }
+
     /** Card type options matching `CardQuery.typeKey` and bank conventions. */
-    enum class CardTypeOption(val label: String, val storedValue: String, val queryKey: String) {
-        MCQ("Multiple choice", "Theory", "mcq"),
-        PROBLEM("Problem", "Problem", "problem"),
-        IDENTIFICATION("Identification", "Direct", "direct");
+    enum class CardTypeOption(
+        val label: String,
+        val shortLabel: String,
+        val storedValue: String,
+        val queryKey: String,
+    ) {
+        MCQ("Multiple choice", "MCQ", "Theory", "mcq"),
+        PROBLEM("Problem", "Problem solving", "Problem", "problem"),
+        IDENTIFICATION("Identification", "Direct answer", "Direct", "direct");
 
         companion object {
             fun fromCard(card: QuestionCard): CardTypeOption = when (CardQuery.typeKey(card)) {
@@ -288,6 +300,164 @@ object FiledUnder {
                     out.add(card.id to mapOf("subsubtopic" to replaced.joinToString("; ")))
                 }
             }
+        }
+        return out
+    }
+
+    /** Splits semicolon-delimited tags (subtopic or sub-subtopic) with case-insensitive dedupe. */
+    fun splitTagList(raw: String): List<String> {
+        if (raw.isBlank()) return emptyList()
+        val seen = LinkedHashSet<String>()
+        val out = mutableListOf<String>()
+        for (part in raw.split(';')) {
+            val clean = part.trim()
+            if (clean.isNotEmpty() && seen.add(clean.lowercase())) {
+                out.add(clean)
+            }
+        }
+        return out
+    }
+
+    /** Returns every card carrying [name] at [level] under the given parent path. */
+    fun tagCards(
+        cards: List<QuestionCard>,
+        level: TagLevel,
+        subject: String,
+        topic: String,
+        subtopic: String,
+        name: String,
+    ): List<QuestionCard> {
+        val needle = name.trim()
+        if (needle.isEmpty()) return emptyList()
+        return cards.filter { card ->
+            when (level) {
+                TagLevel.SUBJECT -> card.subjectArea.trim().equals(needle, ignoreCase = true)
+                TagLevel.TOPIC ->
+                    card.subjectArea.trim().equals(subject.trim(), ignoreCase = true) &&
+                        card.topic.trim().equals(needle, ignoreCase = true)
+                TagLevel.SUBTOPIC ->
+                    card.subjectArea.trim().equals(subject.trim(), ignoreCase = true) &&
+                        card.topic.trim().equals(topic.trim(), ignoreCase = true) &&
+                        splitTagList(card.subtopic).any { it.equals(needle, ignoreCase = true) }
+                TagLevel.SUBSUBTOPIC ->
+                    card.subjectArea.trim().equals(subject.trim(), ignoreCase = true) &&
+                        card.topic.trim().equals(topic.trim(), ignoreCase = true) &&
+                        (subtopic.isBlank() || splitTagList(card.subtopic).any { it.equals(subtopic.trim(), ignoreCase = true) }) &&
+                        splitTagList(card.subsubtopic).any { it.equals(needle, ignoreCase = true) }
+            }
+        }
+    }
+
+    /** Computes lowercase tag name -> number of cards carrying that tag at [level]. */
+    fun tagCounts(
+        cards: List<QuestionCard>,
+        level: TagLevel,
+        subject: String = "",
+        topic: String = "",
+        subtopic: String = "",
+    ): Map<String, Int> {
+        val counts = LinkedHashMap<String, Int>()
+        val subjLower = subject.trim().lowercase()
+        val topicLower = topic.trim().lowercase()
+        val subLower = subtopic.trim().lowercase()
+        for (card in cards) {
+            when (level) {
+                TagLevel.SUBJECT -> {
+                    val v = card.subjectArea.trim().lowercase()
+                    if (v.isNotEmpty()) counts[v] = (counts[v] ?: 0) + 1
+                }
+                TagLevel.TOPIC -> {
+                    if (card.subjectArea.trim().lowercase() != subjLower) continue
+                    val v = card.topic.trim().lowercase()
+                    if (v.isNotEmpty()) counts[v] = (counts[v] ?: 0) + 1
+                }
+                TagLevel.SUBTOPIC -> {
+                    if (card.subjectArea.trim().lowercase() != subjLower) continue
+                    if (card.topic.trim().lowercase() != topicLower) continue
+                    for (st in splitTagList(card.subtopic)) {
+                        val v = st.lowercase()
+                        counts[v] = (counts[v] ?: 0) + 1
+                    }
+                }
+                TagLevel.SUBSUBTOPIC -> {
+                    if (card.subjectArea.trim().lowercase() != subjLower) continue
+                    if (card.topic.trim().lowercase() != topicLower) continue
+                    if (subLower.isNotEmpty() && splitTagList(card.subtopic).none { it.lowercase() == subLower }) continue
+                    for (ss in splitTagList(card.subsubtopic)) {
+                        val v = ss.lowercase()
+                        counts[v] = (counts[v] ?: 0) + 1
+                    }
+                }
+            }
+        }
+        return counts
+    }
+
+    /**
+     * Builds per-card field edits to rename or delete ([newNameRaw] blank) a tag at any of the 4 levels
+     * across every card that carries it — matching `QBStore.renameTag` in the web app.
+     */
+    fun buildTagRenameOrDeleteEdits(
+        cards: List<QuestionCard>,
+        level: TagLevel,
+        subject: String,
+        topic: String,
+        subtopic: String,
+        oldName: String,
+        newNameRaw: String,
+    ): List<Pair<String, Map<String, String>>> {
+        val cleanOld = oldName.trim()
+        val cleanNew = newNameRaw.replace(";", ",").trim()
+        if (cleanOld.isEmpty() || cleanOld == cleanNew) return emptyList()
+
+        val matching = tagCards(cards, level, subject, topic, subtopic, cleanOld)
+        val out = mutableListOf<Pair<String, Map<String, String>>>()
+        for (card in matching) {
+            val fields = LinkedHashMap<String, String>()
+            when (level) {
+                TagLevel.SUBJECT -> {
+                    fields["subjectArea"] = cleanNew
+                    if (cleanNew.isEmpty()) {
+                        fields["topic"] = ""
+                        fields["subtopic"] = ""
+                        fields["subsubtopic"] = ""
+                    }
+                }
+                TagLevel.TOPIC -> {
+                    fields["topic"] = cleanNew
+                    if (cleanNew.isEmpty()) {
+                        fields["subtopic"] = ""
+                        fields["subsubtopic"] = ""
+                    }
+                }
+                TagLevel.SUBTOPIC -> {
+                    val seen = LinkedHashSet<String>()
+                    val rebuilt = mutableListOf<String>()
+                    for (part in splitTagList(card.subtopic)) {
+                        val replaced = if (part.equals(cleanOld, ignoreCase = true)) cleanNew else part
+                        if (replaced.isNotEmpty() && seen.add(replaced.lowercase())) {
+                            rebuilt.add(replaced)
+                        }
+                    }
+                    val joined = rebuilt.joinToString("; ")
+                    fields["subtopic"] = joined
+                    if (cleanNew.isEmpty() && joined.isEmpty()) {
+                        fields["subsubtopic"] = ""
+                    }
+                }
+                TagLevel.SUBSUBTOPIC -> {
+                    val seen = LinkedHashSet<String>()
+                    val rebuilt = mutableListOf<String>()
+                    for (part in splitTagList(card.subsubtopic)) {
+                        val replaced = if (part.equals(cleanOld, ignoreCase = true)) cleanNew else part
+                        if (replaced.isNotEmpty() && seen.add(replaced.lowercase())) {
+                            rebuilt.add(replaced)
+                        }
+                    }
+                    fields["subsubtopic"] = rebuilt.joinToString("; ")
+                }
+            }
+            out.add(card.id to fields)
         }
         return out
     }

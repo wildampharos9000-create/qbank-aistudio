@@ -10,13 +10,13 @@ import com.example.data.repository.QBankRepository
 import com.example.domain.AppSettings
 import com.example.domain.AttemptSummary
 import com.example.domain.BankDrillItem
-import com.example.domain.BuiltInDrills
 import com.example.domain.CardEditOverride
 import com.example.domain.CardFilterPreset
 import com.example.domain.CardQuery
 import com.example.domain.CardSortOption
 import com.example.domain.ContentMode
 import com.example.domain.ContentUpdateEngine
+import com.example.domain.CustomLectureDrill
 import com.example.domain.DrillGradeResult
 import com.example.domain.DrillItemSpec
 import com.example.domain.DrillItemStat
@@ -27,7 +27,14 @@ import com.example.domain.DrillSetEngine
 import com.example.domain.DrillTier
 import com.example.domain.FiledUnder
 import com.example.domain.InstantiatedDrillItem
+import com.example.domain.LectureDrillAiEngine
+import com.example.domain.LectureDrillPref
+import com.example.domain.LectureDrillSource
+import com.example.domain.LectureDrillVersion
+import com.example.domain.LibraryGrouping
 import com.example.domain.LocalContentImport
+import com.example.domain.MathCursor
+import com.example.domain.MathExpressionState
 import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
@@ -41,6 +48,7 @@ import com.example.domain.SavedReviewSet
 import com.example.domain.SetupWizardEngine
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
+import com.example.domain.StudyLoopResolver
 import com.example.domain.StudyMode
 import com.example.domain.StudyModeScope
 import com.example.domain.SubjectBankMeta
@@ -111,6 +119,20 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     val drillStats: StateFlow<Map<String, DrillItemStat>> = repo.drillStatsFlow.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap(),
     )
+    val lectureDrillSources: StateFlow<List<LectureDrillSource>> = repo.lectureDrillSourcesFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
+    )
+    val lectureDrillVersions: StateFlow<List<LectureDrillVersion>> = repo.lectureDrillVersionsFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
+    )
+    val lectureDrillPrefs: StateFlow<Map<String, LectureDrillPref>> = repo.lectureDrillPrefsFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap(),
+    )
+    val customLectureDrills: StateFlow<List<CustomLectureDrill>> = repo.customLectureDrillsFlow.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
+    )
+    private val _lectureDrillAiState = MutableStateFlow(LectureDrillAiUiState())
+    val lectureDrillAiState: StateFlow<LectureDrillAiUiState> = _lectureDrillAiState.asStateFlow()
     private val allSavedSets: StateFlow<List<SavedReviewSet>> = repo.savedSetsFlow.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList(),
     )
@@ -142,9 +164,13 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _notes = MutableStateFlow<List<PrimerNoteMeta>>(emptyList())
+    val allNotes: StateFlow<List<PrimerNoteMeta>> = _notes.asStateFlow()
     val notes: StateFlow<List<PrimerNoteMeta>> = combine(_notes, activeStudyMode) { list, mode ->
         StudyModeScope.filterNotes(list, mode)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val _topicWebEntries = MutableStateFlow<List<LibraryGrouping.TopicWebRoadmapEntry>>(emptyList())
+    val topicWebEntries: StateFlow<List<LibraryGrouping.TopicWebRoadmapEntry>> = _topicWebEntries.asStateFlow()
 
     val savedSections: StateFlow<List<SavedNoteSection>> = combine(allSavedSections, notes) { sections, modeNotes ->
         val paths = modeNotes.mapTo(HashSet()) { it.path }
@@ -155,6 +181,12 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         .map { WikiLinks.NoteLinkIndex(it) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, WikiLinks.NoteLinkIndex(emptyList()))
+
+    /** Lowercase subject name -> synced Subject Wiki Reference article (`type == "article"`). */
+    val subjectWikiBySubject: StateFlow<Map<String, PrimerNoteMeta>> = _notes
+        .map { LibraryGrouping.subjectWikiArticles(it) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     private val _topicOutline = MutableStateFlow(Taxonomy.Outline())
     val topicOutline: StateFlow<Taxonomy.Outline> = _topicOutline.asStateFlow()
@@ -184,8 +216,77 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _drillPacks = MutableStateFlow<List<DrillPack>>(emptyList())
 
-    /** Lesson drills, topic drill bank, and built-in packs scoped to the active StudyMode. */
-    val drillPacks: StateFlow<List<DrillPack>> = combine(_drillPacks, _topicOutline, activeStudyMode) { packs, outline, mode ->
+    /**
+     * All drill packs with active Gemini Lecture Drill modifications overlaid onto base packs
+     * plus standalone Custom Lecture Drills appended.
+     */
+    private val effectiveDrillPacks: StateFlow<List<DrillPack>> = combine(
+        _drillPacks,
+        lectureDrillVersions,
+        lectureDrillPrefs,
+        customLectureDrills,
+    ) { basePacks, versions, prefs, customs ->
+        val versionsById = versions.associateBy { it.versionId }
+        val activeVersionByBase = versions.filter { it.isActive }.associateBy { it.baseDrillId }
+
+        val overlaidBase = basePacks.map { base ->
+            val pref = prefs[base.id]
+            val activeVer = when {
+                pref != null -> pref.activeVersionId?.let { versionsById[it] }
+                else -> activeVersionByBase[base.id]
+            }
+            if (activeVer != null && activeVer.drillJson.isNotBlank()) {
+                runCatching {
+                    val parsed = LectureDrillAiEngine.parseDrillPackJson(
+                        rawJson = activeVer.drillJson,
+                        fallbackId = base.id,
+                        fallbackSubject = base.subject,
+                        fallbackBoardGroup = base.boardGroup,
+                        isCustom = false,
+                        isModified = true,
+                    )
+                    parsed.copy(
+                        id = base.id,
+                        subject = parsed.subject.ifBlank { base.subject },
+                        boardGroup = parsed.boardGroup.ifBlank { base.boardGroup },
+                        reviewer = base.reviewer,
+                        guide = parsed.guide.ifBlank { base.guide },
+                        kind = base.kind,
+                        isModifiedLecture = true,
+                        isCustomLecture = false,
+                    )
+                }.getOrDefault(base)
+            } else {
+                base
+            }
+        }
+
+        val parsedCustoms = customs.mapNotNull { custom ->
+            runCatching {
+                LectureDrillAiEngine.parseDrillPackJson(
+                    rawJson = custom.drillJson,
+                    fallbackId = custom.id,
+                    fallbackSubject = custom.subject,
+                    fallbackBoardGroup = custom.boardGroup,
+                    isCustom = true,
+                    isModified = false,
+                ).copy(
+                    id = custom.id,
+                    title = custom.title.ifBlank { "Custom Lecture Drill" },
+                    subject = custom.subject,
+                    boardGroup = custom.boardGroup,
+                    kind = DrillPackKind.LESSON,
+                    isCustomLecture = true,
+                    isModifiedLecture = false,
+                )
+            }.getOrNull()
+        }
+
+        overlaidBase + parsedCustoms
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** Lecture drills (base + modified + custom) and QBank problems drills scoped to the active StudyMode. */
+    val drillPacks: StateFlow<List<DrillPack>> = combine(effectiveDrillPacks, _topicOutline, activeStudyMode) { packs, outline, mode ->
         StudyModeScope.filterDrillPacks(packs, outline, mode)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -206,7 +307,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     val drillSets: StateFlow<List<SavedDrillSet>> = combine(
         allDrillSets,
-        _drillPacks,
+        effectiveDrillPacks,
         _topicOutline,
         activeStudyMode,
     ) { sets, packs, outline, mode ->
@@ -224,7 +325,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     val recents: StateFlow<List<RecentEntry>> = combine(
         combine(allRecents, activeStudyMode, cardsById, ::Triple),
-        combine(_notes, _drillPacks, _topicOutline, ::Triple),
+        combine(_notes, effectiveDrillPacks, _topicOutline, ::Triple),
         combine(savedSets, drillSets, ::Pair),
     ) { (recentList, mode, byId), (allNotes, allPacks, outline), (visibleReviewSets, visibleDrillSets) ->
         StudyModeScope.filterRecents(
@@ -518,6 +619,9 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     private val _isCheckingContent = MutableStateFlow(false)
     val isCheckingContent: StateFlow<Boolean> = _isCheckingContent.asStateFlow()
 
+    private val _contentCheckProgress = MutableStateFlow<String?>(null)
+    val contentCheckProgress: StateFlow<String?> = _contentCheckProgress.asStateFlow()
+
     private val _hasDownloadedContent = MutableStateFlow(repo.hasDownloadedContent())
     val hasDownloadedContent: StateFlow<Boolean> = _hasDownloadedContent.asStateFlow()
 
@@ -534,7 +638,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     private val _setupStep = MutableStateFlow(SetupWizardEngine.SetupStep.WELCOME)
     val setupStep: StateFlow<SetupWizardEngine.SetupStep> = _setupStep.asStateFlow()
 
-    private val _setupSelectedContent = MutableStateFlow(ContentMode.BUILT_IN)
+    private val _setupSelectedContent = MutableStateFlow(ContentMode.EMPTY)
     val setupSelectedContent: StateFlow<ContentMode> = _setupSelectedContent.asStateFlow()
 
     private val _setupWantTour = MutableStateFlow(true)
@@ -567,7 +671,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 clearLoadedContentInMemory()
                 _hasDownloadedContent.value = repo.hasDownloadedContent()
-                _setupSelectedContent.value = ContentMode.BUILT_IN
+                _setupSelectedContent.value = ContentMode.EMPTY
                 _setupStep.value = SetupWizardEngine.SetupStep.WELCOME
                 _setupWantTour.value = true
                 _setupCanDismiss.value = false
@@ -576,10 +680,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 _isSetupReady.value = true
             } else if (!cfg.setupCompleted) {
                 loadContentForMode(cfg.contentMode)
-                _setupSelectedContent.value = when (cfg.contentMode) {
-                    ContentMode.IMPORTED -> ContentMode.IMPORTED
-                    ContentMode.BUILT_IN -> ContentMode.BUILT_IN
-                    ContentMode.EMPTY -> ContentMode.BUILT_IN
+                _setupSelectedContent.value = if (cfg.contentMode == ContentMode.IMPORTED && repo.hasDownloadedContent()) {
+                    ContentMode.IMPORTED
+                } else {
+                    ContentMode.EMPTY
                 }
                 _setupStep.value = SetupWizardEngine.SetupStep.WELCOME
                 _setupWantTour.value = !cfg.tourCompleted
@@ -589,7 +693,9 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 loadContentForMode(cfg.contentMode)
                 _isSetupReady.value = true
-                if (cfg.contentMode != ContentMode.EMPTY) {
+                if (cfg.contentMode == ContentMode.IMPORTED &&
+                    ContentUpdateEngine.hasConfiguredSource(cfg.contentOwner, cfg.contentRepo)
+                ) {
                     scheduleDailyContentCheck()
                 }
             }
@@ -600,6 +706,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         synchronized(noteHeadingsCache) { noteHeadingsCache.clear() }
         _subjects.value = emptyList()
         _notes.value = emptyList()
+        _topicWebEntries.value = emptyList()
         _drillPacks.value = emptyList()
         _topicOutline.value = Taxonomy.Outline()
         _rawCards.value = emptyList()
@@ -627,25 +734,27 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun loadContentForMode(mode: ContentMode) {
         viewModelScope.launch {
-            if (mode == ContentMode.EMPTY) {
+            if (mode == ContentMode.EMPTY || !repo.hasDownloadedContent()) {
                 clearLoadedContentInMemory()
                 _hasDownloadedContent.value = repo.hasDownloadedContent()
                 return@launch
             }
-            val downloadedOnly = mode == ContentMode.IMPORTED
             _isLoadingBank.value = true
             synchronized(noteHeadingsCache) { noteHeadingsCache.clear() }
-            val (_, subjList) = runCatching { repo.loadBankIndex(downloadedOnly) }
+            val (_, subjList) = runCatching { repo.loadBankIndex(downloadedOnly = true) }
                 .getOrDefault(0 to emptyList())
             _subjects.value = subjList
-            _notes.value = runCatching { repo.loadNotesIndex(downloadedOnly) }
+            val loadedNotes = runCatching { repo.loadNotesIndex(downloadedOnly = true) }
                 .getOrDefault(emptyList())
-            val assetDrills = runCatching { repo.loadDrillPacks(downloadedOnly) }
+            _notes.value = loadedNotes
+            _topicWebEntries.value = runCatching {
+                repo.loadTopicWebEntries(loadedNotes, downloadedOnly = true)
+            }.getOrDefault(emptyList())
+            _drillPacks.value = runCatching { repo.loadDrillPacks(downloadedOnly = true) }
                 .getOrDefault(emptyList())
-            _drillPacks.value = if (downloadedOnly) assetDrills else assetDrills + BuiltInDrills.packs
-            val outlineText = runCatching { repo.loadTopicOutline(downloadedOnly = false) }.getOrDefault("")
+            val outlineText = runCatching { repo.loadTopicOutline(downloadedOnly = true) }.getOrDefault("")
             _topicOutline.value = withContext(Dispatchers.Default) { Taxonomy.parseOutline(outlineText) }
-            val questions = runCatching { repo.loadAllQuestions(subjList, downloadedOnly) }
+            val questions = runCatching { repo.loadAllQuestions(subjList, downloadedOnly = true) }
                 .getOrDefault(emptyList())
             _rawCards.value = questions
             _hasDownloadedContent.value = repo.hasDownloadedContent()
@@ -653,15 +762,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun loadBundledAssets() {
-        val currentMode = settings.value.contentMode
-        loadContentForMode(currentMode)
-    }
-
     private fun scheduleDailyContentCheck() {
         viewModelScope.launch {
             val cfg = repo.settingsFlow.first()
             if (cfg.contentMode == ContentMode.EMPTY || !cfg.setupCompleted) return@launch
+            if (!ContentUpdateEngine.hasConfiguredSource(cfg.contentOwner, cfg.contentRepo)) return@launch
             if (cfg.contentUpdateReady) return@launch
             if (!ContentUpdateEngine.shouldAutoCheck(cfg.lastContentCheckAt, System.currentTimeMillis())) {
                 return@launch
@@ -723,6 +828,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         setRootOverlay(ActiveOverlay.DrillSetEditor(setId))
     }
 
+    fun openCardBrowser() {
+        setRootOverlay(ActiveOverlay.CardBrowser)
+    }
+
     /** Study the cards under one outline node: due cards first, then cards never tried, then the rest. */
     fun studyTopic(node: TopicNode) {
         val now = System.currentTimeMillis()
@@ -751,7 +860,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val readerOverlay = ActiveOverlay.NoteReader(meta, heading)
         _overlayStack.update { stack ->
             when (stack.lastOrNull()) {
-                is ActiveOverlay.DrillRunner, is ActiveOverlay.GlobalSearch -> stack + readerOverlay
+                is ActiveOverlay.DrillRunner,
+                is ActiveOverlay.StudySession,
+                is ActiveOverlay.QuestionDetail,
+                is ActiveOverlay.GlobalSearch -> stack + readerOverlay
                 is ActiveOverlay.NoteReader -> stack.dropLast(1) + readerOverlay
                 else -> listOf(readerOverlay)
             }
@@ -779,7 +891,122 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 targetHeading = heading,
                 initialScrollFraction = savedFraction,
             )
+            // Resolve 360° Study Loop context asynchronously so Reader opens instantaneously
+            val cardsSnapshot = allCards.value
+            val drillsSnapshot = effectiveDrillPacks.value
+            val srsSnapshot = srsMap.value
+            val attemptsSnapshot = attemptMap.value
+            val wikiMaps = repo.loadWikiMaps(meta.subject.ifBlank { meta.title })
+            val loopCtx = kotlinx.coroutines.withContext(Dispatchers.Default) {
+                StudyLoopResolver.resolveForNote(
+                    note = meta,
+                    markdown = body,
+                    allCards = cardsSnapshot,
+                    drillPacks = drillsSnapshot,
+                    srsMap = srsSnapshot,
+                    attemptMap = attemptsSnapshot,
+                    wikiSectionToBankTopics = wikiMaps,
+                )
+            }
+            _noteReader.update { cur ->
+                if (cur.meta?.path == meta.path) cur.copy(studyLoop = loopCtx) else cur
+            }
         }
+    }
+
+    /** Launches an Anki study session for the current Reader note's matched cards, pushing on top of Reader. */
+    fun startStudyLoopCards() {
+        val reader = _noteReader.value
+        val meta = reader.meta ?: return
+        val ids = reader.studyLoop.matchedCardIds
+        if (ids.isEmpty()) {
+            emitToast("No matching cards for this topic yet.")
+            return
+        }
+        launchStudySession(
+            title = meta.title,
+            mode = "srs",
+            ids = ids.take(50),
+            pushOnTop = true,
+        )
+    }
+
+    /** Launches the companion Drill pack for the current Reader note, pushing on top of Reader. */
+    fun startStudyLoopDrill() {
+        val pack = _noteReader.value.studyLoop.companionDrill ?: return
+        startDrillPack(pack = pack, pushOnTop = true)
+    }
+
+    /** Finds a companion DrillPack for a Reviewer or Reading Pack (used on Review tab badges). */
+    fun findCompanionDrillForNote(note: PrimerNoteMeta): DrillPack? =
+        StudyLoopResolver.findCompanionDrill(note, effectiveDrillPacks.value)
+
+    /** Resolves the best teaching Reading Pack, Reviewer, or Subject Wiki Reference for a card. */
+    fun resolveNoteForCard(card: QuestionCard): PrimerNoteMeta? =
+        StudyLoopResolver.findNoteForCard(card, _notes.value, noteLinkIndex.value)?.first
+
+    /** Opens the best matching teaching note & heading for a Question Bank card (completes 360° loop). */
+    fun openReadPackForCard(card: QuestionCard) {
+        val resolved = StudyLoopResolver.findNoteForCard(card, _notes.value, noteLinkIndex.value)
+        if (resolved == null) {
+            emitToast("No matching reading pack yet.")
+            return
+        }
+        val (note, explicitHeading) = resolved
+        if (!explicitHeading.isNullOrBlank()) {
+            openNote(note, heading = explicitHeading)
+            return
+        }
+        viewModelScope.launch {
+            val downloadedOnly = settings.value.contentMode == ContentMode.IMPORTED
+            val body = repo.loadNoteBody(note.path, downloadedOnly)
+            val headings = ReadMore.parseHeadings(body)
+            val headingQuery = card.subsubtopic.ifBlank { card.subtopic.ifBlank { card.topic } }
+            val picked = if (headingQuery.isNotBlank()) ReadMore.pickHeading(headingQuery, headings) else null
+            openNote(note, heading = picked)
+        }
+    }
+
+    /**
+     * Opens the Subject Wiki Reference article for [subject], jumping directly to the heading
+     * that best matches [topicTitle] when available (used when tapping an unwritten Topic Web topic).
+     */
+    fun openWikiReferenceForTopic(subject: String, topicTitle: String) {
+        val wiki = subjectWikiBySubject.value[subject.trim().lowercase()]
+        if (wiki == null) {
+            emitToast("No Subject Reference available yet.")
+            return
+        }
+        viewModelScope.launch {
+            val downloadedOnly = settings.value.contentMode == ContentMode.IMPORTED
+            val body = repo.loadNoteBody(wiki.path, downloadedOnly)
+            val headings = ReadMore.parseHeadings(body)
+            val picked = if (topicTitle.isNotBlank()) ReadMore.pickHeading(topicTitle, headings) else null
+            openNote(wiki, heading = picked)
+        }
+    }
+
+    /** Returns Question Bank card IDs matching an unwritten/planned Topic Web topic (Due -> New -> Rest). */
+    fun findMatchingCardsForPlannedTopic(meta: PrimerNoteMeta): List<String> =
+        StudyLoopResolver.matchCardsForNote(
+            note = meta,
+            allCards = allCards.value,
+            srsMap = srsMap.value,
+            attemptMap = attemptMap.value,
+        )
+
+    /** Starts an Anki review session for cards matching an unwritten/planned Topic Web topic. */
+    fun studyPlannedTopicCards(topicTitle: String, cardIds: List<String>) {
+        if (cardIds.isEmpty()) {
+            emitToast("No matching cards for this topic yet.")
+            return
+        }
+        launchStudySession(
+            title = topicTitle,
+            mode = "srs",
+            ids = cardIds.take(50),
+            pushOnTop = false,
+        )
     }
 
     fun resolveWikilink(target: String): PrimerNoteMeta? {
@@ -815,7 +1042,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun togglePackDone(path: String) {
         viewModelScope.launch {
             val done = repo.togglePackDone(path)
-            emitToast(if (done) "Marked reading pack as done" else "Marked as not done")
+            emitToast(if (done) "Marked done" else "Marked not done")
         }
     }
 
@@ -887,7 +1114,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun openBrowserWithPreset(preset: CardFilterPreset) {
         _browserFilter.value = BrowserFilterState(preset = preset)
         _currentTab.value = MainTab.CARDS
-        setRootOverlay(ActiveOverlay.None)
+        setRootOverlay(ActiveOverlay.CardBrowser)
     }
 
     fun updateGlobalQuery(q: String) {
@@ -900,7 +1127,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             taxSel = setOf("${mode.code}|$subject"),
         )
         _currentTab.value = MainTab.CARDS
-        setRootOverlay(ActiveOverlay.None)
+        setRootOverlay(ActiveOverlay.CardBrowser)
     }
 
     fun startModeBookmarks() {
@@ -924,7 +1151,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val mode = activeStudyMode.value
         val cards = modeCards.value
         if (allCards.value.isEmpty()) {
-            emitToast("Question bank is still loading…")
+            emitToast("Bank still loading…")
             return
         }
         val dueIds = cards.filter { SpacedRepetitionEngine.isDue(srs[it.id], now) }
@@ -944,7 +1171,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 .toList()
         }
         if (queue.isEmpty()) {
-            emitToast("All caught up in ${mode.code} — no cards available right now.")
+            emitToast("All caught up in ${mode.code}.")
             return
         }
         val title = if (dueIds.isNotEmpty()) "${mode.code} Due Review" else "${mode.code} New Cards"
@@ -993,7 +1220,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 eligible.shuffled().take(count).map(BankDrillItem::toDrillItem)
             }
             if (pickedSpecs.isEmpty()) {
-                emitToast("No confirmed $effectiveGroup problem-solving cards match this filter.")
+                emitToast("No verified $effectiveGroup problem cards match.")
                 return@launch
             }
             val title = when {
@@ -1122,7 +1349,13 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         launchStudySession(title, mode, ids.take(50))
     }
 
-    private fun launchStudySession(title: String, mode: String, ids: List<String>, setId: String? = null) {
+    private fun launchStudySession(
+        title: String,
+        mode: String,
+        ids: List<String>,
+        setId: String? = null,
+        pushOnTop: Boolean = false,
+    ) {
         _studySession.value = StudySessionState(
             title = title,
             mode = mode,
@@ -1131,7 +1364,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             setId = setId,
             results = emptyMap(),
         )
-        setRootOverlay(ActiveOverlay.StudySession)
+        if (pushOnTop) {
+            _overlayStack.update { stack -> stack + ActiveOverlay.StudySession }
+        } else {
+            setRootOverlay(ActiveOverlay.StudySession)
+        }
     }
 
     fun selectChoiceInSession(sourceLetter: String) {
@@ -1146,6 +1383,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             answeredCount = sess.answeredCount + 1,
             correctCount = sess.correctCount + if (isCorrect) 1 else 0,
             results = sess.results + (cardId to isCorrect),
+            attemptRecordedForCurrent = true,
         )
         viewModelScope.launch {
             repo.recordAttempt(cardId, isCorrect, sess.mode)
@@ -1158,66 +1396,242 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         _studySession.value = sess.copy(isRevealed = true)
     }
 
+    /** Flips the current revealed card back to its front before grading, rolling back an MCQ tap if needed. */
+    fun undoRevealInSession() {
+        val sess = _studySession.value ?: return
+        if (!sess.isRevealed || sess.completed) return
+        val cardId = sess.currentCardId ?: return
+        if (sess.attemptRecordedForCurrent) {
+            val wasCorrect = sess.results[cardId] == true
+            _studySession.value = sess.copy(
+                selectedSourceLetter = null,
+                isRevealed = false,
+                answeredCount = (sess.answeredCount - 1).coerceAtLeast(0),
+                correctCount = (sess.correctCount - if (wasCorrect) 1 else 0).coerceAtLeast(0),
+                results = sess.results - cardId,
+                attemptRecordedForCurrent = false,
+            )
+            viewModelScope.launch {
+                repo.deleteLatestAttempt(cardId)
+            }
+        } else {
+            _studySession.value = sess.copy(
+                selectedSourceLetter = null,
+                isRevealed = false,
+            )
+        }
+    }
+
     fun gradeSessionCard(grade: Int) {
         val sess = _studySession.value ?: return
         val cardId = sess.currentCardId ?: return
-        val currentState = srsMap.value[cardId] ?: SpacedRepetitionEngine.newState(cardId)
+        val previousSrs = srsMap.value[cardId]
+        val currentState = previousSrs ?: SpacedRepetitionEngine.newState(cardId)
         val nextState = SpacedRepetitionEngine.grade(currentState, grade)
-        val wasMcqAnswered = sess.selectedSourceLetter != null
+        val wasMcqAnswered = sess.attemptRecordedForCurrent
         val addAnswered = if (!wasMcqAnswered) 1 else 0
         val addCorrect = if (!wasMcqAnswered && grade >= 2) 1 else 0
         val nextResults = if (!wasMcqAnswered) sess.results + (cardId to (grade >= 2)) else sess.results
+
+        val nextCardIds = if (grade == 0) {
+            val mutable = sess.cardIds.toMutableList()
+            val insertAt = minOf(sess.currentIndex + 5, mutable.size)
+            mutable.add(insertAt, cardId)
+            mutable
+        } else {
+            sess.cardIds
+        }
+        val nextRelearn = if (grade == 0) sess.relearnIds + cardId else sess.relearnIds - cardId
+        val nextAgainCount = sess.againCount + if (grade == 0) 1 else 0
         val nextIdx = sess.currentIndex + 1
+
+        val historyEntry = SessionHistoryEntry(
+            index = sess.currentIndex,
+            cardId = cardId,
+            previousSrs = previousSrs,
+            srsWasSaved = true,
+            attemptRecorded = true,
+            prevRelearnIds = sess.relearnIds,
+            prevAgainCount = sess.againCount,
+            prevAnsweredCount = if (wasMcqAnswered) (sess.answeredCount - 1).coerceAtLeast(0) else sess.answeredCount,
+            prevCorrectCount = if (wasMcqAnswered && sess.results[cardId] == true) (sess.correctCount - 1).coerceAtLeast(0) else sess.correctCount,
+            prevResults = if (wasMcqAnswered) sess.results - cardId else sess.results,
+            prevCardIds = sess.cardIds,
+        )
+        val nextHistory = (sess.history + historyEntry).takeLast(50)
 
         viewModelScope.launch {
             repo.saveSrs(nextState)
             if (!wasMcqAnswered) {
                 repo.recordAttempt(cardId, grade >= 2, sess.mode)
             }
-            sess.setId?.let { sid ->
-                val existing = allSavedSets.value.firstOrNull { it.id == sid }
-                if (existing != null) {
-                    repo.saveReviewSet(
-                        existing.copy(
-                            runQueue = sess.cardIds,
-                            runIndex = nextIdx.coerceAtMost(sess.cardIds.size),
-                            runResults = nextResults,
-                            lastUsedAt = System.currentTimeMillis(),
-                        ),
-                    )
-                }
-            }
+            persistSetRunProgress(sess.setId, nextCardIds, nextIdx, nextResults)
         }
-        if (nextIdx >= sess.cardIds.size) {
-            _studySession.value = sess.copy(
-                answeredCount = sess.answeredCount + addAnswered,
-                correctCount = sess.correctCount + addCorrect,
-                results = nextResults,
-                completed = true,
-            )
-        } else {
-            _studySession.value = sess.copy(
+        _studySession.value = if (nextIdx >= nextCardIds.size) {
+            sess.copy(
+                cardIds = nextCardIds,
                 currentIndex = nextIdx,
                 selectedSourceLetter = null,
                 isRevealed = false,
                 answeredCount = sess.answeredCount + addAnswered,
                 correctCount = sess.correctCount + addCorrect,
                 results = nextResults,
+                relearnIds = nextRelearn,
+                againCount = nextAgainCount,
+                history = nextHistory,
+                attemptRecordedForCurrent = false,
+                completed = true,
+            )
+        } else {
+            sess.copy(
+                cardIds = nextCardIds,
+                currentIndex = nextIdx,
+                selectedSourceLetter = null,
+                isRevealed = false,
+                answeredCount = sess.answeredCount + addAnswered,
+                correctCount = sess.correctCount + addCorrect,
+                results = nextResults,
+                relearnIds = nextRelearn,
+                againCount = nextAgainCount,
+                history = nextHistory,
+                attemptRecordedForCurrent = false,
             )
         }
     }
 
+    /** Self-grades an open / problem card in practice or quiz mode and advances. */
+    fun gradePracticeCard(correct: Boolean) {
+        val sess = _studySession.value ?: return
+        val cardId = sess.currentCardId ?: return
+        val nextResults = sess.results + (cardId to correct)
+        val nextIdx = sess.currentIndex + 1
+        val historyEntry = SessionHistoryEntry(
+            index = sess.currentIndex,
+            cardId = cardId,
+            previousSrs = null,
+            srsWasSaved = false,
+            attemptRecorded = true,
+            prevRelearnIds = sess.relearnIds,
+            prevAgainCount = sess.againCount,
+            prevAnsweredCount = sess.answeredCount,
+            prevCorrectCount = sess.correctCount,
+            prevResults = sess.results,
+            prevCardIds = sess.cardIds,
+        )
+        val nextHistory = (sess.history + historyEntry).takeLast(50)
+        viewModelScope.launch {
+            repo.recordAttempt(cardId, correct, sess.mode)
+        }
+        _studySession.value = sess.copy(
+            currentIndex = nextIdx,
+            selectedSourceLetter = null,
+            isRevealed = false,
+            answeredCount = sess.answeredCount + 1,
+            correctCount = sess.correctCount + if (correct) 1 else 0,
+            results = nextResults,
+            history = nextHistory,
+            attemptRecordedForCurrent = false,
+            completed = nextIdx >= sess.cardIds.size,
+        )
+    }
+
     fun nextQuizCard() {
         val sess = _studySession.value ?: return
+        val cardId = sess.currentCardId ?: return
         val nextIdx = sess.currentIndex + 1
-        if (nextIdx >= sess.cardIds.size) {
-            _studySession.value = sess.copy(completed = true)
-        } else {
-            _studySession.value = sess.copy(
-                currentIndex = nextIdx,
-                selectedSourceLetter = null,
-                isRevealed = false,
-            )
+        val wasRecorded = sess.attemptRecordedForCurrent
+        val historyEntry = SessionHistoryEntry(
+            index = sess.currentIndex,
+            cardId = cardId,
+            previousSrs = null,
+            srsWasSaved = false,
+            attemptRecorded = wasRecorded,
+            prevRelearnIds = sess.relearnIds,
+            prevAgainCount = sess.againCount,
+            prevAnsweredCount = if (wasRecorded) (sess.answeredCount - 1).coerceAtLeast(0) else sess.answeredCount,
+            prevCorrectCount = if (wasRecorded && sess.results[cardId] == true) (sess.correctCount - 1).coerceAtLeast(0) else sess.correctCount,
+            prevResults = if (wasRecorded) sess.results - cardId else sess.results,
+            prevCardIds = sess.cardIds,
+        )
+        val nextHistory = (sess.history + historyEntry).takeLast(50)
+        _studySession.value = sess.copy(
+            currentIndex = nextIdx,
+            selectedSourceLetter = null,
+            isRevealed = false,
+            history = nextHistory,
+            attemptRecordedForCurrent = false,
+            completed = nextIdx >= sess.cardIds.size,
+        )
+    }
+
+    fun undoLastSessionGrade() {
+        val sess = _studySession.value ?: return
+        val last = sess.history.lastOrNull() ?: return
+        val remainingHistory = sess.history.dropLast(1)
+        _studySession.value = sess.copy(
+            cardIds = last.prevCardIds,
+            currentIndex = last.index,
+            selectedSourceLetter = null,
+            isRevealed = false,
+            answeredCount = last.prevAnsweredCount,
+            correctCount = last.prevCorrectCount,
+            results = last.prevResults,
+            relearnIds = last.prevRelearnIds,
+            againCount = last.prevAgainCount,
+            history = remainingHistory,
+            attemptRecordedForCurrent = false,
+            completed = false,
+        )
+        viewModelScope.launch {
+            if (last.srsWasSaved) {
+                repo.restoreSrs(last.cardId, last.previousSrs)
+            }
+            if (last.attemptRecorded) {
+                repo.deleteLatestAttempt(last.cardId)
+            }
+            persistSetRunProgress(sess.setId, last.prevCardIds, last.index, last.prevResults)
+            emitToast("Undid last card")
+        }
+    }
+
+    private suspend fun persistSetRunProgress(
+        setId: String?,
+        queue: List<String>,
+        index: Int,
+        results: Map<String, Boolean>,
+    ) {
+        val sid = setId ?: return
+        val existing = allSavedSets.value.firstOrNull { it.id == sid } ?: return
+        repo.saveReviewSet(
+            existing.copy(
+                runQueue = queue,
+                runIndex = index.coerceIn(0, queue.size),
+                runResults = results,
+                lastUsedAt = System.currentTimeMillis(),
+            ),
+        )
+    }
+
+    private fun removeCardFromActiveSession(cardId: String, toastIfRemoved: String? = null) {
+        val sess = _studySession.value ?: return
+        if (sess.completed) return
+        val currentIdx = sess.currentIndex
+        val before = sess.cardIds.take(currentIdx)
+        val after = sess.cardIds.drop(currentIdx).filter { it != cardId }
+        if (after.size == sess.cardIds.size - currentIdx) return
+        val newQueue = before + after
+        val completed = currentIdx >= newQueue.size
+        _studySession.value = sess.copy(
+            cardIds = newQueue,
+            selectedSourceLetter = null,
+            isRevealed = false,
+            relearnIds = sess.relearnIds - cardId,
+            attemptRecordedForCurrent = false,
+            completed = completed,
+        )
+        viewModelScope.launch {
+            persistSetRunProgress(sess.setId, newQueue, currentIdx, sess.results)
+            if (!toastIfRemoved.isNullOrBlank()) emitToast(toastIfRemoved)
         }
     }
 
@@ -1238,7 +1652,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val currently = cardId in bookmarks.value
         viewModelScope.launch {
             repo.toggleBookmark(cardId, currently)
-            emitToast(if (currently) "Removed bookmark" else "Bookmarked card")
+            emitToast(if (currently) "Bookmark removed" else "Bookmarked")
         }
     }
 
@@ -1254,7 +1668,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val nextFlag = if (base.flagColor == flagColor) 0 else flagColor
         viewModelScope.launch {
             repo.saveSrs(base.copy(flagColor = nextFlag))
-            emitToast(if (nextFlag == 0) "Flag cleared" else "Flag updated")
+            emitToast(if (nextFlag == 0) "Flag cleared" else "Flag set")
         }
     }
 
@@ -1264,7 +1678,12 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val buried = base.buriedUntil > now
         viewModelScope.launch {
             repo.saveSrs(base.copy(buriedUntil = if (buried) 0L else SpacedRepetitionEngine.nextDayStart(now)))
-            emitToast(if (buried) "Unburied card" else "Buried until 4:00 AM")
+            if (!buried) {
+                removeCardFromActiveSession(cardId)
+                emitToast("Buried until tomorrow")
+            } else {
+                emitToast("Unburied")
+            }
         }
     }
 
@@ -1273,7 +1692,12 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val next = !base.suspended
         viewModelScope.launch {
             repo.saveSrs(base.copy(suspended = next))
-            emitToast(if (next) "Card suspended" else "Card unsuspended")
+            if (next) {
+                removeCardFromActiveSession(cardId)
+                emitToast("Suspended")
+            } else {
+                emitToast("Unsuspended")
+            }
         }
     }
 
@@ -1292,7 +1716,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                     suspended = false,
                 ),
             )
-            emitToast(if (safeDays == 0) "Scheduled due now" else "Scheduled in $safeDays days")
+            if (safeDays > 0) {
+                removeCardFromActiveSession(cardId)
+            }
+            emitToast(if (safeDays == 0) "Due today" else "Due in ${safeDays}d")
         }
     }
 
@@ -1305,7 +1732,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                     due = 0L, last = 0L, buriedUntil = 0L, suspended = false,
                 ),
             )
-            emitToast("Card progress reset to New")
+            emitToast("Reset to New")
         }
     }
 
@@ -1313,14 +1740,101 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val raw = getRawCardById(cardId) ?: return
         viewModelScope.launch {
             repo.saveCardEdit(raw, updatedFields)
-            emitToast("Card edits saved locally")
+            emitToast("Saved")
+        }
+    }
+
+    /**
+     * Real-time inline tag update from the card screen. Saves immediately and prunes the card
+     * from an active saved-set session if it no longer matches the set's filters.
+     */
+    fun quickUpdateCardTags(
+        cardId: String,
+        updatedFields: Map<String, String>,
+        toastMessage: String? = null,
+    ) {
+        val raw = getRawCardById(cardId) ?: return
+        val currentMerged = getCardById(cardId) ?: raw
+        viewModelScope.launch {
+            repo.saveCardEdit(raw, updatedFields)
+            val sess = _studySession.value
+            val setId = sess?.setId
+            var pruned = false
+            if (sess != null && !sess.completed && setId != null) {
+                val set = allSavedSets.value.firstOrNull { it.id == setId }
+                if (set != null && set.cardIds == null) {
+                    val updatedCard = currentMerged.copy(
+                        subjectArea = updatedFields["subjectArea"] ?: currentMerged.subjectArea,
+                        topic = updatedFields["topic"] ?: currentMerged.topic,
+                        subtopic = updatedFields["subtopic"] ?: currentMerged.subtopic,
+                        subsubtopic = updatedFields["subsubtopic"] ?: currentMerged.subsubtopic,
+                        type = updatedFields["type"] ?: currentMerged.type,
+                    )
+                    val tempCards = modeCards.value.map { if (it.id == cardId) updatedCard else it }
+                    val tempTree = Taxonomy.buildTree(tempCards, topicOutline.value)
+                    val stillMatches = ReviewSetEngine.matchingCards(
+                        set = set,
+                        allCards = tempCards,
+                        cardsById = tempCards.associateBy { it.id },
+                        topicTree = tempTree,
+                        srsMap = srsMap.value,
+                        attemptMap = attemptMap.value,
+                        bookmarks = bookmarks.value,
+                        now = System.currentTimeMillis(),
+                        excludeHidden = false,
+                    ).any { it.id == cardId }
+                    if (!stillMatches) {
+                        removeCardFromActiveSession(cardId, "Moved out of this set")
+                        pruned = true
+                    }
+                }
+            }
+            if (!pruned && !toastMessage.isNullOrBlank()) {
+                emitToast(toastMessage)
+            }
+        }
+    }
+
+    /** Renames or deletes ([newName] blank) a tag across every card that carries it. */
+    fun renameOrDeleteTag(
+        level: FiledUnder.TagLevel,
+        subject: String,
+        topic: String,
+        subtopic: String,
+        oldName: String,
+        newName: String,
+    ) {
+        viewModelScope.launch {
+            val cleanNew = newName.replace(";", ",").trim()
+            val edits = withContext(Dispatchers.Default) {
+                val planned = FiledUnder.buildTagRenameOrDeleteEdits(
+                    cards = allCards.value,
+                    level = level,
+                    subject = subject,
+                    topic = topic,
+                    subtopic = subtopic,
+                    oldName = oldName,
+                    newNameRaw = cleanNew,
+                )
+                if (planned.isEmpty()) return@withContext emptyList()
+                val rawById = _rawCards.value.associateBy { it.id }
+                planned.mapNotNull { (id, fields) -> rawById[id]?.let { raw -> raw to fields } }
+            }
+            if (edits.isEmpty()) return@launch
+            repo.saveCardEditsBulk(edits)
+            val n = edits.size
+            val noun = if (n == 1) "1 card" else "$n cards"
+            emitToast(
+                if (cleanNew.isEmpty()) "Removed from $noun"
+                else "Renamed on $noun",
+            )
         }
     }
 
     fun revertCardEdit(cardId: String) {
         viewModelScope.launch {
             repo.revertCardEdit(cardId)
-            emitToast("Reverted to original bank card")
+            emitToast("Reverted edits")
         }
     }
 
@@ -1380,7 +1894,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         )
         viewModelScope.launch {
             repo.saveReviewSet(set)
-            emitToast("Saved to Your sets — \"$cleanName\" (${distinctIds.size} cards)")
+            emitToast("Saved \"$cleanName\" (${distinctIds.size} cards)")
         }
     }
 
@@ -1409,7 +1923,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 continueOrStartReviewSet(finalSet)
             } else {
                 closeOverlay()
-                emitToast("Saved to Your sets — \"${finalSet.name}\"")
+                emitToast("Saved \"${finalSet.name}\"")
             }
         }
     }
@@ -1640,12 +2154,17 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
      * Starts a pack, optionally narrowed to one difficulty tier (topic bank) or one section
      * (lesson drill). Numeric items get fresh numbers on every start.
      */
-    fun startDrillPack(pack: DrillPack, tier: DrillTier? = null, section: String? = null) {
+    fun startDrillPack(
+        pack: DrillPack,
+        tier: DrillTier? = null,
+        section: String? = null,
+        pushOnTop: Boolean = false,
+    ) {
         val chosen = pack.items.filter { item ->
             (tier == null || item.tier == tier) && (section == null || item.section == section)
         }
         if (chosen.isEmpty()) {
-            emitToast("Nothing to drill in this part of the pack.")
+            emitToast("No drills in this pack section.")
             return
         }
         val instantiated = chosen.map { DrillMathEngine.instantiate(it).copy(sourcePackId = pack.id) }
@@ -1666,7 +2185,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             itemReps = List(instantiated.size) { 0 },
         )
         _drillSession.value = session
-        setRootOverlay(ActiveOverlay.DrillRunner)
+        if (pushOnTop) {
+            _overlayStack.update { stack -> stack + ActiveOverlay.DrillRunner }
+        } else {
+            setRootOverlay(ActiveOverlay.DrillRunner)
+        }
         resolveReadMoreForCurrentItem(session)
     }
 
@@ -1706,7 +2229,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun startCustomDrillSet(set: SavedDrillSet, forceNew: Boolean = false) {
         viewModelScope.launch {
             val packsSnapshot = drillPacks.value
-            val allPacksSnapshot = _drillPacks.value
+            val allPacksSnapshot = effectiveDrillPacks.value
             val bankSnapshot = usableBankProblemCards.value
             val cardsMap = cardsById.value
             val statsSnapshot = drillStats.value
@@ -1737,7 +2260,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             if (built == null || built.first.isEmpty()) {
-                emitToast("No problems match \"${set.name}\" at ${set.tier.label} level.")
+                emitToast("No ${set.tier.label} problems match \"${set.name}\".")
                 return@launch
             }
 
@@ -1830,7 +2353,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val expectedId = item.id
         val notesSnapshot = _notes.value
         val linkIdx = noteLinkIndex.value
-        val packsSnapshot = _drillPacks.value
+        val packsSnapshot = effectiveDrillPacks.value
         val cardsMap = cardsById.value
 
         readMoreJob = viewModelScope.launch {
@@ -1880,7 +2403,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         if (tier != DrillTier.EASY && tier != DrillTier.AVERAGE) return st.items to st.itemReps
         val rep = st.currentRep
         if (rep >= 2) return st.items to st.itemReps
-        val resolved = resolveItemSpecByStatKey(item.id, _drillPacks.value, cardsById.value)
+        val resolved = resolveItemSpecByStatKey(item.id, effectiveDrillPacks.value, cardsById.value)
             ?: return st.items to st.itemReps
         val (spec, packId) = resolved
         val fresh = DrillMathEngine.instantiate(spec).copy(sourcePackId = packId)
@@ -1928,7 +2451,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val newCompletedOrig = st.completedOriginalCount + (if (st.currentRep == 0) 1 else 0)
         if (index >= st.items.size) {
             val formulas = if (st.isCustomSet) {
-                DrillSetEngine.missedFormulas(st.missedPackIds, _drillPacks.value.associateBy { it.id })
+                DrillSetEngine.missedFormulas(st.missedPackIds, effectiveDrillPacks.value.associateBy { it.id })
             } else {
                 emptyList()
             }
@@ -1955,6 +2478,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             activeTarget = DrillTarget.Answer(0),
             triesOnPart = 0,
             showHint = false,
+            stemCollapsed = false,
             feedback = null,
             partSolved = false,
             recallRevealed = false,
@@ -2012,6 +2536,29 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         _drillSession.update { it?.copy(activeTarget = target, keypadVisible = true) }
     }
 
+    fun setDrillCursor(target: DrillTarget, cursor: MathCursor) {
+        _drillSession.update { st ->
+            if (st == null || st.completed) return@update st
+            when (target) {
+                is DrillTarget.Answer -> {
+                    val field = st.fields.getOrNull(target.index) ?: return@update st
+                    if (field.locked) return@update st.copy(activeTarget = target)
+                    val updatedMath = field.math.setCursor(cursor)
+                    val updatedFields = st.fields.mapIndexed { idx, f ->
+                        if (idx == target.index) f.copy(math = updatedMath) else f
+                    }
+                    st.copy(fields = updatedFields, activeTarget = target, keypadVisible = true)
+                }
+                is DrillTarget.Scratch -> {
+                    val updatedPads = st.scratchPads.map { p ->
+                        if (p.id == target.id) p.copy(math = p.math.setCursor(cursor)) else p
+                    }
+                    st.copy(scratchPads = updatedPads, activeTarget = target, keypadVisible = true)
+                }
+            }
+        }
+    }
+
     fun toggleDrillKeypad(visible: Boolean) {
         _drillSession.update { it?.copy(keypadVisible = visible) }
     }
@@ -2024,6 +2571,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleDrillGiven() {
         _drillSession.update { it?.copy(showGiven = !it.showGiven) }
+    }
+
+    fun toggleDrillStemCollapsed() {
+        _drillSession.update { it?.copy(stemCollapsed = !it.stemCollapsed) }
     }
 
     fun addScratchPad() {
@@ -2057,17 +2608,28 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 is DrillTarget.Answer -> {
                     val field = st.fields.getOrNull(target.index) ?: return@update st
                     if (field.locked) return@update st
-                    val (newExpr, newCaret) = applyKeyEdit(field.expr, field.caretPos, token, st.ansMemory)
+                    val nextMath = applyMathKeyEdit(field.math, token, st.ansMemory)
+                    val evalExpr = nextMath.toEvalString()
                     val updatedFields = st.fields.mapIndexed { idx, f ->
-                        if (idx == target.index) f.copy(expr = newExpr, caretPos = newCaret, gradeResult = null) else f
+                        if (idx == target.index) {
+                            f.copy(
+                                expr = evalExpr,
+                                caretPos = evalExpr.length,
+                                math = nextMath,
+                                gradeResult = null,
+                            )
+                        } else f
                     }
                     st.copy(fields = updatedFields)
                 }
                 is DrillTarget.Scratch -> {
                     val pad = st.scratchPads.firstOrNull { it.id == target.id } ?: return@update st
-                    val (newExpr, newCaret) = applyKeyEdit(pad.expr, pad.caretPos, token, st.ansMemory)
+                    val nextMath = applyMathKeyEdit(pad.math, token, st.ansMemory)
+                    val evalExpr = nextMath.toEvalString()
                     val updatedPads = st.scratchPads.map { p ->
-                        if (p.id == target.id) p.copy(expr = newExpr, caretPos = newCaret) else p
+                        if (p.id == target.id) {
+                            p.copy(expr = evalExpr, caretPos = evalExpr.length, math = nextMath)
+                        } else p
                     }
                     st.copy(scratchPads = updatedPads)
                 }
@@ -2081,13 +2643,19 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             when (val target = st.activeTarget) {
                 is DrillTarget.Answer -> {
                     val updated = st.fields.mapIndexed { idx, f ->
-                        if (idx == target.index) f.copy(caretPos = (f.caretPos + delta).coerceIn(0, f.expr.length)) else f
+                        if (idx == target.index) {
+                            val nextMath = if (delta < 0) f.math.moveLeft() else f.math.moveRight()
+                            f.copy(math = nextMath)
+                        } else f
                     }
                     st.copy(fields = updated)
                 }
                 is DrillTarget.Scratch -> {
                     val updated = st.scratchPads.map { p ->
-                        if (p.id == target.id) p.copy(caretPos = (p.caretPos + delta).coerceIn(0, p.expr.length)) else p
+                        if (p.id == target.id) {
+                            val nextMath = if (delta < 0) p.math.moveLeft() else p.math.moveRight()
+                            p.copy(math = nextMath)
+                        } else p
                     }
                     st.copy(scratchPads = updated)
                 }
@@ -2106,32 +2674,21 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun applyKeyEdit(expr: String, caret: Int, token: String, ansMemory: Double?): Pair<String, Int> {
-        val pos = caret.coerceIn(0, expr.length)
-        return when (token) {
-            "AC" -> "" to 0
-            "BKSP" -> {
-                if (pos <= 0) expr to 0
-                else {
-                    // Delete multi-char function token if right before caret
-                    val prefix = expr.substring(0, pos)
-                    val fnMatch = Regex("(sin\\(|cos\\(|tan\\(|log\\(|ln\\(|√\\()\$").find(prefix)
-                    val cut = fnMatch?.value?.length ?: 1
-                    (expr.removeRange(pos - cut, pos)) to (pos - cut)
-                }
-            }
-            "ANS" -> {
-                val ins = if (ansMemory != null && ansMemory.isFinite()) {
-                    DrillMathEngine.formatNumber(ansMemory).replace(",", "")
-                } else ""
-                if (ins.isEmpty()) expr to pos
-                else (expr.substring(0, pos) + ins + expr.substring(pos)) to (pos + ins.length)
-            }
-            else -> {
-                val next = expr.substring(0, pos) + token + expr.substring(pos)
-                next to (pos + token.length)
-            }
+    private fun applyMathKeyEdit(
+        state: MathExpressionState,
+        token: String,
+        ansMemory: Double?,
+    ): MathExpressionState = when (token) {
+        "AC" -> state.clear()
+        "BKSP" -> state.backspace()
+        "FRAC" -> state.insertFraction()
+        "ANS" -> {
+            val ins = if (ansMemory != null && ansMemory.isFinite()) {
+                DrillMathEngine.formatNumber(ansMemory).replace(",", "")
+            } else ""
+            if (ins.isEmpty()) state else state.insertRawDigits(ins)
         }
+        else -> state.insertToken(token)
     }
 
     fun checkDrillPart() {
@@ -2146,7 +2703,8 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val gradedFields = st.fields.mapIndexed { idx, field ->
             val expected = part.answers.getOrNull(idx) ?: return@mapIndexed field
             if (field.locked) return@mapIndexed field
-            val value = DrillMathEngine.evaluateKeypad(field.expr)
+            val exprToEval = field.math.toEvalString().ifBlank { field.expr }
+            val value = DrillMathEngine.evaluateKeypad(exprToEval)
             if (value.isFinite()) lastEval = value
             val res = DrillMathEngine.gradeAnswer(value, expected)
             if (res != DrillGradeResult.OK) allOk = false
@@ -2221,7 +2779,14 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         val lockedFields = st.fields.mapIndexed { idx, f ->
             val ans = part.answers.getOrNull(idx)
             val valStr = if (ans != null) DrillMathEngine.formatNumber(ans.expectedValue, ans.dp) else f.expr
-            f.copy(expr = valStr, caretPos = valStr.length, locked = true, gradeResult = DrillGradeResult.OK)
+            val cleanForMath = valStr.replace(",", "")
+            f.copy(
+                expr = valStr,
+                caretPos = valStr.length,
+                math = MathExpressionState.fromPlainString(cleanForMath),
+                locked = true,
+                gradeResult = DrillGradeResult.OK,
+            )
         }
         val isLastPart = st.partIndex >= item.parts.lastIndex
         var nextItems = st.items
@@ -2281,6 +2846,292 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // ---- Lecture Drill AI Studio & Version History ----
+    fun attachLectureDrillFiles(drillKey: String, uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            val added = repo.attachLectureDrillFiles(drillKey, uris)
+            if (added.isNotEmpty()) {
+                emitToast("Attached ${added.size} file${if (added.size == 1) "" else "s"}")
+            } else {
+                emitToast("Could not read selected file(s)")
+            }
+        }
+    }
+
+    fun toggleLectureDrillSource(sourceId: String, enabled: Boolean) {
+        viewModelScope.launch {
+            repo.setLectureDrillSourceEnabled(sourceId, enabled)
+        }
+    }
+
+    fun deleteLectureDrillSource(source: LectureDrillSource) {
+        viewModelScope.launch {
+            repo.deleteLectureDrillSource(source)
+            emitToast("Removed ${source.displayName}")
+        }
+    }
+
+    fun clearLectureDrillAiError() {
+        _lectureDrillAiState.update { it.copy(errorMessage = null) }
+    }
+
+    fun dismissPendingCustomDrillRename() {
+        _lectureDrillAiState.update {
+            it.copy(pendingRenameCustomDrillId = null, pendingRenameDefaultTitle = "")
+        }
+    }
+
+    fun generateLectureDrill(
+        basePack: DrillPack?,
+        drillKey: String,
+        subjectHint: String,
+        useBasePack: Boolean,
+        prompt: String,
+        onComplete: () -> Unit = {},
+    ) {
+        if (_lectureDrillAiState.value.isGenerating) return
+        viewModelScope.launch {
+            val enabledSources = lectureDrillSources.value.filter { it.drillKey == drillKey && it.enabled }
+            val effectiveUseBase = useBasePack && basePack != null
+            if (!effectiveUseBase && enabledSources.isEmpty()) {
+                _lectureDrillAiState.update {
+                    it.copy(errorMessage = "Enable the base reading pack or attach at least one lecture file first.")
+                }
+                return@launch
+            }
+            if (effectiveUseBase && enabledSources.isEmpty()) {
+                _lectureDrillAiState.update {
+                    it.copy(errorMessage = "Attach and enable at least one file to modify this lecture drill.")
+                }
+                return@launch
+            }
+            val rawBasePack = basePack?.let { bp -> _drillPacks.value.firstOrNull { it.id == bp.id } ?: bp }
+            runLectureDrillGeneration(
+                basePack = rawBasePack,
+                useBasePack = effectiveUseBase,
+                enabledSources = enabledSources,
+                subjectHint = subjectHint.ifBlank { rawBasePack?.subject.orEmpty() },
+                prompt = prompt,
+                onComplete = onComplete,
+            )
+        }
+    }
+
+    fun saveLectureDrillHistoryPreferences(
+        basePack: DrillPack,
+        useBasePack: Boolean,
+        sourceToggles: Map<String, Boolean>,
+        prompt: String,
+        onComplete: () -> Unit = {},
+    ) {
+        if (_lectureDrillAiState.value.isGenerating) return
+        viewModelScope.launch {
+            val rawBasePack = _drillPacks.value.firstOrNull { it.id == basePack.id } ?: basePack
+            sourceToggles.forEach { (id, enabled) ->
+                repo.setLectureDrillSourceEnabled(id, enabled)
+            }
+            val drillSources = lectureDrillSources.value.filter { it.drillKey == rawBasePack.id }
+            val enabledSources = drillSources.filter { sourceToggles[it.id] ?: it.enabled }
+            val enabledIds = enabledSources.map { it.id }
+            val versions = repo.getLectureDrillVersionsForBase(rawBasePack.id)
+
+            when (val action = LectureDrillAiEngine.resolveHistoryPreferenceAction(useBasePack, enabledIds, versions)) {
+                is LectureDrillAiEngine.HistoryPreferenceAction.NoSourcesEnabled -> {
+                    _lectureDrillAiState.update {
+                        it.copy(errorMessage = "Enable at least one source.")
+                    }
+                }
+                is LectureDrillAiEngine.HistoryPreferenceAction.RevertToBase -> {
+                    repo.revertLectureDrillToBase(rawBasePack.id)
+                    emitToast("Reverted to base drill")
+                    onComplete()
+                }
+                is LectureDrillAiEngine.HistoryPreferenceAction.RestoreCachedVersion -> {
+                    repo.activateExistingLectureDrillVersion(
+                        baseDrillId = rawBasePack.id,
+                        versionId = action.version.versionId,
+                        useBasePack = true,
+                    )
+                    emitToast("Restored modified drill")
+                    onComplete()
+                }
+                is LectureDrillAiEngine.HistoryPreferenceAction.GenerateModified -> {
+                    val effectivePrompt = prompt.ifBlank {
+                        LectureDrillAiEngine.defaultModifyPrompt(rawBasePack.title, rawBasePack.subject, true)
+                    }
+                    runLectureDrillGeneration(
+                        basePack = rawBasePack,
+                        useBasePack = true,
+                        enabledSources = enabledSources,
+                        subjectHint = rawBasePack.subject,
+                        prompt = effectivePrompt,
+                        onComplete = onComplete,
+                    )
+                }
+                is LectureDrillAiEngine.HistoryPreferenceAction.GenerateCustomStandalone -> {
+                    val effectivePrompt = prompt.ifBlank {
+                        LectureDrillAiEngine.defaultCustomPrompt(rawBasePack.subject)
+                    }
+                    runLectureDrillGeneration(
+                        basePack = rawBasePack,
+                        useBasePack = false,
+                        enabledSources = enabledSources,
+                        subjectHint = rawBasePack.subject,
+                        prompt = effectivePrompt,
+                        onComplete = onComplete,
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun runLectureDrillGeneration(
+        basePack: DrillPack?,
+        useBasePack: Boolean,
+        enabledSources: List<LectureDrillSource>,
+        subjectHint: String,
+        prompt: String,
+        onComplete: () -> Unit,
+    ) {
+        _lectureDrillAiState.value = LectureDrillAiUiState(
+            isGenerating = true,
+            statusMessage = "Starting Gemini…",
+            errorMessage = null,
+        )
+        val isCustomStandalone = !useBasePack || basePack == null
+        val boardGroup = basePack?.boardGroup?.ifBlank { activeStudyMode.value.code } ?: activeStudyMode.value.code
+        val baseMarkdown = if (useBasePack && basePack != null) {
+            resolveBaseReadingPackMarkdown(basePack)
+        } else {
+            null
+        }
+        val targetId = if (isCustomStandalone) {
+            "custom_lecture_${UUID.randomUUID().toString().take(10)}"
+        } else {
+            basePack!!.id
+        }
+
+        val result = LectureDrillAiEngine.generateLectureDrill(
+            basePack = if (useBasePack) basePack else null,
+            baseMarkdown = baseMarkdown,
+            useBasePack = useBasePack,
+            uploadedSources = enabledSources,
+            userPrompt = prompt,
+            fallbackId = targetId,
+            fallbackSubject = subjectHint.ifBlank { basePack?.subject.orEmpty() },
+            fallbackBoardGroup = boardGroup,
+            isCustomStandalone = isCustomStandalone,
+            onStatus = { status ->
+                _lectureDrillAiState.update { it.copy(statusMessage = status) }
+            },
+        )
+
+        result.fold(
+            onSuccess = { (generatedPack, canonicalJson) ->
+                val now = System.currentTimeMillis()
+                if (isCustomStandalone) {
+                    val customTitle = generatedPack.title.ifBlank { "Custom Lecture Drill" }
+                    val custom = CustomLectureDrill(
+                        id = targetId,
+                        title = customTitle,
+                        subject = generatedPack.subject.ifBlank { subjectHint },
+                        boardGroup = generatedPack.boardGroup.ifBlank { boardGroup },
+                        drillJson = canonicalJson,
+                        sourceUploadIds = enabledSources.map { it.id },
+                        originBaseDrillId = basePack?.id,
+                        promptUsed = prompt,
+                        createdAt = now,
+                        updatedAt = now,
+                    )
+                    repo.saveCustomLectureDrill(custom)
+                    _lectureDrillAiState.value = LectureDrillAiUiState(
+                        isGenerating = false,
+                        pendingRenameCustomDrillId = custom.id,
+                        pendingRenameDefaultTitle = custom.title,
+                    )
+                    emitToast("Saved custom lecture drill")
+                } else {
+                    val bp = basePack!!
+                    val enabledIds = enabledSources.map { it.id }
+                    val version = LectureDrillVersion(
+                        versionId = "ver_${UUID.randomUUID().toString().take(12)}",
+                        baseDrillId = bp.id,
+                        sourceSignature = LectureDrillAiEngine.sourceSignature(true, enabledIds),
+                        useBasePack = true,
+                        enabledSourceIds = enabledIds,
+                        drillJson = canonicalJson,
+                        promptUsed = prompt,
+                        title = generatedPack.title.ifBlank { bp.title },
+                        createdAt = now,
+                        isActive = true,
+                    )
+                    repo.saveAndActivateLectureDrillVersion(version)
+                    _lectureDrillAiState.value = LectureDrillAiUiState(isGenerating = false)
+                    emitToast("Updated \"${bp.title}\" with ${enabledSources.size} source${if (enabledSources.size == 1) "" else "s"}")
+                }
+                onComplete()
+            },
+            onFailure = { err ->
+                val msg = err.message?.takeIf { it.isNotBlank() } ?: "Could not generate lecture drill."
+                _lectureDrillAiState.value = LectureDrillAiUiState(
+                    isGenerating = false,
+                    errorMessage = msg,
+                )
+            },
+        )
+    }
+
+    private suspend fun resolveBaseReadingPackMarkdown(basePack: DrillPack): String? = withContext(Dispatchers.IO) {
+        val query = ReadMore.Query(
+            itemTitle = basePack.title,
+            itemSection = "",
+            itemStem = "",
+            packSubject = basePack.subject,
+            packLesson = basePack.lesson,
+            packTitle = basePack.title,
+            wikilink = basePack.reviewer,
+        )
+        val match = ReadMore.findNote(query, _notes.value, noteLinkIndex.value) ?: return@withContext null
+        val downloadedOnly = settings.value.contentMode == ContentMode.IMPORTED
+        runCatching { repo.loadNoteBody(match.first.path, downloadedOnly) }.getOrNull()
+    }
+
+    fun activateLectureDrillVersion(baseDrillId: String, versionId: String) {
+        viewModelScope.launch {
+            repo.activateExistingLectureDrillVersion(baseDrillId, versionId, useBasePack = true)
+            emitToast("Switched lecture drill version")
+        }
+    }
+
+    fun revertLectureDrillToBase(baseDrillId: String) {
+        viewModelScope.launch {
+            repo.revertLectureDrillToBase(baseDrillId)
+            emitToast("Reverted to base drill")
+        }
+    }
+
+    fun renameCustomLectureDrill(id: String, newTitle: String) {
+        val trimmed = newTitle.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            repo.renameCustomLectureDrill(id, trimmed)
+            _lectureDrillAiState.update {
+                if (it.pendingRenameCustomDrillId == id) {
+                    it.copy(pendingRenameCustomDrillId = null, pendingRenameDefaultTitle = "")
+                } else it
+            }
+            emitToast("Renamed to \"$trimmed\"")
+        }
+    }
+
+    fun deleteCustomLectureDrill(id: String) {
+        viewModelScope.launch {
+            repo.deleteCustomLectureDrill(id)
+            emitToast("Custom lecture drill deleted")
+        }
+    }
+
     // ---- Settings & Export / Sync ----
     fun setStudyMode(mode: StudyMode) {
         if (activeStudyMode.value == mode) return
@@ -2305,7 +3156,15 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveGitHubConfig(owner: String, repoName: String, token: String) = viewModelScope.launch {
         repo.saveGitHubConfig(owner, repoName, token)
-        emitToast("GitHub sync settings saved")
+        emitToast("GitHub upload settings saved")
+    }
+
+    fun setGitHubUploadEnabled(enabled: Boolean) = viewModelScope.launch {
+        repo.setGitHubUploadEnabled(enabled)
+        emitToast(
+            if (enabled) "Uploads unlocked (live 'qbank' repo stays protected)"
+            else "Read-only safety lock enabled",
+        )
     }
 
     fun clearGitHubToken() = viewModelScope.launch {
@@ -2323,39 +3182,88 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun saveAndUploadToGitHub(owner: String, repoName: String, token: String) {
+        if (_isSyncing.value) return
+        viewModelScope.launch {
+            _isSyncing.value = true
+            repo.saveGitHubConfig(owner, repoName, token)
+            val res = repo.uploadToGitHub()
+            _isSyncing.value = false
+            emitToast(res.getOrElse { it.message ?: "Sync failed" })
+        }
+    }
+
     fun saveContentSourceConfig(owner: String, repoName: String, branch: String) = viewModelScope.launch {
         repo.saveContentSourceConfig(owner, repoName, branch)
-        emitToast("Content source saved")
+        emitToast("GitHub content source saved")
+    }
+
+    fun saveContentConnection(owner: String, repoName: String, branch: String, token: String) = viewModelScope.launch {
+        repo.saveContentConnection(owner, repoName, branch, token)
+        emitToast("GitHub connection saved")
+    }
+
+    fun saveAndCheckContentUpdates(
+        owner: String,
+        repoName: String,
+        branch: String,
+        token: String,
+    ) {
+        if (_isCheckingContent.value) return
+        viewModelScope.launch {
+            repo.saveContentConnection(owner, repoName, branch, token)
+            runContentUpdateCheck(manual = true)
+        }
     }
 
     fun checkForContentUpdates(manual: Boolean = true) {
         if (_isCheckingContent.value) return
         viewModelScope.launch {
-            _isCheckingContent.value = true
-            val result = repo.checkForContentUpdates()
-            _hasDownloadedContent.value = repo.hasDownloadedContent()
-            _isCheckingContent.value = false
-            if (result is ContentUpdateResult.Updated && _showSetupWizard.value) {
-                _setupSelectedContent.value = ContentMode.IMPORTED
-                _setupImportSummary.value = "Downloaded ${result.downloadedCount} file${if (result.downloadedCount == 1) "" else "s"} from GitHub"
+            runContentUpdateCheck(manual = manual)
+        }
+    }
+
+    private suspend fun runContentUpdateCheck(manual: Boolean) {
+        _isCheckingContent.value = true
+        _contentCheckProgress.value = "Connecting to GitHub…"
+        val result = repo.checkForContentUpdates { progress ->
+            _contentCheckProgress.value = progress
+        }
+        _hasDownloadedContent.value = repo.hasDownloadedContent()
+        _contentCheckProgress.value = null
+        _isCheckingContent.value = false
+
+        when (result) {
+            is ContentUpdateResult.Updated -> {
+                val summary = result.detailMessage.ifBlank {
+                    "Downloaded ${result.downloadedCount} file${if (result.downloadedCount == 1) "" else "s"} from GitHub"
+                }
+                if (_showSetupWizard.value) {
+                    _setupSelectedContent.value = ContentMode.IMPORTED
+                    _setupImportSummary.value = summary
+                    repo.setContentUpdateReady(false)
+                } else if (manual) {
+                    // Apply manual downloads immediately so cards, notes, and drills appear right away.
+                    repo.setContentMode(ContentMode.IMPORTED)
+                    repo.setContentUpdateReady(false)
+                    loadContentForMode(ContentMode.IMPORTED)
+                }
+                if (manual) {
+                    emitToast(summary)
+                }
             }
-            if (manual) {
-                when (result) {
-                    is ContentUpdateResult.UpToDate -> {
-                        if (_showSetupWizard.value && _hasDownloadedContent.value) {
-                            _setupSelectedContent.value = ContentMode.IMPORTED
-                            _setupImportSummary.value = "Content repository is up to date"
-                        }
-                        emitToast("Cards and notes are up to date.")
-                    }
-                    is ContentUpdateResult.Updated -> emitToast(
-                        if (_showSetupWizard.value) {
-                            "Downloaded ${result.downloadedCount} file${if (result.downloadedCount == 1) "" else "s"} for setup."
-                        } else {
-                            "Downloaded ${result.downloadedCount} file${if (result.downloadedCount == 1) "" else "s"}. Tap Restart on Today to apply."
-                        },
-                    )
-                    is ContentUpdateResult.Failed -> emitToast(result.message)
+            is ContentUpdateResult.UpToDate -> {
+                if (_showSetupWizard.value && _hasDownloadedContent.value) {
+                    _setupSelectedContent.value = ContentMode.IMPORTED
+                    _setupImportSummary.value = "Content repository is up to date"
+                }
+                if (manual) {
+                    emitToast("Already up to date.")
+                }
+            }
+            is ContentUpdateResult.Failed -> {
+                if (manual) {
+                    emitToast(result.message)
                 }
             }
         }
@@ -2376,25 +3284,24 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun useBuiltInContent() {
+    fun clearImportedContent() {
         viewModelScope.launch {
-            repo.resetToBuiltInContent()
-            repo.setContentMode(ContentMode.BUILT_IN)
+            repo.clearImportedContent()
+            repo.setContentMode(ContentMode.EMPTY)
             repo.setSetupCompleted(true)
+            clearLoadedContentInMemory()
             _hasDownloadedContent.value = repo.hasDownloadedContent()
-            loadContentForMode(ContentMode.BUILT_IN)
-            emitToast("Switched back to built-in content")
+            emitToast("Imported content cleared.")
         }
     }
 
     fun importCardFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _localImportProgress.value != null) return
         viewModelScope.launch {
-            val downloadedOnly = settings.value.contentMode != ContentMode.BUILT_IN || _showSetupWizard.value
             _localImportProgress.value = "Reading card files…"
             val outcome = repo.importLocalCardFiles(uris, { msg ->
                 _localImportProgress.value = msg
-            }, downloadedOnly = downloadedOnly)
+            }, downloadedOnly = true)
             finishLocalImport(outcome)
         }
     }
@@ -2402,11 +3309,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun importNoteFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _localImportProgress.value != null) return
         viewModelScope.launch {
-            val downloadedOnly = settings.value.contentMode != ContentMode.BUILT_IN || _showSetupWizard.value
             _localImportProgress.value = "Reading note files…"
             val outcome = repo.importLocalNoteFiles(uris, { msg ->
                 _localImportProgress.value = msg
-            }, downloadedOnly = downloadedOnly)
+            }, downloadedOnly = true)
             finishLocalImport(outcome)
         }
     }
@@ -2414,11 +3320,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun importWorkbookFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _localImportProgress.value != null) return
         viewModelScope.launch {
-            val downloadedOnly = settings.value.contentMode != ContentMode.BUILT_IN || _showSetupWizard.value
             _localImportProgress.value = "Opening workbook…"
             val outcome = repo.importLocalWorkbookFiles(uris, { msg ->
                 _localImportProgress.value = msg
-            }, downloadedOnly = downloadedOnly)
+            }, downloadedOnly = true)
             finishLocalImport(outcome)
         }
     }
@@ -2432,7 +3337,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                     _setupSelectedContent.value = ContentMode.IMPORTED
                     _setupImportSummary.value = outcome.summaryMessage.substringBefore(". Restart")
                     viewModelScope.launch { repo.setContentUpdateReady(false) }
-                } else if (settings.value.contentMode == ContentMode.EMPTY) {
+                } else {
                     viewModelScope.launch {
                         repo.setContentMode(ContentMode.IMPORTED)
                         repo.setContentUpdateReady(false)
@@ -2443,7 +3348,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                     if (_showSetupWizard.value) {
                         outcome.summaryMessage.substringBefore(". Restart")
                     } else {
-                        outcome.summaryMessage
+                        outcome.summaryMessage.substringBefore(". Restart")
                     },
                 )
             }
@@ -2456,10 +3361,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun openSetupWizard(startStep: SetupWizardEngine.SetupStep = SetupWizardEngine.SetupStep.WELCOME) {
         val cfg = settings.value
         _setupStep.value = startStep
-        _setupSelectedContent.value = if (cfg.contentMode == ContentMode.EMPTY) {
-            ContentMode.BUILT_IN
+        _setupSelectedContent.value = if (cfg.contentMode == ContentMode.IMPORTED && repo.hasDownloadedContent()) {
+            ContentMode.IMPORTED
         } else {
-            cfg.contentMode
+            ContentMode.EMPTY
         }
         _setupWantTour.value = !cfg.tourCompleted
         _setupCanDismiss.value = cfg.setupCompleted
@@ -2502,7 +3407,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun completeSetupWizard() {
-        val chosenMode = _setupSelectedContent.value
+        val chosenMode = if (_setupSelectedContent.value == ContentMode.IMPORTED && repo.hasDownloadedContent()) {
+            ContentMode.IMPORTED
+        } else {
+            ContentMode.EMPTY
+        }
         val startTour = _setupWantTour.value
         viewModelScope.launch {
             repo.setContentMode(chosenMode)
@@ -2520,21 +3429,10 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 _activeTourStep.value = SetupWizardEngine.TourStep.TODAY
             }
             val msg = when (chosenMode) {
-                ContentMode.BUILT_IN -> "Setup complete — ME Board Exam library loaded"
                 ContentMode.IMPORTED -> "Setup complete — imported content ready"
-                ContentMode.EMPTY -> "Setup complete — starting with a clean empty slate"
+                ContentMode.EMPTY -> "Setup complete — fresh empty workspace ready"
             }
             emitToast(msg)
-        }
-    }
-
-    fun quickLoadBuiltInContent() {
-        viewModelScope.launch {
-            repo.setContentMode(ContentMode.BUILT_IN)
-            repo.setSetupCompleted(true)
-            repo.setContentUpdateReady(false)
-            loadContentForMode(ContentMode.BUILT_IN)
-            emitToast("Built-in ME Board Exam library loaded")
         }
     }
 
@@ -2557,7 +3455,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             _activeTourStep.value = null
             _hasDownloadedContent.value = repo.hasDownloadedContent()
             _setupImportSummary.value = null
-            _setupSelectedContent.value = ContentMode.BUILT_IN
+            _setupSelectedContent.value = ContentMode.EMPTY
             _setupStep.value = SetupWizardEngine.SetupStep.WELCOME
             _setupWantTour.value = true
             _setupCanDismiss.value = false
@@ -2632,7 +3530,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
                 if (entry.targetId == BankDrillItem.BANK_DRILL_ID) {
                     startProblemSolvingDrill(10)
                 } else {
-                    _drillPacks.value.firstOrNull { it.id == entry.targetId }?.let { startDrillPack(it) }
+                    effectiveDrillPacks.value.firstOrNull { it.id == entry.targetId }?.let { startDrillPack(it) }
                 }
             }
             "drill_set" -> drillSets.value.firstOrNull { it.id == entry.targetId }?.let { continueOrStartDrillSet(it) }

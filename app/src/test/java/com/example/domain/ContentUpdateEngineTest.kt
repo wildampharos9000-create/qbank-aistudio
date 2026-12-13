@@ -107,4 +107,12 @@ class ContentUpdateEngineTest {
         assertFalse(ContentUpdateEngine.shouldAutoCheck(lastCheckAt = 10_000L, nowMs = 10_000L + dayMs - 1L))
         assertTrue(ContentUpdateEngine.shouldAutoCheck(lastCheckAt = 10_000L, nowMs = 10_000L + dayMs))
     }
+
+    @Test
+    fun hasConfiguredSource_requiresNonBlankOwnerAndRepo() {
+        assertFalse(ContentUpdateEngine.hasConfiguredSource("", ""))
+        assertFalse(ContentUpdateEngine.hasConfiguredSource("owner", "   "))
+        assertFalse(ContentUpdateEngine.hasConfiguredSource("  ", "repo"))
+        assertTrue(ContentUpdateEngine.hasConfiguredSource("my-user", "my-qbank"))
+    }
 }

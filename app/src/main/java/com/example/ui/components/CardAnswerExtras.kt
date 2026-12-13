@@ -199,7 +199,7 @@ fun LookupAnswerButton(
                 modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(8.dp))
-            Text("Look up why this is the answer")
+            Text("Look up answer")
         }
     }
 }
@@ -288,3 +288,138 @@ fun VerificationNoteSection(
         )
     }
 }
+
+/**
+ * Compact floating Google Look-up button positioned bottom-right when an answer is revealed,
+ * matching `.why-fab` in the real QBank app (`reskin.js`).
+ */
+@Composable
+fun GoogleLookupFab(
+    card: QuestionCard,
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(spring(stiffness = 420f)) + expandVertically(spring(stiffness = 420f)),
+        exit = fadeOut(spring(stiffness = 500f)),
+        modifier = modifier,
+    ) {
+        Surface(
+            onClick = { openLookupUrl(context, card) },
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 6.dp,
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+            ),
+            modifier = Modifier
+                .size(48.dp)
+                .semantics { contentDescription = "Look up answer on Google" },
+        ) {
+            androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = "G",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    ),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Collapsible "Options as printed" disclosure for problem-solving cards whose choices are
+ * intentionally hidden during review so the reviewee solves them first (`views.js:printedOptions`).
+ */
+@Composable
+fun PrintedOptionsSection(
+    card: QuestionCard,
+    shuffleOptions: Boolean,
+    shuffleSeed: Int,
+    modifier: Modifier = Modifier,
+) {
+    if (!card.isProblemType || card.choices.isEmpty()) return
+    var expanded by remember(card.id) { mutableStateOf(false) }
+    val order = remember(card.id, shuffleOptions, shuffleSeed) {
+        OptionShuffler.optionOrder(card, shuffleOptions, shuffleSeed)
+    }
+    val alphabet = "ABCDEFGH"
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable { expanded = !expanded }
+                .heightIn(min = 40.dp)
+                .padding(horizontal = 4.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "Options as printed",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Icon(
+                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = if (expanded) "Hide printed options" else "Show printed options",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(spring(dampingRatio = 0.8f, stiffness = 420f)) + fadeIn(),
+            exit = shrinkVertically(spring(dampingRatio = 0.85f, stiffness = 420f)) + fadeOut(),
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    order.forEachIndexed { idx, srcLetter ->
+                        val disp = alphabet.getOrNull(idx)?.toString() ?: srcLetter
+                        val isCorrect = srcLetter in card.acceptedKeys
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Text(
+                                text = "$disp.",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = if (isCorrect) androidx.compose.ui.text.font.FontWeight.Bold
+                                    else androidx.compose.ui.text.font.FontWeight.Medium,
+                                ),
+                                color = if (isCorrect) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = card.choices[srcLetter].orEmpty(),
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontWeight = if (isCorrect) androidx.compose.ui.text.font.FontWeight.SemiBold
+                                    else androidx.compose.ui.text.font.FontWeight.Normal,
+                                ),
+                                color = if (isCorrect) MaterialTheme.colorScheme.onSurface
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

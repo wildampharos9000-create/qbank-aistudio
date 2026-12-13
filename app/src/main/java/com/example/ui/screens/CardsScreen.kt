@@ -23,15 +23,20 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CheckBox
@@ -39,6 +44,7 @@ import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Replay
@@ -98,8 +104,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.domain.AppSettings
 import com.example.domain.AttemptSummary
 import com.example.domain.CardFilterPreset
@@ -124,17 +132,22 @@ import com.example.ui.components.BulkFlagSheet
 import com.example.ui.components.BulkMoreActionsSheet
 import com.example.ui.components.BulkMoveTopicSheet
 import com.example.ui.components.CardActionBottomSheet
+import com.example.ui.components.CardTagRow
 import com.example.ui.components.EmptyStateBlock
 import com.example.ui.components.FiledUnderPicker
+import com.example.ui.components.GoogleLookupFab
 import com.example.ui.components.HeroCardContainer
 import com.example.ui.components.LookupAnswerButton
 import com.example.ui.components.MakeReviewSetDialog
 import com.example.ui.components.PrintedHintBanner
+import com.example.ui.components.PrintedOptionsSection
 import com.example.ui.components.SavedSearchesSheet
 import com.example.ui.components.SearchTipsSheet
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
+import com.example.ui.components.VerificationNoteBody
 import com.example.ui.components.VerificationNoteSection
+import com.example.ui.components.VerificationNoteToggle
 import com.example.ui.components.formatRevealedAnswerLine
 import com.example.ui.components.printedHintText
 import com.example.ui.theme.AnkiFlagColors
@@ -153,26 +166,12 @@ fun CardsBrowserScreen(
     outline: Taxonomy.Outline,
     topicTree: List<TopicNode>,
     metrics: TodayMetrics,
-    savedSets: List<SavedReviewSet>,
-    setMatchCounts: Map<String, Int>,
-    setsExpanded: Boolean,
     srsMap: Map<String, SrsState>,
     attemptMap: Map<String, AttemptSummary>,
     bookmarks: Set<String>,
     savedSearches: List<SavedBrowserSearch>,
     queryErrors: List<String>,
-    contentPadding: PaddingValues,
-    onSetSetsExpanded: (Boolean) -> Unit,
-    onStartDueReview: () -> Unit,
-    onStartQuickQuiz: (Int, String?, String) -> Unit,
-    onStartBookmarks: () -> Unit,
-    onStartMistakes: () -> Unit,
-    onBrowseSubjects: () -> Unit,
-    onOpenSetEditor: (String?) -> Unit,
-    onContinueOrStartSet: (SavedReviewSet) -> Unit,
-    onRestartSet: (SavedReviewSet) -> Unit,
-    onRedealRestSet: (SavedReviewSet) -> Unit,
-    onDeleteSavedSet: (String) -> Unit,
+    onBack: () -> Unit,
     onUpdateFilter: ((BrowserFilterState) -> BrowserFilterState) -> Unit,
     onOpenDetail: (String, List<String>) -> Unit,
     onPracticeFiltered: (String, List<String>) -> Unit,
@@ -199,8 +198,6 @@ fun CardsBrowserScreen(
     var showSavedSearchesSheet by remember { mutableStateOf(false) }
     var showSearchTipsSheet by remember { mutableStateOf(false) }
     var showMakeSetDialog by remember { mutableStateOf(false) }
-    var menuSet by remember { mutableStateOf<SavedReviewSet?>(null) }
-    var deleteConfirmSet by remember { mutableStateOf<SavedReviewSet?>(null) }
 
     // Multi-select & bulk action sheets
     var selecting by remember { mutableStateOf(false) }
@@ -214,9 +211,13 @@ fun CardsBrowserScreen(
 
     val now = remember { System.currentTimeMillis() }
 
-    BackHandler(enabled = selecting) {
-        selecting = false
-        selectedIds = emptySet()
+    BackHandler {
+        if (selecting) {
+            selecting = false
+            selectedIds = emptySet()
+        } else {
+            onBack()
+        }
     }
 
     val selectedList = remember(selectedIds) { selectedIds.toList() }
@@ -253,12 +254,49 @@ fun CardsBrowserScreen(
 
     val hasExtraOptionActive = filter.flagFilter != null || filter.duplicatesOnly
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(top = contentPadding.calculateTopPadding()),
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(
+                            text = "Browse cards",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = "${nf.format(filteredCards.size)} shown · ${studyMode.code}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(
+                        onClick = {
+                            if (selecting) {
+                                selecting = false
+                                selectedIds = emptySet()
+                            } else {
+                                onBack()
+                            }
+                        },
+                        modifier = Modifier.testTag("card_browser_back_button"),
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to Card sets")
+                    }
+                },
+                colors = QBankDefaults.topAppBarColors(),
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        modifier = modifier,
+    ) { contentPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = contentPadding.calculateTopPadding()),
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
         // Search + Filter controls
         Column(
             modifier = Modifier
@@ -277,7 +315,7 @@ fun CardsBrowserScreen(
                     modifier = Modifier
                         .weight(1f)
                         .testTag("cards_search_input"),
-                    placeholder = { Text("Search or is:due subject:\"…\"", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    placeholder = { Text("Search cards or is:due", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = "Search cards") },
                     trailingIcon = {
                         if (filter.query.isNotEmpty()) {
@@ -308,7 +346,7 @@ fun CardsBrowserScreen(
 
             if (queryErrors.isNotEmpty()) {
                 Text(
-                    text = "Unrecognised search term: ${queryErrors.joinToString(", ")} (tap Options › Search tips)",
+                    text = "Unknown filter: ${queryErrors.joinToString(", ")}",
                     style = MaterialTheme.typography.labelSmall,
                     color = extras.warn,
                 )
@@ -415,21 +453,35 @@ fun CardsBrowserScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (filteredCards.isNotEmpty() && !selecting) {
-                    TextButton(
-                        onClick = {
-                            val title = if (filter.taxSel.isNotEmpty()) {
-                                Taxonomy.summarizeSelection(filter.taxSel)
-                            } else {
-                                filter.subjectArea ?: filter.boardGroup ?: filter.preset.label
-                            }
-                            onPracticeFiltered(title, filteredCards.take(40).map { it.id })
-                        },
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                        modifier = Modifier.testTag("cards_practice_filtered_button"),
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Study these")
+                        TextButton(
+                            onClick = { showMakeSetDialog = true },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.testTag("cards_make_set_button"),
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Save set")
+                        }
+                        TextButton(
+                            onClick = {
+                                val title = if (filter.taxSel.isNotEmpty()) {
+                                    Taxonomy.summarizeSelection(filter.taxSel)
+                                } else {
+                                    filter.subjectArea ?: filter.boardGroup ?: filter.preset.label
+                                }
+                                onPracticeFiltered(title, filteredCards.take(40).map { it.id })
+                            },
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.testTag("cards_practice_filtered_button"),
+                        ) {
+                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Study")
+                        }
                     }
                 } else if (selecting && filteredCards.isNotEmpty()) {
                     TextButton(
@@ -441,21 +493,6 @@ fun CardsBrowserScreen(
                     ) {
                         Text(if (selectedIds.size == filteredCards.size) "Clear all" else "Select all")
                     }
-                }
-            }
-
-            if (filteredCards.isNotEmpty() && !selecting) {
-                FilledTonalButton(
-                    onClick = { showMakeSetDialog = true },
-                    shape = CircleShape,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 44.dp)
-                        .testTag("cards_make_set_button"),
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Make a card set from these ${nf.format(filteredCards.size)} cards", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -472,41 +509,26 @@ fun CardsBrowserScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Collapsible Study & Card Sets section (Fix 2 — lives on Cards, no segmented switch at top)
-            if (!selecting) {
-                item(key = "study_and_sets_section") {
-                    CardsStudyAndSetsSection(
-                        studyMode = studyMode,
-                        expanded = setsExpanded,
-                        metrics = metrics,
-                        savedSets = savedSets,
-                        setMatchCounts = setMatchCounts,
-                        nf = nf,
-                        onToggleExpanded = { onSetSetsExpanded(!setsExpanded) },
-                        onStartDueReview = onStartDueReview,
-                        onStartQuickQuiz = onStartQuickQuiz,
-                        onStartBookmarks = onStartBookmarks,
-                        onStartMistakes = onStartMistakes,
-                        onBrowseSubjects = onBrowseSubjects,
-                        onOpenSetEditor = onOpenSetEditor,
-                        onContinueOrStartSet = onContinueOrStartSet,
-                        onRestartSet = onRestartSet,
-                        onOpenSetMenu = { menuSet = it },
-                    )
-                }
-            }
 
             if (filteredCards.isEmpty()) {
                 item(key = "cards_empty_state") {
-                    EmptyStateBlock(
-                        icon = Icons.Rounded.ViewList,
-                        title = "No cards match this filter",
-                        subtitle = "Try switching back to All or clearing your subject and search filters.",
-                    ) {
-                        FilledTonalButton(
-                            onClick = { onUpdateFilter { BrowserFilterState() } },
-                            shape = CircleShape,
-                        ) { Text("Reset filters") }
+                    if (metrics.totalCards == 0) {
+                        EmptyStateBlock(
+                            icon = Icons.Rounded.ViewList,
+                            title = "No cards yet",
+                            subtitle = "Import card files in Settings.",
+                        )
+                    } else {
+                        EmptyStateBlock(
+                            icon = Icons.Rounded.ViewList,
+                            title = "No matching cards",
+                            subtitle = "Clear or adjust filters.",
+                        ) {
+                            FilledTonalButton(
+                                onClick = { onUpdateFilter { BrowserFilterState() } },
+                                shape = CircleShape,
+                            ) { Text("Reset filters") }
+                        }
                     }
                 }
             } else {
@@ -681,6 +703,7 @@ fun CardsBrowserScreen(
                 }
             }
         }
+        }
     }
 
     if (showMakeSetDialog) {
@@ -828,15 +851,16 @@ fun CardsBrowserScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Filter by Subject", style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            text = if (filter.taxSel.isEmpty()) "Pick one or more at any level"
-                            else Taxonomy.summarizeSelection(filter.taxSel),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Text("Subject filter", style = MaterialTheme.typography.titleLarge)
+                        if (filter.taxSel.isNotEmpty()) {
+                            Text(
+                                text = Taxonomy.summarizeSelection(filter.taxSel),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     if (filter.taxSel.isNotEmpty() || filter.boardGroup != null || filter.subjectArea != null) {
                         TextButton(
@@ -949,56 +973,10 @@ fun CardsBrowserScreen(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp),
                 ) {
-                    Text("Done (${nf.format(filteredCards.size)} cards)")
+                    Text("Show ${nf.format(filteredCards.size)}")
                 }
             }
         }
-    }
-
-    menuSet?.let { activeSet ->
-        SetOptionsSheet(
-            set = activeSet,
-            onDismiss = { menuSet = null },
-            onContinue = {
-                menuSet = null
-                onContinueOrStartSet(activeSet)
-            },
-            onEdit = {
-                menuSet = null
-                onOpenSetEditor(activeSet.id)
-            },
-            onRedealRest = {
-                menuSet = null
-                onRedealRestSet(activeSet)
-            },
-            onRestart = {
-                menuSet = null
-                onRestartSet(activeSet)
-            },
-            onDelete = {
-                menuSet = null
-                deleteConfirmSet = activeSet
-            },
-        )
-    }
-
-    deleteConfirmSet?.let { target ->
-        AlertDialog(
-            onDismissRequest = { deleteConfirmSet = null },
-            title = { Text("Delete \"${target.name}\"?") },
-            text = { Text("Your card study history stays safe — only this saved card set will be removed.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteSavedSet(target.id)
-                        deleteConfirmSet = null
-                    },
-                ) { Text("Delete", color = extras.bad) }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleteConfirmSet = null }) { Text("Cancel") }
-            },
-        )
     }
 
     if (showSortSheet) {
@@ -1086,285 +1064,285 @@ private fun CascadeChipGroup(
 }
 
 @Composable
-private fun CardsStudyAndSetsSection(
+fun CardsSetsHomeScreen(
     studyMode: StudyMode,
-    expanded: Boolean,
     metrics: TodayMetrics,
     savedSets: List<SavedReviewSet>,
     setMatchCounts: Map<String, Int>,
-    nf: NumberFormat,
-    onToggleExpanded: () -> Unit,
+    contentPadding: PaddingValues,
     onStartDueReview: () -> Unit,
+    onOpenCardBrowser: () -> Unit,
+    onBrowseSubjects: () -> Unit,
     onStartQuickQuiz: (Int, String?, String) -> Unit,
     onStartBookmarks: () -> Unit,
     onStartMistakes: () -> Unit,
-    onBrowseSubjects: () -> Unit,
     onOpenSetEditor: (String?) -> Unit,
     onContinueOrStartSet: (SavedReviewSet) -> Unit,
     onRestartSet: (SavedReviewSet) -> Unit,
-    onOpenSetMenu: (SavedReviewSet) -> Unit,
+    onRedealRestSet: (SavedReviewSet) -> Unit,
+    onDeleteSavedSet: (String) -> Unit,
+    listState: LazyListState = rememberLazyListState(),
+    modifier: Modifier = Modifier,
 ) {
+    val nf = remember { NumberFormat.getIntegerInstance() }
     val extras = QBankTheme.extras
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(
-            onClick = onToggleExpanded,
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("cards_sets_toggle"),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+    var menuSet by remember { mutableStateOf<SavedReviewSet?>(null) }
+    var deleteConfirmSet by remember { mutableStateOf<SavedReviewSet?>(null) }
+
+    LazyColumn(
+        state = listState,
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = contentPadding.calculateTopPadding() + 8.dp,
+            bottom = contentPadding.calculateBottomPadding() + 28.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        // Slim daily review bar
+        item(key = "cards_daily_srs") {
+            Surface(
+                onClick = onStartDueReview,
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, extras.glassBorder),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Style,
-                    contentDescription = "Study and card sets",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Study & card sets (${savedSets.size})",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = buildString {
-                            if (metrics.dueCount > 0) append("${nf.format(metrics.dueCount)} due · ")
-                            append("Browse by subject, quick decks & your sets")
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = if (metrics.dueCount > 0) "${nf.format(metrics.dueCount)} due" else "All caught up",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = "${nf.format(metrics.inRotationCount)} in rotation",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Button(
+                        onClick = onStartDueReview,
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .heightIn(min = 42.dp)
+                            .testTag("review_start_due_button"),
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Study")
+                    }
                 }
-                Icon(
-                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                    contentDescription = if (expanded) "Collapse study and card sets" else "Expand study and card sets",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
 
-        AnimatedVisibility(visible = expanded) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                // Due-review Study card
-                HeroCardContainer {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+        // Primary Card Sets section
+        item(key = "cards_sets_header") {
+            SectionHeader(
+                title = "Card sets",
+                actionLabel = "+ New set",
+                onAction = { onOpenSetEditor(null) },
+            )
+        }
+
+        if (savedSets.isEmpty()) {
+            item(key = "cards_sets_empty") {
+                EmptyStateBlock(
+                    icon = Icons.Rounded.Style,
+                    title = "No card sets",
+                    subtitle = "Filter by subject, bookmarks, or mistakes.",
+                ) {
+                    FilledTonalButton(
+                        onClick = { onOpenSetEditor(null) },
+                        shape = CircleShape,
+                        modifier = Modifier.testTag("review_new_set_button"),
                     ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                text = "SPACED REPETITION",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Text(
-                                text = if (metrics.dueCount > 0) "${nf.format(metrics.dueCount)} due for review" else "Daily review queue",
-                                style = MaterialTheme.typography.headlineSmall,
-                            )
-                            Text(
-                                text = "SM-2 scheduling · Again / Hard / Good / Easy",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Button(
-                            onClick = onStartDueReview,
-                            shape = CircleShape,
-                            modifier = Modifier.testTag("review_start_due_button"),
-                        ) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Study")
-                        }
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("New set")
                     }
                 }
-
-                // Your Card Sets
-                SectionHeader(
-                    title = "Your Card Sets (${savedSets.size})",
-                    actionLabel = "+ New set",
-                    onAction = { onOpenSetEditor(null) },
-                )
-
-                if (savedSets.isEmpty()) {
-                    EmptyStateBlock(
-                        icon = Icons.Rounded.Style,
-                        title = "No card sets yet",
-                        subtitle = "Pick subjects or topics from the outline, filter by verification or bookmarks, or save any filtered list below.",
+            }
+        } else {
+            items(savedSets, key = { "set_${it.id}" }) { set ->
+                val matchCount = setMatchCounts[set.id] ?: (set.cardIds?.size ?: 0)
+                val totalInRun = set.runQueue.size.coerceAtLeast(1)
+                val done = set.runDoneCount
+                val left = (totalInRun - done).coerceAtLeast(0)
+                Surface(
+                    onClick = { onContinueOrStartSet(set) },
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("set_primary_${set.id}"),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        FilledTonalButton(
-                            onClick = { onOpenSetEditor(null) },
-                            shape = CircleShape,
-                            modifier = Modifier.testTag("review_new_set_button"),
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Create a card set")
-                        }
-                    }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        savedSets.forEach { set ->
-                            val matchCount = setMatchCounts[set.id] ?: (set.cardIds?.size ?: 0)
-                            Surface(
-                                onClick = { onContinueOrStartSet(set) },
-                                shape = MaterialTheme.shapes.large,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                modifier = Modifier.fillMaxWidth(),
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = set.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = if (set.hasActiveRun) {
+                                        "$done/$totalInRun · ${set.runRightCount} right"
+                                    } else {
+                                        "${nf.format(matchCount)} cards · ${ReviewSetEngine.describeSet(set)}"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            StatusPill(
+                                text = if (set.hasActiveRun) "$left left" else nf.format(matchCount),
+                                containerColor = if (set.hasActiveRun) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = if (set.hasActiveRun) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            IconButton(
+                                onClick = { menuSet = set },
+                                modifier = Modifier.testTag("set_menu_${set.id}"),
                             ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.Top,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Text(set.name, style = MaterialTheme.typography.titleMedium)
-                                            Text(
-                                                text = "${nf.format(matchCount)} cards · ${ReviewSetEngine.describeSet(set)}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                        IconButton(
-                                            onClick = { onOpenSetMenu(set) },
-                                            modifier = Modifier.testTag("set_menu_${set.id}"),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.MoreVert,
-                                                contentDescription = "Options for ${set.name}",
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-
-                                    if (set.hasActiveRun) {
-                                        val totalInRun = set.runQueue.size.coerceAtLeast(1)
-                                        val done = set.runDoneCount
-                                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                            ) {
-                                                Text(
-                                                    text = "$done/$totalInRun done",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                )
-                                                if (set.runResults.isNotEmpty()) {
-                                                    Text(
-                                                        text = "${set.runRightCount} right",
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = extras.good,
-                                                    )
-                                                }
-                                            }
-                                            LinearProgressIndicator(
-                                                progress = { (done.toFloat() / totalInRun.toFloat()).coerceIn(0f, 1f) },
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(4.dp)
-                                                    .clip(CircleShape),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            )
-                                        }
-                                    }
-
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Button(
-                                            onClick = { onContinueOrStartSet(set) },
-                                            enabled = matchCount > 0 || set.hasActiveRun,
-                                            shape = CircleShape,
-                                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                                            modifier = Modifier
-                                                .heightIn(min = 44.dp)
-                                                .testTag("set_primary_${set.id}"),
-                                        ) {
-                                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(4.dp))
-                                            Text(if (set.hasActiveRun) "Continue" else "Start")
-                                        }
-                                        if (set.hasActiveRun) {
-                                            OutlinedButton(
-                                                onClick = { onRestartSet(set) },
-                                                shape = CircleShape,
-                                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                                                modifier = Modifier.heightIn(min = 44.dp),
-                                            ) {
-                                                Text("Restart")
-                                            }
-                                        }
-                                        Spacer(Modifier.weight(1f))
-                                        TextButton(
-                                            onClick = { onOpenSetEditor(set.id) },
-                                            modifier = Modifier.testTag("set_edit_${set.id}"),
-                                        ) {
-                                            Text("Edit")
-                                        }
-                                    }
-                                }
+                                Icon(
+                                    imageVector = Icons.Rounded.MoreVert,
+                                    contentDescription = "Options for ${set.name}",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         }
+
+                        if (set.hasActiveRun) {
+                            LinearProgressIndicator(
+                                progress = { (done.toFloat() / totalInRun.toFloat()).coerceIn(0f, 1f) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(end = 10.dp)
+                                    .height(3.dp)
+                                    .clip(CircleShape),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            )
+                        }
                     }
                 }
+            }
+        }
 
-                // Browse by subject + Quick decks
-                SectionHeader(title = "Quick Decks & Outline")
+        // Secondary card browser & quick access
+        item(key = "cards_browse_section") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(title = "Browse")
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         QuickDeckRow(
-                            title = "Browse ${studyMode.code} by subject",
-                            subtitle = "Subject, topic, subtopic & sub-subtopic",
-                            badge = "Outline",
+                            title = "All cards",
+                            subtitle = "${nf.format(metrics.totalCards)} cards",
+                            badge = "Browse",
+                            testTag = "cards_open_browser_row",
+                            onClick = onOpenCardBrowser,
+                        )
+                        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        QuickDeckRow(
+                            title = "By subject",
+                            subtitle = "Topic outline",
+                            badge = "Tree",
                             testTag = "cards_browse_subjects_row",
                             onClick = onBrowseSubjects,
                         )
                         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         QuickDeckRow(
-                            title = "${studyMode.code} Sprint (15)",
-                            subtitle = studyMode.fullName,
-                            badge = studyMode.code,
+                            title = "Quick 15",
+                            subtitle = "15 random",
+                            badge = "Quiz",
                             testTag = "cards_mode_sprint_row",
                         ) {
-                            onStartQuickQuiz(15, studyMode.code, "${studyMode.code} Sprint")
+                            onStartQuickQuiz(15, studyMode.code, "${studyMode.code} Quick 15")
                         }
                         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("Bookmarked Cards", "${nf.format(metrics.bookmarkCount)} starred questions", "Saved") {
+                        QuickDeckRow("Bookmarks", "${nf.format(metrics.bookmarkCount)} saved", "Saved") {
                             onStartBookmarks()
                         }
                         HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        QuickDeckRow("Recent Mistakes", "${nf.format(metrics.mistakeCount)} missed on last attempt", "Retry") {
+                        QuickDeckRow("Mistakes", "${nf.format(metrics.mistakeCount)} missed", "Retry") {
                             onStartMistakes()
                         }
                     }
                 }
             }
         }
+    }
+
+    menuSet?.let { activeSet ->
+        SetOptionsSheet(
+            set = activeSet,
+            onDismiss = { menuSet = null },
+            onContinue = {
+                menuSet = null
+                onContinueOrStartSet(activeSet)
+            },
+            onEdit = {
+                menuSet = null
+                onOpenSetEditor(activeSet.id)
+            },
+            onRedealRest = {
+                menuSet = null
+                onRedealRestSet(activeSet)
+            },
+            onRestart = {
+                menuSet = null
+                onRestartSet(activeSet)
+            },
+            onDelete = {
+                menuSet = null
+                deleteConfirmSet = activeSet
+            },
+        )
+    }
+
+    deleteConfirmSet?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deleteConfirmSet = null },
+            title = { Text("Delete \"${target.name}\"?") },
+            text = { Text("Card progress is kept.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteSavedSet(target.id)
+                        deleteConfirmSet = null
+                    },
+                ) { Text("Delete", color = extras.bad) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteConfirmSet = null }) { Text("Cancel") }
+            },
+        )
     }
 }
 
@@ -1440,36 +1418,36 @@ private fun SetOptionsSheet(
             if (set.hasActiveRun) {
                 SetSheetActionRow(
                     icon = Icons.Rounded.PlayArrow,
-                    title = "Continue (${set.runDoneCount}/${set.runQueue.size} done)",
-                    subtitle = "Pick up at card ${set.runDoneCount + 1}",
+                    title = "Continue (${set.runDoneCount}/${set.runQueue.size})",
+                    subtitle = "",
                     onClick = onContinue,
                 )
             }
             SetSheetActionRow(
                 icon = Icons.Outlined.Edit,
                 title = "Edit set",
-                subtitle = if (set.hasActiveRun) "Change subjects or filters — keeps your run progress" else "Pick subjects, card types, quality, and limits",
+                subtitle = "",
                 onClick = onEdit,
             )
             if (set.hasActiveRun && set.runDoneCount > 0) {
                 SetSheetActionRow(
                     icon = Icons.Outlined.Shuffle,
-                    title = "Redeal the rest",
-                    subtitle = "Keep your ${set.runDoneCount} answered cards and reshuffle the rest",
+                    title = "Redeal remaining",
+                    subtitle = "",
                     onClick = onRedealRest,
                 )
             }
             SetSheetActionRow(
                 icon = Icons.Outlined.Replay,
-                title = if (set.hasActiveRun) "Restart from scratch" else "Start fresh run",
-                subtitle = "Deal a new queue from matching cards",
+                title = "Restart",
+                subtitle = "",
                 onClick = onRestart,
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
             SetSheetActionRow(
                 icon = Icons.Outlined.Delete,
-                title = "Delete card set",
-                subtitle = "Removes this saved set (keeps card progress)",
+                title = "Delete",
+                subtitle = "",
                 tint = QBankTheme.extras.bad,
                 onClick = onDelete,
             )
@@ -1490,7 +1468,7 @@ private fun SetSheetActionRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick)
-            .heightIn(min = 54.dp)
+            .heightIn(min = 50.dp)
             .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -1498,7 +1476,9 @@ private fun SetSheetActionRow(
         Icon(imageVector = icon, contentDescription = title, tint = tint, modifier = Modifier.size(22.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = if (tint == QBankTheme.extras.bad) tint else MaterialTheme.colorScheme.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (subtitle.isNotBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
@@ -1532,6 +1512,9 @@ private fun BulkBarButton(
 fun QuestionDetailScreen(
     card: QuestionCard,
     listIds: List<String>,
+    allCards: List<QuestionCard>,
+    outline: Taxonomy.Outline,
+    topicTree: List<TopicNode>,
     srsState: SrsState?,
     isBookmarked: Boolean,
     userNote: String,
@@ -1546,11 +1529,24 @@ fun QuestionDetailScreen(
     onSetDueDays: (String, Int) -> Unit,
     onResetSrs: (String) -> Unit,
     onOpenEditor: (QuestionCard) -> Unit,
+    onQuickUpdateTags: (String, Map<String, String>, String?) -> Unit,
+    onRenameOrDeleteTag: (
+        level: FiledUnder.TagLevel,
+        subject: String,
+        topic: String,
+        subtopic: String,
+        oldName: String,
+        newName: String,
+    ) -> Unit,
+    readPackTitle: String? = null,
+    onOpenReadPack: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     val extras = QBankTheme.extras
     var showAnswer by remember(card.id) { mutableStateOf(true) }
     var showCardSheet by remember { mutableStateOf(false) }
+    var showNoteBox by remember(card.id) { mutableStateOf(false) }
+    var showVerificationNote by remember(card.id) { mutableStateOf(false) }
     var noteDraft by remember(card.id, userNote) { mutableStateOf(userNote) }
 
     val idx = listIds.indexOf(card.id)
@@ -1561,15 +1557,19 @@ fun QuestionDetailScreen(
         OptionShuffler.optionOrder(card, settings.shuffleOptions, settings.shuffleSeed)
     }
     val alphabet = "ABCDEFGH"
+    val flagIdx = (srsState?.flagColor ?: 0) - 1
+    val flagColor = AnkiFlagColors.getOrNull(flagIdx)?.second
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(card.subjectArea, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${card.group} · #${card.id}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Text(
+                        text = if (idx >= 0 && listIds.size > 1) "${idx + 1} / ${listIds.size}" else card.subjectArea.ifBlank { "Card" },
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("detail_back_button")) {
@@ -1577,6 +1577,9 @@ fun QuestionDetailScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { onOpenEditor(card) }, modifier = Modifier.testTag("detail_edit_button")) {
+                        Icon(Icons.Outlined.Edit, contentDescription = "Edit card")
+                    }
                     IconButton(onClick = { onToggleBookmark(card.id) }, modifier = Modifier.testTag("detail_bookmark_button")) {
                         Icon(
                             imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
@@ -1601,7 +1604,7 @@ fun QuestionDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .navigationBarsPadding()
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         OutlinedButton(
@@ -1616,7 +1619,7 @@ fun QuestionDetailScreen(
                         FilledTonalButton(
                             onClick = { showAnswer = !showAnswer },
                             shape = CircleShape,
-                        ) { Text(if (showAnswer) "Hide key" else "Show key") }
+                        ) { Text(if (showAnswer) "Hide" else "Show") }
                         OutlinedButton(
                             onClick = { nextId?.let(onNavigateCard) },
                             enabled = nextId != null,
@@ -1632,142 +1635,259 @@ fun QuestionDetailScreen(
         },
         containerColor = MaterialTheme.colorScheme.surface,
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(innerPadding),
         ) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatusPill(card.group, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-                StatusPill(card.statusLabel, MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
-                if (card.type.isNotBlank()) StatusPill(card.type, MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
-                if (card.edited) StatusPill("Edited", extras.infoContainer, extras.info)
-            }
-
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.fillMaxWidth(),
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (card.topic.isNotBlank()) {
-                        Text(card.topic, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    }
-                    Text(card.q, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
-                }
-            }
-
-            if (card.choices.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    order.forEachIndexed { i, src ->
-                        val isCorrect = showAnswer && src in card.acceptedKeys
-                        val dispLetter = alphabet.getOrNull(i)?.toString() ?: src
-                        ChoiceRow(
-                            letter = dispLetter,
-                            state = if (isCorrect) ChoiceRowState.Correct else ChoiceRowState.Neutral,
-                            onClick = {},
-                            enabled = false,
-                            animateFeedback = false,
-                        ) {
-                            Text(
-                                text = card.choices[src].orEmpty(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isCorrect) extras.good else MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (showAnswer) {
-                val hint = remember(card, settings.shuffleOptions, settings.shuffleSeed) {
-                    printedHintText(
-                        card = card,
-                        shuffleOptions = settings.shuffleOptions,
-                        shuffleSeed = settings.shuffleSeed,
-                        choicesShown = card.choices.isNotEmpty(),
-                    )
-                }
-                val answerLine = remember(card, settings.shuffleOptions, settings.shuffleSeed) {
-                    formatRevealedAnswerLine(
-                        card = card,
-                        shuffleOptions = settings.shuffleOptions,
-                        shuffleSeed = settings.shuffleSeed,
-                        choicesShown = card.choices.isNotEmpty(),
-                    )
-                }
                 Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(26.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, extras.glassBorder),
+                    modifier = Modifier
+                        .widthIn(max = 600.dp)
+                        .fillMaxWidth(),
                 ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = answerLine,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = extras.good,
-                        )
-                        if (hint != null) {
-                            PrintedHintBanner(
-                                hint = hint,
-                                modifier = Modifier.testTag("detail_printed_hint"),
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        if (flagColor != null) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(4.dp)
+                                    .background(flagColor),
                             )
                         }
-                        if (card.basis.isNotBlank()) {
-                            Text(card.basis, style = MaterialTheme.typography.bodyMedium)
+
+                        // Question stem + choices
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 22.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            val isShortStem = card.q.length < 110 && '\n' !in card.q
+                            Text(
+                                text = card.q,
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontSize = if (isShortStem) 20.sp else 18.sp,
+                                    lineHeight = if (isShortStem) 29.sp else 27.sp,
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                                textAlign = if (isShortStem) TextAlign.Center else TextAlign.Start,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+
+                            if (card.isMcq) {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    order.forEachIndexed { i, src ->
+                                        val isCorrect = showAnswer && src in card.acceptedKeys
+                                        val dispLetter = alphabet.getOrNull(i)?.toString() ?: src
+                                        ChoiceRow(
+                                            letter = dispLetter,
+                                            state = if (isCorrect) ChoiceRowState.Correct else ChoiceRowState.Neutral,
+                                            onClick = {},
+                                            enabled = false,
+                                            animateFeedback = false,
+                                        ) {
+                                            Text(
+                                                text = card.choices[src].orEmpty(),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = if (isCorrect) extras.good else MaterialTheme.colorScheme.onSurface,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
-                        if (card.myNotes.isNotBlank()) {
-                            Text(card.myNotes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                        if (showAnswer) {
+                            val hint = remember(card, settings.shuffleOptions, settings.shuffleSeed) {
+                                printedHintText(
+                                    card = card,
+                                    shuffleOptions = settings.shuffleOptions,
+                                    shuffleSeed = settings.shuffleSeed,
+                                    choicesShown = card.isMcq,
+                                )
+                            }
+                            val answerLine = remember(card, settings.shuffleOptions, settings.shuffleSeed) {
+                                formatRevealedAnswerLine(
+                                    card = card,
+                                    shuffleOptions = settings.shuffleOptions,
+                                    shuffleSeed = settings.shuffleSeed,
+                                    choicesShown = card.isMcq,
+                                )
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+                                Text(
+                                    text = answerLine,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = extras.good,
+                                )
+                                if (hint != null) {
+                                    PrintedHintBanner(
+                                        hint = hint,
+                                        modifier = Modifier.testTag("detail_printed_hint"),
+                                    )
+                                }
+                                if (card.isProblemType && card.choices.isNotEmpty()) {
+                                    PrintedOptionsSection(
+                                        card = card,
+                                        shuffleOptions = settings.shuffleOptions,
+                                        shuffleSeed = settings.shuffleSeed,
+                                    )
+                                }
+                                if (card.basis.isNotBlank()) {
+                                    Text(card.basis, style = MaterialTheme.typography.bodyMedium)
+                                }
+                                if (card.myNotes.isNotBlank()) {
+                                    Text(card.myNotes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                if (card.correction.isNotBlank()) {
+                                    Text(card.correction, style = MaterialTheme.typography.bodySmall, color = extras.warn)
+                                }
+
+                                if (userNote.isNotBlank() && !showNoteBox) {
+                                    Surface(
+                                        onClick = { showNoteBox = true },
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(
+                                            text = userNote,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.padding(10.dp),
+                                        )
+                                    }
+                                }
+
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    TextButton(
+                                        onClick = { showNoteBox = !showNoteBox },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    ) {
+                                        Icon(Icons.Outlined.EditNote, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(if (userNote.isBlank()) "Note" else "Edit note", style = MaterialTheme.typography.labelMedium)
+                                    }
+                                    if (readPackTitle != null && onOpenReadPack != null) {
+                                        TextButton(
+                                            onClick = onOpenReadPack,
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                            modifier = Modifier.testTag("detail_read_pack_button"),
+                                        ) {
+                                            Icon(
+                                                Icons.AutoMirrored.Rounded.MenuBook,
+                                                contentDescription = "Read $readPackTitle",
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("Read pack", style = MaterialTheme.typography.labelMedium)
+                                        }
+                                    }
+                                    if (card.flag.isNotBlank()) {
+                                        VerificationNoteToggle(
+                                            expanded = showVerificationNote,
+                                            onToggle = { showVerificationNote = !showVerificationNote },
+                                            modifier = Modifier.testTag("detail_verification_note"),
+                                        )
+                                    }
+                                }
+
+                                if (card.flag.isNotBlank()) {
+                                    VerificationNoteBody(
+                                        flag = card.flag,
+                                        expanded = showVerificationNote,
+                                    )
+                                }
+
+                                AnimatedVisibility(visible = showNoteBox) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedTextField(
+                                            value = noteDraft,
+                                            onValueChange = { noteDraft = it },
+                                            placeholder = { Text("Personal note…") },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            minLines = 2,
+                                            shape = MaterialTheme.shapes.medium,
+                                        )
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            FilledTonalButton(
+                                                onClick = {
+                                                    onSaveUserNote(card.id, noteDraft)
+                                                    showNoteBox = false
+                                                },
+                                                shape = CircleShape,
+                                            ) { Text("Save") }
+                                            TextButton(onClick = { showNoteBox = false }) { Text("Cancel") }
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(4.dp))
+                            }
                         }
-                        if (card.correction.isNotBlank()) {
-                            Text("Note: ${card.correction}", style = MaterialTheme.typography.bodySmall, color = extras.warn)
+
+                        // Real-time editable tag row at bottom of card
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            CardTagRow(
+                                card = card,
+                                allCards = allCards,
+                                outline = outline,
+                                topicTree = topicTree,
+                                onQuickUpdateTags = { fields, msg ->
+                                    onQuickUpdateTags(card.id, fields, msg)
+                                },
+                                onRenameOrDeleteTag = onRenameOrDeleteTag,
+                            )
+                            if (card.edited) {
+                                Text(
+                                    text = "Edited",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = extras.info,
+                                    modifier = Modifier.padding(start = 4.dp),
+                                )
+                            }
                         }
                     }
                 }
-
-                LookupAnswerButton(
-                    card = card,
-                    compact = false,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("detail_lookup_button"),
-                )
-
-                if (card.flag.isNotBlank()) {
-                    VerificationNoteSection(
-                        flag = card.flag,
-                        cardId = card.id,
-                        modifier = Modifier.testTag("detail_verification_note"),
-                    )
-                }
+                Spacer(Modifier.height(68.dp))
             }
 
-            // Personal study note
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("PERSONAL NOTE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedTextField(
-                        value = noteDraft,
-                        onValueChange = { noteDraft = it },
-                        placeholder = { Text("Add mnemonics, formula steps, or traps…") },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 2,
-                        shape = MaterialTheme.shapes.medium,
-                    )
-                    FilledTonalButton(
-                        onClick = { onSaveUserNote(card.id, noteDraft) },
-                        shape = CircleShape,
-                    ) { Text("Save note") }
-                }
-            }
-            Spacer(Modifier.height(24.dp))
+            GoogleLookupFab(
+                card = card,
+                visible = showAnswer,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = 12.dp)
+                    .testTag("detail_lookup_button"),
+            )
         }
     }
 
@@ -1835,24 +1955,23 @@ fun CardEditorBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Edit Card #${card.id}", style = MaterialTheme.typography.titleLarge)
+                Text("Edit card", style = MaterialTheme.typography.titleLarge)
                 if (card.edited) {
                     TextButton(
                         onClick = {
                             onRevert(card.id)
                             onDismiss()
                         },
-                    ) { Text("Revert") }
+                    ) { Text("Undo edits") }
                 }
             }
             OutlinedTextField(value = q, onValueChange = { q = it }, label = { Text("Question") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-            OutlinedTextField(value = a, onValueChange = { a = it }, label = { Text("Choice A") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = b, onValueChange = { b = it }, label = { Text("Choice B") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = c, onValueChange = { c = it }, label = { Text("Choice C") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = d, onValueChange = { d = it }, label = { Text("Choice D") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = answer, onValueChange = { answer = it.uppercase().take(1) }, label = { Text("Answer Key (A–D)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = a, onValueChange = { a = it }, label = { Text("A") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = b, onValueChange = { b = it }, label = { Text("B") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = c, onValueChange = { c = it }, label = { Text("C") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = d, onValueChange = { d = it }, label = { Text("D") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = answer, onValueChange = { answer = it.uppercase().take(1) }, label = { Text("Answer (A–D)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
-            // Card type single-choice row (Phase 5)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = "CARD TYPE",
@@ -1867,7 +1986,7 @@ fun CardEditorBottomSheet(
                         FilterChip(
                             selected = cardType == opt,
                             onClick = { cardType = opt },
-                            label = { Text(opt.label) },
+                            label = { Text(opt.shortLabel) },
                             shape = QBankTheme.shapes.pill,
                             colors = QBankDefaults.filterChipColors(),
                             modifier = Modifier.testTag("editor_type_${opt.queryKey}"),
@@ -1876,7 +1995,6 @@ fun CardEditorBottomSheet(
                 }
             }
 
-            // 4-level Filed under picker (Phase 5)
             FiledUnderPicker(
                 value = filing,
                 outline = outline,
@@ -1884,7 +2002,7 @@ fun CardEditorBottomSheet(
                 onValueChange = { filing = it },
             )
 
-            OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Worked solution / notes") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+            OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Notes") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
 
             Button(
                 onClick = {
@@ -1910,7 +2028,7 @@ fun CardEditorBottomSheet(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("editor_save_button"),
                 shape = CircleShape,
             ) {
-                Text("Save Local Edits")
+                Text("Save")
             }
         }
     }

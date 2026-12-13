@@ -1050,6 +1050,8 @@ object LocalContentImport {
             "$dir/$safeName" to dir
         }
 
+        val needs = if (type == "pack") QBankRepoSyncEngine.parseFrontmatterNeeds(markdown) else emptyList()
+
         return PrimerNoteMeta(
             path = path,
             title = title,
@@ -1058,6 +1060,7 @@ object LocalContentImport {
             semester = semester,
             type = type,
             folder = folder,
+            needs = needs,
         )
     }
 
@@ -1107,6 +1110,15 @@ object LocalContentImport {
         fm: Map<String, String>,
         existingType: String,
     ): String {
+        val fileLow = fileName.trim().lowercase()
+        if (fileLow == "roadmap.md" ||
+            fileLow.endsWith(" roadmap.md") ||
+            fileLow.endsWith("-roadmap.md") ||
+            fileLow.endsWith("_roadmap.md") ||
+            fm["type"]?.trim()?.lowercase() == "roadmap"
+        ) {
+            return "roadmap"
+        }
         if (fileName.equals("Scratchpad.md", ignoreCase = true)) return "scratch"
         if (fileName.endsWith("Overview.md", ignoreCase = true)) return "overview"
         if (PACK_NAME_RE.matches(fileName)) return "pack"
@@ -1280,6 +1292,15 @@ object LocalContentImport {
                     put("semester", n.semester)
                     put("type", n.type)
                     put("folder", n.folder)
+                    if (n.needs.isNotEmpty()) {
+                        val needsArr = JSONArray()
+                        for (dep in n.needs) needsArr.put(dep)
+                        put("needs", needsArr)
+                    }
+                    if (n.topicWebLevel >= 0) put("topicWebLevel", n.topicWebLevel)
+                    if (n.topicWebOrder >= 0) put("topicWebOrder", n.topicWebOrder)
+                    if (n.companionDrillId.isNotBlank()) put("companionDrillId", n.companionDrillId)
+                    if (n.cardTopicHint.isNotBlank()) put("cardTopicHint", n.cardTopicHint)
                 },
             )
         }

@@ -126,6 +126,7 @@ fun SetupProcedurePopups(
     wantTour: Boolean,
     canDismiss: Boolean,
     isCheckingContent: Boolean,
+    contentCheckProgress: String? = null,
     localImportProgress: String?,
     importSummary: String?,
     onSetStep: (SetupStep) -> Unit,
@@ -144,6 +145,11 @@ fun SetupProcedurePopups(
     onSaveContentSource: (String, String, String) -> Unit,
     onSaveGitHubToken: (String, String, String) -> Unit,
     onCheckContentUpdates: () -> Unit,
+    onPullFromGitHub: (String, String, String, String) -> Unit = { o, r, b, t ->
+        onSaveContentSource(o, r, b)
+        if (t.isNotBlank()) onSaveGitHubToken(settings.ghOwner, settings.ghRepo, t)
+        onCheckContentUpdates()
+    },
     onImportCardFiles: (List<Uri>) -> Unit,
     onImportNoteFiles: (List<Uri>) -> Unit,
     onImportWorkbookFiles: (List<Uri>) -> Unit,
@@ -168,7 +174,6 @@ fun SetupProcedurePopups(
 
     // Secondary interactable pop-up states
     var infoPopup by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var showBuiltInPreviewPopup by remember { mutableStateOf(false) }
     var showLocalImportSheet by remember { mutableStateOf(false) }
     var showGitHubPullPopup by remember { mutableStateOf(false) }
 
@@ -324,10 +329,10 @@ fun SetupProcedurePopups(
                                 SetupStep.CONTENT -> ContentStepContent(
                                     selectedMode = selectedContentMode,
                                     isCheckingContent = isCheckingContent,
+                                    contentCheckProgress = contentCheckProgress,
                                     localImportProgress = localImportProgress,
                                     importSummary = importSummary,
                                     onSelectMode = onSelectContentMode,
-                                    onPreviewBuiltIn = { showBuiltInPreviewPopup = true },
                                     onOpenLocalImport = { showLocalImportSheet = true },
                                     onOpenGitHubPull = { showGitHubPullPopup = true },
                                 )
@@ -337,8 +342,8 @@ fun SetupProcedurePopups(
                                     isDark = isDark,
                                     onSelectMode = onSelectStudyMode,
                                     onShowModeTip = {
-                                        infoPopup = "How Study Modes Work" to
-                                            "Choosing PIPE, MESL, or MDSP focuses all 5 tabs (Today, Library, Review, Drill, Cards) on that board group and gives each group its own accent palette. You can switch anytime from the top bar without losing progress in other groups."
+                                        infoPopup = "Study Modes" to
+                                            "PIPE, MESL, or MDSP focuses all tabs on that group with its own palette. Switch anytime from the top bar."
                                     },
                                 )
 
@@ -446,54 +451,6 @@ fun SetupProcedurePopups(
         )
     }
 
-    // Secondary interactable pop-up: Built-in ME Bank preview
-    if (showBuiltInPreviewPopup) {
-        AlertDialog(
-            onDismissRequest = { showBuiltInPreviewPopup = false },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shape = MaterialTheme.shapes.large,
-            icon = {
-                Icon(
-                    imageVector = Icons.Outlined.LibraryBooks,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            title = { Text("Built-in ME Board Exam Bank", style = MaterialTheme.typography.titleLarge) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Everything is bundled offline inside the app — zero internet needed:",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    PreviewBulletRow("PIPE", "Thermodynamics, Heat Transfer, Fluid Machineries, Refrigeration, HVAC, Power & Industrial Plants.")
-                    PreviewBulletRow("MESL", "Calculus, Diff. Equations, Mechanics, Eng. Economics, Data Analysis, Physics, Chemistry & ME Laws.")
-                    PreviewBulletRow("MDSP", "Machine Elements, Machine Design 1 & 2, Materials Science, Shop Theory & Manufacturing.")
-                    Text(
-                        text = "Includes 39 subjects (24,500+ cards), structured reading packs, and randomized numeric drills.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-            confirmButton = {
-                FilledTonalButton(
-                    onClick = {
-                        onSelectContentMode(ContentMode.BUILT_IN)
-                        showBuiltInPreviewPopup = false
-                    },
-                    shape = CircleShape,
-                    modifier = Modifier.testTag("setup_preview_use_builtin_button"),
-                ) {
-                    Text("Use Built-in Bank")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBuiltInPreviewPopup = false }) { Text("Close") }
-            },
-        )
-    }
-
     // Secondary interactable pop-up: Local file import sheet
     if (showLocalImportSheet) {
         LoadFromFilesSheet(
@@ -509,18 +466,14 @@ fun SetupProcedurePopups(
         )
     }
 
-    // Secondary interactable pop-up: Pull from GitHub repository
+    // Secondary interactable pop-up: Pull from GitHub repository (read-only)
     if (showGitHubPullPopup) {
         SetupGitHubPullPopup(
             settings = settings,
             isChecking = isCheckingContent,
             onDismiss = { showGitHubPullPopup = false },
             onPull = { owner, repo, branch, token ->
-                onSaveContentSource(owner, repo, branch)
-                if (token.isNotBlank()) {
-                    onSaveGitHubToken(settings.ghOwner, settings.ghRepo, token)
-                }
-                onCheckContentUpdates()
+                onPullFromGitHub(owner, repo, branch, token)
                 showGitHubPullPopup = false
             },
         )
@@ -566,7 +519,7 @@ private fun WelcomeStepContent(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "Your study data and contents have been reset to a clean slate. Let's set up QBank the way you want to review — tap any badge below to preview what you'll configure.",
+                text = "Fresh slate ready. Set up your content, focus group, theme, and study pace.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -593,7 +546,7 @@ private fun WelcomeStepContent(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = "Clean slate active · 0 progress · Offline-first",
+                        text = "0 cards · 0 notes · 0 drills",
                         style = MaterialTheme.typography.labelMedium,
                         color = extras.good,
                     )
@@ -609,7 +562,7 @@ private fun WelcomeStepContent(
                         onClick = {
                             onTapFeatureTip(
                                 "Content Source",
-                                "Choose whether to load the bundled offline ME Board Exam bank, import your own .json/.md/.xlsx files, pull from GitHub, or start completely empty.",
+                                "Start empty, import local .json/.md/.xlsx files, or pull from GitHub anytime.",
                             )
                         },
                     )
@@ -619,8 +572,8 @@ private fun WelcomeStepContent(
                         testTagName = "setup_tip_theme",
                         onClick = {
                             onTapFeatureTip(
-                                "Focus Mode & Theme",
-                                "Pick PIPE, MESL, or MDSP as your active study focus and customize Light/Dark mode, palette colors, and reader typography live.",
+                                "Focus & Theme",
+                                "Pick PIPE, MESL, or MDSP and customize theme, palette, and reader font.",
                             )
                         },
                     )
@@ -630,8 +583,8 @@ private fun WelcomeStepContent(
                         testTagName = "setup_tip_pace",
                         onClick = {
                             onTapFeatureTip(
-                                "Study Pace & Tour",
-                                "Set how many new cards to introduce per session, toggle deterministic option shuffling, and optionally take a quick 5-tab interactive tour.",
+                                "Study Pace",
+                                "Set new cards per session, option shuffling, and an optional quick tour.",
                             )
                         },
                     )
@@ -645,10 +598,10 @@ private fun WelcomeStepContent(
 private fun ContentStepContent(
     selectedMode: ContentMode,
     isCheckingContent: Boolean,
+    contentCheckProgress: String?,
     localImportProgress: String?,
     importSummary: String?,
     onSelectMode: (ContentMode) -> Unit,
-    onPreviewBuiltIn: () -> Unit,
     onOpenLocalImport: () -> Unit,
     onOpenGitHubPull: () -> Unit,
 ) {
@@ -663,7 +616,7 @@ private fun ContentStepContent(
                 ),
             )
             Text(
-                text = "Pick how to populate QBank right now. You can change or add files anytime in Settings.",
+                text = "Start empty or load files now. You can import anytime in Settings.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -680,7 +633,7 @@ private fun ContentStepContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = localImportProgress ?: "Downloading content from GitHub…",
+                        text = localImportProgress ?: contentCheckProgress ?: "Downloading content from GitHub…",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
@@ -724,21 +677,19 @@ private fun ContentStepContent(
         }
 
         SetupOptionCard(
-            icon = Icons.Outlined.LibraryBooks,
-            title = "Built-in ME Board Exam Library",
-            subtitle = "Load 39 subjects, 24,500+ cards, reading packs & drills offline",
-            badge = "Recommended",
-            selected = selectedMode == ContentMode.BUILT_IN,
-            testTagName = "setup_content_builtin",
-            onClick = { onSelectMode(ContentMode.BUILT_IN) },
-            actionLabel = "Preview contents",
-            onAction = onPreviewBuiltIn,
+            icon = Icons.Outlined.LayersClear,
+            title = "Start Empty",
+            subtitle = "Empty workspace — add content later",
+            badge = "Clean",
+            selected = selectedMode == ContentMode.EMPTY,
+            testTagName = "setup_content_empty",
+            onClick = { onSelectMode(ContentMode.EMPTY) },
         )
 
         SetupOptionCard(
             icon = Icons.Outlined.FolderOpen,
-            title = "Import from Local Files",
-            subtitle = "Load your own .json card files, .md notes, or .xlsx workbooks",
+            title = "Import Local Files",
+            subtitle = ".json cards, .md notes, or .xlsx workbooks",
             selected = selectedMode == ContentMode.IMPORTED,
             testTagName = "setup_content_import",
             onClick = {
@@ -751,22 +702,13 @@ private fun ContentStepContent(
 
         SetupOptionCard(
             icon = Icons.Outlined.CloudDownload,
-            title = "Pull from GitHub Repo",
-            subtitle = "Download cards, notes & drills from a GitHub content repository",
+            title = "Pull from GitHub",
+            subtitle = "Download cards & notes from your repo",
             selected = false,
             testTagName = "setup_content_github",
             onClick = onOpenGitHubPull,
-            actionLabel = "Configure & pull",
+            actionLabel = "Configure",
             onAction = onOpenGitHubPull,
-        )
-
-        SetupOptionCard(
-            icon = Icons.Outlined.LayersClear,
-            title = "Start Completely Empty",
-            subtitle = "Keep 0 cards, 0 notes, and 0 drills — add content later",
-            selected = selectedMode == ContentMode.EMPTY,
-            testTagName = "setup_content_empty",
-            onClick = { onSelectMode(ContentMode.EMPTY) },
         )
     }
 }
@@ -805,7 +747,7 @@ private fun FocusModeStepContent(
             }
         }
         Text(
-            text = "Tap a board group to preview its live accent theme right away:",
+            text = "Pick a board group:",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -1063,7 +1005,7 @@ private fun StudyPaceStepContent(
                 ),
             )
             Text(
-                text = "Tune your daily card introduction limit and quiz behavior.",
+                text = "Set your session limit and quiz defaults.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1087,7 +1029,7 @@ private fun StudyPaceStepContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("New cards per session", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = "Introduced when due reviews are caught up",
+                            text = "When due reviews are caught up",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1165,7 +1107,7 @@ private fun StudyPaceStepContent(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Shuffle answer options", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = "Removes source letter-A bias automatically",
+                            text = "Removes source letter-A bias",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1183,9 +1125,9 @@ private fun StudyPaceStepContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Quick 5-tab pop-up tour", style = MaterialTheme.typography.titleSmall)
+                        Text("Quick app tour", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = "Walks through Today, Library, Review, Drill & Cards",
+                            text = "Walks through all 5 tabs",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1213,14 +1155,14 @@ private fun SummaryStepContent(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "All Set to Study",
+                text = "All Set",
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontFamily = PlusJakartaSansFamily,
                     fontWeight = FontWeight.Bold,
                 ),
             )
             Text(
-                text = "Tap any row below to tweak before launching your fresh workspace.",
+                text = "Tap any row to edit before launching.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1462,26 +1404,6 @@ private fun InteractiveTipChip(
 }
 
 @Composable
-private fun PreviewBulletRow(group: String, desc: String) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        StatusPill(
-            text = group,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-        Text(
-            text = desc,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
 private fun SetupGitHubPullPopup(
     settings: AppSettings,
     isChecking: Boolean,
@@ -1492,16 +1414,17 @@ private fun SetupGitHubPullPopup(
     var repo by remember(settings.contentRepo) { mutableStateOf(settings.contentRepo) }
     var branch by remember(settings.contentBranch) { mutableStateOf(settings.contentBranch) }
     var token by remember(settings.ghToken) { mutableStateOf(settings.ghToken) }
+    val canPull = owner.trim().isNotEmpty() && repo.trim().isNotEmpty() && !isChecking
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = MaterialTheme.shapes.large,
-        title = { Text("Pull Content from GitHub", style = MaterialTheme.typography.titleLarge) },
+        title = { Text("Pull from GitHub", style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Downloads cards, notes, drills, and topic outline directly into offline storage.",
+                    text = "Read-only pull of cards, packs, drills, and diagrams.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1509,6 +1432,7 @@ private fun SetupGitHubPullPopup(
                     value = owner,
                     onValueChange = { owner = it },
                     label = { Text("Owner") },
+                    placeholder = { Text("wildampharos9000-create") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1516,6 +1440,7 @@ private fun SetupGitHubPullPopup(
                     value = repo,
                     onValueChange = { repo = it },
                     label = { Text("Repository") },
+                    placeholder = { Text("qbank") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1529,7 +1454,7 @@ private fun SetupGitHubPullPopup(
                 OutlinedTextField(
                     value = token,
                     onValueChange = { token = it },
-                    label = { Text("GitHub PAT (optional for private repos)") },
+                    label = { Text("Token (optional, private repos)") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth(),
@@ -1539,7 +1464,7 @@ private fun SetupGitHubPullPopup(
         confirmButton = {
             FilledTonalButton(
                 onClick = { onPull(owner, repo, branch, token) },
-                enabled = !isChecking,
+                enabled = canPull,
                 shape = CircleShape,
                 modifier = Modifier.testTag("setup_github_pull_confirm"),
             ) {
@@ -1547,7 +1472,7 @@ private fun SetupGitHubPullPopup(
                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(6.dp))
                 }
-                Text("Download now")
+                Text("Pull")
             }
         },
         dismissButton = {

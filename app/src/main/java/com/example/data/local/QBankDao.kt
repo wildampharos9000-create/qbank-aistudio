@@ -22,6 +22,9 @@ interface QBankDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAllSrs(entities: List<SrsEntity>)
 
+    @Query("DELETE FROM srs_states WHERE cardId = :cardId")
+    suspend fun deleteSrs(cardId: String)
+
     @Query("DELETE FROM srs_states")
     suspend fun clearAllSrs()
 
@@ -34,6 +37,9 @@ interface QBankDao {
 
     @Insert
     suspend fun insertAttempt(entity: AttemptLogEntity)
+
+    @Query("DELETE FROM attempt_logs WHERE id = (SELECT MAX(id) FROM attempt_logs WHERE cardId = :cardId)")
+    suspend fun deleteLatestAttempt(cardId: String)
 
     @Query("DELETE FROM attempt_logs")
     suspend fun clearAttemptLogs()
@@ -174,4 +180,73 @@ interface QBankDao {
 
     @Query("DELETE FROM drill_stats")
     suspend fun clearAllDrillStats()
+
+    // Lecture drill uploaded sources
+    @Query("SELECT * FROM lecture_drill_sources ORDER BY createdAt ASC")
+    fun observeAllLectureDrillSources(): Flow<List<LectureDrillSourceEntity>>
+
+    @Query("SELECT * FROM lecture_drill_sources WHERE drillKey = :drillKey ORDER BY createdAt ASC")
+    suspend fun getLectureDrillSourcesForDrill(drillKey: String): List<LectureDrillSourceEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertLectureDrillSource(entity: LectureDrillSourceEntity)
+
+    @Query("UPDATE lecture_drill_sources SET enabled = :enabled WHERE id = :id")
+    suspend fun setLectureDrillSourceEnabled(id: String, enabled: Boolean)
+
+    @Query("DELETE FROM lecture_drill_sources WHERE id = :id")
+    suspend fun deleteLectureDrillSource(id: String)
+
+    // Lecture drill version history
+    @Query("SELECT * FROM lecture_drill_versions ORDER BY createdAt DESC")
+    fun observeAllLectureDrillVersions(): Flow<List<LectureDrillVersionEntity>>
+
+    @Query("SELECT * FROM lecture_drill_versions WHERE baseDrillId = :baseDrillId ORDER BY createdAt DESC")
+    suspend fun getLectureDrillVersionsForBase(baseDrillId: String): List<LectureDrillVersionEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertLectureDrillVersion(entity: LectureDrillVersionEntity)
+
+    @Query("UPDATE lecture_drill_versions SET isActive = 0 WHERE baseDrillId = :baseDrillId")
+    suspend fun deactivateAllVersionsForBase(baseDrillId: String)
+
+    @Query("UPDATE lecture_drill_versions SET isActive = CASE WHEN versionId = :versionId THEN 1 ELSE 0 END WHERE baseDrillId = :baseDrillId")
+    suspend fun activateVersionForBase(baseDrillId: String, versionId: String)
+
+    @Query("DELETE FROM lecture_drill_versions WHERE versionId = :versionId")
+    suspend fun deleteLectureDrillVersion(versionId: String)
+
+    @Transaction
+    suspend fun saveAndActivateLectureDrillVersion(
+        version: LectureDrillVersionEntity,
+        pref: LectureDrillPrefEntity,
+    ) {
+        deactivateAllVersionsForBase(version.baseDrillId)
+        upsertLectureDrillVersion(version.copy(isActive = true))
+        upsertLectureDrillPref(pref)
+    }
+
+    // Lecture drill source preferences
+    @Query("SELECT * FROM lecture_drill_prefs")
+    fun observeAllLectureDrillPrefs(): Flow<List<LectureDrillPrefEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertLectureDrillPref(entity: LectureDrillPrefEntity)
+
+    // Standalone custom lecture drills
+    @Query("SELECT * FROM custom_lecture_drills ORDER BY updatedAt DESC, createdAt DESC")
+    fun observeCustomLectureDrills(): Flow<List<CustomLectureDrillEntity>>
+
+    @Query("SELECT * FROM custom_lecture_drills WHERE id = :id LIMIT 1")
+    suspend fun getCustomLectureDrillById(id: String): CustomLectureDrillEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCustomLectureDrill(entity: CustomLectureDrillEntity)
+
+    @Query("UPDATE custom_lecture_drills SET title = :title, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun renameCustomLectureDrill(id: String, title: String, updatedAt: Long)
+
+    @Query("DELETE FROM custom_lecture_drills WHERE id = :id")
+    suspend fun deleteCustomLectureDrill(id: String)
 }
+

@@ -31,15 +31,16 @@ object DrillMathEngine {
     private data class Tok(val type: String, val value: String, val num: Double = Double.NaN)
 
     /**
-     * Evaluates keypad expressions: + − × ÷ ^ ( ) √ ln log sin cos tan (degrees) π E (×10^n), implicit ×.
+     * Evaluates keypad expressions:
+     * + − × ÷ ^ ² ( ) √ ln log exp abs sin cos tan sin⁻¹ cos⁻¹ tan⁻¹ (degrees) π e E (×10^n), implicit ×.
      */
     fun evaluateKeypad(src: String): Double {
-        val s = src.replace(Regex("\\s+"), "")
+        val s = src.replace(Regex("\\s+"), "").replace("²", "^2")
         if (s.isEmpty()) return Double.NaN
         val toks = mutableListOf<Tok>()
         var i = 0
         val numRe = Regex("^(\\d+\\.?\\d*|\\.\\d+)(E[−\\-+]?\\d+)?")
-        val fnRe = Regex("^(ln|log|√|sin|cos|tan)")
+        val fnRe = Regex("^(sin⁻¹|cos⁻¹|tan⁻¹|asin|acos|atan|sqrt|abs|exp|ln|log|√|sin|cos|tan)")
 
         while (i < s.length) {
             val rest = s.substring(i)
@@ -60,6 +61,11 @@ object DrillMathEngine {
             val c = s[i]
             if (c == 'π') {
                 toks.add(Tok("n", "π", PI))
+                i++
+                continue
+            }
+            if (c == 'e') {
+                toks.add(Tok("n", "e", kotlin.math.E))
                 i++
                 continue
             }
@@ -98,11 +104,17 @@ object DrillMathEngine {
                     power()
                 }
                 return when (t.value) {
-                    "√" -> sqrt(arg)
+                    "√", "sqrt" -> sqrt(arg)
                     "ln" -> ln(arg)
+                    "log" -> log10(arg)
+                    "exp" -> exp(arg)
+                    "abs" -> abs(arg)
                     "sin" -> sin(arg * PI / 180.0)
                     "cos" -> cos(arg * PI / 180.0)
                     "tan" -> tan(arg * PI / 180.0)
+                    "sin⁻¹", "asin" -> asin(arg) * 180.0 / PI
+                    "cos⁻¹", "acos" -> acos(arg) * 180.0 / PI
+                    "tan⁻¹", "atan" -> atan(arg) * 180.0 / PI
                     else -> log10(arg)
                 }
             }
@@ -251,6 +263,7 @@ object DrillMathEngine {
                     return callFn(t.value, args)
                 }
                 if (t.value == "pi") return PI
+                if (t.value == "e") return kotlin.math.E
                 return env[t.value] ?: throw IllegalArgumentException("Unknown var ${t.value}")
             }
             throw IllegalArgumentException("Unexpected ${t.value}")

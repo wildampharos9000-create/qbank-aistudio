@@ -16,6 +16,8 @@ import com.example.domain.CardSortOption
 import com.example.domain.ContentMode
 import com.example.domain.ContentUpdateEngine
 import com.example.domain.PaletteOption
+import com.example.domain.PrimerNoteMeta
+import com.example.domain.QBankRepoSyncEngine
 import com.example.domain.SavedBrowserSearch
 import com.example.domain.SavedNoteSection
 import com.example.domain.StudyMode
@@ -44,6 +46,7 @@ class SettingsDataStore(private val context: Context) {
         val GH_OWNER = stringPreferencesKey("gh_owner")
         val GH_REPO = stringPreferencesKey("gh_repo")
         val GH_TOKEN = stringPreferencesKey("gh_token")
+        val GH_UPLOAD_ENABLED = booleanPreferencesKey("gh_upload_enabled")
         val LAST_SYNC_AT = longPreferencesKey("last_sync_at")
         val LAST_SYNC_OK = booleanPreferencesKey("last_sync_ok")
         val LAST_SYNC_MSG = stringPreferencesKey("last_sync_msg")
@@ -87,9 +90,10 @@ class SettingsDataStore(private val context: Context) {
             newPerDay = prefs[Keys.NEW_PER_DAY] ?: 20,
             readerFontStep = (prefs[Keys.READER_FONT_STEP] ?: 2).coerceIn(0, 4),
             readerSerif = prefs[Keys.READER_SERIF] ?: false,
-            ghOwner = prefs[Keys.GH_OWNER] ?: "wildampharos9000-create",
-            ghRepo = prefs[Keys.GH_REPO] ?: "qbank",
+            ghOwner = prefs[Keys.GH_OWNER] ?: "",
+            ghRepo = prefs[Keys.GH_REPO] ?: "",
             ghToken = prefs[Keys.GH_TOKEN] ?: "",
+            ghUploadEnabled = prefs[Keys.GH_UPLOAD_ENABLED] ?: false,
             lastSyncAt = prefs[Keys.LAST_SYNC_AT] ?: 0L,
             lastSyncOk = prefs[Keys.LAST_SYNC_OK] ?: true,
             lastSyncMsg = prefs[Keys.LAST_SYNC_MSG] ?: "",
@@ -273,6 +277,99 @@ class SettingsDataStore(private val context: Context) {
         }
     }
 
+    /**
+     * Migrates saved reading progress, done marks, last-opened paths, and starred sections
+     * using `topic_web/renames.json` so user progress survives pack renames (e.g., dropping
+     * legacy M/P/D ladder codes).
+     */
+    suspend fun migrateRenamedNotePaths(
+        renames: List<QBankRepoSyncEngine.TopicWebRename>,
+        currentNotes: List<PrimerNoteMeta>,
+    ): Int {
+        if (renames.isEmpty() || currentNotes.isEmpty()) return 0
+        var migratedCount = 0
+        context.settingsDataStore.edit { prefs ->
+            fun remap(oldPath: String): Pair<String, String>? =
+                QBankRepoSyncEngine.resolveRenamedNotePath(oldPath, renames, currentNotes)
+
+            // 1. Done pack paths
+            val oldDone = prefs[Keys.PACKS_DONE] ?: emptySet()
+            if (oldDone.isNotEmpty()) {
+                var doneChanged = false
+                val newDone = LinkedHashSet<String>(oldDone.size)
+                for (p in oldDone) {
+                    val mapped = remap(p)
+                    if (mapped != null) {
+                        newDone.add(mapped.first)
+                        doneChanged = true
+                        migratedCount++
+                    } else {
+                        newDone.add(p)
+                    }
+                }
+                if (doneChanged) prefs[Keys.PACKS_DONE] = newDone
+            }
+
+            // 2. Last pack & last note paths
+            prefs[Keys.LAST_PACK]?.takeIf { it.isNotBlank() }?.let { lp ->
+                remap(lp)?.let { (newPath, _) ->
+                    prefs[Keys.LAST_PACK] = newPath
+                    migratedCount++
+                }
+            }
+            prefs[Keys.LAST_NOTE_PATH]?.takeIf { it.isNotBlank() }?.let { ln ->
+                remap(ln)?.let { (newPath, _) ->
+                    prefs[Keys.LAST_NOTE_PATH] = newPath
+                    migratedCount++
+                }
+            }
+
+            // 3. Saved scroll positions
+            val oldPositions = parseNotePositions(prefs[Keys.NOTE_POSITIONS_JSON])
+            if (oldPositions.isNotEmpty()) {
+                var posChanged = false
+                val newPositions = LinkedHashMap<String, Float>(oldPositions.size)
+                for ((p, frac) in oldPositions) {
+                    val mapped = remap(p)
+                    if (mapped != null) {
+                        val existing = newPositions[mapped.first] ?: 0f
+                        newPositions[mapped.first] = maxOf(existing, frac)
+                        posChanged = true
+                        migratedCount++
+                    } else {
+                        val existing = newPositions[p] ?: 0f
+                        newPositions[p] = maxOf(existing, frac)
+                    }
+                }
+                if (posChanged) prefs[Keys.NOTE_POSITIONS_JSON] = encodeNotePositions(newPositions)
+            }
+
+            // 4. Starred note sections
+            val oldSections = parseSavedSections(prefs[Keys.SAVED_SECTIONS_JSON])
+            if (oldSections.isNotEmpty()) {
+                var secChanged = false
+                val seenKeys = HashSet<String>(oldSections.size)
+                val newSections = ArrayList<SavedNoteSection>(oldSections.size)
+                for (sec in oldSections) {
+                    val mapped = remap(sec.path)
+                    val updated = if (mapped != null) {
+                        secChanged = true
+                        migratedCount++
+                        val newKey = if (sec.heading.isNotBlank()) "${mapped.first}#${sec.heading}" else mapped.first
+                        sec.copy(key = newKey, path = mapped.first, noteTitle = mapped.second)
+                    } else {
+                        sec
+                    }
+                    if (seenKeys.add(updated.key)) {
+                        newSections.add(updated)
+                    }
+                }
+                if (secChanged) prefs[Keys.SAVED_SECTIONS_JSON] = encodeSavedSections(newSections)
+            }
+        }
+        return migratedCount
+    }
+
     private fun parseNotePositions(raw: String?): Map<String, Float> {
         if (raw.isNullOrBlank()) return emptyMap()
         return try {
@@ -390,8 +487,8 @@ class SettingsDataStore(private val context: Context) {
 
     suspend fun saveGitHubConfig(owner: String, repo: String, token: String) {
         context.settingsDataStore.edit {
-            it[Keys.GH_OWNER] = owner.trim().ifEmpty { "wildampharos9000-create" }
-            it[Keys.GH_REPO] = repo.trim().ifEmpty { "qbank" }
+            it[Keys.GH_OWNER] = owner.trim()
+            it[Keys.GH_REPO] = repo.trim()
             it[Keys.GH_TOKEN] = token.trim()
         }
     }
@@ -411,11 +508,32 @@ class SettingsDataStore(private val context: Context) {
         }
     }
 
+    suspend fun setGitHubUploadEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit {
+            it[Keys.GH_UPLOAD_ENABLED] = enabled
+        }
+    }
+
     suspend fun saveContentSourceConfig(owner: String, repo: String, branch: String) {
         context.settingsDataStore.edit {
-            it[Keys.CONTENT_OWNER] = owner.trim().ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_OWNER }
-            it[Keys.CONTENT_REPO] = repo.trim().ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_REPO }
+            it[Keys.CONTENT_OWNER] = owner.trim()
+            it[Keys.CONTENT_REPO] = repo.trim()
             it[Keys.CONTENT_BRANCH] = branch.trim().ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_BRANCH }
+        }
+    }
+
+    /**
+     * Atomically saves the unified read-only content repository (owner, repo, branch) and token
+     * in a single DataStore transaction so an immediate pull never reads stale values.
+     */
+    suspend fun saveContentConnection(owner: String, repo: String, branch: String, token: String?) {
+        context.settingsDataStore.edit {
+            it[Keys.CONTENT_OWNER] = owner.trim()
+            it[Keys.CONTENT_REPO] = repo.trim()
+            it[Keys.CONTENT_BRANCH] = branch.trim().ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_BRANCH }
+            if (token != null) {
+                it[Keys.GH_TOKEN] = token.trim()
+            }
         }
     }
 

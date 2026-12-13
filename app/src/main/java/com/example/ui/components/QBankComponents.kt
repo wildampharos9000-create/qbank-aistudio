@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import android.graphics.Bitmap
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.RestartAlt
@@ -36,9 +38,10 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -51,7 +54,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -425,6 +430,82 @@ fun ContinueReadingCard(
 }
 
 /**
+ * Single-line continue reading bar: Subject · Topic, slim progress track, percentage, and chevron.
+ * Omits redundant board-group codes and multi-line chrome.
+ */
+@Composable
+fun CompactContinueReadingBar(
+    subject: String,
+    topic: String,
+    progressFraction: Float,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    testTagName: String = "",
+) {
+    val pct = (progressFraction.coerceIn(0f, 1f) * 100f).toInt()
+    val label = buildString {
+        if (subject.isNotBlank()) {
+            append(subject)
+            if (topic.isNotBlank()) append(" · ")
+        }
+        append(topic)
+    }
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, QBankTheme.extras.glassBorder),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .then(if (testTagName.isNotEmpty()) Modifier.testTag(testTagName) else Modifier),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                contentDescription = "Continue reading",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            LinearProgressIndicator(
+                progress = { progressFraction.coerceIn(0f, 1f) },
+                modifier = Modifier
+                    .width(48.dp)
+                    .height(4.dp)
+                    .clip(CircleShape),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+            Text(
+                text = "$pct%",
+                style = QBankTheme.mono.statValue,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = "Open reading pack",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+/**
  * Native Jetpack Compose Markdown renderer tailored for ME Board Exam notes & primers.
  * Supports H1/H2/H3, paragraphs, bold/italic/inline-code, bullet/numbered lists, callout quotes,
  * code blocks, tappable wiki links, and Markdown tables inside horizontal scrollable tonal cards.
@@ -511,6 +592,110 @@ fun MarkdownArticleView(
                         }
                     }
                 }
+                is MdBlock.OrderedList -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        block.items.forEach { (num, item) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(
+                                    text = "$num.",
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontSize = fontSizeSp.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    ),
+                                    color = primary,
+                                )
+                                Text(
+                                    text = renderInline(item, primary, codeBg, resolveLink, onLinkClick),
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontFamily = bodyFamily,
+                                        fontSize = fontSizeSp.sp,
+                                        lineHeight = (fontSizeSp * 1.52f).sp,
+                                    ),
+                                    color = onSurface,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
+                is MdBlock.Callout -> {
+                    val extras = QBankTheme.extras
+                    val accentColor = when (block.type) {
+                        "tip", "hint", "success", "check", "done" -> extras.good
+                        "warning", "caution", "attention" -> extras.warn
+                        "important", "danger", "error", "bug" -> extras.bad
+                        "info" -> extras.info
+                        "question", "help", "faq" -> Color(0xFF9B6BFF)
+                        "note", "quote", "cite" -> onSurfaceVariant
+                        else -> primary
+                    }
+                    var expanded by remember(block) { mutableStateOf(block.defaultOpen) }
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .width(4.dp)
+                                    .heightIn(min = 44.dp)
+                                    .background(accentColor),
+                            )
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .then(
+                                            if (block.foldable) {
+                                                Modifier.clickable { expanded = !expanded }
+                                            } else Modifier,
+                                        ),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text(
+                                        text = renderInline(block.title, accentColor, codeBg, resolveLink, onLinkClick),
+                                        style = MaterialTheme.typography.titleSmall.copy(
+                                            fontWeight = FontWeight.Bold,
+                                        ),
+                                        color = accentColor,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (block.foldable) {
+                                        Icon(
+                                            imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                            contentDescription = if (expanded) "Collapse" else "Expand",
+                                            tint = accentColor,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                }
+                                AnimatedVisibility(visible = !block.foldable || expanded) {
+                                    if (block.body.isNotBlank()) {
+                                        Text(
+                                            text = renderInline(block.body, primary, codeBg, resolveLink, onLinkClick),
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                fontFamily = bodyFamily,
+                                                fontSize = (fontSizeSp - 0.5f).sp,
+                                                lineHeight = (fontSizeSp * 1.5f).sp,
+                                            ),
+                                            color = onSurface,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 is MdBlock.Quote -> {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -560,6 +745,7 @@ fun MarkdownArticleView(
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         shape = MaterialTheme.shapes.medium,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
                     ) {
                         Column(
                             modifier = Modifier
@@ -572,14 +758,14 @@ fun MarkdownArticleView(
                                 block.headers.forEach { h ->
                                     Text(
                                         text = renderInline(h, primary, codeBg, resolveLink, onLinkClick),
-                                        style = MaterialTheme.typography.labelLarge,
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                         color = primary,
                                         modifier = Modifier.width(148.dp),
                                     )
                                 }
                             }
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            block.rows.forEach { row ->
+                            block.rows.forEachIndexed { rIdx, row ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                     row.forEach { cell ->
                                         Text(
@@ -592,31 +778,30 @@ fun MarkdownArticleView(
                                         )
                                     }
                                 }
+                                if (rIdx < block.rows.lastIndex) {
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                                }
                             }
                         }
                     }
                 }
                 is MdBlock.Math -> {
+                    val mathBg = MaterialTheme.colorScheme.surfaceContainer
                     Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = mathBg,
                         shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
                         ) {
-                            Text(
-                                text = texAnnotated(block.tex),
-                                style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontFamily = bodyFamily,
-                                    fontSize = (fontSizeSp + 1f).sp,
-                                    lineHeight = (fontSizeSp * 1.7f).sp,
-                                ),
-                                color = onSurface,
-                                softWrap = false,
+                            KaTeXFormulaBlock(
+                                tex = block.tex,
+                                fontSizeSp = fontSizeSp,
+                                containerColor = mathBg,
+                                contentColor = onSurface,
                             )
                         }
                     }
@@ -640,6 +825,14 @@ private sealed interface MdBlock {
     data class Heading(val level: Int, val text: String) : MdBlock
     data class Paragraph(val text: String) : MdBlock
     data class BulletList(val items: List<String>) : MdBlock
+    data class OrderedList(val items: List<Pair<Int, String>>) : MdBlock
+    data class Callout(
+        val type: String,
+        val title: String,
+        val foldable: Boolean,
+        val defaultOpen: Boolean,
+        val body: String,
+    ) : MdBlock
     data class Quote(val text: String) : MdBlock
     data class CodeBlock(val code: String) : MdBlock
     data class Table(val headers: List<String>, val rows: List<List<String>>) : MdBlock
@@ -647,6 +840,8 @@ private sealed interface MdBlock {
     data class Figure(val file: String, val caption: String) : MdBlock
     data object Divider : MdBlock
 }
+
+private val ORDERED_PREFIX_RE = Regex("^(\\d+)\\.\\s+(.*)$")
 
 private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
     val lines = raw.replace("\r\n", "\n").lines()
@@ -666,7 +861,7 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
                     while (i < lines.size) {
                         val t = lines[i].trim()
                         i++
-                        sb.append(' ').append(t)
+                        sb.append('\n').append(t)
                         if (t.endsWith("$$")) break
                     }
                 }
@@ -709,13 +904,26 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
                     qLines.add(lines[i].trim().removePrefix(">").trim())
                     i++
                 }
-                // Obsidian callouts: "> [!tip] Title" -> bold title line
-                val callout = Regex("^\\[!(\\w+)\\][+-]?\\s*(.*)$").find(qLines.firstOrNull().orEmpty())
+                val callout = Regex("^\\[!(\\w+)\\]([-+]?)\\s*(.*)$").find(qLines.firstOrNull().orEmpty())
                 if (callout != null) {
-                    val title = callout.groupValues[2].ifBlank { callout.groupValues[1].replaceFirstChar { it.uppercase() } }
-                    qLines[0] = "**$title**"
+                    val type = callout.groupValues[1].lowercase()
+                    val fold = callout.groupValues[2]
+                    val title = callout.groupValues[3].ifBlank {
+                        type.replaceFirstChar { it.uppercase() }
+                    }
+                    val body = qLines.drop(1).filter { it.isNotBlank() }.joinToString("\n")
+                    out.add(
+                        MdBlock.Callout(
+                            type = type,
+                            title = title,
+                            foldable = fold.isNotEmpty(),
+                            defaultOpen = fold != "-",
+                            body = body,
+                        ),
+                    )
+                } else {
+                    out.add(MdBlock.Quote(qLines.filter { it.isNotBlank() }.joinToString("\n")))
                 }
-                out.add(MdBlock.Quote(qLines.filter { it.isNotBlank() }.joinToString("\n")))
             }
             trimmed.startsWith("|") && i + 1 < lines.size && lines[i + 1].trim().matches(Regex("^\\|?\\s*:?-+:?.*$")) -> {
                 val headers = trimmed.trim('|').split('|').map { it.trim() }
@@ -727,14 +935,22 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
                 }
                 out.add(MdBlock.Table(headers, rows))
             }
-            trimmed.startsWith("- ") || trimmed.startsWith("* ") || Regex("^\\d+\\.\\s+").containsMatchIn(trimmed) -> {
+            ORDERED_PREFIX_RE.matches(trimmed) -> {
+                val items = mutableListOf<Pair<Int, String>>()
+                while (i < lines.size) {
+                    val m = ORDERED_PREFIX_RE.matchEntire(lines[i].trim()) ?: break
+                    items.add((m.groupValues[1].toIntOrNull() ?: (items.size + 1)) to m.groupValues[2])
+                    i++
+                }
+                out.add(MdBlock.OrderedList(items))
+            }
+            trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
                 val items = mutableListOf<String>()
                 while (i < lines.size) {
                     val t = lines[i].trim()
                     val bullet = when {
                         t.startsWith("- ") -> t.removePrefix("- ")
                         t.startsWith("* ") -> t.removePrefix("* ")
-                        Regex("^\\d+\\.\\s+").containsMatchIn(t) -> t.replaceFirst(Regex("^\\d+\\.\\s+"), "")
                         else -> null
                     }
                     if (bullet != null) {
@@ -750,6 +966,7 @@ private fun parseMarkdownBlocks(raw: String): List<MdBlock> {
                     val t = lines[i].trim()
                     if (t.isEmpty() || t.startsWith("#") || t.startsWith("```") ||
                         t.startsWith(">") || t.startsWith("- ") || t.startsWith("* ") ||
+                        ORDERED_PREFIX_RE.matches(t) ||
                         t.startsWith("|") || t == "---" || t.startsWith("$$") || t.startsWith("![[")
                     ) break
                     pLines.add(t)
@@ -862,7 +1079,7 @@ fun CardActionBottomSheet(
             // Quick Due Date Reschedule Chips
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "RESCHEDULE DUE DATE",
+                    text = "DUE DATE",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -894,11 +1111,11 @@ fun CardActionBottomSheet(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             // Action Rows
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 SheetActionRow(
                     icon = Icons.Outlined.Edit,
                     title = "Edit card",
-                    subtitle = if (card.edited) "Has local edits · tap to modify or revert" else "Fix typos, choices, or worked notes",
+                    subtitle = if (card.edited) "Has local edits" else "",
                     onClick = {
                         onDismiss()
                         onEditCard()
@@ -907,8 +1124,8 @@ fun CardActionBottomSheet(
                 )
                 SheetActionRow(
                     icon = Icons.Outlined.VisibilityOff,
-                    title = if (isBuried) "Unbury card" else "Bury until tomorrow (4:00 AM)",
-                    subtitle = "Skip this card for the rest of today's session",
+                    title = if (isBuried) "Unbury" else "Bury",
+                    subtitle = if (isBuried) "" else "Until tomorrow",
                     onClick = {
                         onToggleBury()
                         onDismiss()
@@ -917,8 +1134,8 @@ fun CardActionBottomSheet(
                 )
                 SheetActionRow(
                     icon = Icons.Rounded.Block,
-                    title = if (isSuspended) "Unsuspend card" else "Suspend card",
-                    subtitle = "Hide from all reviews until manually unsuspended",
+                    title = if (isSuspended) "Unsuspend" else "Suspend",
+                    subtitle = "",
                     onClick = {
                         onToggleSuspend()
                         onDismiss()
@@ -927,8 +1144,8 @@ fun CardActionBottomSheet(
                 )
                 SheetActionRow(
                     icon = Icons.Outlined.RestartAlt,
-                    title = "Reset SRS progress",
-                    subtitle = "Status: ${SpacedRepetitionEngine.dueBadgeText(srsState, now)} · Reps ${srsState?.reps ?: 0} · Lapses ${srsState?.lapses ?: 0}",
+                    title = "Reset progress",
+                    subtitle = "${SpacedRepetitionEngine.dueBadgeText(srsState, now)} · ${srsState?.reps ?: 0} reps · ${srsState?.lapses ?: 0} lapses",
                     onClick = {
                         onResetSrs()
                         onDismiss()
@@ -937,7 +1154,7 @@ fun CardActionBottomSheet(
                 )
                 SheetActionRow(
                     icon = Icons.Outlined.Info,
-                    title = "Source & Verification",
+                    title = "Card info",
                     subtitle = "${card.statusLabel}${if (card.source.isNotBlank()) " · ${card.source}" else ""}",
                     onClick = onDismiss,
                 )
@@ -959,7 +1176,7 @@ private fun SheetActionRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick)
-            .heightIn(min = 54.dp)
+            .heightIn(min = 50.dp)
             .padding(horizontal = 8.dp, vertical = 10.dp)
             .then(if (testTag.isNotEmpty()) Modifier.testTag(testTag) else Modifier),
         verticalAlignment = Alignment.CenterVertically,
@@ -973,13 +1190,15 @@ private fun SheetActionRow(
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (subtitle.isNotBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

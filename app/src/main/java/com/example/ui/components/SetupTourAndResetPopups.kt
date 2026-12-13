@@ -159,7 +159,7 @@ fun InteractiveTabTourPopup(
                             onClick = onSkip,
                             modifier = Modifier.testTag("tour_skip_button"),
                         ) {
-                            Text("Skip tour")
+                            Text("Skip")
                         }
                     }
 
@@ -254,7 +254,7 @@ fun InteractiveTabTourPopup(
                                 .weight(1f)
                                 .testTag("tour_next_button"),
                         ) {
-                            Text(if (isLast) "Start studying" else "Next tab")
+                            Text(if (isLast) "Done" else "Next")
                             Spacer(Modifier.width(6.dp))
                             Icon(
                                 imageVector = if (isLast) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.ArrowForward,
@@ -318,41 +318,41 @@ fun FreshStartResetDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Reset app contents for a clean start and relaunch the interactive setup procedure. Choose what to clear:",
+                    text = "Choose what to clear before relaunching setup:",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 ResetCheckRow(
-                    title = "Study progress & reading marks",
-                    subtitle = "SRS schedules, attempts, bookmarks, notes, recents & drill stats",
+                    title = "Study progress",
+                    subtitle = "Schedules, attempts, bookmarks, notes & drills",
                     checked = clearProgress,
                     onCheckedChange = { clearProgress = it },
                     testTagName = "fresh_reset_chk_progress",
                 )
                 ResetCheckRow(
-                    title = "Saved card & drill sets",
-                    subtitle = "Custom review sets and drill sets",
+                    title = "Saved sets",
+                    subtitle = "Card sets and drill sets",
                     checked = clearSavedSets,
                     onCheckedChange = { clearSavedSets = it },
                     testTagName = "fresh_reset_chk_sets",
                 )
                 ResetCheckRow(
-                    title = "Local card edits",
-                    subtitle = "Revert all locally edited question fields",
+                    title = "Card edits",
+                    subtitle = "Revert local question edits",
                     checked = clearCardEdits,
                     onCheckedChange = { clearCardEdits = it },
                     testTagName = "fresh_reset_chk_edits",
                 )
                 ResetCheckRow(
-                    title = "Downloaded & imported files",
-                    subtitle = "Clear local/GitHub content files & cached figures",
+                    title = "Imported files",
+                    subtitle = "Local/GitHub content & cached diagrams",
                     checked = clearDownloadedContent,
                     onCheckedChange = { clearDownloadedContent = it },
                     testTagName = "fresh_reset_chk_downloaded",
                 )
                 ResetCheckRow(
-                    title = "Preferences & theme settings",
-                    subtitle = "Reset mode, palette, font, and daily pace to defaults",
+                    title = "Preferences",
+                    subtitle = "Mode, theme, font & daily pace",
                     checked = clearPreferences,
                     onCheckedChange = { clearPreferences = it },
                     testTagName = "fresh_reset_chk_prefs",

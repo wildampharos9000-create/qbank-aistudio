@@ -241,9 +241,9 @@ fun DrillSetEditorScreen(
                 ) {
                     Text(
                         text = when {
-                            cleanedTopicIds.isEmpty() -> "Pick at least one topic to build a drill set"
+                            cleanedTopicIds.isEmpty() -> "Pick at least one topic"
                             poolCount == null -> "Counting…"
-                            else -> "${cleanedTopicIds.size} topic${if (cleanedTopicIds.size == 1) "" else "s"} · ${nf.format(poolCount)} problem${if (poolCount == 1) "" else "s"} at ${tier.label} level"
+                            else -> "${cleanedTopicIds.size} topic${if (cleanedTopicIds.size == 1) "" else "s"} · ${nf.format(poolCount)} problems · ${tier.label}"
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -306,7 +306,7 @@ fun DrillSetEditorScreen(
                         ) {
                             Icon(Icons.Outlined.Info, contentDescription = null, tint = extras.info, modifier = Modifier.size(20.dp))
                             Text(
-                                text = "Run in progress (${initialSet.runDoneCount}/${initialSet.runQueue.size} done). Changing topics or level starts a fresh round.",
+                                text = "In progress (${initialSet.runDoneCount}/${initialSet.runQueue.size}). Topic or level changes restart.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
@@ -349,10 +349,10 @@ fun DrillSetEditorScreen(
                         }
                     }
                     val tierHint = when (tier) {
-                        DrillTier.EASY -> "${tier.blurb}. Missed items return later with fresh numbers."
-                        DrillTier.AVERAGE -> "${tier.blurb}. Includes lesson problems; missed items repeat with fresh numbers."
-                        DrillTier.DIFFICULT -> "${tier.blurb}. Confirmed Problem-Solving Bank cards join this level; timed per problem."
-                        DrillTier.EXAM -> "${tier.blurb}. Timed per problem, no repeats."
+                        DrillTier.EASY -> "${tier.blurb} · misses repeat with fresh numbers."
+                        DrillTier.AVERAGE -> "${tier.blurb} · includes lessons; misses repeat."
+                        DrillTier.DIFFICULT -> "${tier.blurb} · adds verified bank problems · timed."
+                        DrillTier.EXAM -> "${tier.blurb} · timed · no repeats."
                     }
                     Text(
                         text = tierHint,
@@ -373,7 +373,7 @@ fun DrillSetEditorScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = "PROBLEMS PER ROUND (${DrillSetEngine.MIN_COUNT}–${DrillSetEngine.MAX_COUNT})",
+                            text = "COUNT (${DrillSetEngine.MIN_COUNT}–${DrillSetEngine.MAX_COUNT})",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -446,7 +446,7 @@ fun DrillSetEditorScreen(
                                 Text("Subjects & topics", style = MaterialTheme.typography.titleSmall)
                                 Text(
                                     text = if (cleanedTopicIds.isEmpty()) {
-                                        "Pick topics with problems at ${tier.label} level"
+                                        "Pick topics"
                                     } else {
                                         "${cleanedTopicIds.size} selected"
                                     },
@@ -462,7 +462,7 @@ fun DrillSetEditorScreen(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Filter subjects and topics…") },
+                            placeholder = { Text("Filter topics…") },
                             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
@@ -481,7 +481,7 @@ fun DrillSetEditorScreen(
 
                         if (visibleTree.isEmpty()) {
                             Text(
-                                text = "No topics have problems at ${tier.label} level matching this search.",
+                                text = "No matching topics.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 8.dp),
@@ -527,7 +527,7 @@ fun DrillSetEditorScreen(
                     ) {
                         Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Delete this drill set")
+                        Text("Delete set")
                     }
                 }
             }
@@ -538,7 +538,7 @@ fun DrillSetEditorScreen(
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete \"${initialSet.name}\"?") },
-            text = { Text("Your drill history stays safe — only this custom drill set will be removed.") },
+            text = { Text("Drill history is kept.") },
             confirmButton = {
                 TextButton(
                     onClick = {

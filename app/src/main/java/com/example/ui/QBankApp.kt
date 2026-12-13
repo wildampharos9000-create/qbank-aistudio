@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -32,14 +33,18 @@ import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.ViewList
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.ViewList
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -87,11 +92,16 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.domain.AppSettings
 import com.example.domain.CardFilterPreset
+import com.example.domain.CustomLectureDrill
+import com.example.domain.LectureDrillPref
+import com.example.domain.LectureDrillSource
+import com.example.domain.LectureDrillVersion
 import com.example.domain.QuestionCard
 import com.example.domain.StudyMode
 import com.example.domain.ThemeMode
 import com.example.ui.screens.CardEditorBottomSheet
 import com.example.ui.screens.CardsBrowserScreen
+import com.example.ui.screens.CardsSetsHomeScreen
 import com.example.ui.screens.DrillHubScreen
 import com.example.ui.screens.DrillRunnerScreen
 import com.example.ui.screens.DrillSetEditorScreen
@@ -106,6 +116,7 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StudySessionScreen
 import com.example.ui.screens.TodayScreen
 import com.example.viewmodel.ActiveOverlay
+import com.example.viewmodel.LectureDrillAiUiState
 import com.example.viewmodel.MainTab
 import com.example.viewmodel.QBankViewModel
 
@@ -115,7 +126,9 @@ fun QBankApp(viewModel: QBankViewModel) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val activeStudyMode by viewModel.activeStudyMode.collectAsStateWithLifecycle()
     val subjects by viewModel.subjects.collectAsStateWithLifecycle()
+    val allNotes by viewModel.allNotes.collectAsStateWithLifecycle()
     val notes by viewModel.notes.collectAsStateWithLifecycle()
+    val topicWebEntries by viewModel.topicWebEntries.collectAsStateWithLifecycle()
     val isLoadingBank by viewModel.isLoadingBank.collectAsStateWithLifecycle()
     val todayMetrics by viewModel.todayMetrics.collectAsStateWithLifecycle()
     val srsMap by viewModel.srsMap.collectAsStateWithLifecycle()
@@ -128,6 +141,11 @@ fun QBankApp(viewModel: QBankViewModel) {
     val drillSetsExpanded by viewModel.drillSetsExpanded.collectAsStateWithLifecycle()
     val drillTopicTree by viewModel.drillTopicTree.collectAsStateWithLifecycle()
     val usableBankProblemCards by viewModel.usableBankProblemCards.collectAsStateWithLifecycle()
+    val lectureDrillSources by viewModel.lectureDrillSources.collectAsStateWithLifecycle()
+    val lectureDrillVersions by viewModel.lectureDrillVersions.collectAsStateWithLifecycle()
+    val lectureDrillPrefs by viewModel.lectureDrillPrefs.collectAsStateWithLifecycle()
+    val customLectureDrills by viewModel.customLectureDrills.collectAsStateWithLifecycle()
+    val lectureDrillAiState by viewModel.lectureDrillAiState.collectAsStateWithLifecycle()
     val savedSets by viewModel.savedSets.collectAsStateWithLifecycle()
     val savedSearches by viewModel.savedSearches.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
@@ -135,12 +153,12 @@ fun QBankApp(viewModel: QBankViewModel) {
     val topicTree by viewModel.topicTree.collectAsStateWithLifecycle()
     val topicOutline by viewModel.topicOutline.collectAsStateWithLifecycle()
     val setMatchCounts by viewModel.setMatchCounts.collectAsStateWithLifecycle()
-    val cardsSetsExpanded by viewModel.cardsSetsExpanded.collectAsStateWithLifecycle()
     val packsDone by viewModel.packsDone.collectAsStateWithLifecycle()
     val lastPackPath by viewModel.lastPackPath.collectAsStateWithLifecycle()
     val notePositions by viewModel.notePositions.collectAsStateWithLifecycle()
     val lastNotePath by viewModel.lastNotePath.collectAsStateWithLifecycle()
     val savedSections by viewModel.savedSections.collectAsStateWithLifecycle()
+    val subjectWikiBySubject by viewModel.subjectWikiBySubject.collectAsStateWithLifecycle()
 
     val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
     val overlay by viewModel.overlay.collectAsStateWithLifecycle()
@@ -154,6 +172,7 @@ fun QBankApp(viewModel: QBankViewModel) {
     val globalSearchResult by viewModel.globalSearchResult.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val isCheckingContent by viewModel.isCheckingContent.collectAsStateWithLifecycle()
+    val contentCheckProgress by viewModel.contentCheckProgress.collectAsStateWithLifecycle()
     val hasDownloadedContent by viewModel.hasDownloadedContent.collectAsStateWithLifecycle()
     val localImportProgress by viewModel.localImportProgress.collectAsStateWithLifecycle()
     val isSetupReady by viewModel.isSetupReady.collectAsStateWithLifecycle()
@@ -169,6 +188,12 @@ fun QBankApp(viewModel: QBankViewModel) {
     val layoutDirection = LocalLayoutDirection.current
     val snackbarHostState = remember { SnackbarHostState() }
     var editingCard by remember { mutableStateOf<QuestionCard?>(null) }
+    var showLibrarySavedSections by remember { mutableStateOf(false) }
+
+    // Hoisted per-tab scroll state: survives tab switches AND overlay open/close
+    val tabListStates = remember(activeStudyMode) {
+        MainTab.entries.associateWith { LazyListState() }
+    }
 
     val onRestartForContentUpdate: () -> Unit = remember(viewModel, context) {
         {
@@ -260,6 +285,8 @@ fun QBankApp(viewModel: QBankViewModel) {
                                             tab = currentTab,
                                             studyMode = activeStudyMode,
                                             settings = settings,
+                                            savedSectionsCount = savedSections.size,
+                                            onOpenSavedSections = { showLibrarySavedSections = true },
                                             onSelectStudyMode = viewModel::setStudyMode,
                                             onOpenSearch = viewModel::openGlobalSearch,
                                             onOpenSettings = viewModel::openSettings,
@@ -278,33 +305,35 @@ fun QBankApp(viewModel: QBankViewModel) {
                                             studyMode = activeStudyMode,
                                             settings = settings,
                                             contentPadding = innerPadding,
+                                            tabListStates = tabListStates,
+                                            showLibrarySavedSections = showLibrarySavedSections,
+                                            onDismissLibrarySavedSections = { showLibrarySavedSections = false },
                                             viewModel = viewModel,
                                             todayMetrics = todayMetrics,
                                             recents = recents,
                                             isLoadingBank = isLoadingBank,
                                             notes = notes,
+                                            allNotes = allNotes,
+                                            subjectWikiBySubject = subjectWikiBySubject,
+                                            topicWebEntries = topicWebEntries,
                                             topicOutline = topicOutline,
-                                            topicTree = topicTree,
                                             savedSets = savedSets,
                                             setMatchCounts = setMatchCounts,
-                                            cardsSetsExpanded = cardsSetsExpanded,
                                             packsDone = packsDone,
                                             lastPackPath = lastPackPath,
                                             notePositions = notePositions,
                                             lastNotePath = lastNotePath,
                                             savedSections = savedSections,
-                                            savedSearches = savedSearches,
                                             drillPacks = drillPacks,
                                             drillProgress = drillProgress,
                                             usableBankProblemCards = usableBankProblemCards,
                                             drillSets = drillSets,
                                             drillSetsExpanded = drillSetsExpanded,
-                                            browserFilter = browserFilter,
-                                            browserQueryErrors = browserQueryErrors,
-                                            filteredBrowserCards = filteredBrowserCards,
-                                            srsMap = srsMap,
-                                            attemptMap = attemptMap,
-                                            bookmarks = bookmarks,
+                                            lectureDrillSources = lectureDrillSources,
+                                            lectureDrillVersions = lectureDrillVersions,
+                                            lectureDrillPrefs = lectureDrillPrefs,
+                                            customLectureDrills = customLectureDrills,
+                                            lectureDrillAiState = lectureDrillAiState,
                                             contentUpdateReady = settings.contentUpdateReady,
                                             contentUpdateMessage = settings.lastContentUpdateMsg,
                                             onRestartForContentUpdate = onRestartForContentUpdate,
@@ -321,6 +350,8 @@ fun QBankApp(viewModel: QBankViewModel) {
                                             tab = currentTab,
                                             studyMode = activeStudyMode,
                                             settings = settings,
+                                            savedSectionsCount = savedSections.size,
+                                            onOpenSavedSections = { showLibrarySavedSections = true },
                                             onSelectStudyMode = viewModel::setStudyMode,
                                             onOpenSearch = viewModel::openGlobalSearch,
                                             onOpenSettings = viewModel::openSettings,
@@ -347,33 +378,35 @@ fun QBankApp(viewModel: QBankViewModel) {
                                         studyMode = activeStudyMode,
                                         settings = settings,
                                         contentPadding = floatingSafePadding,
+                                        tabListStates = tabListStates,
+                                        showLibrarySavedSections = showLibrarySavedSections,
+                                        onDismissLibrarySavedSections = { showLibrarySavedSections = false },
                                         viewModel = viewModel,
                                         todayMetrics = todayMetrics,
                                         recents = recents,
                                         isLoadingBank = isLoadingBank,
                                         notes = notes,
+                                        allNotes = allNotes,
+                                        subjectWikiBySubject = subjectWikiBySubject,
+                                        topicWebEntries = topicWebEntries,
                                         topicOutline = topicOutline,
-                                        topicTree = topicTree,
                                         savedSets = savedSets,
                                         setMatchCounts = setMatchCounts,
-                                        cardsSetsExpanded = cardsSetsExpanded,
                                         packsDone = packsDone,
                                         lastPackPath = lastPackPath,
                                         notePositions = notePositions,
                                         lastNotePath = lastNotePath,
                                         savedSections = savedSections,
-                                        savedSearches = savedSearches,
                                         drillPacks = drillPacks,
                                         drillProgress = drillProgress,
                                         usableBankProblemCards = usableBankProblemCards,
                                         drillSets = drillSets,
                                         drillSetsExpanded = drillSetsExpanded,
-                                        browserFilter = browserFilter,
-                                        browserQueryErrors = browserQueryErrors,
-                                        filteredBrowserCards = filteredBrowserCards,
-                                        srsMap = srsMap,
-                                        attemptMap = attemptMap,
-                                        bookmarks = bookmarks,
+                                        lectureDrillSources = lectureDrillSources,
+                                        lectureDrillVersions = lectureDrillVersions,
+                                        lectureDrillPrefs = lectureDrillPrefs,
+                                        customLectureDrills = customLectureDrills,
+                                        lectureDrillAiState = lectureDrillAiState,
                                         contentUpdateReady = settings.contentUpdateReady,
                                         contentUpdateMessage = settings.lastContentUpdateMsg,
                                         onRestartForContentUpdate = onRestartForContentUpdate,
@@ -395,18 +428,28 @@ fun QBankApp(viewModel: QBankViewModel) {
                     val sess = studySession
                     if (sess != null) {
                         val card = sess.currentCardId?.let { viewModel.getCardById(it) }
+                        val readPack = remember(card?.id, allNotes) {
+                            card?.let { viewModel.resolveNoteForCard(it) }
+                        }
                         StudySessionScreen(
                             session = sess,
                             card = card,
                             srsState = card?.let { srsMap[it.id] },
+                            srsMap = srsMap,
+                            allCards = modeCards,
+                            outline = topicOutline,
+                            topicTree = topicTree,
                             isBookmarked = card != null && card.id in bookmarks,
                             userNote = card?.let { userNotes[it.id].orEmpty() }.orEmpty(),
                             settings = settings,
                             onBack = viewModel::closeOverlay,
                             onSelectChoice = viewModel::selectChoiceInSession,
                             onRevealAnswer = viewModel::revealSessionAnswer,
+                            onUndoReveal = viewModel::undoRevealInSession,
                             onGradeSrs = viewModel::gradeSessionCard,
+                            onGradePractice = viewModel::gradePracticeCard,
                             onNextQuiz = viewModel::nextQuizCard,
+                            onUndoLast = viewModel::undoLastSessionGrade,
                             onRetryMissed = viewModel::retryMissedInSession,
                             onToggleBookmark = viewModel::toggleBookmark,
                             onSaveUserNote = viewModel::saveUserNote,
@@ -416,6 +459,14 @@ fun QBankApp(viewModel: QBankViewModel) {
                             onSetDueDays = viewModel::setCardDueInDays,
                             onResetSrs = viewModel::resetCardSrs,
                             onOpenEditor = { editingCard = it },
+                            onQuickUpdateTags = viewModel::quickUpdateCardTags,
+                            onRenameOrDeleteTag = viewModel::renameOrDeleteTag,
+                            readPackTitle = readPack?.title,
+                            onOpenReadPack = if (card != null && readPack != null) {
+                                { viewModel.openReadPackForCard(card) }
+                            } else {
+                                null
+                            },
                         )
                     }
                 }
@@ -428,9 +479,11 @@ fun QBankApp(viewModel: QBankViewModel) {
                             onBack = viewModel::closeOverlay,
                             onRestartFresh = viewModel::restartDrill,
                             onSelectTarget = viewModel::selectDrillTarget,
+                            onSetCursor = viewModel::setDrillCursor,
                             onToggleKeypad = viewModel::toggleDrillKeypad,
                             onToggleHint = viewModel::toggleDrillHint,
                             onToggleGiven = viewModel::toggleDrillGiven,
+                            onToggleStemCollapsed = viewModel::toggleDrillStemCollapsed,
                             onAddScratch = viewModel::addScratchPad,
                             onRemoveScratch = viewModel::removeScratchPad,
                             onKey = viewModel::pressDrillKey,
@@ -461,6 +514,8 @@ fun QBankApp(viewModel: QBankViewModel) {
                         onBack = viewModel::closeOverlay,
                         onSetFontStep = viewModel::setReaderFontStep,
                         onSetSerif = viewModel::setReaderSerif,
+                        onStartStudyLoopCards = viewModel::startStudyLoopCards,
+                        onStartStudyLoopDrill = viewModel::startStudyLoopDrill,
                         figureLoader = viewModel::loadFigure,
                         figureZoomLoader = viewModel::decodeFigureForZoom,
                     )
@@ -469,9 +524,15 @@ fun QBankApp(viewModel: QBankViewModel) {
                 is ActiveOverlay.QuestionDetail -> {
                     val card = viewModel.getCardById(activeOverlay.cardId)
                     if (card != null) {
+                        val readPack = remember(card.id, allNotes) {
+                            viewModel.resolveNoteForCard(card)
+                        }
                         QuestionDetailScreen(
                             card = card,
                             listIds = activeOverlay.listIds,
+                            allCards = modeCards,
+                            outline = topicOutline,
+                            topicTree = topicTree,
                             srsState = srsMap[card.id],
                             isBookmarked = card.id in bookmarks,
                             userNote = userNotes[card.id].orEmpty(),
@@ -486,6 +547,10 @@ fun QBankApp(viewModel: QBankViewModel) {
                             onSetDueDays = viewModel::setCardDueInDays,
                             onResetSrs = viewModel::resetCardSrs,
                             onOpenEditor = { editingCard = it },
+                            onQuickUpdateTags = viewModel::quickUpdateCardTags,
+                            onRenameOrDeleteTag = viewModel::renameOrDeleteTag,
+                            readPackTitle = readPack?.title,
+                            onOpenReadPack = readPack?.let { { viewModel.openReadPackForCard(card) } },
                         )
                     }
                 }
@@ -541,11 +606,45 @@ fun QBankApp(viewModel: QBankViewModel) {
                     )
                 }
 
+                ActiveOverlay.CardBrowser -> {
+                    CardsBrowserScreen(
+                        studyMode = activeStudyMode,
+                        filter = browserFilter,
+                        filteredCards = filteredBrowserCards,
+                        outline = topicOutline,
+                        topicTree = topicTree,
+                        metrics = todayMetrics,
+                        srsMap = srsMap,
+                        attemptMap = attemptMap,
+                        bookmarks = bookmarks,
+                        savedSearches = savedSearches,
+                        queryErrors = browserQueryErrors,
+                        onBack = viewModel::closeOverlay,
+                        onUpdateFilter = viewModel::updateBrowserFilter,
+                        onOpenDetail = viewModel::openQuestionDetail,
+                        onPracticeFiltered = { title, ids -> viewModel.startPracticeIds(title, ids) },
+                        onMakeReviewSet = viewModel::createReviewSetFromCards,
+                        onSaveBrowserSearch = viewModel::saveCurrentBrowserSearch,
+                        onApplyBrowserSearch = viewModel::applySavedBrowserSearch,
+                        onDeleteBrowserSearch = viewModel::deleteSavedBrowserSearch,
+                        onBulkSetFlag = viewModel::bulkSetFlag,
+                        onBulkSetSuspended = viewModel::bulkSetSuspended,
+                        onBulkSetBuried = viewModel::bulkSetBuried,
+                        onBulkSetDueRange = viewModel::bulkSetDueRange,
+                        onBulkForgetSrs = viewModel::bulkForgetSrs,
+                        onBulkSetBookmarks = viewModel::bulkSetBookmarks,
+                        onBulkChangeCardType = viewModel::bulkChangeCardType,
+                        onBulkMoveToTopic = viewModel::bulkMoveToTopic,
+                        onBulkFindAndReplace = viewModel::bulkFindAndReplace,
+                    )
+                }
+
                 ActiveOverlay.Settings -> {
                     SettingsScreen(
                         settings = settings,
                         isSyncing = isSyncing,
                         isCheckingContent = isCheckingContent,
+                        contentCheckProgress = contentCheckProgress,
                         hasDownloadedContent = hasDownloadedContent,
                         localImportProgress = localImportProgress,
                         onBack = viewModel::closeOverlay,
@@ -555,11 +654,15 @@ fun QBankApp(viewModel: QBankViewModel) {
                         onReshuffle = viewModel::reshuffleOptions,
                         onSetNewPerDay = viewModel::setNewPerDay,
                         onSaveGitHub = viewModel::saveGitHubConfig,
+                        onSetGitHubUploadEnabled = viewModel::setGitHubUploadEnabled,
                         onClearGitHubToken = viewModel::clearGitHubToken,
                         onUploadToGitHub = viewModel::uploadToGitHub,
+                        onSaveAndUploadToGitHub = viewModel::saveAndUploadToGitHub,
                         onSaveContentSource = viewModel::saveContentSourceConfig,
+                        onSaveContentConnection = viewModel::saveContentConnection,
                         onCheckContentUpdates = { viewModel.checkForContentUpdates(manual = true) },
-                        onUseBuiltInContent = viewModel::useBuiltInContent,
+                        onSaveAndCheckContentUpdates = viewModel::saveAndCheckContentUpdates,
+                        onClearImportedContent = viewModel::clearImportedContent,
                         onRestartForContentUpdate = onRestartForContentUpdate,
                         onImportCardFiles = viewModel::importCardFiles,
                         onImportNoteFiles = viewModel::importNoteFiles,
@@ -597,6 +700,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                 wantTour = setupWantTour,
                 canDismiss = setupCanDismiss,
                 isCheckingContent = isCheckingContent,
+                contentCheckProgress = contentCheckProgress,
                 localImportProgress = localImportProgress,
                 importSummary = setupImportSummary,
                 onSetStep = viewModel::setSetupStep,
@@ -615,6 +719,7 @@ fun QBankApp(viewModel: QBankViewModel) {
                 onSaveContentSource = viewModel::saveContentSourceConfig,
                 onSaveGitHubToken = viewModel::saveGitHubConfig,
                 onCheckContentUpdates = { viewModel.checkForContentUpdates(manual = true) },
+                onPullFromGitHub = viewModel::saveAndCheckContentUpdates,
                 onImportCardFiles = viewModel::importCardFiles,
                 onImportNoteFiles = viewModel::importNoteFiles,
                 onImportWorkbookFiles = viewModel::importWorkbookFiles,
@@ -651,6 +756,8 @@ private fun MainTopBar(
     tab: MainTab,
     studyMode: StudyMode,
     settings: AppSettings,
+    savedSectionsCount: Int = 0,
+    onOpenSavedSections: () -> Unit = {},
     onSelectStudyMode: (StudyMode) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -777,6 +884,33 @@ private fun MainTopBar(
             }
         },
         actions = {
+            if (tab == MainTab.LIBRARY) {
+                IconButton(
+                    onClick = onOpenSavedSections,
+                    modifier = Modifier.testTag("topbar_saved_sections_button"),
+                ) {
+                    if (savedSectionsCount > 0) {
+                        BadgedBox(
+                            badge = {
+                                Badge {
+                                    Text(if (savedSectionsCount > 99) "99+" else "$savedSectionsCount")
+                                }
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Star,
+                                contentDescription = "Saved sections ($savedSectionsCount)",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    } else {
+                        Icon(
+                            imageVector = Icons.Outlined.StarOutline,
+                            contentDescription = "Saved sections",
+                        )
+                    }
+                }
+            }
             IconButton(
                 onClick = onOpenSearch,
                 modifier = Modifier.testTag("topbar_search_button"),
@@ -821,40 +955,42 @@ private fun TabContentHost(
     studyMode: StudyMode,
     settings: AppSettings,
     contentPadding: PaddingValues,
+    tabListStates: Map<MainTab, LazyListState>,
+    showLibrarySavedSections: Boolean,
+    onDismissLibrarySavedSections: () -> Unit,
     viewModel: QBankViewModel,
     todayMetrics: com.example.viewmodel.TodayMetrics,
     recents: List<com.example.domain.RecentEntry>,
     isLoadingBank: Boolean,
     notes: List<com.example.domain.PrimerNoteMeta>,
+    allNotes: List<com.example.domain.PrimerNoteMeta>,
+    subjectWikiBySubject: Map<String, com.example.domain.PrimerNoteMeta>,
+    topicWebEntries: List<com.example.domain.LibraryGrouping.TopicWebRoadmapEntry>,
     topicOutline: com.example.domain.Taxonomy.Outline,
-    topicTree: List<com.example.domain.TopicNode>,
     savedSets: List<com.example.domain.SavedReviewSet>,
     setMatchCounts: Map<String, Int>,
-    cardsSetsExpanded: Boolean,
     packsDone: Set<String>,
     lastPackPath: String,
     notePositions: Map<String, Float>,
     lastNotePath: String,
     savedSections: List<com.example.domain.SavedNoteSection>,
-    savedSearches: List<com.example.domain.SavedBrowserSearch>,
     drillPacks: List<com.example.domain.DrillPack>,
     drillProgress: Map<String, Map<String, Pair<Boolean, Int>>>,
     usableBankProblemCards: List<QuestionCard>,
     drillSets: List<com.example.domain.SavedDrillSet>,
     drillSetsExpanded: Boolean,
-    browserFilter: com.example.viewmodel.BrowserFilterState,
-    browserQueryErrors: List<String>,
-    filteredBrowserCards: List<QuestionCard>,
-    srsMap: Map<String, com.example.domain.SrsState>,
-    attemptMap: Map<String, com.example.domain.AttemptSummary>,
-    bookmarks: Set<String>,
+    lectureDrillSources: List<LectureDrillSource>,
+    lectureDrillVersions: List<LectureDrillVersion>,
+    lectureDrillPrefs: Map<String, LectureDrillPref>,
+    customLectureDrills: List<CustomLectureDrill>,
+    lectureDrillAiState: LectureDrillAiUiState,
     contentUpdateReady: Boolean = false,
     contentUpdateMessage: String = "",
     onRestartForContentUpdate: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val continueNote = remember(notes, lastNotePath, notePositions) {
-        val libNotes = notes.filter { com.example.domain.LibraryGrouping.isLibraryNote(it) }
+        val libNotes = com.example.domain.LibraryGrouping.filterLibraryNotes(notes)
         val fromLast = if (lastNotePath.isBlank()) null else libNotes.firstOrNull { it.path == lastNotePath }
         fromLast ?: libNotes.firstOrNull { (notePositions[it.path] ?: 0f) > 0.01f }
     }
@@ -883,7 +1019,7 @@ private fun TabContentHost(
                 onOpenMistakes = { viewModel.openBrowserWithPreset(CardFilterPreset.MISTAKES) },
                 onOpenGroupCards = { grp ->
                     viewModel.updateBrowserFilter { com.example.viewmodel.BrowserFilterState(taxSel = setOf(grp)) }
-                    viewModel.selectTab(MainTab.CARDS)
+                    viewModel.openCardBrowser()
                 },
                 onOpenSubjectCards = viewModel::openSubjectCards,
                 onOpenRecent = viewModel::openRecent,
@@ -893,18 +1029,30 @@ private fun TabContentHost(
                 contentUpdateReady = contentUpdateReady,
                 contentUpdateMessage = contentUpdateMessage,
                 onRestartForContentUpdate = onRestartForContentUpdate,
-                onQuickLoadBuiltIn = viewModel::quickLoadBuiltInContent,
+                onOpenAddContent = { viewModel.openSetupWizard(com.example.domain.SetupWizardEngine.SetupStep.CONTENT) },
                 onOpenSetupWizard = { viewModel.openSetupWizard() },
+                listState = tabListStates.getValue(MainTab.TODAY),
             )
             MainTab.LIBRARY -> LibraryScreen(
                 studyMode = studyMode,
                 notes = notes,
+                allNotes = allNotes,
+                subjectWikiBySubject = subjectWikiBySubject,
+                topicWebEntries = topicWebEntries,
+                topicOutline = topicOutline,
+                packsDone = packsDone,
                 lastNotePath = lastNotePath,
                 notePositions = notePositions,
                 savedSections = savedSections,
+                showSavedSectionsSheet = showLibrarySavedSections,
+                onDismissSavedSectionsSheet = onDismissLibrarySavedSections,
                 contentPadding = contentPadding,
                 onOpenNote = { meta, heading -> viewModel.openNote(meta, heading) },
                 onRemoveSavedSection = viewModel::removeSavedSection,
+                onOpenWikiForTopic = viewModel::openWikiReferenceForTopic,
+                findMatchingCardsForPlannedTopic = viewModel::findMatchingCardsForPlannedTopic,
+                onStudyPlannedTopicCards = viewModel::studyPlannedTopicCards,
+                listState = tabListStates.getValue(MainTab.LIBRARY),
             )
             MainTab.REVIEW -> ReviewHubScreen(
                 notes = notes,
@@ -914,6 +1062,9 @@ private fun TabContentHost(
                 contentPadding = contentPadding,
                 onOpenNote = { meta -> viewModel.openNote(meta) },
                 onTogglePackDone = viewModel::togglePackDone,
+                findCompanionDrill = viewModel::findCompanionDrillForNote,
+                onStartDrill = { pack -> viewModel.startDrillPack(pack) },
+                listState = tabListStates.getValue(MainTab.REVIEW),
             )
             MainTab.DRILL -> DrillHubScreen(
                 studyMode = studyMode,
@@ -922,6 +1073,11 @@ private fun TabContentHost(
                 usableBankCards = usableBankProblemCards,
                 drillSets = drillSets,
                 drillSetsExpanded = drillSetsExpanded,
+                lectureDrillSources = lectureDrillSources,
+                lectureDrillVersions = lectureDrillVersions,
+                lectureDrillPrefs = lectureDrillPrefs,
+                customLectureDrills = customLectureDrills,
+                lectureDrillAiState = lectureDrillAiState,
                 contentPadding = contentPadding,
                 onToggleDrillSetsExpanded = viewModel::setDrillSetsExpanded,
                 onOpenDrillSetEditor = viewModel::openDrillSetEditor,
@@ -930,50 +1086,37 @@ private fun TabContentHost(
                 onStartPack = viewModel::startDrillPack,
                 onClearPackProgress = viewModel::clearDrillProgress,
                 onStartProblemBankDrill = { grp, subj -> viewModel.startProblemSolvingDrill(10, grp, subj) },
+                onAttachLectureFiles = viewModel::attachLectureDrillFiles,
+                onToggleLectureSource = viewModel::toggleLectureDrillSource,
+                onDeleteLectureSource = viewModel::deleteLectureDrillSource,
+                onGenerateLectureDrill = viewModel::generateLectureDrill,
+                onSaveLectureHistoryPrefs = viewModel::saveLectureDrillHistoryPreferences,
+                onActivateLectureVersion = viewModel::activateLectureDrillVersion,
+                onRevertLectureToBase = viewModel::revertLectureDrillToBase,
+                onRenameCustomLectureDrill = viewModel::renameCustomLectureDrill,
+                onDeleteCustomLectureDrill = viewModel::deleteCustomLectureDrill,
+                onClearLectureAiError = viewModel::clearLectureDrillAiError,
+                onDismissPendingRename = viewModel::dismissPendingCustomDrillRename,
+                listState = tabListStates.getValue(MainTab.DRILL),
             )
-            MainTab.CARDS -> CardsBrowserScreen(
+            MainTab.CARDS -> CardsSetsHomeScreen(
                 studyMode = studyMode,
-                filter = browserFilter,
-                filteredCards = filteredBrowserCards,
-                outline = topicOutline,
-                topicTree = topicTree,
                 metrics = todayMetrics,
                 savedSets = savedSets,
                 setMatchCounts = setMatchCounts,
-                setsExpanded = cardsSetsExpanded,
-                srsMap = srsMap,
-                attemptMap = attemptMap,
-                bookmarks = bookmarks,
-                savedSearches = savedSearches,
-                queryErrors = browserQueryErrors,
                 contentPadding = contentPadding,
-                onSetSetsExpanded = viewModel::setCardsSetsExpanded,
                 onStartDueReview = viewModel::startDueReview,
+                onOpenCardBrowser = viewModel::openCardBrowser,
+                onBrowseSubjects = viewModel::openTopicBrowser,
                 onStartQuickQuiz = { n, grp, title -> viewModel.startQuickQuiz(n, grp, null, title) },
                 onStartBookmarks = viewModel::startModeBookmarks,
                 onStartMistakes = viewModel::startModeMistakes,
-                onBrowseSubjects = viewModel::openTopicBrowser,
                 onOpenSetEditor = viewModel::openSetEditor,
                 onContinueOrStartSet = viewModel::continueOrStartReviewSet,
                 onRestartSet = viewModel::restartReviewSet,
                 onRedealRestSet = viewModel::redealRestOfReviewSet,
                 onDeleteSavedSet = viewModel::deleteReviewSet,
-                onUpdateFilter = viewModel::updateBrowserFilter,
-                onOpenDetail = viewModel::openQuestionDetail,
-                onPracticeFiltered = { title, ids -> viewModel.startPracticeIds(title, ids) },
-                onMakeReviewSet = viewModel::createReviewSetFromCards,
-                onSaveBrowserSearch = viewModel::saveCurrentBrowserSearch,
-                onApplyBrowserSearch = viewModel::applySavedBrowserSearch,
-                onDeleteBrowserSearch = viewModel::deleteSavedBrowserSearch,
-                onBulkSetFlag = viewModel::bulkSetFlag,
-                onBulkSetSuspended = viewModel::bulkSetSuspended,
-                onBulkSetBuried = viewModel::bulkSetBuried,
-                onBulkSetDueRange = viewModel::bulkSetDueRange,
-                onBulkForgetSrs = viewModel::bulkForgetSrs,
-                onBulkSetBookmarks = viewModel::bulkSetBookmarks,
-                onBulkChangeCardType = viewModel::bulkChangeCardType,
-                onBulkMoveToTopic = viewModel::bulkMoveToTopic,
-                onBulkFindAndReplace = viewModel::bulkFindAndReplace,
+                listState = tabListStates.getValue(MainTab.CARDS),
             )
         }
     }

@@ -6,7 +6,10 @@ import org.junit.Test
 import java.io.File
 import kotlin.random.Random
 
-/** Every bundled drill item must load, draw numbers and produce finite answers. */
+/**
+ * Verifies the bundled drill asset ships cleanly empty (fresh app structure)
+ * and that any parsed drill items still instantiate and grade accurately.
+ */
 class DrillPacksAssetTest {
 
     private val packs: List<DrillPack> by lazy {
@@ -16,49 +19,59 @@ class DrillPacksAssetTest {
     }
 
     @Test
-    fun allPacksLoad() {
-        assertTrue("expected lesson and topic packs, got ${packs.size}", packs.size >= 50)
-        assertTrue(packs.any { it.kind == DrillPackKind.LESSON })
-        assertTrue(packs.any { it.kind == DrillPackKind.TOPIC && it.tiers.isNotEmpty() })
+    fun bundledAssetsShipEmptyForFreshStart() {
+        assertTrue("expected empty bundled drill_packs.json, got ${packs.size}", packs.isEmpty())
+        assertTrue("expected empty BuiltInDrills, got ${BuiltInDrills.packs.size}", BuiltInDrills.packs.isEmpty())
     }
 
     @Test
-    fun everyNumericItemInstantiates() {
-        val rnd = Random(7)
-        val problems = mutableListOf<String>()
-        for (pack in packs) {
-            for (spec in pack.items) {
-                if (spec.kind == DrillItemKind.RECALL) {
-                    if (spec.stem.isBlank() || spec.reveal.isBlank()) problems += "${pack.id}/${spec.id}: empty recall"
-                    continue
-                }
-                repeat(5) {
-                    val item = DrillMathEngine.instantiate(spec, rnd)
-                    if (item.parts.isEmpty()) problems += "${pack.id}/${spec.id}: no parts"
-                    for (part in item.parts) {
-                        if (part.answers.isEmpty()) problems += "${pack.id}/${spec.id}: part without answers"
-                        for (a in part.answers) {
-                            if (!a.expectedValue.isFinite()) problems += "${pack.id}/${spec.id}: ${a.label} not finite"
+    fun parsedSampleDrillPackInstantiatesAndGradesAccurately() {
+        val sampleJson = """
+            {
+              "packs": [
+                {
+                  "id": "sample-thermo",
+                  "title": "Sample Brayton Drill",
+                  "subject": "Thermodynamics",
+                  "boardGroup": "PIPE",
+                  "lesson": "Lesson 1",
+                  "kind": "topic",
+                  "formulas": [{"name": "Brayton", "tex": "eta = 1 - 1/rp^0.2857"}],
+                  "items": [
+                    {
+                      "id": "brayton-1",
+                      "title": "Ideal Brayton Efficiency",
+                      "type": "numeric",
+                      "tier": "easy",
+                      "stem": "Pressure ratio rp = {{rp:0}}",
+                      "given": "rp = {{rp:0}}",
+                      "vars": {"rp": {"min": 6.0, "max": 12.0, "step": 2.0}},
+                      "calc": [["eta", "(1 - 1 / (rp ^ (0.4 / 1.4))) * 100"]],
+                      "parts": [
+                        {
+                          "ask": "Find efficiency (%)",
+                          "hint": "eta = (1 - 1/rp^((k-1)/k))*100",
+                          "work": "eta = {{eta:2}} %",
+                          "answers": [{"label": "eta", "value": "eta", "unit": "%", "tol": 0.01, "dp": 2}]
                         }
+                      ]
                     }
-                    val texts = listOf(item.stem, item.given) + item.parts.flatMap { listOf(it.ask, it.work) }
-                    if (texts.any { it.contains("{{") }) problems += "${pack.id}/${spec.id}: unfilled placeholder"
+                  ]
                 }
+              ]
             }
-        }
-        assertTrue(problems.distinct().take(20).joinToString("\n"), problems.isEmpty())
-    }
-
-    @Test
-    fun answersMatchTheirOwnValue() {
+        """.trimIndent()
+        val parsed = AssetDrillLoader.parsePacks(sampleJson)
+        assertTrue(parsed.size == 1)
         val rnd = Random(11)
-        for (pack in packs) for (spec in pack.items) {
-            if (spec.kind == DrillItemKind.RECALL) continue
+        for (pack in parsed) for (spec in pack.items) {
             val item = DrillMathEngine.instantiate(spec, rnd)
+            assertTrue(item.parts.isNotEmpty())
             for (part in item.parts) for (a in part.answers) {
+                assertTrue(a.expectedValue.isFinite())
                 val typed = DrillMathEngine.formatNumber(a.expectedValue, a.dp).replace(",", "")
                 val graded = DrillMathEngine.gradeAnswer(DrillMathEngine.evaluateKeypad(typed), a)
-                assertTrue("${pack.id}/${spec.id} ${a.label}: typing $typed graded $graded", graded == DrillGradeResult.OK)
+                assertTrue("typing $typed graded $graded", graded == DrillGradeResult.OK)
             }
         }
     }

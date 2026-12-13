@@ -2,12 +2,17 @@ package com.example.data.repository
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import com.example.data.local.AttemptLogEntity
 import com.example.data.local.BookmarkEntity
 import com.example.data.local.CardEditEntity
+import com.example.data.local.CustomLectureDrillEntity
 import com.example.data.local.DrillProgressEntity
 import com.example.data.local.DrillSetEntity
 import com.example.data.local.DrillStatEntity
+import com.example.data.local.LectureDrillPrefEntity
+import com.example.data.local.LectureDrillSourceEntity
+import com.example.data.local.LectureDrillVersionEntity
 import com.example.data.local.QBankDao
 import com.example.data.local.QBankDatabase
 import com.example.data.local.RecentItemEntity
@@ -20,12 +25,18 @@ import com.example.domain.AppSettings
 import com.example.domain.AttemptSummary
 import com.example.domain.CardEditOverride
 import com.example.domain.ContentMode
+import com.example.domain.CustomLectureDrill
 import com.example.domain.DrillItemStat
 import com.example.domain.DrillPack
 import com.example.domain.DrillTier
+import com.example.domain.LectureDrillPref
+import com.example.domain.LectureDrillSource
+import com.example.domain.LectureDrillVersion
+import com.example.domain.LibraryGrouping
 import com.example.domain.LocalContentImport
 import com.example.domain.PaletteOption
 import com.example.domain.PrimerNoteMeta
+import com.example.domain.QBankRepoSyncEngine
 import com.example.domain.QuestionCard
 import com.example.domain.RecentEntry
 import com.example.domain.SavedBrowserSearch
@@ -35,20 +46,26 @@ import com.example.domain.SavedReviewSet
 import com.example.domain.SetupWizardEngine
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
+import com.example.domain.StudyLoopResolver
 import com.example.domain.StudyMode
 import com.example.domain.SubjectBankMeta
 import com.example.domain.ThemeMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import java.util.UUID
 
 class QBankRepository(context: Context) {
+    private val appContext: Context = context.applicationContext
     private val db: QBankDatabase = QBankDatabase.getInstance(context)
     private val dao: QBankDao = db.qbankDao()
     private val settingsStore = SettingsDataStore(context)
@@ -157,8 +174,74 @@ class QBankRepository(context: Context) {
         downloadedOnly: Boolean = false,
     ): List<QuestionCard> = assetLoader.loadAllQuestions(subjects, downloadedOnly)
 
-    suspend fun loadNotesIndex(downloadedOnly: Boolean = false): List<PrimerNoteMeta> =
-        assetLoader.loadNotesIndex(downloadedOnly)
+    suspend fun loadNotesIndex(downloadedOnly: Boolean = false): List<PrimerNoteMeta> {
+        val rawNotes = assetLoader.loadNotesIndex(downloadedOnly)
+        if (rawNotes.isEmpty()) return rawNotes
+        val orderRaw = contentSource.readDownloadedText(QBankRepoSyncEngine.TOPIC_WEB_ORDER_REL_PATH)
+        val topicWebOrder = QBankRepoSyncEngine.parseTopicWebOrderJson(orderRaw)
+        val notes = LibraryGrouping.enrichNotesWithTopicWeb(rawNotes, topicWebOrder)
+        val renamesRaw = contentSource.readDownloadedText(QBankRepoSyncEngine.TOPIC_WEB_RENAMES_REL_PATH)
+        val renames = QBankRepoSyncEngine.parseTopicWebRenamesJson(renamesRaw)
+        if (renames.isNotEmpty()) {
+            runCatching { settingsStore.migrateRenamedNotePaths(renames, notes) }
+        }
+        return notes
+    }
+
+    /**
+     * Parses `Topic Web Roadmap.md` (preferred) or per-group `<MODE> Topic Web.md` files
+     * from downloaded content so the visual Topic Web Roadmap reflects the exact upstream
+     * levels and planned/optional topics from `qbank` main.
+     */
+    suspend fun loadTopicWebEntries(
+        notes: List<PrimerNoteMeta>,
+        downloadedOnly: Boolean = false,
+    ): List<LibraryGrouping.TopicWebRoadmapEntry> {
+        val masterNote = notes.firstOrNull { n ->
+            n.title.trim().equals("Topic Web Roadmap", ignoreCase = true) ||
+                n.path.substringAfterLast('/').trim().equals("Topic Web Roadmap.md", ignoreCase = true)
+        }
+        if (masterNote != null) {
+            val body = runCatching { assetLoader.loadNoteBody(masterNote.path, downloadedOnly) }.getOrDefault("")
+            val parsed = LibraryGrouping.parseTopicWebRoadmapMarkdown(body)
+            if (parsed.isNotEmpty()) return parsed
+        }
+        // Fallback: check downloaded notes/Topic Web Roadmap.md directly even if absent from index
+        val directMaster = contentSource.readDownloadedText("notes/Topic Web Roadmap.md")
+        if (!directMaster.isNullOrBlank()) {
+            val parsed = LibraryGrouping.parseTopicWebRoadmapMarkdown(directMaster)
+            if (parsed.isNotEmpty()) return parsed
+        }
+        // Fallback: merge per-group `<GROUP> Topic Web.md` files (indexed or direct downloaded)
+        val combined = ArrayList<LibraryGrouping.TopicWebRoadmapEntry>()
+        for (mode in listOf(StudyMode.MESL, StudyMode.PIPE, StudyMode.MDSP)) {
+            val groupNote = notes.firstOrNull { n ->
+                n.title.trim().equals("${mode.code} Topic Web", ignoreCase = true) ||
+                    n.path.substringAfterLast('/').trim().equals("${mode.code} Topic Web.md", ignoreCase = true)
+            }
+            val body = if (groupNote != null) {
+                runCatching { assetLoader.loadNoteBody(groupNote.path, downloadedOnly) }.getOrDefault("")
+            } else {
+                contentSource.readDownloadedText("notes/${mode.code} Topic Web.md")
+                    ?: contentSource.readDownloadedText("notes/${mode.code}/${mode.code} Topic Web.md")
+                    ?: ""
+            }
+            if (body.isNotBlank()) {
+                combined.addAll(LibraryGrouping.parseTopicWebRoadmapMarkdown(body, defaultBoardGroup = mode.code))
+            }
+        }
+        if (combined.isNotEmpty()) return combined
+
+        // Final fallback: structured JSON under `topic_web/` if present
+        for (candidate in listOf("topic_web/topics.json", "topic_web/roadmap.json", "topic_web/planned.json", "topic_web/web.json")) {
+            val raw = contentSource.readDownloadedText(candidate)
+            if (!raw.isNullOrBlank()) {
+                val parsed = QBankRepoSyncEngine.parseTopicWebJsonFallback(raw)
+                if (parsed.isNotEmpty()) return parsed
+            }
+        }
+        return emptyList()
+    }
 
     suspend fun loadNoteBody(relativePath: String, downloadedOnly: Boolean = false): String =
         assetLoader.loadNoteBody(relativePath, downloadedOnly)
@@ -168,6 +251,11 @@ class QBankRepository(context: Context) {
 
     suspend fun loadDrillPacks(downloadedOnly: Boolean = false): List<DrillPack> =
         drillLoader.loadPacks(downloadedOnly)
+
+    suspend fun loadWikiMaps(subjectHint: String = ""): Map<String, List<String>> = withContext(Dispatchers.IO) {
+        val contentDir = File(appContext.filesDir, ContentSource.CONTENT_DIR_NAME)
+        StudyLoopResolver.loadWikiMapsFromDir(contentDir, subjectHint)
+    }
 
     fun applyEditOverlay(card: QuestionCard, edit: CardEditOverride?): QuestionCard {
         if (edit == null) return card
@@ -259,6 +347,11 @@ class QBankRepository(context: Context) {
         dao.upsertSrs(state.toEntity())
     }
 
+    suspend fun restoreSrs(cardId: String, previous: SrsState?) {
+        if (previous == null) dao.deleteSrs(cardId)
+        else dao.upsertSrs(previous.toEntity())
+    }
+
     suspend fun saveAllSrs(states: List<SrsState>) {
         if (states.isEmpty()) return
         dao.upsertAllSrs(states.map { it.toEntity() })
@@ -273,6 +366,10 @@ class QBankRepository(context: Context) {
                 timestamp = System.currentTimeMillis(),
             ),
         )
+    }
+
+    suspend fun deleteLatestAttempt(cardId: String) {
+        dao.deleteLatestAttempt(cardId)
     }
 
     suspend fun toggleBookmark(cardId: String, currentlyBookmarked: Boolean) {
@@ -408,7 +505,7 @@ class QBankRepository(context: Context) {
             dao.clearCardEdits()
         }
         if (options.clearDownloadedContent) {
-            contentUpdater.resetToBuiltIn()
+            contentUpdater.clearDownloadedContent()
             figureRepository.clearCache()
         }
         settingsStore.resetForFreshStart(
@@ -434,38 +531,47 @@ class QBankRepository(context: Context) {
     suspend fun setTourCompleted(completed: Boolean) = settingsStore.setTourCompleted(completed)
     suspend fun saveGitHubConfig(owner: String, repo: String, token: String) =
         settingsStore.saveGitHubConfig(owner, repo, token)
+    suspend fun setGitHubUploadEnabled(enabled: Boolean) =
+        settingsStore.setGitHubUploadEnabled(enabled)
     suspend fun clearGitHubToken() = settingsStore.clearGitHubToken()
     suspend fun saveContentSourceConfig(owner: String, repo: String, branch: String) =
         settingsStore.saveContentSourceConfig(owner, repo, branch)
+    suspend fun saveContentConnection(owner: String, repo: String, branch: String, token: String?) =
+        settingsStore.saveContentConnection(owner, repo, branch, token)
     suspend fun setContentUpdateReady(ready: Boolean) = settingsStore.setContentUpdateReady(ready)
     fun hasDownloadedContent(): Boolean = contentSource.hasDownloadedContent()
 
-    suspend fun checkForContentUpdates(): ContentUpdateResult {
+    suspend fun checkForContentUpdates(
+        onProgress: (String) -> Unit = {},
+    ): ContentUpdateResult {
         val cfg = settingsStore.settingsFlow.first()
         val result = contentUpdater.checkAndDownload(
             owner = cfg.contentOwner,
             repo = cfg.contentRepo,
             branch = cfg.contentBranch,
             token = cfg.ghToken,
+            onProgress = onProgress,
         )
         when (result) {
             is ContentUpdateResult.UpToDate ->
                 settingsStore.recordContentCheck("Up to date", updateReady = null)
-            is ContentUpdateResult.Updated ->
-                settingsStore.recordContentCheck(
-                    "Downloaded ${result.downloadedCount} updated file${if (result.downloadedCount == 1) "" else "s"} — restart to apply",
-                    updateReady = true,
-                )
+            is ContentUpdateResult.Updated -> {
+                val base = result.detailMessage.ifBlank {
+                    "Downloaded ${result.downloadedCount} updated file${if (result.downloadedCount == 1) "" else "s"}"
+                }
+                settingsStore.recordContentCheck("$base — ready to apply", updateReady = true)
+            }
             is ContentUpdateResult.Failed ->
                 settingsStore.recordContentCheck(result.message, updateReady = null)
         }
         return result
     }
 
-    suspend fun resetToBuiltInContent(): Boolean {
-        val ok = contentUpdater.resetToBuiltIn()
+    suspend fun clearImportedContent(): Boolean {
+        val ok = contentUpdater.clearDownloadedContent()
         if (ok) {
-            settingsStore.recordContentCheck("Using built-in content", updateReady = false)
+            figureRepository.clearCache()
+            settingsStore.recordContentCheck("Content cleared — empty slate active", updateReady = false)
         }
         return ok
     }
@@ -508,11 +614,16 @@ class QBankRepository(context: Context) {
 
     suspend fun loadFigure(folder: String, file: String, reqWidthPx: Int): FigureLoadResult {
         val cfg = settingsStore.settingsFlow.first()
+        val useContentSource = cfg.contentOwner.isNotBlank() && cfg.contentRepo.isNotBlank()
+        val targetOwner = if (useContentSource) cfg.contentOwner else cfg.ghOwner
+        val targetRepo = if (useContentSource) cfg.contentRepo else cfg.ghRepo
+        val targetBranch = if (useContentSource) cfg.contentBranch else "main"
         return figureRepository.loadFigure(
             folder = folder,
             file = file,
-            owner = cfg.ghOwner,
-            repo = cfg.ghRepo,
+            owner = targetOwner,
+            repo = targetRepo,
+            branch = targetBranch,
             token = cfg.ghToken,
             reqWidthPx = reqWidthPx,
         )
@@ -591,8 +702,15 @@ class QBankRepository(context: Context) {
 
     suspend fun uploadToGitHub(): Result<String> {
         val cfg = settingsStore.settingsFlow.first()
-        if (cfg.ghToken.isBlank()) {
-            return Result.failure(IllegalStateException("Add a GitHub token with Contents: Read & Write first."))
+        val blockReason = QBankRepoSyncEngine.validateUploadAllowed(
+            uploadEnabled = cfg.ghUploadEnabled,
+            owner = cfg.ghOwner,
+            repo = cfg.ghRepo,
+            token = cfg.ghToken,
+        )
+        if (blockReason != null) {
+            settingsStore.recordSyncResult(false, blockReason)
+            return Result.failure(IllegalStateException(blockReason))
         }
         val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("UTC")
@@ -770,4 +888,254 @@ class QBankRepository(context: Context) {
         lastOk = lastOk,
         lastAt = lastAt,
     )
+
+    // --- Lecture Drill Customization, Sources, Version History & Custom Lecture Drills ---
+
+    val lectureDrillSourcesFlow: Flow<List<LectureDrillSource>> =
+        dao.observeAllLectureDrillSources().map { list -> list.map { it.toDomain() } }
+
+    val lectureDrillVersionsFlow: Flow<List<LectureDrillVersion>> =
+        dao.observeAllLectureDrillVersions().map { list -> list.map { it.toDomain() } }
+
+    val lectureDrillPrefsFlow: Flow<Map<String, LectureDrillPref>> =
+        dao.observeAllLectureDrillPrefs().map { list -> list.associate { it.baseDrillId to it.toDomain() } }
+
+    val customLectureDrillsFlow: Flow<List<CustomLectureDrill>> =
+        dao.observeCustomLectureDrills().map { list -> list.map { it.toDomain() } }
+
+    suspend fun attachLectureDrillFiles(
+        drillKey: String,
+        uris: List<Uri>,
+    ): List<LectureDrillSource> = withContext(Dispatchers.IO) {
+        val safeFolder = drillKey.replace(Regex("[^A-Za-z0-9._-]"), "_").take(48).ifBlank { "custom" }
+        val targetDir = File(appContext.filesDir, "lecture_drill_uploads/$safeFolder").apply { mkdirs() }
+        val resolver = appContext.contentResolver
+        val added = mutableListOf<LectureDrillSource>()
+
+        for (uri in uris) {
+            val (displayName, reportedSize) = queryUriMeta(uri)
+            val mime = resolver.getType(uri)?.takeIf { it.isNotBlank() }
+                ?: guessMimeFromName(displayName)
+            val id = "src_${UUID.randomUUID().toString().take(12)}"
+            val safeName = displayName.replace(Regex("[^A-Za-z0-9._ -]"), "_").take(80).ifBlank { "attachment" }
+            val destFile = File(targetDir, "${id}_$safeName")
+
+            try {
+                resolver.openInputStream(uri)?.use { input ->
+                    destFile.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                } ?: continue
+                val actualSize = destFile.length().takeIf { it > 0L } ?: reportedSize
+                val src = LectureDrillSource(
+                    id = id,
+                    drillKey = drillKey,
+                    displayName = displayName,
+                    mimeType = mime,
+                    localPath = destFile.absolutePath,
+                    sizeBytes = actualSize,
+                    enabled = true,
+                    createdAt = System.currentTimeMillis(),
+                )
+                dao.upsertLectureDrillSource(src.toEntity())
+                added += src
+            } catch (_: Exception) {
+                runCatching { destFile.delete() }
+            }
+        }
+        added
+    }
+
+    suspend fun setLectureDrillSourceEnabled(sourceId: String, enabled: Boolean) {
+        dao.setLectureDrillSourceEnabled(sourceId, enabled)
+    }
+
+    suspend fun deleteLectureDrillSource(source: LectureDrillSource) {
+        dao.deleteLectureDrillSource(source.id)
+        withContext(Dispatchers.IO) {
+            runCatching { File(source.localPath).delete() }
+        }
+    }
+
+    suspend fun getLectureDrillVersionsForBase(baseDrillId: String): List<LectureDrillVersion> =
+        dao.getLectureDrillVersionsForBase(baseDrillId).map { it.toDomain() }
+
+    suspend fun saveAndActivateLectureDrillVersion(version: LectureDrillVersion) {
+        val pref = LectureDrillPrefEntity(
+            baseDrillId = version.baseDrillId,
+            useBasePack = version.useBasePack,
+            activeVersionId = version.versionId,
+            updatedAt = System.currentTimeMillis(),
+        )
+        dao.saveAndActivateLectureDrillVersion(version.toEntity(), pref)
+    }
+
+    suspend fun revertLectureDrillToBase(baseDrillId: String) {
+        dao.deactivateAllVersionsForBase(baseDrillId)
+        dao.upsertLectureDrillPref(
+            LectureDrillPrefEntity(
+                baseDrillId = baseDrillId,
+                useBasePack = true,
+                activeVersionId = null,
+                updatedAt = System.currentTimeMillis(),
+            ),
+        )
+    }
+
+    suspend fun activateExistingLectureDrillVersion(baseDrillId: String, versionId: String, useBasePack: Boolean = true) {
+        dao.activateVersionForBase(baseDrillId, versionId)
+        dao.upsertLectureDrillPref(
+            LectureDrillPrefEntity(
+                baseDrillId = baseDrillId,
+                useBasePack = useBasePack,
+                activeVersionId = versionId,
+                updatedAt = System.currentTimeMillis(),
+            ),
+        )
+    }
+
+    suspend fun saveLectureDrillPref(pref: LectureDrillPref) {
+        dao.upsertLectureDrillPref(
+            LectureDrillPrefEntity(
+                baseDrillId = pref.baseDrillId,
+                useBasePack = pref.useBasePack,
+                activeVersionId = pref.activeVersionId,
+                updatedAt = pref.updatedAt,
+            ),
+        )
+    }
+
+    suspend fun saveCustomLectureDrill(drill: CustomLectureDrill) {
+        dao.upsertCustomLectureDrill(drill.toEntity())
+    }
+
+    suspend fun renameCustomLectureDrill(id: String, newTitle: String) {
+        dao.renameCustomLectureDrill(id, newTitle.trim(), System.currentTimeMillis())
+    }
+
+    suspend fun deleteCustomLectureDrill(id: String) {
+        dao.deleteCustomLectureDrill(id)
+    }
+
+    private fun queryUriMeta(uri: Uri): Pair<String, Long> {
+        var name = uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { null } ?: "file"
+        var size = 0L
+        runCatching {
+            appContext.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val nameIdx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (nameIdx >= 0) {
+                        val queried = cursor.getString(nameIdx)
+                        if (!queried.isNullOrBlank()) name = queried
+                    }
+                    val sizeIdx = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    if (sizeIdx >= 0 && !cursor.isNull(sizeIdx)) {
+                        size = cursor.getLong(sizeIdx)
+                    }
+                }
+            }
+        }
+        return name to size
+    }
+
+    private fun guessMimeFromName(name: String): String {
+        val ext = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+        return when (ext) {
+            "pdf" -> "application/pdf"
+            "png" -> "image/png"
+            "jpg", "jpeg" -> "image/jpeg"
+            "webp" -> "image/webp"
+            "md", "markdown" -> "text/markdown"
+            "txt" -> "text/plain"
+            "csv" -> "text/csv"
+            "json" -> "application/json"
+            "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+            "ppt" -> "application/vnd.ms-powerpoint"
+            "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            "doc" -> "application/msword"
+            else -> "application/octet-stream"
+        }
+    }
+
+    private fun LectureDrillSourceEntity.toDomain() = LectureDrillSource(
+        id = id,
+        drillKey = drillKey,
+        displayName = displayName,
+        mimeType = mimeType,
+        localPath = localPath,
+        sizeBytes = sizeBytes,
+        enabled = enabled,
+        createdAt = createdAt,
+    )
+
+    private fun LectureDrillSource.toEntity() = LectureDrillSourceEntity(
+        id = id,
+        drillKey = drillKey,
+        displayName = displayName,
+        mimeType = mimeType,
+        localPath = localPath,
+        sizeBytes = sizeBytes,
+        enabled = enabled,
+        createdAt = createdAt,
+    )
+
+    private fun LectureDrillVersionEntity.toDomain() = LectureDrillVersion(
+        versionId = versionId,
+        baseDrillId = baseDrillId,
+        sourceSignature = sourceSignature,
+        useBasePack = useBasePack,
+        enabledSourceIds = decodeStringList(enabledSourceIdsJson).orEmpty(),
+        drillJson = drillJson,
+        promptUsed = promptUsed,
+        title = title,
+        createdAt = createdAt,
+        isActive = isActive,
+    )
+
+    private fun LectureDrillVersion.toEntity() = LectureDrillVersionEntity(
+        versionId = versionId,
+        baseDrillId = baseDrillId,
+        sourceSignature = sourceSignature,
+        useBasePack = useBasePack,
+        enabledSourceIdsJson = encodeStringList(enabledSourceIds) ?: "[]",
+        drillJson = drillJson,
+        promptUsed = promptUsed,
+        title = title,
+        createdAt = createdAt,
+        isActive = isActive,
+    )
+
+    private fun LectureDrillPrefEntity.toDomain() = LectureDrillPref(
+        baseDrillId = baseDrillId,
+        useBasePack = useBasePack,
+        activeVersionId = activeVersionId,
+        updatedAt = updatedAt,
+    )
+
+    private fun CustomLectureDrillEntity.toDomain() = CustomLectureDrill(
+        id = id,
+        title = title,
+        subject = subject,
+        boardGroup = boardGroup,
+        drillJson = drillJson,
+        sourceUploadIds = decodeStringList(sourceUploadIdsJson).orEmpty(),
+        originBaseDrillId = originBaseDrillId,
+        promptUsed = promptUsed,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+    )
+
+    private fun CustomLectureDrill.toEntity() = CustomLectureDrillEntity(
+        id = id,
+        title = title,
+        subject = subject,
+        boardGroup = boardGroup,
+        drillJson = drillJson,
+        sourceUploadIdsJson = encodeStringList(sourceUploadIds) ?: "[]",
+        originBaseDrillId = originBaseDrillId,
+        promptUsed = promptUsed,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+    )
 }
+

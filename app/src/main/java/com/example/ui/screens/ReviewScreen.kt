@@ -1,7 +1,16 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,7 +32,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +43,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -42,6 +54,7 @@ import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -67,6 +80,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -77,17 +91,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import com.example.ui.components.ChoiceRow
-import com.example.ui.components.ChoiceRowState
-import com.example.ui.components.QBankButton
-import com.example.ui.components.QBankButtonVariant
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.domain.AppSettings
+import com.example.domain.DrillPack
+import com.example.domain.FiledUnder
 import com.example.domain.OptionShuffler
 import com.example.domain.PrimerNoteMeta
 import com.example.domain.QuestionCard
@@ -96,8 +111,17 @@ import com.example.domain.SavedReviewSet
 import com.example.domain.SpacedRepetitionEngine
 import com.example.domain.SrsState
 import com.example.domain.Taxonomy
+import com.example.domain.TopicNode
+import com.example.ui.components.CardTagRow
+import com.example.ui.components.ChoiceRow
+import com.example.ui.components.ChoiceRowState
+import com.example.ui.components.GoogleLookupFab
+import com.example.ui.components.PrintedOptionsSection
+import com.example.ui.components.QBankButton
+import com.example.ui.components.QBankButtonVariant
+import com.example.ui.components.formatRevealedAnswerLine
 import com.example.ui.components.CardActionBottomSheet
-import com.example.ui.components.ContinueReadingCard
+import com.example.ui.components.CompactContinueReadingBar
 import com.example.ui.components.EmptyStateBlock
 import com.example.ui.components.HeroCardContainer
 import com.example.ui.components.LookupAnswerButton
@@ -123,41 +147,26 @@ fun ReviewHubScreen(
     contentPadding: PaddingValues,
     onOpenNote: (PrimerNoteMeta) -> Unit,
     onTogglePackDone: (String) -> Unit,
+    findCompanionDrill: (PrimerNoteMeta) -> DrillPack? = { null },
+    onStartDrill: (DrillPack) -> Unit = {},
+    listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier,
 ) {
     val extras = QBankTheme.extras
-    val packs = remember(notes) { notes.filter { it.type == "pack" } }
-    val lectures = remember(notes) { notes.filter { it.type == "lecture" } }
-
-    val doneCount = remember(packs, packsDone) { packs.count { it.path in packsDone } }
-    val continuePack = remember(packs, lastPackPath, packsDone) {
-        packs.firstOrNull { it.path == lastPackPath }
-            ?: packs.firstOrNull { it.path !in packsDone }
-            ?: packs.firstOrNull()
+    val reviewers = remember(notes) {
+        notes.filter { it.type == "reviewer" || it.type == "formula-sheet" }
     }
-
-    val groupedPacks = remember(packs) {
-        packs.groupBy { it.boardGroup.ifBlank { "Other" } }
-            .toList()
-            .sortedBy { (g, _) ->
-                val idx = Taxonomy.BOARD_GROUPS.indexOf(g)
-                if (idx >= 0) idx else Taxonomy.BOARD_GROUPS.size
-            }
-            .map { (group, list) ->
-                group to list.groupBy { it.subject.ifBlank { "General" } }.toList()
-            }
+    val lectures = remember(notes) {
+        notes.filter { it.type == "lecture" }
     }
-
-    // Track collapsed/expanded subjects; start with the active pack's subject expanded (or first subject).
-    val initialExpandedSubject = remember(continuePack, groupedPacks) {
-        continuePack?.let { "${it.boardGroup}|${it.subject}" }
-            ?: groupedPacks.firstOrNull()?.let { (g, subs) -> subs.firstOrNull()?.let { (s, _) -> "$g|$s" } }
-    }
-    var expandedSubjects by remember(initialExpandedSubject) {
-        mutableStateOf(if (initialExpandedSubject != null) setOf(initialExpandedSubject) else emptySet())
+    val reviewItems = remember(reviewers, lectures) { reviewers + lectures }
+    val continueItem = remember(reviewItems, lastPackPath, notePositions, packsDone) {
+        reviewItems.firstOrNull { it.path == lastPackPath && it.path !in packsDone }
+            ?: reviewItems.firstOrNull { (notePositions[it.path] ?: 0f) > 0.01f && it.path !in packsDone }
     }
 
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
@@ -167,214 +176,211 @@ fun ReviewHubScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (continuePack != null) {
-            item(key = "review_continue_pack") {
-                val frac = if (packs.isNotEmpty()) doneCount.toFloat() / packs.size.toFloat() else 0f
-                val savedPos = notePositions[continuePack.path] ?: 0f
-                val posSuffix = if (savedPos > 0.01f) " · ${(savedPos * 100f).toInt()}% read" else ""
-                ContinueReadingCard(
-                    kicker = "Continue reading pack",
-                    title = continuePack.title,
-                    subtitle = "${continuePack.boardGroup} · ${continuePack.subject}$posSuffix",
-                    progressFraction = frac,
-                    progressLabel = "$doneCount of ${packs.size} reading packs done",
-                    onClick = { onOpenNote(continuePack) },
+        if (continueItem != null) {
+            item(key = "review_continue_bar") {
+                CompactContinueReadingBar(
+                    subject = continueItem.subject.ifBlank {
+                        if (continueItem.type == "lecture") "Class lecture" else "Exam reviewer"
+                    },
+                    topic = continueItem.title,
+                    progressFraction = notePositions[continueItem.path] ?: 0f,
+                    onClick = { onOpenNote(continueItem) },
                     testTagName = "review_continue_pack_card",
                 )
             }
         }
 
-        if (packs.isEmpty()) {
-            item(key = "review_packs_empty") {
+        if (reviewers.isEmpty() && lectures.isEmpty()) {
+            item(key = "review_empty_all") {
                 EmptyStateBlock(
-                    icon = Icons.AutoMirrored.Rounded.MenuBook,
-                    title = "No reading packs loaded yet",
-                    subtitle = "Reading packs will appear here in lesson order as soon as the library finishes loading.",
+                    icon = Icons.Outlined.School,
+                    title = "No reviewers yet",
+                    subtitle = "Reading packs are in Library.",
+                    modifier = Modifier.testTag("review_lectures_empty"),
                 )
             }
         } else {
-            groupedPacks.forEach { (group, subjects) ->
-                val groupTotal = subjects.sumOf { it.second.size }
-                val groupDone = subjects.sumOf { (_, list) -> list.count { it.path in packsDone } }
-                item(key = "review_grp_$group") {
-                    SectionHeader(title = "$group · $groupDone/$groupTotal packs done")
+            if (reviewers.isNotEmpty()) {
+                val revDone = reviewers.count { it.path in packsDone }
+                item(key = "review_reviewers_header") {
+                    SectionHeader(title = "Exam reviewers · $revDone/${reviewers.size}")
                 }
-                subjects.forEach { (subject, subjectPacks) ->
-                    val subjKey = "$group|$subject"
-                    val isExpanded = subjKey in expandedSubjects
-                    val subjDone = subjectPacks.count { it.path in packsDone }
-                    item(key = "review_subj_$subjKey") {
-                        Surface(
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
+                item(key = "review_reviewers_list") {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, extras.glassBorder),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            reviewers.forEachIndexed { idx, rev ->
+                                val isDone = rev.path in packsDone
+                                val savedFrac = notePositions[rev.path] ?: 0f
+                                val companionDrill = findCompanionDrill(rev)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable {
-                                            expandedSubjects = if (isExpanded) {
-                                                expandedSubjects - subjKey
-                                            } else {
-                                                expandedSubjects + subjKey
-                                            }
-                                        }
+                                        .clickable { onOpenNote(rev) }
                                         .heightIn(min = 56.dp)
-                                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                                        .testTag("review_subject_${subjKey.hashCode()}"),
+                                        .padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                                        .testTag("review_reviewer_${rev.path.hashCode()}"),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
+                                    IconButton(onClick = { onTogglePackDone(rev.path) }) {
+                                        Icon(
+                                            imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                                            contentDescription = if (isDone) "Mark reviewer not done" else "Mark reviewer done",
+                                            tint = if (isDone) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(
-                                            text = subject,
-                                            style = MaterialTheme.typography.titleMedium,
+                                            text = rev.title,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis,
                                         )
-                                        Text(
-                                            text = "$subjDone/${subjectPacks.size} done",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (subjDone == subjectPacks.size && subjectPacks.isNotEmpty()) {
-                                                extras.good
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                        )
-                                    }
-                                    Icon(
-                                        imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                        contentDescription = if (isExpanded) "Collapse $subject" else "Expand $subject",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-
-                                AnimatedVisibility(visible = isExpanded) {
-                                    Column(modifier = Modifier.fillMaxWidth()) {
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(horizontal = 16.dp),
-                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                        )
-                                        subjectPacks.forEachIndexed { idx, pack ->
-                                            val isDone = pack.path in packsDone
-                                            val savedFrac = notePositions[pack.path] ?: 0f
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .clickable { onOpenNote(pack) }
-                                                    .heightIn(min = 54.dp)
-                                                    .padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-                                                    .testTag("review_pack_${pack.path.hashCode()}"),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                            ) {
-                                                IconButton(
-                                                    onClick = { onTogglePackDone(pack.path) },
-                                                    modifier = Modifier.testTag("review_pack_done_${pack.path.hashCode()}"),
-                                                ) {
-                                                    Icon(
-                                                        imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                                                        contentDescription = if (isDone) "Mark ${pack.title} not done" else "Mark ${pack.title} done",
-                                                        tint = if (isDone) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    )
-                                                }
-                                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                    Text(
-                                                        text = pack.title,
-                                                        style = MaterialTheme.typography.titleSmall,
-                                                        color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                                                        maxLines = 2,
-                                                        overflow = TextOverflow.Ellipsis,
-                                                    )
-                                                    if (savedFrac > 0.01f && !isDone) {
-                                                        Text(
-                                                            text = "${(savedFrac * 100f).toInt()}% read",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = MaterialTheme.colorScheme.primary,
-                                                        )
-                                                    }
-                                                }
-                                                Icon(
-                                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                                                    contentDescription = "Open ${pack.title}",
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(18.dp),
-                                                )
+                                        val subLine = buildString {
+                                            if (rev.subject.isNotBlank()) append(rev.subject)
+                                            if (savedFrac > 0.01f && !isDone) {
+                                                if (isNotEmpty()) append(" · ")
+                                                append("${(savedFrac * 100f).toInt()}% read")
                                             }
-                                            if (idx < subjectPacks.lastIndex) {
-                                                HorizontalDivider(
-                                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                        }
+                                        if (subLine.isNotBlank()) {
+                                            Text(
+                                                text = subLine,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                    if (companionDrill != null) {
+                                        Surface(
+                                            onClick = { onStartDrill(companionDrill) },
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
+                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            border = BorderStroke(
+                                                1.dp,
+                                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f),
+                                            ),
+                                            modifier = Modifier
+                                                .minimumInteractiveComponentSize()
+                                                .testTag("review_reviewer_drill_${rev.path.hashCode()}"),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Calculate,
+                                                    contentDescription = "Start ${companionDrill.title} drill",
+                                                    modifier = Modifier.size(14.dp),
+                                                )
+                                                Text(
+                                                    text = "Drill",
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                                    maxLines = 1,
                                                 )
                                             }
                                         }
                                     }
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                        contentDescription = "Open reviewer",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                if (idx < reviewers.lastIndex) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                    )
                                 }
                             }
                         }
                     }
                 }
             }
-        }
 
-        // Class lectures section (for semester lessons)
-        item(key = "review_lectures_header") {
-            SectionHeader(title = "Class lectures")
-        }
-        if (lectures.isEmpty()) {
-            item(key = "review_lectures_empty") {
-                EmptyStateBlock(
-                    icon = Icons.Outlined.School,
-                    title = "Class lectures",
-                    subtitle = "Lectures and lessons for the new semester will show up here when classes start.",
-                    modifier = Modifier.testTag("review_lectures_empty"),
-                )
-            }
-        } else {
-            item(key = "review_lectures_list") {
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        lectures.forEachIndexed { idx, lec ->
-                            val isDone = lec.path in packsDone
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onOpenNote(lec) }
-                                    .heightIn(min = 54.dp)
-                                    .padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                IconButton(onClick = { onTogglePackDone(lec.path) }) {
+            if (lectures.isNotEmpty()) {
+                val lecDone = lectures.count { it.path in packsDone }
+                item(key = "review_lectures_header") {
+                    SectionHeader(title = "Class lectures · $lecDone/${lectures.size}")
+                }
+                item(key = "review_lectures_list") {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, extras.glassBorder),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            lectures.forEachIndexed { idx, lec ->
+                                val isDone = lec.path in packsDone
+                                val savedFrac = notePositions[lec.path] ?: 0f
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onOpenNote(lec) }
+                                        .heightIn(min = 56.dp)
+                                        .padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                                        .testTag("review_lecture_${lec.path.hashCode()}"),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    IconButton(onClick = { onTogglePackDone(lec.path) }) {
+                                        Icon(
+                                            imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                                            contentDescription = if (isDone) "Mark lecture not done" else "Mark lecture done",
+                                            tint = if (isDone) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            text = lec.title,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        val subLine = buildString {
+                                            if (lec.subject.isNotBlank()) append(lec.subject)
+                                            if (savedFrac > 0.01f && !isDone) {
+                                                if (isNotEmpty()) append(" · ")
+                                                append("${(savedFrac * 100f).toInt()}% read")
+                                            }
+                                        }
+                                        if (subLine.isNotBlank()) {
+                                            Text(
+                                                text = subLine,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
                                     Icon(
-                                        imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                                        contentDescription = if (isDone) "Mark lecture not done" else "Mark lecture done",
-                                        tint = if (isDone) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                        contentDescription = "Open lecture",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
                                     )
                                 }
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(lec.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    if (lec.subject.isNotBlank()) {
-                                        Text(lec.subject, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
+                                if (idx < lectures.lastIndex) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                    )
                                 }
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                                    contentDescription = "Open lecture",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                            if (idx < lectures.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                )
                             }
                         }
                     }
@@ -390,14 +396,21 @@ fun StudySessionScreen(
     session: StudySessionState,
     card: QuestionCard?,
     srsState: SrsState?,
+    srsMap: Map<String, SrsState>,
+    allCards: List<QuestionCard>,
+    outline: Taxonomy.Outline,
+    topicTree: List<TopicNode>,
     isBookmarked: Boolean,
     userNote: String,
     settings: AppSettings,
     onBack: () -> Unit,
     onSelectChoice: (String) -> Unit,
     onRevealAnswer: () -> Unit,
+    onUndoReveal: () -> Unit,
     onGradeSrs: (Int) -> Unit,
+    onGradePractice: (Boolean) -> Unit,
     onNextQuiz: () -> Unit,
+    onUndoLast: () -> Unit,
     onRetryMissed: () -> Unit,
     onToggleBookmark: (String) -> Unit,
     onSaveUserNote: (String, String) -> Unit,
@@ -407,6 +420,17 @@ fun StudySessionScreen(
     onSetDueDays: (String, Int) -> Unit,
     onResetSrs: (String) -> Unit,
     onOpenEditor: (QuestionCard) -> Unit,
+    onQuickUpdateTags: (String, Map<String, String>, String?) -> Unit,
+    onRenameOrDeleteTag: (
+        level: FiledUnder.TagLevel,
+        subject: String,
+        topic: String,
+        subtopic: String,
+        oldName: String,
+        newName: String,
+    ) -> Unit,
+    readPackTitle: String? = null,
+    onOpenReadPack: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     val extras = QBankTheme.extras
@@ -415,34 +439,83 @@ fun StudySessionScreen(
     var showVerificationNote by remember(card?.id) { mutableStateOf(false) }
     var noteDraft by remember(card?.id, userNote) { mutableStateOf(userNote) }
 
+    // AnkiDroid-style queue counts (New / Relearn / Review)
+    val queueCounts = remember(session.cardIds, session.currentIndex, session.relearnIds, srsMap, session.completed) {
+        if (session.completed) Triple(0, 0, 0)
+        else {
+            var nNew = 0
+            var nRelearn = 0
+            var nReview = 0
+            for (i in session.currentIndex until session.cardIds.size) {
+                val id = session.cardIds[i]
+                when {
+                    id in session.relearnIds -> nRelearn++
+                    SpacedRepetitionEngine.isNew(srsMap[id]) -> nNew++
+                    else -> nReview++
+                }
+            }
+            Triple(nNew, nRelearn, nReview)
+        }
+    }
+    val currentCardBucket = remember(card?.id, session.relearnIds, srsState) {
+        when {
+            card == null -> -1
+            card.id in session.relearnIds -> 1
+            SpacedRepetitionEngine.isNew(srsState) -> 0
+            else -> 2
+        }
+    }
+
     Scaffold(
         topBar = {
-            Column {
+            Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
                 TopAppBar(
                     title = {
-                        Column {
-                            Text(session.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                text = if (session.completed) "Session complete" else "${session.currentIndex + 1} of ${session.total}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        Text(
+                            text = session.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     },
                     navigationIcon = {
                         IconButton(onClick = onBack, modifier = Modifier.testTag("session_back_button")) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Close session")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Save & leave")
                         }
                     },
                     actions = {
+                        if (!session.completed) {
+                            IconButton(
+                                onClick = onUndoLast,
+                                enabled = session.canUndo,
+                                modifier = Modifier.testTag("session_undo_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.Undo,
+                                    contentDescription = "Undo last card",
+                                    tint = if (session.canUndo) MaterialTheme.colorScheme.onSurface
+                                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+                                )
+                            }
+                        }
                         if (card != null && !session.completed) {
+                            IconButton(
+                                onClick = { onOpenEditor(card) },
+                                modifier = Modifier.testTag("session_edit_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = "Edit card",
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
                             IconButton(
                                 onClick = { onToggleBookmark(card.id) },
                                 modifier = Modifier.testTag("session_bookmark_button"),
                             ) {
                                 Icon(
                                     imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
-                                    contentDescription = if (isBookmarked) "Remove bookmark" else "Bookmark card",
+                                    contentDescription = if (isBookmarked) "Remove bookmark" else "Bookmark",
                                     tint = if (isBookmarked) extras.warn else MaterialTheme.colorScheme.onSurface,
                                 )
                             }
@@ -450,18 +523,70 @@ fun StudySessionScreen(
                                 onClick = { showCardSheet = true },
                                 modifier = Modifier.testTag("session_card_menu_button"),
                             ) {
-                                Icon(Icons.Rounded.MoreVert, contentDescription = "Card actions")
+                                Icon(Icons.Rounded.MoreVert, contentDescription = "Card menu")
                             }
                         }
                     },
                     colors = QBankDefaults.topAppBarColors(),
                 )
+
+                // Slim Anki counter strip
+                if (!session.completed) {
+                    val remaining = (session.total - session.currentIndex).coerceAtLeast(0)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        if (session.mode == "srs") {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                AnkiCounterText(
+                                    count = queueCounts.first,
+                                    color = extras.info,
+                                    active = currentCardBucket == 0,
+                                )
+                                AnkiCounterText(
+                                    count = queueCounts.second,
+                                    color = extras.bad,
+                                    active = currentCardBucket == 1,
+                                )
+                                AnkiCounterText(
+                                    count = queueCounts.third,
+                                    color = extras.good,
+                                    active = currentCardBucket == 2,
+                                )
+                            }
+                            Text(
+                                text = "$remaining left",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            Text(
+                                text = "${session.currentIndex + 1} / ${session.total}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = "${session.correctCount} right",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = extras.good,
+                            )
+                        }
+                    }
+                }
+
                 val progress = if (session.total > 0) {
                     (if (session.completed) 1f else (session.currentIndex.toFloat() / session.total.toFloat())).coerceIn(0f, 1f)
                 } else 0f
                 LinearProgressIndicator(
                     progress = { progress },
-                    modifier = Modifier.fillMaxWidth().height(3.dp),
+                    modifier = Modifier.fillMaxWidth().height(2.5.dp),
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 )
@@ -476,44 +601,80 @@ fun StudySessionScreen(
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    val barShape = RoundedCornerShape(28.dp)
+                    val barShape = RoundedCornerShape(26.dp)
                     Surface(
                         color = extras.frostedBar,
                         shape = barShape,
                         border = BorderStroke(1.dp, extras.glassBorder),
                         modifier = Modifier
-                            .widthIn(max = 480.dp)
+                            .widthIn(max = 500.dp)
                             .fillMaxWidth()
                             .shadow(
-                                elevation = 14.dp,
+                                elevation = 12.dp,
                                 shape = barShape,
-                                ambientColor = Color.Black.copy(alpha = 0.22f),
-                                spotColor = Color.Black.copy(alpha = 0.28f),
+                                ambientColor = Color.Black.copy(alpha = 0.20f),
+                                spotColor = Color.Black.copy(alpha = 0.24f),
                             ),
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
                         ) {
                             if (!session.isRevealed) {
                                 QBankButton(
-                                    text = "Show Answer",
+                                    text = "Show answer",
                                     onClick = onRevealAnswer,
                                     variant = QBankButtonVariant.Primary,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("session_reveal_button"),
                                 )
-                            } else if (session.mode == "quiz") {
-                                QBankButton(
-                                    text = if (session.currentIndex >= session.total - 1) "Finish Quiz" else "Next Question",
-                                    onClick = onNextQuiz,
-                                    variant = QBankButtonVariant.Primary,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .testTag("session_next_button"),
-                                )
+                            } else if (session.mode != "srs") {
+                                if (!card.isMcq) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Surface(
+                                            onClick = { onGradePractice(false) },
+                                            shape = QBankTheme.shapes.gradeButton,
+                                            color = extras.badContainer,
+                                            contentColor = extras.bad,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 50.dp)
+                                                .testTag("session_practice_wrong"),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text("Wrong", style = MaterialTheme.typography.titleSmall)
+                                            }
+                                        }
+                                        Surface(
+                                            onClick = { onGradePractice(true) },
+                                            shape = QBankTheme.shapes.gradeButton,
+                                            color = extras.goodContainer,
+                                            contentColor = extras.good,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(min = 50.dp)
+                                                .testTag("session_practice_right"),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text("Right", style = MaterialTheme.typography.titleSmall)
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    QBankButton(
+                                        text = if (session.currentIndex >= session.total - 1) "See score" else "Next",
+                                        onClick = onNextQuiz,
+                                        variant = QBankButtonVariant.Primary,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .testTag("session_next_button"),
+                                    )
+                                }
                             } else {
                                 val base = srsState ?: SpacedRepetitionEngine.newState(card.id)
                                 val previews = remember(base.cardId, base.reps, base.ivl, base.ef) {
@@ -521,7 +682,7 @@ fun StudySessionScreen(
                                 }
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     SrsGradeButton("Again", previews[0], extras.badContainer, extras.bad, Modifier.weight(1f).testTag("srs_grade_again")) { onGradeSrs(0) }
                                     SrsGradeButton("Hard", previews[1], extras.warnContainer, extras.warn, Modifier.weight(1f).testTag("srs_grade_hard")) { onGradeSrs(1) }
@@ -549,22 +710,25 @@ fun StudySessionScreen(
                 HeroCardContainer {
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = "Completed",
+                        contentDescription = "Done",
                         tint = extras.good,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(44.dp),
                     )
-                    Spacer(Modifier.height(12.dp))
-                    Text("Session Complete", style = MaterialTheme.typography.headlineMedium)
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(10.dp))
+                    Text("${session.correctCount} / ${session.answeredCount}", style = MaterialTheme.typography.displaySmall)
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "${session.correctCount} / ${session.answeredCount} correct ($pct%) across ${session.total} cards.",
-                        style = MaterialTheme.typography.bodyLarge,
+                        text = buildString {
+                            append("$pct% right")
+                            if (session.againCount > 0) append(" · ${session.againCount} relearned")
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(20.dp))
                     if (missedCount > 0) {
                         QBankButton(
-                            text = "Go over the $missedCount I missed",
+                            text = "Review missed ($missedCount)",
                             leadingIcon = Icons.Outlined.Replay,
                             onClick = onRetryMissed,
                             variant = QBankButtonVariant.Primary,
@@ -574,7 +738,7 @@ fun StudySessionScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         QBankButton(
-                            text = "Back to QBank",
+                            text = "Done",
                             onClick = onBack,
                             variant = QBankButtonVariant.Secondary,
                             modifier = Modifier
@@ -583,7 +747,7 @@ fun StudySessionScreen(
                         )
                     } else {
                         QBankButton(
-                            text = "Back to QBank",
+                            text = "Done",
                             onClick = onBack,
                             variant = QBankButtonVariant.Primary,
                             modifier = Modifier
@@ -594,257 +758,384 @@ fun StudySessionScreen(
                 }
             }
         } else if (card != null) {
-            val order = remember(card.id, settings.shuffleOptions, settings.shuffleSeed) {
-                OptionShuffler.optionOrder(card, settings.shuffleOptions, settings.shuffleSeed)
-            }
-            val displayLetters = "ABCDEFGH"
-
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(innerPadding)
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(innerPadding),
             ) {
-                // Metadata chips
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    StatusPill(card.group, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-                    StatusPill(card.subjectArea, MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
-                    val (stBg, stFg) = when (card.status) {
-                        "confirmed" -> extras.goodContainer to extras.good
-                        "unchecked" -> extras.warnContainer to extras.warn
-                        else -> extras.badContainer to extras.bad
-                    }
-                    StatusPill(card.statusLabel, stBg, stFg)
-                    if (card.edited) {
-                        StatusPill("Edited", extras.infoContainer, extras.info)
-                    }
-                    val flagIdx = (srsState?.flagColor ?: 0) - 1
-                    if (flagIdx in AnkiFlagColors.indices) {
-                        val (fName, fColor) = AnkiFlagColors[flagIdx]
-                        Surface(color = fColor.copy(alpha = 0.2f), shape = CircleShape) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Icon(Icons.Rounded.Flag, contentDescription = fName, tint = fColor, modifier = Modifier.size(13.dp))
-                                Text(fName, style = MaterialTheme.typography.labelSmall, color = fColor)
-                            }
-                        }
-                    }
-                }
-
-                // Question Stem Card
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (card.topic.isNotBlank()) {
-                            Text(
-                                text = card.topic,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                AnimatedContent(
+                    targetState = Triple(session.currentIndex, card.id, card),
+                    contentKey = { "${it.first}_${it.second}" },
+                    transitionSpec = {
+                        val forward = targetState.first >= initialState.first
+                        (slideInHorizontally(spring(dampingRatio = 0.85f, stiffness = 420f)) { w -> if (forward) w / 4 else -w / 4 } +
+                            fadeIn(spring(stiffness = 460f)))
+                            .togetherWith(
+                                slideOutHorizontally(spring(dampingRatio = 0.9f, stiffness = 460f)) { w -> if (forward) -w / 5 else w / 5 } +
+                                    fadeOut(spring(stiffness = 500f)),
                             )
-                        }
-                        Text(
-                            text = card.q,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                    },
+                    label = "study_card_transition",
+                ) { (_, _, activeCard) ->
+                    val order = remember(activeCard.id, settings.shuffleOptions, settings.shuffleSeed) {
+                        OptionShuffler.optionOrder(activeCard, settings.shuffleOptions, settings.shuffleSeed)
                     }
-                }
+                    val displayLetters = "ABCDEFGH"
+                    val flagIdx = (srsState?.flagColor ?: 0) - 1
+                    val flagColor = AnkiFlagColors.getOrNull(flagIdx)?.second
+                    val cardScroll = rememberScrollState()
 
-                // MCQ Options (Phase 7d ChoiceRow)
-                if (card.isMcq) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        order.forEachIndexed { idx, srcLetter ->
-                            val text = card.choices[srcLetter].orEmpty()
-                            val dispLetter = displayLetters.getOrNull(idx)?.toString() ?: srcLetter
-                            val isSelected = session.selectedSourceLetter == srcLetter
-                            val isCorrectChoice = srcLetter in card.acceptedKeys
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(cardScroll)
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        // Unified AnkiDroid-style flashcard surface
+                        Surface(
+                            shape = RoundedCornerShape(26.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, extras.glassBorder),
+                            modifier = Modifier
+                                .widthIn(max = 600.dp)
+                                .fillMaxWidth()
+                                .heightIn(min = 420.dp)
+                                .then(
+                                    if (!activeCard.isMcq && !session.isRevealed) {
+                                        Modifier.clickable { onRevealAnswer() }
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                // Top Anki flag bar when flagged
+                                if (flagColor != null) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(4.dp)
+                                            .background(flagColor),
+                                    )
+                                }
 
-                            val choiceState = when {
-                                !session.isRevealed -> ChoiceRowState.Neutral
-                                isCorrectChoice -> ChoiceRowState.Correct
-                                isSelected && !isCorrectChoice -> ChoiceRowState.Wrong
-                                else -> ChoiceRowState.Dimmed
-                            }
-                            val textColor = when (choiceState) {
-                                ChoiceRowState.Correct -> extras.good
-                                ChoiceRowState.Wrong -> extras.bad
-                                ChoiceRowState.Dimmed -> MaterialTheme.colorScheme.onSurfaceVariant
-                                else -> MaterialTheme.colorScheme.onSurface
-                            }
-
-                            ChoiceRow(
-                                letter = dispLetter,
-                                state = choiceState,
-                                onClick = { if (!session.isRevealed) onSelectChoice(srcLetter) },
-                                enabled = !session.isRevealed,
-                                animateFeedback = session.isRevealed && (isCorrectChoice || isSelected),
-                                modifier = Modifier.testTag("choice_$dispLetter"),
-                            ) {
-                                Text(
-                                    text = text,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = textColor,
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Revealed Answer, Key Warning & Worked Solution
-                AnimatedVisibility(visible = session.isRevealed) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (card.warningHeadline != null || card.correction.isNotBlank()) {
-                            Surface(
-                                shape = MaterialTheme.shapes.medium,
-                                color = extras.warnContainer,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(14.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                // Front: Question stem + MCQ choices
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                                    verticalArrangement = Arrangement.spacedBy(18.dp),
                                 ) {
-                                    Icon(Icons.Rounded.Warning, contentDescription = "Warning", tint = extras.warn)
-                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(
-                                            text = card.warningHeadline ?: "Answer Key Note",
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = extras.warn,
-                                        )
-                                        if (card.correction.isNotBlank()) {
-                                            Text(card.correction, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+                                    val isShortStem = activeCard.q.length < 110 && '\n' !in activeCard.q
+                                    Text(
+                                        text = activeCard.q,
+                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                            fontSize = if (isShortStem) 20.sp else 18.sp,
+                                            lineHeight = if (isShortStem) 29.sp else 27.sp,
+                                            fontWeight = FontWeight.Medium,
+                                        ),
+                                        textAlign = if (isShortStem) TextAlign.Center else TextAlign.Start,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+
+                                    if (activeCard.isMcq) {
+                                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            order.forEachIndexed { idx, srcLetter ->
+                                                val text = activeCard.choices[srcLetter].orEmpty()
+                                                val dispLetter = displayLetters.getOrNull(idx)?.toString() ?: srcLetter
+                                                val isSelected = session.selectedSourceLetter == srcLetter
+                                                val isCorrectChoice = srcLetter in activeCard.acceptedKeys
+
+                                                val choiceState = when {
+                                                    !session.isRevealed -> ChoiceRowState.Neutral
+                                                    isCorrectChoice -> ChoiceRowState.Correct
+                                                    isSelected && !isCorrectChoice -> ChoiceRowState.Wrong
+                                                    else -> ChoiceRowState.Dimmed
+                                                }
+                                                val textColor = when (choiceState) {
+                                                    ChoiceRowState.Correct -> extras.good
+                                                    ChoiceRowState.Wrong -> extras.bad
+                                                    ChoiceRowState.Dimmed -> MaterialTheme.colorScheme.onSurfaceVariant
+                                                    else -> MaterialTheme.colorScheme.onSurface
+                                                }
+
+                                                ChoiceRow(
+                                                    letter = dispLetter,
+                                                    state = choiceState,
+                                                    onClick = { if (!session.isRevealed) onSelectChoice(srcLetter) },
+                                                    enabled = !session.isRevealed,
+                                                    animateFeedback = session.isRevealed && (isCorrectChoice || isSelected),
+                                                    modifier = Modifier.testTag("choice_$dispLetter"),
+                                                ) {
+                                                    Text(
+                                                        text = text,
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        color = textColor,
+                                                    )
+                                                }
+                                            }
                                         }
+                                    }
+                                }
+
+                                // Back side inside the same unified card, separated by a crisp divider
+                                AnimatedVisibility(
+                                    visible = session.isRevealed,
+                                    enter = expandVertically(spring(dampingRatio = 0.85f, stiffness = 400f)) + fadeIn(),
+                                    exit = shrinkVertically(spring(dampingRatio = 0.9f, stiffness = 450f)) + fadeOut(),
+                                ) {
+                                    val answerLine = remember(activeCard, settings.shuffleOptions, settings.shuffleSeed) {
+                                        formatRevealedAnswerLine(
+                                            card = activeCard,
+                                            shuffleOptions = settings.shuffleOptions,
+                                            shuffleSeed = settings.shuffleSeed,
+                                            choicesShown = activeCard.isMcq,
+                                        )
+                                    }
+                                    val hint = remember(activeCard, settings.shuffleOptions, settings.shuffleSeed) {
+                                        printedHintText(activeCard, settings.shuffleOptions, settings.shuffleSeed)
+                                    }
+
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 20.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+
+                                        Text(
+                                            text = answerLine,
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                            color = extras.good,
+                                        )
+
+                                        if (hint != null) {
+                                            PrintedHintBanner(
+                                                hint = hint,
+                                                modifier = Modifier.testTag("session_printed_hint"),
+                                            )
+                                        }
+
+                                        if (activeCard.isProblemType && activeCard.choices.isNotEmpty()) {
+                                            PrintedOptionsSection(
+                                                card = activeCard,
+                                                shuffleOptions = settings.shuffleOptions,
+                                                shuffleSeed = settings.shuffleSeed,
+                                                modifier = Modifier.testTag("session_printed_options"),
+                                            )
+                                        }
+
+                                        if (activeCard.warningHeadline != null || activeCard.correction.isNotBlank()) {
+                                            Surface(
+                                                shape = MaterialTheme.shapes.medium,
+                                                color = extras.warnContainer,
+                                                modifier = Modifier.fillMaxWidth(),
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.padding(12.dp),
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.Warning,
+                                                        contentDescription = "Warning",
+                                                        tint = extras.warn,
+                                                        modifier = Modifier.size(18.dp),
+                                                    )
+                                                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                        Text(
+                                                            text = activeCard.warningHeadline ?: "Key note",
+                                                            style = MaterialTheme.typography.labelLarge,
+                                                            color = extras.warn,
+                                                        )
+                                                        if (activeCard.correction.isNotBlank()) {
+                                                            Text(
+                                                                activeCard.correction,
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color = MaterialTheme.colorScheme.onSurface,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if (activeCard.basis.isNotBlank()) {
+                                            Text(
+                                                text = activeCard.basis,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                        }
+
+                                        if (activeCard.myNotes.isNotBlank()) {
+                                            Text(
+                                                text = activeCard.myNotes,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+
+                                        if (userNote.isNotBlank() && !showNoteBox) {
+                                            Surface(
+                                                onClick = { showNoteBox = true },
+                                                shape = MaterialTheme.shapes.small,
+                                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),
+                                                modifier = Modifier.fillMaxWidth(),
+                                            ) {
+                                                Text(
+                                                    text = userNote,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    modifier = Modifier.padding(10.dp),
+                                                )
+                                            }
+                                        }
+
+                                        // Compact inline tools row (Undo answer · Note · Verification)
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        ) {
+                                            TextButton(
+                                                onClick = onUndoReveal,
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                                modifier = Modifier.testTag("session_undo_reveal_btn"),
+                                            ) {
+                                                Icon(
+                                                    Icons.AutoMirrored.Rounded.Undo,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                                Spacer(Modifier.width(4.dp))
+                                                Text("Undo answer", style = MaterialTheme.typography.labelMedium)
+                                            }
+                                            TextButton(
+                                                onClick = { showNoteBox = !showNoteBox },
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                                modifier = Modifier.testTag("session_personal_note_toggle"),
+                                            ) {
+                                                Icon(
+                                                    Icons.Outlined.EditNote,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                                Spacer(Modifier.width(4.dp))
+                                                Text(
+                                                    if (userNote.isBlank()) "Note" else "Edit note",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                )
+                                            }
+                                            if (readPackTitle != null && onOpenReadPack != null) {
+                                                TextButton(
+                                                    onClick = onOpenReadPack,
+                                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                                    modifier = Modifier.testTag("session_read_pack_button"),
+                                                ) {
+                                                    Icon(
+                                                        Icons.AutoMirrored.Rounded.MenuBook,
+                                                        contentDescription = "Read $readPackTitle",
+                                                        modifier = Modifier.size(16.dp),
+                                                    )
+                                                    Spacer(Modifier.width(4.dp))
+                                                    Text(
+                                                        "Read pack",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                    )
+                                                }
+                                            }
+                                            if (activeCard.flag.isNotBlank()) {
+                                                VerificationNoteToggle(
+                                                    expanded = showVerificationNote,
+                                                    onToggle = { showVerificationNote = !showVerificationNote },
+                                                    modifier = Modifier.testTag("session_verification_note_toggle"),
+                                                )
+                                            }
+                                        }
+
+                                        if (activeCard.flag.isNotBlank()) {
+                                            VerificationNoteBody(
+                                                flag = activeCard.flag,
+                                                expanded = showVerificationNote,
+                                                modifier = Modifier.testTag("session_verification_note_body"),
+                                            )
+                                        }
+
+                                        AnimatedVisibility(visible = showNoteBox) {
+                                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                OutlinedTextField(
+                                                    value = noteDraft,
+                                                    onValueChange = { noteDraft = it },
+                                                    placeholder = { Text("Personal note…") },
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    minLines = 2,
+                                                    shape = MaterialTheme.shapes.medium,
+                                                )
+                                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                    FilledTonalButton(
+                                                        onClick = {
+                                                            onSaveUserNote(activeCard.id, noteDraft)
+                                                            showNoteBox = false
+                                                        },
+                                                        shape = CircleShape,
+                                                    ) { Text("Save") }
+                                                    TextButton(onClick = { showNoteBox = false }) { Text("Cancel") }
+                                                }
+                                            }
+                                        }
+                                        Spacer(Modifier.height(4.dp))
+                                    }
+                                }
+
+                                // Real-time editable tag bar pinned at the bottom of the card
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                )
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    CardTagRow(
+                                        card = activeCard,
+                                        allCards = allCards,
+                                        outline = outline,
+                                        topicTree = topicTree,
+                                        onQuickUpdateTags = { fields, msg ->
+                                            onQuickUpdateTags(activeCard.id, fields, msg)
+                                        },
+                                        onRenameOrDeleteTag = onRenameOrDeleteTag,
+                                    )
+                                    if (activeCard.edited) {
+                                        Text(
+                                            text = "Edited",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = extras.info,
+                                            modifier = Modifier.padding(start = 4.dp),
+                                        )
                                     }
                                 }
                             }
                         }
 
-                        Surface(
-                            shape = MaterialTheme.shapes.large,
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                val ansDisp = card.acceptedKeys.mapNotNull {
-                                    OptionShuffler.displayLetter(card, it, settings.shuffleOptions, settings.shuffleSeed) ?: it
-                                }.joinToString(", ")
-                                val hint = remember(card, settings.shuffleOptions, settings.shuffleSeed) {
-                                    printedHintText(card, settings.shuffleOptions, settings.shuffleSeed)
-                                }
-                                Text(
-                                    text = buildString {
-                                        append("Answer: ")
-                                        if (ansDisp.isNotBlank()) append(ansDisp)
-                                        if (card.answerText.isNotBlank()) {
-                                            if (ansDisp.isNotBlank()) append(" — ")
-                                            append(card.answerText)
-                                        }
-                                    },
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = extras.good,
-                                )
-                                if (hint != null) {
-                                    PrintedHintBanner(
-                                        hint = hint,
-                                        modifier = Modifier.testTag("session_printed_hint"),
-                                    )
-                                }
-                                if (card.basis.isNotBlank()) {
-                                    Text(
-                                        text = card.basis,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
-                                if (card.myNotes.isNotBlank()) {
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                    Text(
-                                        text = card.myNotes,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-
-                        // Session tools: personal note, compact Look up, folded Verification note
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            OutlinedButton(
-                                onClick = { showNoteBox = !showNoteBox },
-                                shape = CircleShape,
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("session_personal_note_toggle"),
-                            ) {
-                                Icon(Icons.Outlined.EditNote, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(if (userNote.isBlank()) "Add personal note" else "Edit personal note")
-                            }
-                            LookupAnswerButton(
-                                card = card,
-                                compact = true,
-                                modifier = Modifier.testTag("session_lookup_button"),
-                            )
-                            if (card.flag.isNotBlank()) {
-                                VerificationNoteToggle(
-                                    expanded = showVerificationNote,
-                                    onToggle = { showVerificationNote = !showVerificationNote },
-                                    modifier = Modifier.testTag("session_verification_note_toggle"),
-                                )
-                            }
-                        }
-
-                        if (card.flag.isNotBlank()) {
-                            VerificationNoteBody(
-                                flag = card.flag,
-                                expanded = showVerificationNote,
-                                modifier = Modifier.testTag("session_verification_note_body"),
-                            )
-                        }
-
-                        AnimatedVisibility(visible = showNoteBox) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedTextField(
-                                    value = noteDraft,
-                                    onValueChange = { noteDraft = it },
-                                    label = { Text("Your study note for this card") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    minLines = 2,
-                                    shape = MaterialTheme.shapes.medium,
-                                )
-                                FilledTonalButton(
-                                    onClick = {
-                                        onSaveUserNote(card.id, noteDraft)
-                                        showNoteBox = false
-                                    },
-                                    shape = CircleShape,
-                                ) {
-                                    Text("Save note")
-                                }
-                            }
-                        }
+                        // Room so floating Google FAB never covers the bottom tag row
+                        Spacer(Modifier.height(64.dp))
                     }
                 }
-                Spacer(Modifier.height(24.dp))
+
+                // Floating Google Look-up FAB bottom-right when answer is revealed
+                GoogleLookupFab(
+                    card = card,
+                    visible = session.isRevealed,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 10.dp)
+                        .testTag("session_lookup_button"),
+                )
             }
         }
     }
@@ -864,7 +1155,21 @@ fun StudySessionScreen(
     }
 }
 
-private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
+@Composable
+private fun AnkiCounterText(
+    count: Int,
+    color: Color,
+    active: Boolean,
+) {
+    Text(
+        text = count.toString(),
+        style = MaterialTheme.typography.labelLarge.copy(
+            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            textDecoration = if (active && count > 0) TextDecoration.Underline else TextDecoration.None,
+        ),
+        color = if (count > 0) color else color.copy(alpha = 0.4f),
+    )
+}
 
 @Composable
 private fun SrsGradeButton(
@@ -877,13 +1182,13 @@ private fun SrsGradeButton(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 56.dp),
+        modifier = modifier.heightIn(min = 52.dp),
         shape = QBankTheme.shapes.gradeButton,
         color = bg,
         contentColor = fg,
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+            modifier = Modifier.padding(vertical = 7.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

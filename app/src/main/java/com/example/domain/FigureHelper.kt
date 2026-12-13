@@ -10,8 +10,8 @@ import java.security.MessageDigest
  * - Power-of-two BitmapFactory downsampling calculation
  */
 object FigureHelper {
-    const val DEFAULT_FIGURES_OWNER = "wildampharos9000-create"
-    const val DEFAULT_FIGURES_REPO = "qbank"
+    const val DEFAULT_FIGURES_OWNER = ""
+    const val DEFAULT_FIGURES_REPO = ""
 
     data class ParsedFigure(
         val file: String,
@@ -80,6 +80,29 @@ object FigureHelper {
         } else {
             listOf("$prefix/Images/$cleanFile", "$prefix/$cleanFile")
         }
+    }
+
+    /**
+     * Generates alternate extension candidate paths (e.g. `.webp` -> `.png`/`.jpg`) so retrofitted
+     * MD1/PPE packs whose links say `.webp` while `Images/` holds `.png` still resolve cleanly.
+     */
+    fun alternateExtensionRepoPaths(folder: String, file: String): List<String> {
+        val cleanFile = file.trim().trimStart('/')
+        if (cleanFile.isEmpty()) return emptyList()
+        val cleanFolder = folder.trim().trim('/')
+        val prefix = if (cleanFolder.isNotEmpty()) "notes/$cleanFolder" else "notes"
+        val leafName = cleanFile.substringAfterLast('/')
+        val dot = leafName.lastIndexOf('.')
+        if (dot <= 0) return emptyList()
+        val stem = leafName.substring(0, dot)
+        val ext = leafName.substring(dot + 1).lowercase()
+        val altExts = when (ext) {
+            "webp" -> listOf("png", "jpg", "jpeg")
+            "png" -> listOf("webp", "jpg", "jpeg")
+            "jpg", "jpeg" -> listOf("png", "webp")
+            else -> emptyList()
+        }
+        return altExts.map { alt -> "$prefix/Images/$stem.$alt" }
     }
 
     fun encodeRepoPath(path: String): String = ContentUpdateEngine.encodePathSegments(path)

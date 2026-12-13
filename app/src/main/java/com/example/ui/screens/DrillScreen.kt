@@ -1,10 +1,9 @@
 package com.example.ui.screens
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,17 +19,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Functions
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Refresh
@@ -44,11 +48,11 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,48 +65,52 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.text.buildAnnotatedString
+import com.example.domain.CustomLectureDrill
+import com.example.domain.DrillGradeResult
+import com.example.domain.DrillMathEngine
+import com.example.domain.DrillPack
 import com.example.domain.DrillPackKind
 import com.example.domain.DrillSetEngine
 import com.example.domain.DrillTier
 import com.example.domain.InstantiatedDrillItem
+import com.example.domain.LectureDrillPref
+import com.example.domain.LectureDrillSource
+import com.example.domain.LectureDrillVersion
+import com.example.domain.MathCursor
 import com.example.domain.QuestionCard
 import com.example.domain.ReadMore
 import com.example.domain.SavedDrillSet
 import com.example.domain.StudyMode
-import com.example.domain.Taxonomy
+import com.example.ui.components.EmptyStateBlock
+import com.example.ui.components.HeroCardContainer
 import com.example.ui.components.MarkdownArticleView
+import com.example.ui.components.MathExpressionField
 import com.example.ui.components.QBankButton
 import com.example.ui.components.QBankButtonVariant
-import com.example.ui.components.appendTex
-import com.example.ui.components.markdownInline
-import com.example.domain.DrillGradeResult
-import com.example.domain.DrillMathEngine
-import com.example.domain.DrillPack
-import com.example.ui.components.HeroCardContainer
 import com.example.ui.components.ScientificKeypad
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
+import com.example.ui.components.appendTex
+import com.example.ui.components.markdownInline
 import com.example.ui.theme.QBankDefaults
 import com.example.ui.theme.QBankTheme
 import com.example.viewmodel.DrillSessionState
 import com.example.viewmodel.DrillTarget
+import com.example.viewmodel.LectureDrillAiUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -113,6 +121,11 @@ fun DrillHubScreen(
     usableBankCards: List<QuestionCard>,
     drillSets: List<SavedDrillSet>,
     drillSetsExpanded: Boolean,
+    lectureDrillSources: List<LectureDrillSource>,
+    lectureDrillVersions: List<LectureDrillVersion>,
+    lectureDrillPrefs: Map<String, LectureDrillPref>,
+    customLectureDrills: List<CustomLectureDrill>,
+    lectureDrillAiState: LectureDrillAiUiState,
     contentPadding: PaddingValues,
     onToggleDrillSetsExpanded: (Boolean) -> Unit,
     onOpenDrillSetEditor: (String?) -> Unit,
@@ -121,22 +134,61 @@ fun DrillHubScreen(
     onStartPack: (DrillPack, DrillTier?, String?) -> Unit,
     onClearPackProgress: (String) -> Unit,
     onStartProblemBankDrill: (boardGroup: String?, subject: String?) -> Unit,
+    onAttachLectureFiles: (String, List<Uri>) -> Unit,
+    onToggleLectureSource: (String, Boolean) -> Unit,
+    onDeleteLectureSource: (LectureDrillSource) -> Unit,
+    onGenerateLectureDrill: (
+        basePack: DrillPack?,
+        drillKey: String,
+        subjectHint: String,
+        useBasePack: Boolean,
+        prompt: String,
+        onComplete: () -> Unit,
+    ) -> Unit,
+    onSaveLectureHistoryPrefs: (
+        basePack: DrillPack,
+        useBasePack: Boolean,
+        sourceToggles: Map<String, Boolean>,
+        prompt: String,
+        onComplete: () -> Unit,
+    ) -> Unit,
+    onActivateLectureVersion: (baseDrillId: String, versionId: String) -> Unit,
+    onRevertLectureToBase: (baseDrillId: String) -> Unit,
+    onRenameCustomLectureDrill: (id: String, newTitle: String) -> Unit,
+    onDeleteCustomLectureDrill: (id: String) -> Unit,
+    onClearLectureAiError: () -> Unit,
+    onDismissPendingRename: () -> Unit,
+    listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier,
 ) {
-    val kinds = remember(packs) {
-        DrillPackKind.entries.filter { k -> k != DrillPackKind.BANK && packs.any { it.kind == k } }
-    }
+    val visibleKinds = remember { listOf(DrillPackKind.LESSON, DrillPackKind.TOPIC) }
     var kind by rememberSaveable(studyMode.code) { mutableStateOf(DrillPackKind.LESSON) }
-    if (kind !in kinds && kinds.isNotEmpty()) kind = kinds.first()
     var subject by rememberSaveable(studyMode.code) { mutableStateOf<String?>(null) }
     var openPackId by rememberSaveable(studyMode.code) { mutableStateOf<String?>(null) }
     var deletingSet by remember { mutableStateOf<SavedDrillSet?>(null) }
 
-    val ofKind = remember(packs, kind) { packs.filter { it.kind == kind } }
-    val subjects = remember(ofKind) { ofKind.map { it.subject }.distinct() }
+    // Lecture Drill Studio sheets & dialogs
+    var modifyTargetPack by remember { mutableStateOf<DrillPack?>(null) }
+    var creatingNewCustom by remember { mutableStateOf(false) }
+    var historyTargetPack by remember { mutableStateOf<DrillPack?>(null) }
+    var renamingCustomDrill by remember { mutableStateOf<CustomLectureDrill?>(null) }
+    var deletingCustomDrill by remember { mutableStateOf<CustomLectureDrill?>(null) }
+
+    val customPacks = remember(packs) { packs.filter { it.isCustomLecture } }
+    val baseOfKind = remember(packs, kind) {
+        packs.filter { it.kind == kind && !it.isCustomLecture }
+    }
+    val subjects = remember(baseOfKind) { baseOfKind.map { it.subject }.filter { it.isNotBlank() }.distinct() }
     if (subject != null && subject !in subjects) subject = null
-    val shown = remember(ofKind, subject) { ofKind.filter { subject == null || it.subject == subject } }
-    val bySubject = remember(shown) { shown.groupBy { it.subject }.toList() }
+    val shown = remember(baseOfKind, subject) { baseOfKind.filter { subject == null || it.subject == subject } }
+    val bySubject = remember(shown) { shown.groupBy { it.subject.ifBlank { "General" } }.toList() }
+
+    val versionsByBase = remember(lectureDrillVersions) {
+        lectureDrillVersions.groupBy { it.baseDrillId }
+    }
+    val customMetaById = remember(customLectureDrills) {
+        customLectureDrills.associateBy { it.id }
+    }
 
     val eligibleBankCount = remember(usableBankCards, subject) {
         usableBankCards.count { card ->
@@ -145,6 +197,7 @@ fun DrillHubScreen(
     }
 
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
@@ -154,51 +207,7 @@ fun DrillHubScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "drill_hero") {
-            HeroCardContainer {
-                Text(
-                    text = "${studyMode.code} · DRILLS",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Formulas from memory, then problems with fresh numbers",
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Lesson drills follow ${studyMode.code} reading packs. The topic bank sorts problems from easy to exam level. Numbers change every round.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(10.dp))
-                val bankScopeDesc = buildList {
-                    add(studyMode.code)
-                    subject?.let { add(it) }
-                }.joinToString(" · ")
-                Text(
-                    text = "$eligibleBankCount confirmed problem cards in $bankScopeDesc",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(10.dp))
-                val batchSize = if (eligibleBankCount in 1..9) eligibleBankCount else 10
-                FilledTonalButton(
-                    onClick = { onStartProblemBankDrill(studyMode.code, subject) },
-                    enabled = eligibleBankCount > 0,
-                    shape = CircleShape,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("drill_problem_bank_button"),
-                ) {
-                    Icon(Icons.Outlined.Calculate, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Practice $batchSize ${studyMode.code} Problem Cards")
-                }
-            }
-        }
-
+        // Your drill sets (compact top card, no oversized explainer hero)
         item(key = "your_drill_sets") {
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -219,20 +228,16 @@ fun DrillHubScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = "Your drill sets (${drillSets.size})",
+                                text = "Drill sets (${drillSets.size})",
                                 style = MaterialTheme.typography.titleSmall,
                             )
-                            Text(
-                                text = if (drillSets.isEmpty()) {
-                                    "Pick your own topics, level, and problem count"
-                                } else if (drillSetsExpanded) {
-                                    "Tap a set to continue or start a fresh round"
-                                } else {
-                                    "Tap to open your custom drill sets"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            if (drillSets.isEmpty()) {
+                                Text(
+                                    text = "Custom topic & difficulty sets",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                         Icon(
                             imageVector = if (drillSetsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
@@ -254,7 +259,7 @@ fun DrillHubScreen(
                                 ) {
                                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Create your first drill set")
+                                    Text("Create drill set")
                                 }
                             } else {
                                 drillSets.forEach { ds ->
@@ -272,15 +277,17 @@ fun DrillHubScreen(
             }
         }
 
+        // Kind + Subject filters
         item(key = "drill_filters") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(kinds, key = { it.name }) { k ->
+                    items(visibleKinds, key = { it.name }) { k ->
                         val isSel = kind == k
+                        val count = packs.count { it.kind == k }
                         FilterChip(
                             selected = isSel,
                             onClick = { kind = k },
-                            label = { Text("${k.label} (${packs.count { it.kind == k }})") },
+                            label = { Text("${k.label} ($count)") },
                             shape = QBankTheme.shapes.pill,
                             colors = QBankDefaults.filterChipColors(),
                             border = QBankDefaults.filterChipBorder(isSel),
@@ -317,16 +324,134 @@ fun DrillHubScreen(
             }
         }
 
-        bySubject.forEach { (sub, list) ->
-            item(key = "hdr_${kind.name}_$sub") {
-                SectionHeader(title = "$sub · ${list.size}", modifier = Modifier.padding(top = 6.dp))
+        // Compact problem-bank action row when in QBank problems drill tab
+        if (kind == DrillPackKind.TOPIC && eligibleBankCount > 0) {
+            item(key = "problem_bank_quick_row") {
+                val batchSize = if (eligibleBankCount in 1..9) eligibleBankCount else 10
+                Surface(
+                    onClick = { onStartProblemBankDrill(studyMode.code, subject) },
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, QBankTheme.extras.glassBorder),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("drill_problem_bank_button"),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                            .heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Calculate,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "$batchSize problem cards",
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                text = "$eligibleBankCount verified" + (subject?.let { " · $it" } ?: ""),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Rounded.PlayArrow,
+                            contentDescription = "Start problem cards drill",
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
             }
-            items(list, key = { it.id }) { pack ->
-                DrillPackRow(
-                    pack = pack,
-                    progress = drillProgress[pack.id].orEmpty(),
-                    onClick = { openPackId = pack.id },
+        }
+
+        // Custom lecture drills section (visible inside Lecture drills tab)
+        if (kind == DrillPackKind.LESSON) {
+            item(key = "custom_lecture_header") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SectionHeader(
+                        title = "Custom lecture drills · ${customPacks.size}",
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = {
+                            onClearLectureAiError()
+                            creatingNewCustom = true
+                        },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("drill_create_custom_lecture_button"),
+                    ) {
+                        Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Create from files")
+                    }
+                }
+            }
+            if (customPacks.isNotEmpty()) {
+                items(customPacks, key = { "custom_${it.id}" }) { pack ->
+                    val meta = customMetaById[pack.id]
+                    CustomLectureDrillRow(
+                        pack = pack,
+                        progress = drillProgress[pack.id].orEmpty(),
+                        onClick = { openPackId = pack.id },
+                        onRename = { meta?.let { renamingCustomDrill = it } },
+                        onDelete = { meta?.let { deletingCustomDrill = it } },
+                    )
+                }
+            }
+        }
+
+        // Main packs grouped by subject
+        if (shown.isEmpty() && (kind != DrillPackKind.LESSON || customPacks.isEmpty()) && (kind != DrillPackKind.TOPIC || eligibleBankCount == 0)) {
+            item(key = "drill_empty_state") {
+                EmptyStateBlock(
+                    icon = Icons.Outlined.Calculate,
+                    title = if (kind == DrillPackKind.LESSON) "No lecture drills" else "No problem packs",
+                    subtitle = if (kind == DrillPackKind.LESSON) {
+                        "Create from files or import in Settings."
+                    } else {
+                        "Import drill packs in Settings."
+                    },
                 )
+            }
+        } else {
+            bySubject.forEach { (sub, list) ->
+                item(key = "hdr_${kind.name}_$sub") {
+                    SectionHeader(title = "$sub · ${list.size}", modifier = Modifier.padding(top = 6.dp))
+                }
+                items(list, key = { it.id }) { pack ->
+                    val versionsForPack = versionsByBase[pack.id].orEmpty()
+                    val isLecture = pack.kind == DrillPackKind.LESSON && !pack.isCustomLecture
+                    DrillPackRow(
+                        pack = pack,
+                        progress = drillProgress[pack.id].orEmpty(),
+                        showLectureModify = isLecture,
+                        showLectureHistory = isLecture && (pack.isModifiedLecture || versionsForPack.isNotEmpty()),
+                        onClick = { openPackId = pack.id },
+                        onModify = {
+                            onClearLectureAiError()
+                            modifyTargetPack = pack
+                        },
+                        onHistory = {
+                            onClearLectureAiError()
+                            historyTargetPack = pack
+                        },
+                    )
+                }
             }
         }
 
@@ -360,11 +485,125 @@ fun DrillHubScreen(
             onReset = { onClearPackProgress(openPack.id) },
         )
     }
+
+    // Modify existing base lecture drill sheet
+    modifyTargetPack?.let { target ->
+        val drillKey = target.id
+        LectureDrillModifySheet(
+            basePack = target,
+            drillKey = drillKey,
+            defaultSubject = target.subject,
+            sources = lectureDrillSources.filter { it.drillKey == drillKey },
+            aiState = lectureDrillAiState,
+            onAttachFiles = onAttachLectureFiles,
+            onToggleSource = onToggleLectureSource,
+            onDeleteSource = onDeleteLectureSource,
+            onGenerate = { useBase, subjHint, prompt ->
+                onGenerateLectureDrill(target, drillKey, subjHint, useBase, prompt) {
+                    modifyTargetPack = null
+                }
+            },
+            onClearError = onClearLectureAiError,
+            onDismiss = { modifyTargetPack = null },
+        )
+    }
+
+    // Create brand-new standalone custom lecture drill sheet
+    if (creatingNewCustom) {
+        val drillKey = "custom_new_${studyMode.code.lowercase()}"
+        LectureDrillModifySheet(
+            basePack = null,
+            drillKey = drillKey,
+            defaultSubject = subject.orEmpty(),
+            sources = lectureDrillSources.filter { it.drillKey == drillKey },
+            aiState = lectureDrillAiState,
+            onAttachFiles = onAttachLectureFiles,
+            onToggleSource = onToggleLectureSource,
+            onDeleteSource = onDeleteLectureSource,
+            onGenerate = { _, subjHint, prompt ->
+                onGenerateLectureDrill(null, drillKey, subjHint, false, prompt) {
+                    creatingNewCustom = false
+                }
+            },
+            onClearError = onClearLectureAiError,
+            onDismiss = { creatingNewCustom = false },
+        )
+    }
+
+    // Version history & sources sheet
+    historyTargetPack?.let { target ->
+        LectureDrillHistorySheet(
+            basePack = target,
+            sources = lectureDrillSources.filter { it.drillKey == target.id },
+            versions = versionsByBase[target.id].orEmpty(),
+            pref = lectureDrillPrefs[target.id],
+            aiState = lectureDrillAiState,
+            onSavePreferences = { useBase, toggles, prompt ->
+                onSaveLectureHistoryPrefs(target, useBase, toggles, prompt) {
+                    historyTargetPack = null
+                }
+            },
+            onActivateVersion = { vid ->
+                onActivateLectureVersion(target.id, vid)
+                historyTargetPack = null
+            },
+            onRevertToBase = {
+                onRevertLectureToBase(target.id)
+                historyTargetPack = null
+            },
+            onClearError = onClearLectureAiError,
+            onDismiss = { historyTargetPack = null },
+        )
+    }
+
+    // Auto-opened rename dialog after Gemini creates a custom lecture drill
+    lectureDrillAiState.pendingRenameCustomDrillId?.let { pendingId ->
+        RenameCustomLectureDrillDialog(
+            initialTitle = lectureDrillAiState.pendingRenameDefaultTitle.ifBlank { "Custom Lecture Drill" },
+            isNewFromGemini = true,
+            onConfirm = { newTitle -> onRenameCustomLectureDrill(pendingId, newTitle) },
+            onDismiss = onDismissPendingRename,
+        )
+    }
+
+    // Manual rename dialog
+    renamingCustomDrill?.let { target ->
+        RenameCustomLectureDrillDialog(
+            initialTitle = target.title,
+            isNewFromGemini = false,
+            onConfirm = { newTitle ->
+                renamingCustomDrill = null
+                onRenameCustomLectureDrill(target.id, newTitle)
+            },
+            onDismiss = { renamingCustomDrill = null },
+        )
+    }
+
+    // Delete custom lecture drill confirmation
+    deletingCustomDrill?.let { target ->
+        AlertDialog(
+            onDismissRequest = { deletingCustomDrill = null },
+            title = { Text("Delete \"${target.title}\"?") },
+            text = { Text("Cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        deletingCustomDrill = null
+                        onDeleteCustomLectureDrill(target.id)
+                    },
+                ) { Text("Delete", color = QBankTheme.extras.bad) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingCustomDrill = null }) { Text("Cancel") }
+            },
+        )
+    }
+
     deletingSet?.let { target ->
         AlertDialog(
             onDismissRequest = { deletingSet = null },
             title = { Text("Delete \"${target.name}\"?") },
-            text = { Text("Your drill history stays safe — only this custom drill set will be removed.") },
+            text = { Text("Drill history is kept.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -468,10 +707,94 @@ private fun SavedDrillSetRow(
 }
 
 @Composable
-private fun DrillPackRow(
+private fun CustomLectureDrillRow(
     pack: DrillPack,
     progress: Map<String, Pair<Boolean, Int>>,
     onClick: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val extras = QBankTheme.extras
+    val total = pack.items.size
+    val solved = pack.items.count { progress[it.id]?.first == true }
+    val frac = if (total > 0) solved.toFloat() / total else 0f
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, extras.glassBorder),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("custom_lecture_drill_${pack.id}"),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(pack.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    val subline = listOf(pack.subject, "$solved/$total done").filter { it.isNotBlank() }.joinToString(" · ")
+                    Text(
+                        text = subline,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                IconButton(
+                    onClick = onRename,
+                    modifier = Modifier.size(44.dp).testTag("custom_lecture_rename_${pack.id}"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Edit,
+                        contentDescription = "Rename ${pack.title}",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                IconButton(
+                    onClick = onDelete,
+                    modifier = Modifier.size(44.dp).testTag("custom_lecture_delete_${pack.id}"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Delete,
+                        contentDescription = "Delete ${pack.title}",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            LinearProgressIndicator(
+                progress = { frac.coerceIn(0f, 1f) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 8.dp)
+                    .height(4.dp)
+                    .clip(CircleShape),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DrillPackRow(
+    pack: DrillPack,
+    progress: Map<String, Pair<Boolean, Int>>,
+    showLectureModify: Boolean = false,
+    showLectureHistory: Boolean = false,
+    onClick: () -> Unit,
+    onModify: () -> Unit = {},
+    onHistory: () -> Unit = {},
 ) {
     val extras = QBankTheme.extras
     val total = pack.items.size
@@ -485,7 +808,9 @@ private fun DrillPackRow(
         modifier = Modifier.fillMaxWidth().testTag("drill_pack_${pack.id}"),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = if (showLectureModify) 8.dp else 16.dp, top = 12.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
@@ -505,14 +830,56 @@ private fun DrillPackRow(
                         )
                     }
                 }
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "$solved/$total",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (solved == total && total > 0) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = "$solved/$total",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (solved == total && total > 0) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(end = if (showLectureModify) 2.dp else 0.dp),
+                    )
+                    if (showLectureHistory) {
+                        IconButton(
+                            onClick = onHistory,
+                            modifier = Modifier
+                                .size(44.dp)
+                                .testTag("drill_history_${pack.id}"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.History,
+                                contentDescription = "Version history for ${pack.title}",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
+                    }
+                    if (showLectureModify) {
+                        IconButton(
+                            onClick = onModify,
+                            modifier = Modifier
+                                .size(44.dp)
+                                .testTag("drill_modify_${pack.id}"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.AutoAwesome,
+                                contentDescription = "Modify ${pack.title} with Gemini",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
+                    }
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (pack.isModifiedLecture) {
+                    StatusPill(
+                        text = "Modified",
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
                 if (pack.recallCount > 0) {
                     StatusPill(
                         text = "${pack.recallCount} recall",
@@ -527,17 +894,14 @@ private fun DrillPackRow(
                         contentColor = extras.good,
                     )
                 }
-                if (pack.guide.isNotBlank()) {
-                    StatusPill(
-                        text = "Solving guide",
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
             }
             LinearProgressIndicator(
                 progress = { frac.coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = if (showLectureModify) 8.dp else 0.dp)
+                    .height(4.dp)
+                    .clip(CircleShape),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
@@ -671,7 +1035,7 @@ private fun DrillPackSheet(
                 MarkdownArticleView(markdown = pack.guide, fontSizeSp = 15f, useSerif = false)
             }
             if (progress.isNotEmpty()) {
-                TextButton(onClick = onReset) { Text("Reset progress for this pack") }
+                TextButton(onClick = onReset) { Text("Reset progress") }
             }
         }
     }
@@ -684,6 +1048,7 @@ fun DrillRunnerScreen(
     onBack: () -> Unit,
     onRestartFresh: () -> Unit,
     onSelectTarget: (DrillTarget) -> Unit,
+    onSetCursor: (DrillTarget, MathCursor) -> Unit,
     onToggleKeypad: (Boolean) -> Unit,
     onToggleHint: () -> Unit,
     onToggleGiven: () -> Unit,
@@ -698,6 +1063,7 @@ fun DrillRunnerScreen(
     onRevealRecall: () -> Unit,
     onGradeRecall: (Boolean) -> Unit,
     onOpenReadMore: (ReadMore.Target) -> Unit,
+    onToggleStemCollapsed: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val accent = MaterialTheme.colorScheme.primary
@@ -823,7 +1189,7 @@ fun DrillRunnerScreen(
                         Text("Round Complete", style = MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "${state.solvedItemsCount} / ${state.plannedCount} right on first try",
+                            text = "${state.solvedItemsCount} / ${state.plannedCount} first-try",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -852,7 +1218,7 @@ fun DrillRunnerScreen(
                     }
 
                     if (state.missedFormulas.isNotEmpty()) {
-                        SectionHeader(title = "Formulas to look at again")
+                        SectionHeader(title = "Review formulas")
                         state.missedFormulas.forEach { (fname, feq) ->
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -893,7 +1259,7 @@ fun DrillRunnerScreen(
                         Text("Drill Complete", style = MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            text = "${state.solvedItemsCount} of ${state.items.size} right without revealing the answer.",
+                            text = "${state.solvedItemsCount} / ${state.items.size} solved unassisted",
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -935,7 +1301,9 @@ fun DrillRunnerScreen(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // Problem Stem
+                // Problem Stem (collapsible when > 160 chars so keypad & scratch pads stay in view)
+                val isLongStem = remember(item.id, item.stem) { item.stem.trim().length > 160 }
+                val stemExpanded = !isLongStem || !state.stemCollapsed
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -947,38 +1315,68 @@ fun DrillRunnerScreen(
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
                                 text = item.title.ifBlank { item.section.ifBlank { item.tier?.label ?: "Problem ${state.itemIndex + 1}" } },
                                 style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
                             )
                             if (item.isFreshNumbers) {
                                 StatusPill("Fresh", extras.goodContainer, extras.good)
                             }
-                        }
-                        MarkdownArticleView(markdown = item.stem, fontSizeSp = 16f, useSerif = false)
-                        if (item.given.isNotBlank()) {
-                            TextButton(
-                                onClick = onToggleGiven,
-                                contentPadding = PaddingValues(0.dp),
-                            ) {
-                                Text(if (state.showGiven) "Hide given values" else "Show given values")
-                            }
-                            AnimatedVisibility(visible = state.showGiven) {
+                            if (isLongStem) {
                                 Surface(
+                                    onClick = onToggleStemCollapsed,
+                                    shape = CircleShape,
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    shape = MaterialTheme.shapes.small,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.testTag("drill_stem_toggle_button"),
                                 ) {
-                                    MarkdownArticleView(
-                                        markdown = item.given.replace(Regex(";\\s+"), "\n\n"),
-                                        fontSizeSp = 14.5f,
-                                        useSerif = false,
-                                        modifier = Modifier.padding(12.dp),
+                                    Text(
+                                        text = if (stemExpanded) "Hide problem" else "Show problem",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                     )
+                                }
+                            }
+                        }
+                        if (!stemExpanded) {
+                            Text(
+                                text = item.stem.replace(Regex("\\s+"), " ").trim(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        AnimatedVisibility(visible = stemExpanded) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                MarkdownArticleView(markdown = item.stem, fontSizeSp = 16f, useSerif = false)
+                                if (item.given.isNotBlank()) {
+                                    TextButton(
+                                        onClick = onToggleGiven,
+                                        contentPadding = PaddingValues(0.dp),
+                                    ) {
+                                        Text(if (state.showGiven) "Hide given" else "Show given")
+                                    }
+                                    AnimatedVisibility(visible = state.showGiven) {
+                                        Surface(
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            shape = MaterialTheme.shapes.small,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            MarkdownArticleView(
+                                                markdown = item.given.replace(Regex(";\\s+"), "\n\n"),
+                                                fontSizeSp = 14.5f,
+                                                useSerif = false,
+                                                modifier = Modifier.padding(12.dp),
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -992,50 +1390,63 @@ fun DrillRunnerScreen(
                     color = MaterialTheme.colorScheme.primary,
                 )
 
-                // Scratch Pads
+                // Scratch Pads (with visual fractions & direct cursor placement)
                 state.scratchPads.forEach { pad ->
                     val isActive = state.activeTarget == DrillTarget.Scratch(pad.id)
-                    val evalVal = remember(pad.expr) { DrillMathEngine.evaluateKeypad(pad.expr) }
-                    Surface(
-                        onClick = { onSelectTarget(DrillTarget.Scratch(pad.id)) },
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (isActive) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
-                                else Modifier,
-                            ),
+                    val evalVal = remember(pad.math) {
+                        val s = pad.math.toEvalString()
+                        if (s.isBlank()) Double.NaN else DrillMathEngine.evaluateKeypad(s)
+                    }
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text("Scratch", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(
-                                text = renderWithCaret(pad.expr, pad.caretPos, isActive),
-                                style = QBankTheme.mono.expressionMedium,
-                                modifier = Modifier.weight(1f),
-                            )
-                            if (evalVal.isFinite()) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
                                 Text(
-                                    text = "= ${DrillMathEngine.formatNumber(evalVal)}",
-                                    style = QBankTheme.mono.statValue,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    text = "Scratch",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                if (evalVal.isFinite()) {
+                                    Text(
+                                        text = "= ${DrillMathEngine.formatNumber(evalVal)}",
+                                        style = QBankTheme.mono.statValue,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
                             }
-                            IconButton(onClick = { onRemoveScratch(pad.id) }, modifier = Modifier.size(32.dp)) {
+                            IconButton(
+                                onClick = { onRemoveScratch(pad.id) },
+                                modifier = Modifier.size(32.dp),
+                            ) {
                                 Icon(Icons.Rounded.Close, contentDescription = "Remove scratch pad", modifier = Modifier.size(16.dp))
                             }
                         }
+                        MathExpressionField(
+                            state = pad.math,
+                            isActive = isActive,
+                            placeholder = "Scratch…",
+                            borderColor = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            onSelectAndMoveCursor = { cursor ->
+                                onSetCursor(DrillTarget.Scratch(pad.id), cursor)
+                            },
+                            modifier = Modifier.testTag("drill_scratch_box_${pad.id}"),
+                        )
                     }
                 }
 
-                // Answer Input Boxes
+                // Answer Input Boxes (visual stacked fractions + tap-anywhere cursor)
                 state.fields.forEachIndexed { idx, field ->
                     val isActive = state.activeTarget == DrillTarget.Answer(idx)
-                    val evalVal = remember(field.expr) { DrillMathEngine.evaluateKeypad(field.expr) }
                     val borderCol = when {
                         field.gradeResult == DrillGradeResult.OK -> extras.good
                         field.gradeResult == DrillGradeResult.WRONG_UNIT -> extras.warn
@@ -1043,57 +1454,46 @@ fun DrillRunnerScreen(
                         isActive -> MaterialTheme.colorScheme.primary
                         else -> MaterialTheme.colorScheme.outlineVariant
                     }
-                    Surface(
-                        onClick = { onSelectTarget(DrillTarget.Answer(idx)) },
-                        shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(if (isActive || field.gradeResult != null) 2.dp else 1.dp, borderCol, MaterialTheme.shapes.medium)
-                            .testTag("drill_answer_box_$idx"),
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = !field.locked) {
+                                    onSelectTarget(DrillTarget.Answer(idx))
+                                }
+                                .padding(horizontal = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = buildAnnotatedString { appendTex(field.label); append(" =") },
-                                    style = QBankTheme.mono.expressionMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Text(
+                                text = buildAnnotatedString { appendTex(field.label); append(" =") },
+                                style = QBankTheme.mono.expressionMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (field.unit.isNotBlank()) {
+                                StatusPill(
+                                    text = field.unit,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                if (field.unit.isNotBlank()) {
-                                    StatusPill(
-                                        text = field.unit,
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = if (field.expr.isEmpty() && !isActive) "Tap to calculate…" else renderWithCaret(field.expr, field.caretPos, isActive),
-                                    style = QBankTheme.mono.expressionLarge,
-                                    color = if (field.expr.isEmpty() && !isActive) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                if (evalVal.isFinite() && field.expr.any { !it.isDigit() && it != '.' && it != '-' }) {
-                                    Text(
-                                        text = "≈ ${DrillMathEngine.formatNumber(evalVal)}",
-                                        style = QBankTheme.mono.statValue,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
-                                }
                             }
                         }
+                        MathExpressionField(
+                            state = field.math,
+                            isActive = isActive,
+                            locked = field.locked,
+                            placeholder = "Enter answer…",
+                            borderColor = borderCol,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            unit = "",
+                            onSelectAndMoveCursor = { cursor ->
+                                onSetCursor(DrillTarget.Answer(idx), cursor)
+                            },
+                            modifier = Modifier.testTag("drill_answer_box_$idx"),
+                        )
                     }
                 }
 
@@ -1288,10 +1688,4 @@ private fun RecallItemCard(
             )
         }
     }
-}
-
-private fun renderWithCaret(expr: String, caretPos: Int, active: Boolean): String {
-    if (!active) return expr
-    val pos = caretPos.coerceIn(0, expr.length)
-    return expr.substring(0, pos) + "│" + expr.substring(pos)
 }
