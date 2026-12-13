@@ -797,7 +797,7 @@ fun SettingsScreen(
                 }
             }
 
-            // Upload Edits & Progress (Safety-Locked OFF during development so live `qbank` stays untouched)
+            // Upload Edits & Progress (Safety-Locked OFF by default)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(title = "Upload Edits (Safety Lock)")
                 Surface(
@@ -817,7 +817,7 @@ fun SettingsScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("Allow uploads", style = MaterialTheme.typography.titleSmall)
                                 Text(
-                                    text = "Off by default to protect the live qbank repo.",
+                                    text = "Off by default to prevent accidental pushes.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -830,9 +830,8 @@ fun SettingsScreen(
                         }
 
                         if (settings.ghUploadEnabled) {
-                            val isProtected = QBankRepoSyncEngine.isProtectedMainRepo(ghRepo)
                             Text(
-                                text = "Clone/test repo for edits & progress JSON (uses token above).",
+                                text = "Target repo for sync/phone-edits.json & sync/phone-progress.json (uses token above).",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -841,7 +840,7 @@ fun SettingsScreen(
                                     value = ghOwner,
                                     onValueChange = { ghOwner = it },
                                     label = { Text("Upload Owner") },
-                                    placeholder = { Text("your-username") },
+                                    placeholder = { Text("wildampharos9000-create") },
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -849,17 +848,9 @@ fun SettingsScreen(
                                     value = ghRepo,
                                     onValueChange = { ghRepo = it },
                                     label = { Text("Upload Repo") },
-                                    placeholder = { Text("qbank-aistudio") },
+                                    placeholder = { Text("qbank") },
                                     singleLine = true,
-                                    isError = isProtected,
                                     modifier = Modifier.weight(1f),
-                                )
-                            }
-                            if (isProtected) {
-                                Text(
-                                    text = "Blocked: cannot push to live 'qbank'. Use a clone repo.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = extras.bad,
                                 )
                             }
                             FilledTonalButton(
@@ -871,8 +862,7 @@ fun SettingsScreen(
 
                         val canUpload = !isSyncing &&
                             !isImportingSync &&
-                            settings.ghUploadEnabled &&
-                            !QBankRepoSyncEngine.isProtectedMainRepo(ghRepo)
+                            settings.ghUploadEnabled
                         QBankButton(
                             onClick = { onSaveAndUploadToGitHub(ghOwner, ghRepo, ghToken) },
                             enabled = canUpload,
@@ -967,7 +957,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "Personal suspensions, flags, notes, stars, and SRS schedules — kept separate from the masterbank.",
+                            text = "Personal suspensions, flags, notes, stars, SRS, attempts, review sets, drill progress, and reading progress — kept separate from the masterbank.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

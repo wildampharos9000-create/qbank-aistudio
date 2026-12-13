@@ -387,39 +387,56 @@ class QBankRepoSyncEngineTest {
     }
 
     @Test
-    fun uploadSafetyGuard_blocksWhenDisabledAndAlwaysBlocksLiveQBankRepo() {
+    fun uploadSafetyGuard_blocksWhenDisabledAndAllowsLiveQBankWhenEnabledWithToken() {
         assertTrue(QBankRepoSyncEngine.isProtectedMainRepo("qbank"))
         assertTrue(QBankRepoSyncEngine.isProtectedMainRepo("  QBank.git "))
         assertFalse(QBankRepoSyncEngine.isProtectedMainRepo("qbank-aistudio"))
 
-        // Lock OFF -> blocked even for clone repo
+        // Lock OFF -> blocked for any repo
         val lockOff = QBankRepoSyncEngine.validateUploadAllowed(
             uploadEnabled = false,
             owner = "wildampharos9000-create",
-            repo = "qbank-aistudio",
+            repo = "qbank",
             token = "ghp_valid",
         )
         assertNotNull(lockOff)
         assertTrue(lockOff!!.contains("safety lock", ignoreCase = true))
 
-        // Lock ON but targeting live `qbank` -> still blocked
-        val mainBlocked = QBankRepoSyncEngine.validateUploadAllowed(
+        // Lock ON + live `qbank` + valid token -> allowed
+        val liveAllowed = QBankRepoSyncEngine.validateUploadAllowed(
             uploadEnabled = true,
             owner = "wildampharos9000-create",
             repo = "qbank",
             token = "ghp_valid",
         )
-        assertNotNull(mainBlocked)
-        assertTrue(mainBlocked!!.contains("qbank", ignoreCase = true))
+        assertNull(liveAllowed)
+
+        // Lock ON + missing token -> blocked
+        val noToken = QBankRepoSyncEngine.validateUploadAllowed(
+            uploadEnabled = true,
+            owner = "wildampharos9000-create",
+            repo = "qbank",
+            token = "   ",
+        )
+        assertNotNull(noToken)
+
+        // Lock ON + missing owner/repo -> blocked
+        val noRepo = QBankRepoSyncEngine.validateUploadAllowed(
+            uploadEnabled = true,
+            owner = "",
+            repo = "qbank",
+            token = "ghp_valid",
+        )
+        assertNotNull(noRepo)
 
         // Lock ON + separate clone repo + token -> allowed
-        val allowed = QBankRepoSyncEngine.validateUploadAllowed(
+        val cloneAllowed = QBankRepoSyncEngine.validateUploadAllowed(
             uploadEnabled = true,
             owner = "wildampharos9000-create",
             repo = "qbank-aistudio",
             token = "ghp_valid",
         )
-        assertNull(allowed)
+        assertNull(cloneAllowed)
     }
 
     @Test

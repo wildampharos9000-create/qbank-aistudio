@@ -29,7 +29,7 @@ object FiledUnder {
         SUBSUBTOPIC("Sub-subtopic"),
     }
 
-    /** Card type options matching `CardQuery.typeKey` and bank conventions. */
+    /** Card type options matching `CardQuery.typeKey` and `MASTER Question Bank.xlsx` conventions. */
     enum class CardTypeOption(
         val label: String,
         val shortLabel: String,
@@ -37,8 +37,8 @@ object FiledUnder {
         val queryKey: String,
     ) {
         MCQ("Multiple choice", "MCQ", "Theory", "mcq"),
-        PROBLEM("Problem", "Problem solving", "Problem", "problem"),
-        IDENTIFICATION("Identification", "Direct answer", "Direct", "direct");
+        PROBLEM("Problem", "Problem solving", "Problem solving", "problem"),
+        IDENTIFICATION("Identification", "Direct answer", "Direct answer", "direct");
 
         companion object {
             fun fromCard(card: QuestionCard): CardTypeOption = when (CardQuery.typeKey(card)) {
@@ -58,6 +58,27 @@ object FiledUnder {
                     else -> null
                 }
             }
+        }
+    }
+
+    /** Workbook verification status values accepted by `apply_card_edits.py` / `MASTER Question Bank.xlsx`. */
+    enum class CardStatusOption(
+        val label: String,
+        val storedValue: String,
+        val key: String,
+    ) {
+        CONFIRMED("Confirmed", "CONFIRMED", "confirmed"),
+        UNCHECKED("Unchecked", "UNCHECKED", "unchecked"),
+        UNKNOWN("Unknown", "UNKNOWN", "unknown");
+
+        companion object {
+            fun fromRawStatus(raw: String?): CardStatusOption = when (raw?.trim()?.uppercase()) {
+                "CONFIRMED" -> CONFIRMED
+                "UNCHECKED" -> UNCHECKED
+                else -> UNKNOWN
+            }
+
+            fun normalizeStoredValue(raw: String?): String = fromRawStatus(raw).storedValue
         }
     }
 

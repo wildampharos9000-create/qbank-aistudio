@@ -104,7 +104,7 @@ data class QuestionCard(
         }
 
     val statusLabel: String
-        get() = when (status) {
+        get() = when (status.trim().lowercase()) {
             "confirmed" -> "Fact verified"
             "unchecked" -> "Source only"
             else -> "No verified key"
@@ -248,8 +248,8 @@ data class AppSettings(
     val newPerDay: Int = 20,
     val readerFontStep: Int = 2, // 0..4 -> 15,16,17,19,21 sp
     val readerSerif: Boolean = false,
-    val ghOwner: String = "",
-    val ghRepo: String = "",
+    val ghOwner: String = ContentUpdateEngine.DEFAULT_CONTENT_OWNER,
+    val ghRepo: String = ContentUpdateEngine.DEFAULT_CONTENT_REPO,
     val ghToken: String = "",
     val ghUploadEnabled: Boolean = false,
     val lastSyncAt: Long = 0L,

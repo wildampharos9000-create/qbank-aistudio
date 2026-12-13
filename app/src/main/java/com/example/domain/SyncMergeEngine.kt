@@ -1,7 +1,10 @@
 package com.example.domain
 
+import com.example.data.local.AttemptLogEntity
 import com.example.data.local.BookmarkEntity
 import com.example.data.local.CardEditEntity
+import com.example.data.local.DrillProgressEntity
+import com.example.data.local.SavedSetEntity
 import com.example.data.local.SrsEntity
 import com.example.data.local.TagChangeEntity
 import com.example.data.local.UserNoteEntity
@@ -17,7 +20,7 @@ import java.util.TimeZone
 /**
  * Pure-Kotlin parser, builder, and non-destructive merger for:
  * - `qbank-masterbank-edits/1` (permanent bank content `edits` + `tagChanges` for `MASTER Question Bank.xlsx`)
- * - `qbank-study-state/1` (personal card study state: `cards` suspensions/flags/buried, `notes`, `starred`, `srs`)
+ * - `qbank-study-state/1` (personal study state: `cards`, `notes`, `starred`, `srs`, `attempts`, `reviewSets`, `drillProgress`, `packsDone`, `notesPos`)
  * - `qbank-phone-progress/1` (`sync/phone-progress.json` SRS schedule backup)
  * - `qbank-phone-edits/1` (legacy combined `sync/phone-edits.json` format, preserving `tagChanges`)
  */
@@ -53,18 +56,39 @@ object SyncMergeEngine {
             get() = editsCount + cardsFlaggedOrSuspendedCount + notesCount + starredCount + tagChangesCount
     }
 
+    data class StudyStateExtrasMergeResult(
+        val newAttempts: List<AttemptLogEntity> = emptyList(),
+        val reviewSetUpserts: List<SavedSetEntity> = emptyList(),
+        val drillProgressUpserts: List<DrillProgressEntity> = emptyList(),
+        val newPacksDone: Set<String> = emptySet(),
+        val mergedNotesPos: Map<String, Float> = emptyMap(),
+    ) {
+        val attemptsCount: Int get() = newAttempts.size
+        val reviewSetsCount: Int get() = reviewSetUpserts.size
+        val drillProgressCount: Int get() = drillProgressUpserts.size
+        val packsDoneCount: Int get() = newPacksDone.size
+        val notesPosCount: Int get() = mergedNotesPos.size
+        val totalApplied: Int
+            get() = attemptsCount + reviewSetsCount + drillProgressCount + packsDoneCount + notesPosCount
+    }
+
     fun detectFormat(jsonText: String): String {
         val root = runCatching { JSONObject(jsonText) }.getOrNull() ?: return ""
         val fmt = root.optString("format", "").trim()
         if (fmt.isNotEmpty()) return fmt
         val hasBankEdits = root.has("edits") || root.has("tagChanges")
         val hasStudyState = root.has("cards") || root.has("starred") || root.has("notes")
+        val hasExtendedStudyState = root.has("attempts") ||
+            root.has("reviewSets") ||
+            root.has("drillProgress") ||
+            root.has("packsDone") ||
+            root.has("notesPos")
         val hasSrs = root.has("srs")
         return when {
-            hasSrs && hasStudyState && !hasBankEdits -> FORMAT_STUDY_STATE
+            (hasExtendedStudyState || (hasSrs && hasStudyState)) && !hasBankEdits -> FORMAT_STUDY_STATE
             hasSrs && !hasBankEdits && !hasStudyState -> FORMAT_PHONE_PROGRESS
-            hasBankEdits && !hasStudyState && !hasSrs -> FORMAT_MASTERBANK_EDITS
-            hasBankEdits || hasStudyState -> FORMAT_PHONE_EDITS
+            hasBankEdits && !hasStudyState && !hasSrs && !hasExtendedStudyState -> FORMAT_MASTERBANK_EDITS
+            hasBankEdits || hasStudyState || hasExtendedStudyState -> FORMAT_PHONE_EDITS
             else -> ""
         }
     }
@@ -113,18 +137,24 @@ object SyncMergeEngine {
     }
 
     /**
-     * Builds a pure personal Card Study State JSON containing ONLY card suspensions, flags,
-     * buried state (`cards`), personal `notes`, `starred` bookmarks, and `srs` schedules —
+     * Builds a pure personal Card Study State JSON containing all personal study progress:
+     * suspensions/flags/buried (`cards`), personal `notes`, `starred` bookmarks, `srs` schedules,
+     * `attempts`, `reviewSets`, `drillProgress`, `packsDone`, and `notesPos` —
      * zero masterbank content edits or `tagChanges`.
      */
     fun buildStudyStateJson(
         srs: List<SrsEntity>,
         notes: List<UserNoteEntity>,
         bookmarks: List<BookmarkEntity>,
+        attempts: List<AttemptLogEntity> = emptyList(),
+        reviewSets: List<SavedSetEntity> = emptyList(),
+        drillProgress: List<DrillProgressEntity> = emptyList(),
+        packsDone: Set<String> = emptySet(),
+        notesPos: Map<String, Float> = emptyMap(),
         nowMs: Long = System.currentTimeMillis(),
     ): String {
         val srsObj = JSONObject()
-        for (s in srs) {
+        for (s in srs.sortedBy { it.cardId }) {
             if (s.reps > 0 || s.lapses > 0 || s.last > 0L) {
                 srsObj.put(
                     s.cardId,
@@ -141,12 +171,17 @@ object SyncMergeEngine {
         }
         return JSONObject().apply {
             put("format", FORMAT_STUDY_STATE)
-            put("note", "Personal card study state (suspensions, flags, personal notes, stars, and SRS progress). Permanent masterbank edits are excluded.")
+            put("note", "Personal study state (suspensions, flags, notes, stars, SRS, attempts, review sets, drill progress, and reading progress). Permanent masterbank edits are excluded.")
             put("exportedAt", formatIsoTimestamp(nowMs))
             put("cards", encodeCardsStateObject(srs, nowMs))
             put("notes", encodeNotesObject(notes))
             put("starred", encodeStarredArray(bookmarks))
             put("srs", srsObj)
+            put("attempts", encodeAttemptsArray(attempts))
+            put("reviewSets", encodeReviewSetsArray(reviewSets))
+            put("drillProgress", encodeDrillProgressObject(drillProgress))
+            put("packsDone", encodePacksDoneArray(packsDone))
+            put("notesPos", encodeNotesPosObject(notesPos))
         }.toString(2)
     }
 
@@ -230,6 +265,103 @@ object SyncMergeEngine {
             )
         }
         return arr
+    }
+
+    private fun encodeAttemptsArray(attempts: List<AttemptLogEntity>): JSONArray {
+        val arr = JSONArray()
+        val sorted = attempts.sortedWith(
+            compareBy<AttemptLogEntity> { it.timestamp }
+                .thenBy { it.cardId }
+                .thenBy { it.mode }
+                .thenBy { it.correct },
+        )
+        for (a in sorted) {
+            arr.put(
+                JSONObject().apply {
+                    put("cardId", a.cardId)
+                    put("correct", a.correct)
+                    put("mode", a.mode)
+                    put("timestamp", a.timestamp)
+                },
+            )
+        }
+        return arr
+    }
+
+    private fun encodeReviewSetsArray(reviewSets: List<SavedSetEntity>): JSONArray {
+        val arr = JSONArray()
+        for (s in reviewSets.sortedBy { it.id }) {
+            arr.put(
+                JSONObject().apply {
+                    put("id", s.id)
+                    put("name", s.name)
+                    if (s.boardGroup != null) put("boardGroup", s.boardGroup)
+                    if (s.subjectArea != null) put("subjectArea", s.subjectArea)
+                    if (s.topic != null) put("topic", s.topic)
+                    put("includeMcq", s.includeMcq)
+                    put("includeOpen", s.includeOpen)
+                    put("includeVerified", s.includeVerified)
+                    put("includeSourceOnly", s.includeSourceOnly)
+                    put("includeWarned", s.includeWarned)
+                    put("bookmarksOnly", s.bookmarksOnly)
+                    put("createdAt", s.createdAt)
+                    put("lastUsedAt", s.lastUsedAt)
+                    s.cardIdsJson?.takeIf { it.isNotBlank() }?.let { raw ->
+                        runCatching { JSONArray(raw) }.getOrNull()?.let { put("cardIds", it) }
+                    }
+                    s.taxSelJson?.takeIf { it.isNotBlank() }?.let { raw ->
+                        runCatching { JSONArray(raw) }.getOrNull()?.let { put("taxSel", it) }
+                    }
+                    put("mistakesOnly", s.mistakesOnly)
+                    put("maxNew", s.maxNew)
+                    put("maxRev", s.maxRev)
+                    s.runQueueJson?.takeIf { it.isNotBlank() }?.let { raw ->
+                        runCatching { JSONArray(raw) }.getOrNull()?.let { put("runQueue", it) }
+                    }
+                    put("runIndex", s.runIndex)
+                    s.runResultsJson?.takeIf { it.isNotBlank() }?.let { raw ->
+                        runCatching { JSONObject(raw) }.getOrNull()?.let { put("runResults", it) }
+                    }
+                },
+            )
+        }
+        return arr
+    }
+
+    private fun encodeDrillProgressObject(drillProgress: List<DrillProgressEntity>): JSONObject {
+        val root = JSONObject()
+        val byDrill = drillProgress.groupBy { it.drillId }.toSortedMap()
+        for ((drillId, items) in byDrill) {
+            val drillObj = JSONObject()
+            for (item in items.sortedBy { it.itemId }) {
+                drillObj.put(
+                    item.itemId,
+                    JSONObject().apply {
+                        put("ok", item.ok)
+                        put("tries", item.tries)
+                        put("updatedAt", item.updatedAt)
+                    },
+                )
+            }
+            root.put(drillId, drillObj)
+        }
+        return root
+    }
+
+    private fun encodePacksDoneArray(packsDone: Set<String>): JSONArray {
+        val arr = JSONArray()
+        packsDone.map { it.trim() }.filter { it.isNotEmpty() }.distinct().sorted().forEach { arr.put(it) }
+        return arr
+    }
+
+    private fun encodeNotesPosObject(notesPos: Map<String, Float>): JSONObject {
+        val obj = JSONObject()
+        for (path in notesPos.keys.sorted()) {
+            val v = notesPos[path] ?: continue
+            if (!v.isFinite()) continue
+            obj.put(path, v.coerceIn(0f, 1f).toDouble())
+        }
+        return obj
     }
 
     fun mergePhoneProgress(
@@ -441,6 +573,233 @@ object SyncMergeEngine {
             starredCount = newBookmarks.size,
             tagChangesCount = tagChangeUpserts.size,
         )
+    }
+
+    /**
+     * Non-destructively merges extended personal study state sections from `qbank-study-state/1`:
+     * `attempts`, `reviewSets`, `drillProgress`, `packsDone`, and `notesPos`.
+     * Missing sections (such as in older `qbank-study-state/1` files) are safely treated as empty.
+     */
+    fun mergeStudyStateExtras(
+        jsonText: String,
+        existingAttempts: List<AttemptLogEntity> = emptyList(),
+        existingReviewSets: Map<String, SavedSetEntity> = emptyMap(),
+        existingDrillProgress: Map<Pair<String, String>, DrillProgressEntity> = emptyMap(),
+        existingPacksDone: Set<String> = emptySet(),
+        existingNotesPos: Map<String, Float> = emptyMap(),
+    ): Result<StudyStateExtrasMergeResult> = runCatching {
+        val root = JSONObject(jsonText)
+
+        // 1. Attempt logs (deduplicated by cardId + correct + mode + timestamp)
+        val seenAttempts = existingAttempts.mapTo(HashSet()) {
+            attemptDedupKey(it.cardId, it.correct, it.mode, it.timestamp)
+        }
+        val newAttempts = ArrayList<AttemptLogEntity>()
+        val attemptsArr = root.optJSONArray("attempts")
+        if (attemptsArr != null) {
+            for (i in 0 until attemptsArr.length()) {
+                val o = attemptsArr.optJSONObject(i) ?: continue
+                val cardId = o.optString("cardId", "").trim()
+                val mode = o.optString("mode", "").trim()
+                val correct = o.optBoolean("correct", false)
+                val ts = o.optLong("timestamp", 0L).takeIf { it > 0L }
+                    ?: parseIsoTimestamp(o.optString("at", ""))
+                if (cardId.isEmpty() || ts <= 0L) continue
+                val key = attemptDedupKey(cardId, correct, mode, ts)
+                if (seenAttempts.add(key)) {
+                    newAttempts.add(
+                        AttemptLogEntity(
+                            id = 0L,
+                            cardId = cardId,
+                            correct = correct,
+                            mode = mode,
+                            timestamp = ts,
+                        ),
+                    )
+                }
+            }
+        }
+
+        // 2. Saved review sets (keep newer by lastUsedAt/createdAt, never delete local sets)
+        val incomingSetsById = LinkedHashMap<String, SavedSetEntity>()
+        val setsArr = root.optJSONArray("reviewSets")
+        if (setsArr != null) {
+            for (i in 0 until setsArr.length()) {
+                val o = setsArr.optJSONObject(i) ?: continue
+                val id = o.optString("id", "").trim()
+                val name = o.optString("name", "").trim()
+                if (id.isEmpty() || name.isEmpty()) continue
+                val candidate = SavedSetEntity(
+                    id = id,
+                    name = name,
+                    boardGroup = optNullableString(o, "boardGroup"),
+                    subjectArea = optNullableString(o, "subjectArea"),
+                    topic = optNullableString(o, "topic"),
+                    includeMcq = o.optBoolean("includeMcq", true),
+                    includeOpen = o.optBoolean("includeOpen", true),
+                    includeVerified = o.optBoolean("includeVerified", true),
+                    includeSourceOnly = o.optBoolean("includeSourceOnly", true),
+                    includeWarned = o.optBoolean("includeWarned", false),
+                    bookmarksOnly = o.optBoolean("bookmarksOnly", false),
+                    createdAt = o.optLong("createdAt", 0L).coerceAtLeast(0L),
+                    lastUsedAt = o.optLong("lastUsedAt", 0L).coerceAtLeast(0L),
+                    cardIdsJson = optJsonArrayString(o, "cardIds", "cardIdsJson"),
+                    taxSelJson = optJsonArrayString(o, "taxSel", "taxSelJson"),
+                    mistakesOnly = o.optBoolean("mistakesOnly", false),
+                    maxNew = o.optInt("maxNew", 20).coerceAtLeast(0),
+                    maxRev = o.optInt("maxRev", 100).coerceAtLeast(0),
+                    runQueueJson = optJsonArrayString(o, "runQueue", "runQueueJson"),
+                    runIndex = o.optInt("runIndex", 0).coerceAtLeast(0),
+                    runResultsJson = optJsonObjectString(o, "runResults", "runResultsJson"),
+                )
+                val prevCandidate = incomingSetsById[id]
+                if (prevCandidate == null || shouldTakeReviewSet(candidate, prevCandidate)) {
+                    incomingSetsById[id] = candidate
+                }
+            }
+        }
+        val reviewSetUpserts = ArrayList<SavedSetEntity>()
+        for ((id, candidate) in incomingSetsById) {
+            val cur = existingReviewSets[id]
+            if (cur == null || shouldTakeReviewSet(candidate, cur)) {
+                reviewSetUpserts.add(candidate)
+            }
+        }
+
+        // 3. Drill progress (accepts nested map drillId -> itemId -> obj, or flat array)
+        val mergedDrillMap = LinkedHashMap<Pair<String, String>, DrillProgressEntity>()
+        fun considerDrillEntry(drillIdRaw: String, itemIdRaw: String, o: JSONObject) {
+            val drillId = drillIdRaw.trim()
+            val itemId = itemIdRaw.trim()
+            if (drillId.isEmpty() || itemId.isEmpty()) return
+            val incOk = o.optBoolean("ok", false)
+            val incTries = o.optInt("tries", 0).coerceAtLeast(0)
+            val incUpdatedAt = o.optLong("updatedAt", 0L).coerceAtLeast(0L)
+            val key = drillId to itemId
+            val base = mergedDrillMap[key] ?: existingDrillProgress[key]
+            if (base == null) {
+                mergedDrillMap[key] = DrillProgressEntity(
+                    drillId = drillId,
+                    itemId = itemId,
+                    ok = incOk,
+                    tries = incTries,
+                    updatedAt = incUpdatedAt,
+                )
+            } else {
+                val nextOk = base.ok || incOk
+                val nextTries = maxOf(base.tries, incTries)
+                val nextUpdatedAt = maxOf(base.updatedAt, incUpdatedAt)
+                if (nextOk != base.ok || nextTries != base.tries || nextUpdatedAt > base.updatedAt) {
+                    mergedDrillMap[key] = DrillProgressEntity(
+                        drillId = drillId,
+                        itemId = itemId,
+                        ok = nextOk,
+                        tries = nextTries,
+                        updatedAt = nextUpdatedAt,
+                    )
+                }
+            }
+        }
+        val drillObj = root.optJSONObject("drillProgress")
+        if (drillObj != null) {
+            val drillKeys = drillObj.keys()
+            while (drillKeys.hasNext()) {
+                val drillId = drillKeys.next()
+                val itemsObj = drillObj.optJSONObject(drillId) ?: continue
+                val itemKeys = itemsObj.keys()
+                while (itemKeys.hasNext()) {
+                    val itemId = itemKeys.next()
+                    val itemObj = itemsObj.optJSONObject(itemId) ?: continue
+                    considerDrillEntry(drillId, itemId, itemObj)
+                }
+            }
+        } else {
+            val drillArr = root.optJSONArray("drillProgress")
+            if (drillArr != null) {
+                for (i in 0 until drillArr.length()) {
+                    val o = drillArr.optJSONObject(i) ?: continue
+                    considerDrillEntry(o.optString("drillId", ""), o.optString("itemId", ""), o)
+                }
+            }
+        }
+
+        // 4. Packs done (union with existing)
+        val existingPacksTrimmed = existingPacksDone.mapTo(HashSet()) { it.trim() }
+        val newPacksDone = LinkedHashSet<String>()
+        val packsArr = root.optJSONArray("packsDone")
+        if (packsArr != null) {
+            for (i in 0 until packsArr.length()) {
+                val path = packsArr.optString(i, "").trim()
+                if (path.isNotEmpty() && path !in existingPacksTrimmed) {
+                    newPacksDone.add(path)
+                }
+            }
+        }
+
+        // 5. Note reading positions (keep furthest progress per note)
+        val mergedNotesPos = LinkedHashMap<String, Float>()
+        val posObj = root.optJSONObject("notesPos")
+        if (posObj != null) {
+            val keys = posObj.keys()
+            while (keys.hasNext()) {
+                val path = keys.next().trim()
+                if (path.isEmpty()) continue
+                val raw = posObj.optDouble(path, Double.NaN)
+                if (!raw.isFinite()) continue
+                val clamped = raw.toFloat().coerceIn(0f, 1f)
+                val prev = existingNotesPos[path]
+                if (prev == null || clamped > prev) {
+                    mergedNotesPos[path] = clamped
+                }
+            }
+        }
+
+        StudyStateExtrasMergeResult(
+            newAttempts = newAttempts,
+            reviewSetUpserts = reviewSetUpserts,
+            drillProgressUpserts = mergedDrillMap.values.toList(),
+            newPacksDone = newPacksDone,
+            mergedNotesPos = mergedNotesPos,
+        )
+    }
+
+    private fun attemptDedupKey(cardId: String, correct: Boolean, mode: String, timestamp: Long): String =
+        "$cardId|$correct|$mode|$timestamp"
+
+    private fun shouldTakeReviewSet(incoming: SavedSetEntity, existing: SavedSetEntity): Boolean {
+        val incRecency = maxOf(incoming.lastUsedAt, incoming.createdAt)
+        val curRecency = maxOf(existing.lastUsedAt, existing.createdAt)
+        return incRecency > curRecency ||
+            (incRecency == curRecency && incoming.runIndex > existing.runIndex)
+    }
+
+    private fun optNullableString(obj: JSONObject, key: String): String? {
+        if (!obj.has(key) || obj.isNull(key)) return null
+        return obj.optString(key, "").trim().ifEmpty { null }
+    }
+
+    private fun optJsonArrayString(obj: JSONObject, primaryKey: String, legacyKey: String): String? {
+        val key = when {
+            obj.has(primaryKey) && !obj.isNull(primaryKey) -> primaryKey
+            obj.has(legacyKey) && !obj.isNull(legacyKey) -> legacyKey
+            else -> return null
+        }
+        obj.optJSONArray(key)?.let { return it.toString() }
+        val raw = obj.optString(key, "").trim()
+        if (raw.isEmpty()) return null
+        return runCatching { JSONArray(raw).toString() }.getOrNull()
+    }
+
+    private fun optJsonObjectString(obj: JSONObject, primaryKey: String, legacyKey: String): String? {
+        val key = when {
+            obj.has(primaryKey) && !obj.isNull(primaryKey) -> primaryKey
+            obj.has(legacyKey) && !obj.isNull(legacyKey) -> legacyKey
+            else -> return null
+        }
+        obj.optJSONObject(key)?.let { return it.toString() }
+        val raw = obj.optString(key, "").trim()
+        if (raw.isEmpty()) return null
+        return runCatching { JSONObject(raw).toString() }.getOrNull()
     }
 
     fun parseIsoTimestamp(iso: String): Long {

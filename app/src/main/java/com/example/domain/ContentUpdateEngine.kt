@@ -9,8 +9,8 @@ import java.net.URLEncoder
  * is covered by fast JVM unit tests.
  */
 object ContentUpdateEngine {
-    const val DEFAULT_CONTENT_OWNER = ""
-    const val DEFAULT_CONTENT_REPO = ""
+    const val DEFAULT_CONTENT_OWNER = "wildampharos9000-create"
+    const val DEFAULT_CONTENT_REPO = "qbank"
     const val DEFAULT_CONTENT_BRANCH = "main"
     const val ASSETS_PREFIX = "app/src/main/assets/"
     const val AUTO_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L

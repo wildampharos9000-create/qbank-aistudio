@@ -20,7 +20,7 @@ This document records the live structure, verified discrepancies, and completed 
 ## 2. Remediations Completed in `qbank-aistudio` (2026-12-13)
 
 1. **Canonical Subject Aliasing & Zero-Duplicate Library (`domain/SubjectAliases.kt`):**
-   - Unified the 4 confirmed subject naming pairs (`Computer Fundamentals & Programming` → `Computer Fundamentals and Programming`, `Engineering Mechanics (Statics & Dynamics)` → `Engineering Mechanics`, `ME Laws, Ethics, Codes & Standards` → `ME Laws, Ethics, Codes and Standards`, `Air Conditioning and Ventilation` → `Air Conditioning and Ventilation Systems`) across Library grouping, Topic Web Roadmap, Study Loop, ReadMore, and GitHub sync indexing — keeping `Renewable Energy and Energy Management` distinct.
+   - Unified the 4 confirmed subject naming pairs (`Materials Science and Engineering` → `Materials Science and Engineering for ME`, `Air Conditioning and Ventilation` → `Air-conditioning and Ventilation Systems`, `Instrumentation and Control` → `Control Engineering`, `Power Plant Engineering` → `Power Plant Design with Renewable Energy`) across Library grouping, Topic Web Roadmap, Study Loop, ReadMore, and GitHub sync indexing — keeping `Renewable Energy and Energy Management` distinct.
    - Surfaced standalone `MESL` wiki subjects (`Numerical Methods`) under `MESL` and wired `Differential Equations` → `Numerical Methods` as a Subject Wiki `Reference` fallback whenever no direct `Differential Equations.md` article exists.
    - Added `.index_schema_version` (`INDEX_SCHEMA_VERSION = 3`) so downloaded native indexes auto-rebuild on launch/sync even when GitHub SHAs are unchanged.
 2. **Masterbank Edits vs. Card Study State Split (Room v6 + `MIGRATION_5_6`):**

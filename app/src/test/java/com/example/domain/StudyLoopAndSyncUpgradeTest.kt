@@ -4,6 +4,7 @@ import com.example.data.repository.AssetBankLoader
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -202,8 +203,16 @@ class StudyLoopAndSyncUpgradeTest {
         val wikiMap = LibraryGrouping.subjectWikiArticles(index)
         assertEquals(wiki.path, wikiMap["machine design 1"]?.path)
 
-        // Read-only safety lock against pushing to qbank remains intact
+        // Upload safety toggle stays OFF by default; turning it ON allows pushing to qbank
         assertNotNull(
+            QBankRepoSyncEngine.validateUploadAllowed(
+                uploadEnabled = false,
+                owner = "wildampharos9000-create",
+                repo = "qbank",
+                token = "ghp_dummy",
+            ),
+        )
+        assertNull(
             QBankRepoSyncEngine.validateUploadAllowed(
                 uploadEnabled = true,
                 owner = "wildampharos9000-create",

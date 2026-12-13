@@ -198,7 +198,7 @@ object ReviewSetEngine {
             if (isWarned) {
                 set.includeWarned
             } else {
-                when (c.status) {
+                when (c.status.trim().lowercase()) {
                     "confirmed" -> set.includeVerified
                     "unchecked" -> set.includeSourceOnly
                     else -> set.includeSourceOnly || set.includeWarned

@@ -28,7 +28,7 @@ object BankDrillItem {
     /** True when [card] is a confirmed problem-solving card with both a question and answer text. */
     fun isUsable(card: QuestionCard): Boolean =
         card.isProblemType &&
-            card.status == "confirmed" &&
+            card.status.equals("confirmed", ignoreCase = true) &&
             card.q.isNotBlank() &&
             card.answerText.isNotBlank()
 

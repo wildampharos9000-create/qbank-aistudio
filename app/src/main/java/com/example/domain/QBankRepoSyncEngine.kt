@@ -59,7 +59,7 @@ object QBankRepoSyncEngine {
     private val NEEDS_ITEM_RE = Regex("^\\s+-\\s*(.+?)\\s*$")
 
     // -------------------------------------------------------------------------
-    // 1. Safety guard (never push into the live `qbank` repo while in dev)
+    // 1. Safety guard (uploads stay OFF by default until explicitly enabled)
     // -------------------------------------------------------------------------
 
     fun isProtectedMainRepo(repo: String): Boolean {
@@ -77,15 +77,12 @@ object QBankRepoSyncEngine {
         token: String,
     ): String? {
         if (!uploadEnabled) {
-            return "Read-only safety lock is on. Uploads are disabled during development so the live repo stays untouched."
+            return "Read-only safety lock is on. Turn on 'Allow uploads' in Settings to push sync files."
         }
         val cleanOwner = owner.trim()
         val cleanRepo = repo.trim()
         if (cleanOwner.isEmpty() || cleanRepo.isEmpty()) {
             return "Enter an upload owner and repository first."
-        }
-        if (isProtectedMainRepo(cleanRepo)) {
-            return "Safety lock: uploading directly to the live 'qbank' repo is blocked during development. Point uploads to a separate test/clone repo instead."
         }
         if (token.isBlank()) {
             return "Add a GitHub access token with write permission first."

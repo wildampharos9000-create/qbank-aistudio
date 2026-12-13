@@ -31,6 +31,7 @@ import com.example.domain.CustomLectureDrill
 import com.example.domain.DrillItemStat
 import com.example.domain.DrillPack
 import com.example.domain.DrillTier
+import com.example.domain.FiledUnder
 import com.example.domain.LectureDrillPref
 import com.example.domain.LectureDrillSource
 import com.example.domain.LectureDrillVersion
@@ -267,91 +268,8 @@ class QBankRepository(context: Context) {
         QBankRepoSyncEngine.ensureLocalNativeIndexesUpToDate(contentDir)
     }
 
-    fun applyEditOverlay(card: QuestionCard, edit: CardEditOverride?): QuestionCard {
-        if (edit == null) return card
-        return try {
-            val fields = JSONObject(edit.fieldsJson)
-            val newChoices = card.choices.toMutableMap()
-            for (letter in listOf("A", "B", "C", "D")) {
-                if (fields.has(letter)) {
-                    val v = fields.optString(letter, "").trim()
-                    if (v.isNotEmpty()) newChoices[letter] = v else newChoices.remove(letter)
-                }
-            }
-            val newAns = if (fields.has("answer")) fields.optString("answer", card.answer) else card.answer
-            card.copy(
-                q = if (fields.has("q")) fields.optString("q", card.q) else card.q,
-                choices = newChoices,
-                answer = newAns,
-                answers = if (fields.has("answer")) {
-                    if (newAns.isNotBlank()) listOf(newAns) else emptyList()
-                } else card.answers,
-                answerText = if (fields.has("answerText")) fields.optString("answerText", card.answerText) else card.answerText,
-                subjectArea = if (fields.has("subjectArea")) fields.optString("subjectArea", card.subjectArea) else card.subjectArea,
-                topic = if (fields.has("topic")) fields.optString("topic", card.topic) else card.topic,
-                subtopic = if (fields.has("subtopic")) fields.optString("subtopic", card.subtopic) else card.subtopic,
-                subsubtopic = if (fields.has("subsubtopic")) fields.optString("subsubtopic", card.subsubtopic) else card.subsubtopic,
-                type = if (fields.has("type")) fields.optString("type", card.type) else card.type,
-                myNotes = if (fields.has("myNotes")) fields.optString("myNotes", card.myNotes) else card.myNotes,
-                correction = if (fields.has("correction")) fields.optString("correction", card.correction) else card.correction,
-                basis = if (fields.has("basis")) fields.optString("basis", card.basis) else card.basis,
-                flag = if (fields.has("flag")) fields.optString("flag", card.flag) else card.flag,
-                status = if (fields.has("status")) fields.optString("status", card.status) else card.status,
-                source = if (fields.has("source")) fields.optString("source", card.source) else card.source,
-                edited = true,
-            )
-        } catch (_: Exception) {
-            card
-        }
-    }
-
-    private fun baseFieldValue(baseCard: QuestionCard, key: String): String = when (key) {
-        "q" -> baseCard.q
-        "A", "B", "C", "D" -> baseCard.choices[key].orEmpty()
-        "answer" -> baseCard.answer
-        "answerText" -> baseCard.answerText
-        "subjectArea" -> baseCard.subjectArea
-        "topic" -> baseCard.topic
-        "subtopic" -> baseCard.subtopic
-        "subsubtopic" -> baseCard.subsubtopic
-        "type" -> baseCard.type
-        "myNotes" -> baseCard.myNotes
-        "correction" -> baseCard.correction
-        "basis" -> baseCard.basis
-        "flag" -> baseCard.flag
-        "status" -> baseCard.status
-        "source" -> baseCard.source
-        else -> ""
-    }
-
-    private fun buildMergedEditEntity(
-        baseCard: QuestionCard,
-        updatedFields: Map<String, String>,
-        existing: CardEditEntity?,
-    ): CardEditEntity? {
-        val fieldsJson = existing?.let { runCatching { JSONObject(it.fieldsJson) }.getOrNull() } ?: JSONObject()
-        val originalJson = existing?.let { runCatching { JSONObject(it.originalJson) }.getOrNull() } ?: JSONObject()
-        for ((k, newVal) in updatedFields) {
-            val orig = baseFieldValue(baseCard, k)
-            if (newVal == orig) {
-                fieldsJson.remove(k)
-                originalJson.remove(k)
-            } else {
-                fieldsJson.put(k, newVal)
-                originalJson.put(k, orig)
-            }
-        }
-        return if (fieldsJson.length() == 0) {
-            null
-        } else {
-            CardEditEntity(
-                cardId = baseCard.id,
-                fieldsJson = fieldsJson.toString(),
-                originalJson = originalJson.toString(),
-                updatedAt = System.currentTimeMillis(),
-            )
-        }
-    }
+    fun applyEditOverlay(card: QuestionCard, edit: CardEditOverride?): QuestionCard =
+        Companion.applyEditOverlay(card, edit)
 
     suspend fun saveSrs(state: SrsState) {
         dao.upsertSrs(state.toEntity())
@@ -1075,5 +993,106 @@ class QBankRepository(context: Context) {
         createdAt = createdAt,
         updatedAt = updatedAt,
     )
+
+    companion object {
+        fun applyEditOverlay(card: QuestionCard, edit: CardEditOverride?): QuestionCard {
+            if (edit == null) return card
+            return try {
+                val fields = JSONObject(edit.fieldsJson)
+                val newChoices = card.choices.toMutableMap()
+                for (letter in listOf("A", "B", "C", "D")) {
+                    if (fields.has(letter)) {
+                        val v = fields.optString(letter, "").trim()
+                        if (v.isNotEmpty()) newChoices[letter] = v else newChoices.remove(letter)
+                    }
+                }
+                val newAns = if (fields.has("answer")) fields.optString("answer", card.answer) else card.answer
+                card.copy(
+                    q = if (fields.has("q")) fields.optString("q", card.q) else card.q,
+                    choices = newChoices,
+                    answer = newAns,
+                    answers = if (fields.has("answer")) {
+                        if (newAns.isNotBlank()) listOf(newAns) else emptyList()
+                    } else card.answers,
+                    answerText = if (fields.has("answerText")) fields.optString("answerText", card.answerText) else card.answerText,
+                    subjectArea = if (fields.has("subjectArea")) fields.optString("subjectArea", card.subjectArea) else card.subjectArea,
+                    topic = if (fields.has("topic")) fields.optString("topic", card.topic) else card.topic,
+                    subtopic = if (fields.has("subtopic")) fields.optString("subtopic", card.subtopic) else card.subtopic,
+                    subsubtopic = if (fields.has("subsubtopic")) fields.optString("subsubtopic", card.subsubtopic) else card.subsubtopic,
+                    type = if (fields.has("type")) fields.optString("type", card.type) else card.type,
+                    myNotes = if (fields.has("myNotes")) fields.optString("myNotes", card.myNotes) else card.myNotes,
+                    correction = if (fields.has("correction")) fields.optString("correction", card.correction) else card.correction,
+                    basis = if (fields.has("basis")) fields.optString("basis", card.basis) else card.basis,
+                    flag = if (fields.has("flag")) fields.optString("flag", card.flag) else card.flag,
+                    status = if (fields.has("status")) {
+                        FiledUnder.CardStatusOption.normalizeStoredValue(fields.optString("status", card.status))
+                    } else card.status,
+                    source = if (fields.has("source")) fields.optString("source", card.source) else card.source,
+                    edited = true,
+                )
+            } catch (_: Exception) {
+                card
+            }
+        }
+
+        fun baseFieldValue(baseCard: QuestionCard, key: String): String = when (key) {
+            "q" -> baseCard.q
+            "A", "B", "C", "D" -> baseCard.choices[key].orEmpty()
+            "answer" -> baseCard.answer
+            "answerText" -> baseCard.answerText
+            "subjectArea" -> baseCard.subjectArea
+            "topic" -> baseCard.topic
+            "subtopic" -> baseCard.subtopic
+            "subsubtopic" -> baseCard.subsubtopic
+            "type" -> baseCard.type
+            "myNotes" -> baseCard.myNotes
+            "correction" -> baseCard.correction
+            "basis" -> baseCard.basis
+            "flag" -> baseCard.flag
+            "status" -> baseCard.status
+            "source" -> baseCard.source
+            else -> ""
+        }
+
+        fun buildMergedEditEntity(
+            baseCard: QuestionCard,
+            updatedFields: Map<String, String>,
+            existing: CardEditEntity?,
+            nowMs: Long = System.currentTimeMillis(),
+        ): CardEditEntity? {
+            val fieldsJson = existing?.let { runCatching { JSONObject(it.fieldsJson) }.getOrNull() } ?: JSONObject()
+            val originalJson = existing?.let { runCatching { JSONObject(it.originalJson) }.getOrNull() } ?: JSONObject()
+            for ((k, newVal) in updatedFields) {
+                val orig = baseFieldValue(baseCard, k)
+                val effectiveNew = if (k == "status") {
+                    FiledUnder.CardStatusOption.normalizeStoredValue(newVal)
+                } else {
+                    newVal
+                }
+                val matchesOrig = if (k == "status") {
+                    effectiveNew == FiledUnder.CardStatusOption.normalizeStoredValue(orig)
+                } else {
+                    effectiveNew == orig
+                }
+                if (matchesOrig) {
+                    fieldsJson.remove(k)
+                    originalJson.remove(k)
+                } else {
+                    fieldsJson.put(k, effectiveNew)
+                    originalJson.put(k, orig)
+                }
+            }
+            return if (fieldsJson.length() == 0) {
+                null
+            } else {
+                CardEditEntity(
+                    cardId = baseCard.id,
+                    fieldsJson = fieldsJson.toString(),
+                    originalJson = originalJson.toString(),
+                    updatedAt = nowMs,
+                )
+            }
+        }
+    }
 }
 

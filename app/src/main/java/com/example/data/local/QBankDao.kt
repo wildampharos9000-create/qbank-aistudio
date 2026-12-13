@@ -38,6 +38,9 @@ interface QBankDao {
     @Insert
     suspend fun insertAttempt(entity: AttemptLogEntity)
 
+    @Insert
+    suspend fun insertAttempts(entities: List<AttemptLogEntity>)
+
     @Query("DELETE FROM attempt_logs WHERE id = (SELECT MAX(id) FROM attempt_logs WHERE cardId = :cardId)")
     suspend fun deleteLatestAttempt(cardId: String)
 
@@ -136,8 +139,14 @@ interface QBankDao {
     @Query("SELECT * FROM drill_progress")
     fun observeDrillProgress(): Flow<List<DrillProgressEntity>>
 
+    @Query("SELECT * FROM drill_progress")
+    suspend fun getAllDrillProgressOnce(): List<DrillProgressEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertDrillProgress(entity: DrillProgressEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAllDrillProgress(entities: List<DrillProgressEntity>)
 
     @Query("DELETE FROM drill_progress WHERE drillId = :drillId")
     suspend fun clearDrillProgress(drillId: String)
@@ -157,6 +166,9 @@ interface QBankDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSavedSet(entity: SavedSetEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAllSavedSets(entities: List<SavedSetEntity>)
 
     @Query("DELETE FROM saved_sets WHERE id = :id")
     suspend fun deleteSavedSet(id: String)
@@ -287,6 +299,17 @@ interface QBankDao {
         if (newBookmarks.isNotEmpty()) insertBookmarks(newBookmarks)
         if (noteUpserts.isNotEmpty()) upsertAllUserNotes(noteUpserts)
         if (tagChangeUpserts.isNotEmpty()) upsertAllTagChanges(tagChangeUpserts)
+    }
+
+    @Transaction
+    suspend fun applyStudyStateExtrasBatch(
+        newAttempts: List<AttemptLogEntity>,
+        reviewSetUpserts: List<SavedSetEntity>,
+        drillProgressUpserts: List<DrillProgressEntity>,
+    ) {
+        if (newAttempts.isNotEmpty()) insertAttempts(newAttempts)
+        if (reviewSetUpserts.isNotEmpty()) upsertAllSavedSets(reviewSetUpserts)
+        if (drillProgressUpserts.isNotEmpty()) upsertAllDrillProgress(drillProgressUpserts)
     }
 
     @Query(

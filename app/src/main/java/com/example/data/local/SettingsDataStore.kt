@@ -91,16 +91,21 @@ class SettingsDataStore(private val context: Context) {
             newPerDay = prefs[Keys.NEW_PER_DAY] ?: 20,
             readerFontStep = (prefs[Keys.READER_FONT_STEP] ?: 2).coerceIn(0, 4),
             readerSerif = prefs[Keys.READER_SERIF] ?: false,
-            ghOwner = prefs[Keys.GH_OWNER] ?: "",
-            ghRepo = prefs[Keys.GH_REPO] ?: "",
+            ghOwner = prefs[Keys.GH_OWNER]?.trim()?.ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_OWNER }
+                ?: ContentUpdateEngine.DEFAULT_CONTENT_OWNER,
+            ghRepo = prefs[Keys.GH_REPO]?.trim()?.ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_REPO }
+                ?: ContentUpdateEngine.DEFAULT_CONTENT_REPO,
             ghToken = prefs[Keys.GH_TOKEN] ?: "",
             ghUploadEnabled = prefs[Keys.GH_UPLOAD_ENABLED] ?: false,
             lastSyncAt = prefs[Keys.LAST_SYNC_AT] ?: 0L,
             lastSyncOk = prefs[Keys.LAST_SYNC_OK] ?: true,
             lastSyncMsg = prefs[Keys.LAST_SYNC_MSG] ?: "",
-            contentOwner = prefs[Keys.CONTENT_OWNER] ?: ContentUpdateEngine.DEFAULT_CONTENT_OWNER,
-            contentRepo = prefs[Keys.CONTENT_REPO] ?: ContentUpdateEngine.DEFAULT_CONTENT_REPO,
-            contentBranch = prefs[Keys.CONTENT_BRANCH] ?: ContentUpdateEngine.DEFAULT_CONTENT_BRANCH,
+            contentOwner = prefs[Keys.CONTENT_OWNER]?.trim()?.ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_OWNER }
+                ?: ContentUpdateEngine.DEFAULT_CONTENT_OWNER,
+            contentRepo = prefs[Keys.CONTENT_REPO]?.trim()?.ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_REPO }
+                ?: ContentUpdateEngine.DEFAULT_CONTENT_REPO,
+            contentBranch = prefs[Keys.CONTENT_BRANCH]?.trim()?.ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_BRANCH }
+                ?: ContentUpdateEngine.DEFAULT_CONTENT_BRANCH,
             lastContentCheckAt = prefs[Keys.LAST_CONTENT_CHECK_AT] ?: 0L,
             lastContentUpdateMsg = prefs[Keys.LAST_CONTENT_UPDATE_MSG] ?: "",
             contentUpdateReady = prefs[Keys.CONTENT_UPDATE_READY] ?: false,
@@ -253,6 +258,48 @@ class SettingsDataStore(private val context: Context) {
             current[path] = clamped
             prefs[Keys.NOTE_POSITIONS_JSON] = encodeNotePositions(current)
         }
+    }
+
+    /** Non-destructively merges imported completed reading packs into DataStore. Returns newly added count. */
+    suspend fun mergePacksDone(incoming: Set<String>): Int {
+        if (incoming.isEmpty()) return 0
+        var added = 0
+        context.settingsDataStore.edit { prefs ->
+            val current = (prefs[Keys.PACKS_DONE] ?: emptySet()).toMutableSet()
+            for (raw in incoming) {
+                val clean = raw.trim()
+                if (clean.isNotEmpty() && current.add(clean)) {
+                    added++
+                }
+            }
+            if (added > 0) {
+                prefs[Keys.PACKS_DONE] = current
+            }
+        }
+        return added
+    }
+
+    /** Non-destructively merges imported reading positions, keeping the furthest progress per note. */
+    suspend fun mergeNotePositions(incoming: Map<String, Float>): Int {
+        if (incoming.isEmpty()) return 0
+        var updated = 0
+        context.settingsDataStore.edit { prefs ->
+            val current = parseNotePositions(prefs[Keys.NOTE_POSITIONS_JSON]).toMutableMap()
+            for ((rawPath, rawFrac) in incoming) {
+                val path = rawPath.trim()
+                if (path.isEmpty() || !rawFrac.isFinite()) continue
+                val clamped = rawFrac.coerceIn(0f, 1f)
+                val prev = current[path]
+                if (prev == null || clamped > prev) {
+                    current[path] = clamped
+                    updated++
+                }
+            }
+            if (updated > 0) {
+                prefs[Keys.NOTE_POSITIONS_JSON] = encodeNotePositions(current)
+            }
+        }
+        return updated
     }
 
     suspend fun toggleSavedSection(section: SavedNoteSection): Boolean {

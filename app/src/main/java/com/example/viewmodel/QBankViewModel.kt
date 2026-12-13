@@ -3238,7 +3238,7 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     fun setGitHubUploadEnabled(enabled: Boolean) = viewModelScope.launch {
         repo.setGitHubUploadEnabled(enabled)
         emitToast(
-            if (enabled) "Uploads unlocked (live 'qbank' repo stays protected)"
+            if (enabled) "GitHub uploads enabled"
             else "Read-only safety lock enabled",
         )
     }

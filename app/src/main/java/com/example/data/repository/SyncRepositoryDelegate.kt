@@ -39,10 +39,20 @@ internal class SyncRepositoryDelegate(
         val srs = dao.getAllSrsOnce()
         val notes = dao.getAllUserNotesOnce()
         val bookmarks = dao.getAllBookmarksOnce()
+        val attempts = dao.getAllAttemptLogsOnce()
+        val reviewSets = dao.getAllSavedSetsOnce()
+        val drillProgress = dao.getAllDrillProgressOnce()
+        val packsDone = settingsStore.packsDoneFlow.first()
+        val notesPos = settingsStore.notePositionsFlow.first()
         SyncMergeEngine.buildStudyStateJson(
             srs = srs,
             notes = notes,
             bookmarks = bookmarks,
+            attempts = attempts,
+            reviewSets = reviewSets,
+            drillProgress = drillProgress,
+            packsDone = packsDone,
+            notesPos = notesPos,
         )
     }
 
@@ -109,11 +119,17 @@ internal class SyncRepositoryDelegate(
             SyncMergeEngine.FORMAT_STUDY_STATE -> {
                 val progCount = applyPhoneProgressJson(jsonText).getOrElse { return Result.failure(it) }
                 val editsRes = applyPhoneEditsJson(jsonText).getOrElse { return Result.failure(it) }
+                val extrasRes = applyStudyStateExtrasJson(jsonText).getOrElse { return Result.failure(it) }
                 val parts = buildList {
                     if (editsRes.cardsFlaggedOrSuspendedCount > 0) add("${editsRes.cardsFlaggedOrSuspendedCount} flag/suspend(s)")
                     if (editsRes.notesCount > 0) add("${editsRes.notesCount} note(s)")
                     if (editsRes.starredCount > 0) add("${editsRes.starredCount} star(s)")
                     if (progCount > 0) add("$progCount SRS card(s)")
+                    if (extrasRes.attemptsCount > 0) add("${extrasRes.attemptsCount} attempt(s)")
+                    if (extrasRes.reviewSetsCount > 0) add("${extrasRes.reviewSetsCount} review set(s)")
+                    if (extrasRes.drillProgressCount > 0) add("${extrasRes.drillProgressCount} drill item(s)")
+                    if (extrasRes.packsDoneCount > 0) add("${extrasRes.packsDoneCount} done pack(s)")
+                    if (extrasRes.notesPosCount > 0) add("${extrasRes.notesPosCount} reading pos(s)")
                 }
                 Result.success(
                     if (parts.isEmpty()) "Study state JSON was already up to date."
@@ -217,10 +233,16 @@ internal class SyncRepositoryDelegate(
 
     suspend fun uploadToGitHub(): Result<String> {
         val cfg = settingsStore.settingsFlow.first()
+        val targetOwner = cfg.ghOwner.trim()
+            .ifEmpty { cfg.contentOwner.trim() }
+            .ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_OWNER }
+        val targetRepo = cfg.ghRepo.trim()
+            .ifEmpty { cfg.contentRepo.trim() }
+            .ifEmpty { ContentUpdateEngine.DEFAULT_CONTENT_REPO }
         val blockReason = QBankRepoSyncEngine.validateUploadAllowed(
             uploadEnabled = cfg.ghUploadEnabled,
-            owner = cfg.ghOwner,
-            repo = cfg.ghRepo,
+            owner = targetOwner,
+            repo = targetRepo,
             token = cfg.ghToken,
         )
         if (blockReason != null) {
@@ -235,8 +257,8 @@ internal class SyncRepositoryDelegate(
         val progJson = buildPhoneProgressJson()
 
         val r1 = syncClient.uploadJsonFile(
-            owner = cfg.ghOwner,
-            repo = cfg.ghRepo,
+            owner = targetOwner,
+            repo = targetRepo,
             token = cfg.ghToken,
             path = "sync/phone-edits.json",
             jsonText = editsJson,
@@ -249,8 +271,8 @@ internal class SyncRepositoryDelegate(
         }
 
         val r2 = syncClient.uploadJsonFile(
-            owner = cfg.ghOwner,
-            repo = cfg.ghRepo,
+            owner = targetOwner,
+            repo = targetRepo,
             token = cfg.ghToken,
             path = "sync/phone-progress.json",
             jsonText = progJson,
@@ -262,7 +284,7 @@ internal class SyncRepositoryDelegate(
             return Result.failure(IllegalStateException(msg))
         }
 
-        val msg = "Uploaded edits & progress to ${cfg.ghOwner}/${cfg.ghRepo}."
+        val msg = "Uploaded edits & progress to $targetOwner/$targetRepo."
         settingsStore.recordSyncResult(true, msg)
         return Result.success(msg)
     }
@@ -301,6 +323,42 @@ internal class SyncRepositoryDelegate(
                     noteUpserts = merged.noteUpserts,
                     tagChangeUpserts = merged.tagChangeUpserts,
                 )
+            }
+            Result.success(merged)
+        }
+
+    private suspend fun applyStudyStateExtrasJson(jsonText: String): Result<SyncMergeEngine.StudyStateExtrasMergeResult> =
+        withContext(Dispatchers.IO) {
+            val existingAttempts = dao.getAllAttemptLogsOnce()
+            val existingSets = dao.getAllSavedSetsOnce().associateBy { it.id }
+            val existingDrills = dao.getAllDrillProgressOnce().associateBy { it.drillId to it.itemId }
+            val existingPacksDone = settingsStore.packsDoneFlow.first()
+            val existingNotesPos = settingsStore.notePositionsFlow.first()
+
+            val merged = SyncMergeEngine.mergeStudyStateExtras(
+                jsonText = jsonText,
+                existingAttempts = existingAttempts,
+                existingReviewSets = existingSets,
+                existingDrillProgress = existingDrills,
+                existingPacksDone = existingPacksDone,
+                existingNotesPos = existingNotesPos,
+            ).getOrElse { return@withContext Result.failure(it) }
+
+            if (merged.newAttempts.isNotEmpty() ||
+                merged.reviewSetUpserts.isNotEmpty() ||
+                merged.drillProgressUpserts.isNotEmpty()
+            ) {
+                dao.applyStudyStateExtrasBatch(
+                    newAttempts = merged.newAttempts,
+                    reviewSetUpserts = merged.reviewSetUpserts,
+                    drillProgressUpserts = merged.drillProgressUpserts,
+                )
+            }
+            if (merged.newPacksDone.isNotEmpty()) {
+                settingsStore.mergePacksDone(merged.newPacksDone)
+            }
+            if (merged.mergedNotesPos.isNotEmpty()) {
+                settingsStore.mergeNotePositions(merged.mergedNotesPos)
             }
             Result.success(merged)
         }

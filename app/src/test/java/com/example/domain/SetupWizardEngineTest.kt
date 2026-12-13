@@ -90,11 +90,11 @@ class SetupWizardEngineTest {
     }
 
     @Test
-    fun defaultsShipCompletelyEmptyWithNoHardcodedExternalRepos() {
+    fun defaultsShipEmptySlateWithPrefilledQBankRepoAndUploadsOff() {
         assertTrue(BuiltInDrills.packs.isEmpty())
-        assertEquals("", ContentUpdateEngine.DEFAULT_CONTENT_OWNER)
-        assertEquals("", ContentUpdateEngine.DEFAULT_CONTENT_REPO)
-        assertFalse(
+        assertEquals("wildampharos9000-create", ContentUpdateEngine.DEFAULT_CONTENT_OWNER)
+        assertEquals("qbank", ContentUpdateEngine.DEFAULT_CONTENT_REPO)
+        assertTrue(
             ContentUpdateEngine.hasConfiguredSource(
                 ContentUpdateEngine.DEFAULT_CONTENT_OWNER,
                 ContentUpdateEngine.DEFAULT_CONTENT_REPO,
@@ -104,9 +104,10 @@ class SetupWizardEngineTest {
         assertEquals("", FigureHelper.DEFAULT_FIGURES_REPO)
         val defaults = AppSettings()
         assertEquals(ContentMode.EMPTY, defaults.contentMode)
-        assertEquals("", defaults.ghOwner)
-        assertEquals("", defaults.ghRepo)
-        assertEquals("", defaults.contentOwner)
-        assertEquals("", defaults.contentRepo)
+        assertEquals("wildampharos9000-create", defaults.ghOwner)
+        assertEquals("qbank", defaults.ghRepo)
+        assertEquals("wildampharos9000-create", defaults.contentOwner)
+        assertEquals("qbank", defaults.contentRepo)
+        assertFalse(defaults.ghUploadEnabled)
     }
 }
