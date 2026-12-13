@@ -669,6 +669,8 @@ fun QBankApp(viewModel: QBankViewModel) {
                         onImportWorkbookFiles = viewModel::importWorkbookFiles,
                         onBuildProgressJson = viewModel::buildProgressJson,
                         onBuildEditsJson = viewModel::buildEditsJson,
+                        onImportPhoneSyncFromGitHub = viewModel::importPhoneSyncFromGitHub,
+                        onImportPhoneSyncFiles = viewModel::importPhoneSyncFiles,
                         onResetProgress = viewModel::resetAllProgress,
                         onOpenSetupWizard = { viewModel.openSetupWizard() },
                         onStartGuidedTour = viewModel::startGuidedTour,

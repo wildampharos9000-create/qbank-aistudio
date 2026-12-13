@@ -665,19 +665,31 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val cfg = repo.settingsFlow.first()
             if (SetupWizardEngine.needsFreshStartReset(cfg.freshStartEpoch)) {
-                repo.performFreshStartReset(
-                    options = SetupWizardEngine.FreshStartOptions(),
-                    epoch = SetupWizardEngine.CURRENT_FRESH_START_EPOCH,
-                )
-                clearLoadedContentInMemory()
-                _hasDownloadedContent.value = repo.hasDownloadedContent()
-                _setupSelectedContent.value = ContentMode.EMPTY
-                _setupStep.value = SetupWizardEngine.SetupStep.WELCOME
-                _setupWantTour.value = true
-                _setupCanDismiss.value = false
-                _setupImportSummary.value = null
-                _showSetupWizard.value = true
-                _isSetupReady.value = true
+                val preserveExisting = cfg.setupCompleted || repo.hasAnyUserStudyData()
+                if (preserveExisting) {
+                    repo.setFreshStartEpoch(SetupWizardEngine.CURRENT_FRESH_START_EPOCH)
+                    loadContentForMode(cfg.contentMode)
+                    _isSetupReady.value = true
+                    if (cfg.contentMode == ContentMode.IMPORTED &&
+                        ContentUpdateEngine.hasConfiguredSource(cfg.contentOwner, cfg.contentRepo)
+                    ) {
+                        scheduleDailyContentCheck()
+                    }
+                } else {
+                    repo.performFreshStartReset(
+                        options = SetupWizardEngine.FreshStartOptions(),
+                        epoch = SetupWizardEngine.CURRENT_FRESH_START_EPOCH,
+                    )
+                    clearLoadedContentInMemory()
+                    _hasDownloadedContent.value = repo.hasDownloadedContent()
+                    _setupSelectedContent.value = ContentMode.EMPTY
+                    _setupStep.value = SetupWizardEngine.SetupStep.WELCOME
+                    _setupWantTour.value = true
+                    _setupCanDismiss.value = false
+                    _setupImportSummary.value = null
+                    _showSetupWizard.value = true
+                    _isSetupReady.value = true
+                }
             } else if (!cfg.setupCompleted) {
                 loadContentForMode(cfg.contentMode)
                 _setupSelectedContent.value = if (cfg.contentMode == ContentMode.IMPORTED && repo.hasDownloadedContent()) {
@@ -3190,6 +3202,47 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
             val res = repo.uploadToGitHub()
             _isSyncing.value = false
             emitToast(res.getOrElse { it.message ?: "Sync failed" })
+        }
+    }
+
+    fun importPhoneSyncFromGitHub() {
+        if (_isSyncing.value) return
+        viewModelScope.launch {
+            _isSyncing.value = true
+            val res = repo.importPhoneSyncFromGitHub()
+            _isSyncing.value = false
+            emitToast(res.getOrElse { it.message ?: "Import failed" })
+        }
+    }
+
+    fun importPhoneSyncFiles(uris: List<Uri>) {
+        if (uris.isEmpty() || _isSyncing.value) return
+        viewModelScope.launch {
+            _isSyncing.value = true
+            val app = getApplication<Application>()
+            val messages = ArrayList<String>()
+            var lastError: String? = null
+            withContext(Dispatchers.IO) {
+                for (uri in uris) {
+                    val text = runCatching {
+                        app.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    }.getOrNull()
+                    if (text.isNullOrBlank()) {
+                        lastError = "Could not read selected file."
+                        continue
+                    }
+                    val res = repo.importPhoneSyncJson(text)
+                    res.onSuccess { messages.add(it) }
+                        .onFailure { lastError = it.message ?: "Import failed" }
+                }
+            }
+            _isSyncing.value = false
+            val toast = when {
+                messages.isNotEmpty() && lastError == null -> messages.joinToString(" ")
+                messages.isNotEmpty() -> "${messages.joinToString(" ")} ($lastError)"
+                else -> lastError ?: "Nothing imported."
+            }
+            emitToast(toast)
         }
     }
 

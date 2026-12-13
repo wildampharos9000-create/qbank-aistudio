@@ -182,14 +182,14 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Multivariable functions, partial derivatives & gradients — concepts & definitions (0)
         - Multivariable functions, partial derivatives & gradients — calculations & applications (0)
 
-### Chemistry for Engineers  (198)
+### Chemistry for Engineers  (199)
 > Group: MESL
 > NEUST: Chemistry for Engineers
-- **Chemistry** (198)
-    - Atomic structure & elements (91)
+- **Chemistry** (199)
+    - Atomic structure & elements (92)
         - Stoichiometry & Reactions (49)
         - Atomic Structure & Periodicity (23)
-        - Chemical Bonding (24)
+        - Chemical Bonding (25)
     - Solutions, acids & bases (35)
         - Solutions, acids & bases — concepts & definitions (28)
         - Solutions, acids & bases — calculations & applications (7)
@@ -243,7 +243,7 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Double/triple integrals & polar/parametric areas — concepts & definitions (0)
         - Double/triple integrals & polar/parametric areas — calculations & applications (0)
 
-### Physics for Engineers  (154)
+### Physics for Engineers  (155)
 > Group: MESL
 > NEUST: Physics for Engineers (Calculus Based); unified from Physics 1 & 2
 - **Units, dimensions & conversions** (122)
@@ -308,7 +308,7 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
     - Maxwell's equations & EM waves (0)
         - Maxwell's Equations (0)
         - EM Waves (0)
-- **Waves, sound, optics & modern physics** (32)
+- **Waves, sound, optics & modern physics** (33)
     - Oscillations, waves & sound (9)
         - Simple Harmonic Motion (SHM) (0)
         - Mechanical Waves (3)
@@ -317,9 +317,9 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Geometric Optics (10)
         - Interference (1)
         - Diffraction (0)
-    - Modern physics (8)
+    - Modern physics (9)
         - Special Relativity (6)
-        - Quantum Physics (4)
+        - Quantum Physics (5)
     - Electricity & magnetism (2)
         - Electricity & magnetism — concepts & definitions (2)
         - Electricity & magnetism — calculations & applications (0)
@@ -405,12 +405,12 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Euler, RK4 & power series / Frobenius methods — concepts & definitions (0)
         - Euler, RK4 & power series / Frobenius methods — calculations & applications (0)
 
-### Thermodynamics 1  (1719)
+### Thermodynamics 1  (1727)
 > Group: PIPE
 > NEUST: Thermodynamics 1
-- **Thermodynamic fundamentals & properties** (489)
-    - Properties, state & systems (126)
-        - Properties and State (125)
+- **Thermodynamic fundamentals & properties** (495)
+    - Properties, state & systems (132)
+        - Properties and State (131)
         - Systems of equations (1)
     - Heat, work & energy forms (138)
         - Energy Forms (119)
@@ -423,7 +423,7 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
     - Specific heat & calorimetry (90)
         - Specific heat & calorimetry — concepts & definitions (30)
         - Specific heat & calorimetry — calculations & applications (60)
-- **Pure substances & steam properties** (304)
+- **Pure substances & steam properties** (306)
     - Saturation & phase change (169)
         - Saturation pressure, temperature & latent heat (106)
         - Subcooled liquid, wet & superheated vapor (63)
@@ -433,8 +433,8 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Steam quality (dryness fraction) & moisture (67)
         - Steam tables, enthalpy, entropy & specific volume (73)
         - Property Tables (26)
-    - Critical & triple point (20)
-        - Critical & triple point — concepts & definitions (19)
+    - Critical & triple point (22)
+        - Critical & triple point — concepts & definitions (21)
         - Critical & triple point — calculations & applications (1)
 - **Ideal gases & processes** (501)
     - Gas processes (236)
@@ -651,20 +651,20 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Analysis of Variance (ANOVA) (0)
         - Design of Experiments (DOE) & Quality Control (0)
 
-### Engineering Management  (232)
+### Engineering Management  (213)
 > Group: MESL
 > NEUST: Engineering Management
-- **Management & organization** (232)
-    - Management & organization (19)
-        - Management Theory (10)
-        - Roles & Functions (2)
+- **Management & organization** (213)
+    - Management & organization (0)
+        - Management Theory (0)
+        - Roles & Functions (0)
         - Controlling (0)
         - Project Management (PMBOK Framework) (0)
-        - Network Scheduling (4)
+        - Network Scheduling (0)
         - Project Cost & Risk Control (0)
-        - Production & Operations Management (1)
+        - Production & Operations Management (0)
         - Quality & Reliability Management (0)
-        - Technology & Innovation Management (3)
+        - Technology & Innovation Management (0)
     - Economics & goods (82)
         - Economics & goods — concepts & definitions (82)
         - Economics & goods — calculations & applications (0)
@@ -915,17 +915,17 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Payback Period (simple and discounted) (10)
 - **Terminologies** (1)
 
-### Fluid Mechanics  (764)
+### Fluid Mechanics  (769)
 > Group: PIPE
 > NEUST: Fluid Mechanics
-- **Fluid properties** (128)
-    - Density & specific gravity (69)
-        - Continuum & Properties (69)
-    - Surface tension & other properties (28)
-        - Surface & Vapor Effects (18)
+- **Fluid properties** (133)
+    - Density & specific gravity (70)
+        - Continuum & Properties (70)
+    - Surface tension & other properties (30)
+        - Surface & Vapor Effects (20)
         - Rigid-Body Motion of Fluids (15)
-    - Viscosity (31)
-        - Viscosity (31)
+    - Viscosity (33)
+        - Viscosity (33)
 - **Fluid statics & pressure** (254)
     - Manometers & pressure measurement (68)
         - U-tube, differential & inclined manometers (21)
@@ -979,12 +979,12 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Open Channel Flow (3)
         - Flow Measurement (14)
 
-### Heat Transfer  (421)
+### Heat Transfer  (422)
 > Group: PIPE
 > NEUST: Heat Transfer
-- **Conduction** (172)
-    - Conductivity concepts (50)
-        - Conductivity concepts — concepts & definitions (0)
+- **Conduction** (173)
+    - Conductivity concepts (51)
+        - Conductivity concepts — concepts & definitions (1)
         - Conductivity concepts — calculations & applications (50)
     - Plane & composite walls (86)
         - Thermal Resistance Networks (81)
@@ -1028,7 +1028,7 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Log-Mean Temperature Difference (LMTD) method and correction factor (F) (22)
         - Effectiveness-NTU (\varepsilon-\text{NTU}) method (C_{\min}, C_{\max}, (1)
 
-### Machine Shop Theory  (829)
+### Machine Shop Theory  (842)
 > Group: MDSP
 > NEUST: Machine Shop Theory
 - **Measuring tools & metrology** (99)
@@ -1053,18 +1053,18 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
     - Tolerances — fundamentals (2)
         - Tolerances — concepts & definitions (2)
         - Tolerances — calculations & applications (0)
-- **Machine tools & operations** (659)
+- **Machine tools & operations** (672)
     - Lathe & turning (163)
         - Lathe parts, chucks, centers & taper turning (81)
         - Thread cutting & lathe operations (59)
         - Lathe Construction (26)
         - Workholding (10)
         - Machining Parameters (43)
-    - Drilling, boring & reaming (117)
-        - Operations & Calculations (50)
+    - Drilling, boring & reaming (130)
+        - Operations & Calculations (56)
         - Drilling Machines (82)
-        - Twist Drill Geometry (54)
-        - Operations (14)
+        - Twist Drill Geometry (60)
+        - Operations (15)
     - Grinding & surface finishing (107)
         - Grinding Wheels (83)
         - Grinding Machines (57)
@@ -1090,7 +1090,7 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Jigs, fixtures & gear cutting — concepts & definitions (16)
         - Jigs, fixtures & gear cutting — calculations & applications (0)
 
-### Mechanics of Deformable Bodies  (881)
+### Mechanics of Deformable Bodies  (868)
 > Group: MDSP
 > NEUST: Mechanics of Deformable Bodies
 - **Simple stress & strain** (421)
@@ -1110,9 +1110,9 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
     - Stress states (21)
         - Stress states — concepts & definitions (18)
         - Stress states — calculations & applications (3)
-- **Torsion** (150)
-    - Torsion of shafts (150)
-        - Torsional shear stress (Tr/J) & angle of twist (113)
+- **Torsion** (137)
+    - Torsion of shafts (137)
+        - Torsional shear stress (Tr/J) & angle of twist (100)
         - Hollow vs. solid shafts & indeterminate torsion (78)
 - **Beams & bending** (213)
     - Beams & bending (211)
@@ -1473,12 +1473,12 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
 
 ## 4th Year - 1st Semester
 
-### Air-conditioning and Ventilation Systems  (599)
+### Air-conditioning and Ventilation Systems  (600)
 > Group: PIPE
 > NEUST: Airconditioning and Ventilation System
-- **Psychrometrics** (327)
-    - Psychrometric properties (216)
-        - Dry-bulb, wet-bulb & dew-point temperatures (116)
+- **Psychrometrics** (328)
+    - Psychrometric properties (217)
+        - Dry-bulb, wet-bulb & dew-point temperatures (117)
         - Relative humidity, humidity ratio & enthalpy (122)
     - Psychrometric processes (85)
         - Sensible heating & cooling (27)
@@ -1540,7 +1540,7 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - PID tuning, instrumentation & final control elements — concepts & definitions (0)
         - PID tuning, instrumentation & final control elements — calculations & applications (0)
 
-### Machine Design 1  (1558)
+### Machine Design 1  (1557)
 > Group: MDSP
 > NEUST: Machine Design 1
 - **Design stress, factor of safety & fatigue** (186)
@@ -1591,9 +1591,9 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
     - Flexible couplings (3)
         - Flexible couplings — concepts & definitions (3)
         - Flexible couplings — calculations & applications (0)
-- **Bolts, screws & power screws** (438)
-    - Thread forms & standards (184)
-        - Unified, metric, square, Acme & buttress threads (107)
+- **Bolts, screws & power screws** (437)
+    - Thread forms & standards (183)
+        - Unified, metric, square, Acme & buttress threads (106)
         - Pitch, lead, major/minor/pitch diameters (75)
         - Thread Standards (103)
     - Fastener types & hardware (78)
@@ -1838,15 +1838,15 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
 
 ## 4th Year - 2nd Semester
 
-### Basic Occupational Safety and Health  (87)
+### Basic Occupational Safety and Health  (88)
 > Group: MESL
 > NEUST: Basic Occupational Safety and Health
-- **Fire protection & industrial safety** (87)
+- **Fire protection & industrial safety** (88)
     - Fire protection & industrial safety (20)
         - Fire protection & industrial safety — concepts & definitions (13)
         - Fire protection & industrial safety — calculations & applications (7)
-    - Fire protection (58)
-        - Fire protection — concepts & definitions (58)
+    - Fire protection (59)
+        - Fire protection — concepts & definitions (59)
         - Fire protection — calculations & applications (0)
     - Industrial safety (9)
         - Industrial safety — concepts & definitions (8)
@@ -1859,7 +1859,7 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - HIRAC, industrial hygiene, LOTO & permit-to-work — concepts & definitions (0)
         - HIRAC, industrial hygiene, LOTO & permit-to-work — calculations & applications (0)
 
-### Industrial Plant Engineering  (511)
+### Industrial Plant Engineering  (512)
 > Group: PIPE
 > NEUST: Industrial Plant Engineering
 - **Steam distribution, piping & steam traps** (187)
@@ -1910,9 +1910,9 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Water quality & treatment — calculations & applications (0)
     - Plant utilities (1)
         - Facility Planning (1)
-- **Materials handling & industrial equipment** (41)
-    - Materials handling & industrial equipment (12)
-        - Plant Maintenance (9)
+- **Materials handling & industrial equipment** (42)
+    - Materials handling & industrial equipment (13)
+        - Plant Maintenance (10)
         - Bulk Material Handling Systems (3)
         - Sugar Milling and Refining (0)
     - Cranes & hoists (8)
@@ -2081,7 +2081,7 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
         - Levers & Bell Cranks (10)
         - IC Engine Components (7)
 
-### Manufacturing and Industrial Processes  (321)
+### Manufacturing and Industrial Processes  (322)
 > Group: MDSP
 > NEUST: Manufacturing and Industrial Process with Plant Visits
 - **Casting & foundry** (87)
@@ -2109,15 +2109,15 @@ Subject area > topic > subtopic > sub-subtopic, with question counts. Same order
     - Casting processes (1)
         - Casting processes — concepts & definitions (1)
         - Casting processes — calculations & applications (0)
-- **Forming, forging & other processes** (116)
+- **Forming, forging & other processes** (117)
     - Forging (43)
         - Forging — concepts & definitions (43)
         - Forging — calculations & applications (0)
-    - Sheet-metal & press work (53)
+    - Sheet-metal & press work (54)
         - Forming Fundamentals (14)
         - Rolling (1)
         - Forging (1)
-        - Shearing Operations (36)
+        - Shearing Operations (37)
         - Bending (3)
         - Deep Drawing & Others (4)
     - Rolling, extrusion & drawing (14)

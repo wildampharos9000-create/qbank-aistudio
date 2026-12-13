@@ -515,6 +515,16 @@ class QBankRepository(context: Context) {
         )
     }
 
+    suspend fun hasAnyUserStudyData(): Boolean =
+        dao.getAllSrsOnce().isNotEmpty() ||
+            dao.getAllBookmarksOnce().isNotEmpty() ||
+            dao.getAllCardEditsOnce().isNotEmpty() ||
+            dao.getAllUserNotesOnce().isNotEmpty() ||
+            dao.getAllSavedSetsOnce().isNotEmpty() ||
+            dao.getAllDrillSetsOnce().isNotEmpty()
+
+    suspend fun setFreshStartEpoch(epoch: Int) = settingsStore.setFreshStartEpoch(epoch)
+
     // Settings
     suspend fun setThemeMode(mode: ThemeMode) = settingsStore.setThemeMode(mode)
     suspend fun setStudyMode(mode: StudyMode) = settingsStore.setStudyMode(mode)
@@ -672,7 +682,128 @@ class QBankRepository(context: Context) {
             put("cards", cardsObj)
             put("notes", notesObj)
             put("starred", starredArr)
+            put("tagChanges", JSONArray())
         }.toString(2)
+    }
+
+    suspend fun importPhoneSyncJson(jsonText: String): Result<String> {
+        val format = com.example.domain.SyncMergeEngine.detectFormat(jsonText)
+        if (format.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Unrecognized sync JSON. Expected phone-progress or phone-edits."))
+        }
+        return when (format) {
+            "qbank-phone-progress/1" -> applyPhoneProgressJson(jsonText).map { count ->
+                if (count == 0) "Progress JSON was already up to date."
+                else "Imported SRS progress for $count card${if (count == 1) "" else "s"}."
+            }
+            "qbank-phone-edits/1" -> applyPhoneEditsJson(jsonText).map { res ->
+                if (res.totalApplied == 0) {
+                    "Edits JSON had no new changes to apply."
+                } else {
+                    buildList {
+                        if (res.editsCount > 0) add("${res.editsCount} card edit(s)")
+                        if (res.cardsFlaggedOrSuspendedCount > 0) add("${res.cardsFlaggedOrSuspendedCount} flag/suspend(s)")
+                        if (res.notesCount > 0) add("${res.notesCount} note(s)")
+                        if (res.starredCount > 0) add("${res.starredCount} star(s)")
+                    }.joinToString(", ", prefix = "Imported ") + "."
+                }
+            }
+            else -> Result.failure(IllegalArgumentException("Unsupported sync format: $format"))
+        }
+    }
+
+    suspend fun importPhoneSyncFromGitHub(): Result<String> {
+        val cfg = settingsStore.settingsFlow.first()
+        val owner = cfg.contentOwner.trim().ifEmpty { cfg.ghOwner.trim() }
+        val repo = cfg.contentRepo.trim().ifEmpty { cfg.ghRepo.trim() }
+        val branch = cfg.contentBranch.trim().ifEmpty { com.example.domain.ContentUpdateEngine.DEFAULT_CONTENT_BRANCH }
+        if (owner.isEmpty() || repo.isEmpty()) {
+            return Result.failure(IllegalStateException("Configure a GitHub content or sync repository first."))
+        }
+
+        val progResp = syncClient.downloadRawFile(
+            owner = owner,
+            repo = repo,
+            branch = branch,
+            path = "sync/phone-progress.json",
+            token = cfg.ghToken,
+        )
+        val editsResp = syncClient.downloadRawFile(
+            owner = owner,
+            repo = repo,
+            branch = branch,
+            path = "sync/phone-edits.json",
+            token = cfg.ghToken,
+        )
+
+        if (progResp.isFailure && editsResp.isFailure) {
+            val msg = progResp.exceptionOrNull()?.message ?: editsResp.exceptionOrNull()?.message ?: "Could not fetch sync files."
+            return Result.failure(IllegalStateException(msg))
+        }
+
+        val parts = ArrayList<String>()
+        if (progResp.isSuccess) {
+            val text = progResp.getOrThrow().toString(Charsets.UTF_8)
+            val count = applyPhoneProgressJson(text).getOrElse {
+                return Result.failure(it)
+            }
+            parts.add("$count SRS card(s)")
+        }
+        if (editsResp.isSuccess) {
+            val text = editsResp.getOrThrow().toString(Charsets.UTF_8)
+            val res = applyPhoneEditsJson(text).getOrElse {
+                return Result.failure(it)
+            }
+            if (res.editsCount > 0) parts.add("${res.editsCount} edit(s)")
+            if (res.cardsFlaggedOrSuspendedCount > 0) parts.add("${res.cardsFlaggedOrSuspendedCount} flag/suspend(s)")
+            if (res.notesCount > 0) parts.add("${res.notesCount} note(s)")
+            if (res.starredCount > 0) parts.add("${res.starredCount} star(s)")
+        }
+
+        val summary = if (parts.isEmpty()) {
+            "Synced with $owner/$repo: already up to date."
+        } else {
+            "Merged from $owner/$repo: ${parts.joinToString(", ")}."
+        }
+        return Result.success(summary)
+    }
+
+    private suspend fun applyPhoneProgressJson(jsonText: String): Result<Int> {
+        val existingSrs = dao.getAllSrsOnce().associateBy { it.cardId }
+        val merged = com.example.domain.SyncMergeEngine.mergePhoneProgress(jsonText, existingSrs)
+            .getOrElse { return Result.failure(it) }
+        if (merged.mergedSrs.isNotEmpty()) {
+            dao.upsertAllSrs(merged.mergedSrs)
+        }
+        return Result.success(merged.importedCount)
+    }
+
+    private suspend fun applyPhoneEditsJson(jsonText: String): Result<com.example.domain.SyncMergeEngine.EditsMergeResult> {
+        val existingSrs = dao.getAllSrsOnce().associateBy { it.cardId }
+        val existingEdits = dao.getAllCardEditsOnce().associateBy { it.cardId }
+        val existingNotes = dao.getAllUserNotesOnce().associateBy { it.cardId }
+        val existingBookmarks = dao.getAllBookmarksOnce().mapTo(HashSet()) { it.cardId }
+        val merged = com.example.domain.SyncMergeEngine.mergePhoneEdits(
+            jsonText = jsonText,
+            existingSrs = existingSrs,
+            existingEdits = existingEdits,
+            existingNotes = existingNotes,
+            existingBookmarks = existingBookmarks,
+        ).getOrElse { return Result.failure(it) }
+
+        if (merged.cardEditUpserts.isNotEmpty()) {
+            dao.upsertAllCardEdits(merged.cardEditUpserts)
+        }
+        if (merged.srsUpdates.isNotEmpty()) {
+            dao.upsertAllSrs(merged.srsUpdates)
+        }
+        if (merged.newBookmarks.isNotEmpty()) {
+            dao.insertBookmarks(merged.newBookmarks)
+        }
+        for (note in merged.noteUpserts) {
+            dao.upsertUserNote(note)
+        }
+        return Result.success(merged)
     }
 
     suspend fun buildPhoneProgressJson(): String {
