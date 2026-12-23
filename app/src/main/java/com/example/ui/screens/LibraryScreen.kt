@@ -126,6 +126,7 @@ fun LibraryScreen(
     onOpenNote: (PrimerNoteMeta, String?) -> Unit,
     onRemoveSavedSection: (String) -> Unit,
     onOpenWikiForTopic: (subject: String, topicTitle: String) -> Unit = { _, _ -> },
+    onOpenSubjectFormulaSheet: (subject: String) -> Unit = {},
     findMatchingCardsForPlannedTopic: (PrimerNoteMeta) -> List<String> = { emptyList() },
     onStudyPlannedTopicCards: (topicTitle: String, cardIds: List<String>) -> Unit = { _, _ -> },
     listState: LazyListState = rememberLazyListState(),
@@ -261,6 +262,7 @@ fun LibraryScreen(
                         notePositions = notePositions,
                         wikiArticle = wikiArticle,
                         onOpenWiki = { article -> onOpenNote(article, null) },
+                        onOpenFormulas = { onOpenSubjectFormulaSheet(group.subject) },
                         onToggle = {
                             if (group.items.isEmpty() && wikiArticle != null) {
                                 onOpenNote(wikiArticle, null)

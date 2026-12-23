@@ -192,6 +192,11 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     private val _topicOutline = MutableStateFlow(Taxonomy.Outline())
     val topicOutline: StateFlow<Taxonomy.Outline> = _topicOutline.asStateFlow()
 
+    private val _subjectFormulaSheet = MutableStateFlow(SubjectFormulaSheetUiState())
+    val subjectFormulaSheet: StateFlow<SubjectFormulaSheetUiState> = _subjectFormulaSheet.asStateFlow()
+    private val subjectFormulaCache = java.util.concurrent.ConcurrentHashMap<String, List<com.example.domain.SubjectFormulaSheetEngine.SubjectFormulaItem>>()
+    @Volatile private var subjectFormulaCacheNotesVersion: Int = -1
+
     private val _rawCards = MutableStateFlow<List<QuestionCard>>(emptyList())
     private val _isLoadingBank = MutableStateFlow(true)
     val isLoadingBank: StateFlow<Boolean> = _isLoadingBank.asStateFlow()
@@ -968,6 +973,68 @@ class QBankViewModel(application: Application) : AndroidViewModel(application) {
     /** Finds a companion DrillPack for a Reviewer or Reading Pack (used on Review tab badges). */
     fun findCompanionDrillForNote(note: PrimerNoteMeta): DrillPack? =
         StudyLoopResolver.findCompanionDrill(note, effectiveDrillPacks.value)
+
+    /** Opens a note by its relative path (used by Subject Formula Sheet "Open pack"). */
+    fun openNoteByPath(path: String) {
+        val meta = _notes.value.firstOrNull { it.path == path } ?: return
+        openNote(meta)
+    }
+
+    /** Dismisses the Subject-Wide Formula Sheet modal. */
+    fun dismissSubjectFormulaSheet() {
+        _subjectFormulaSheet.value = _subjectFormulaSheet.value.copy(visible = false)
+    }
+
+    /** Aggregates all formulas across reading packs and fallback reviewers for one canonical subject. */
+    fun openSubjectFormulaSheet(subject: String) {
+        val canon = SubjectAliases.canonicalSubject(subject, _topicOutline.value)
+        val notesSnapshot = _notes.value
+        val drillsSnapshot = effectiveDrillPacks.value
+        val version = 31 * notesSnapshot.hashCode() + drillsSnapshot.hashCode()
+        if (subjectFormulaCacheNotesVersion != version) {
+            subjectFormulaCache.clear()
+            subjectFormulaCacheNotesVersion = version
+        }
+        val cached = subjectFormulaCache[canon.lowercase()]
+        if (cached != null) {
+            _subjectFormulaSheet.value = SubjectFormulaSheetUiState(
+                visible = true,
+                loading = false,
+                subject = canon,
+                items = cached,
+            )
+            return
+        }
+        _subjectFormulaSheet.value = SubjectFormulaSheetUiState(
+            visible = true,
+            loading = true,
+            subject = canon,
+            items = emptyList(),
+        )
+        viewModelScope.launch(Dispatchers.IO) {
+            val downloadedOnly = settings.value.contentMode == ContentMode.IMPORTED
+            val targets = notesSnapshot.filter { meta ->
+                (meta.type == "pack" || meta.type == "reviewer" || meta.type == "formula-sheet") &&
+                    SubjectAliases.canonicalSubject(meta.subject, _topicOutline.value)
+                        .equals(canon, ignoreCase = true)
+            }
+            val loaded = targets.map { meta ->
+                val body = runCatching { repo.loadNoteBody(meta.path, downloadedOnly) }.getOrDefault("")
+                val drill = StudyLoopResolver.findCompanionDrill(meta, drillsSnapshot)
+                Triple(meta, body, drill)
+            }
+            val items = com.example.domain.SubjectFormulaSheetEngine.buildSubjectFormulas(canon, loaded)
+            subjectFormulaCache[canon.lowercase()] = items
+            if (_subjectFormulaSheet.value.visible && _subjectFormulaSheet.value.subject == canon) {
+                _subjectFormulaSheet.value = SubjectFormulaSheetUiState(
+                    visible = true,
+                    loading = false,
+                    subject = canon,
+                    items = items,
+                )
+            }
+        }
+    }
 
     /** Resolves the best teaching Reading Pack, Reviewer, or Subject Wiki Reference for a card. */
     fun resolveNoteForCard(card: QuestionCard): PrimerNoteMeta? =

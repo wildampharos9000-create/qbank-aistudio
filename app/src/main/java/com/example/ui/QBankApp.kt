@@ -159,6 +159,7 @@ fun QBankApp(viewModel: QBankViewModel) {
     val lastNotePath by viewModel.lastNotePath.collectAsStateWithLifecycle()
     val savedSections by viewModel.savedSections.collectAsStateWithLifecycle()
     val subjectWikiBySubject by viewModel.subjectWikiBySubject.collectAsStateWithLifecycle()
+    val subjectFormulaSheet by viewModel.subjectFormulaSheet.collectAsStateWithLifecycle()
 
     val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
     val overlay by viewModel.overlay.collectAsStateWithLifecycle()
@@ -758,6 +759,12 @@ fun QBankApp(viewModel: QBankViewModel) {
             onRevert = { id -> viewModel.revertCardEdit(id) },
         )
     }
+
+    com.example.ui.components.SubjectFormulaSheetModal(
+        state = subjectFormulaSheet,
+        onDismiss = viewModel::dismissSubjectFormulaSheet,
+        onOpenPackByPath = viewModel::openNoteByPath,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1061,6 +1068,7 @@ private fun TabContentHost(
                 onOpenNote = { meta, heading -> viewModel.openNote(meta, heading) },
                 onRemoveSavedSection = viewModel::removeSavedSection,
                 onOpenWikiForTopic = viewModel::openWikiReferenceForTopic,
+                onOpenSubjectFormulaSheet = viewModel::openSubjectFormulaSheet,
                 findMatchingCardsForPlannedTopic = viewModel::findMatchingCardsForPlannedTopic,
                 onStudyPlannedTopicCards = viewModel::studyPlannedTopicCards,
                 listState = tabListStates.getValue(MainTab.LIBRARY),
@@ -1075,6 +1083,9 @@ private fun TabContentHost(
                 onTogglePackDone = viewModel::togglePackDone,
                 findCompanionDrill = viewModel::findCompanionDrillForNote,
                 onStartDrill = { pack -> viewModel.startDrillPack(pack) },
+                studyMode = studyMode,
+                topicOutline = topicOutline,
+                onOpenSubjectFormulaSheet = viewModel::openSubjectFormulaSheet,
                 listState = tabListStates.getValue(MainTab.REVIEW),
             )
             MainTab.DRILL -> DrillHubScreen(

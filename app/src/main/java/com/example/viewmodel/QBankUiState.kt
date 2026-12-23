@@ -221,3 +221,10 @@ data class GlobalSearchResult(
     val totalQuestionMatches: Int = 0,
     val notes: List<PrimerNoteMeta> = emptyList(),
 )
+
+data class SubjectFormulaSheetUiState(
+    val visible: Boolean = false,
+    val loading: Boolean = false,
+    val subject: String = "",
+    val items: List<com.example.domain.SubjectFormulaSheetEngine.SubjectFormulaItem> = emptyList(),
+)

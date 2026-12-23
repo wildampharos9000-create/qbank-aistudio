@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -62,6 +63,7 @@ internal fun SubjectTopicWebCard(
     notePositions: Map<String, Float>,
     wikiArticle: PrimerNoteMeta? = null,
     onOpenWiki: ((PrimerNoteMeta) -> Unit)? = null,
+    onOpenFormulas: (() -> Unit)? = null,
     onToggle: () -> Unit,
     onOpenNote: (PrimerNoteMeta) -> Unit,
     onSelectPlannedTopic: (LibraryGrouping.SubjectTopicItem) -> Unit = {},
@@ -96,90 +98,134 @@ internal fun SubjectTopicWebCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onToggle)
                     .heightIn(min = 60.dp)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                     .testTag("library_subject_$subjectSlug"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(
-                        text = group.subject,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(
-                            text = subtitleText,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (doneCount == totalCount && totalCount > 0) {
-                                extras.good
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            maxLines = 1,
+                            text = group.subject,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (doneCount > 0 && totalCount > 0) {
-                            LinearProgressIndicator(
-                                progress = { progressFrac.coerceIn(0f, 1f) },
-                                modifier = Modifier
-                                    .width(64.dp)
-                                    .height(4.dp)
-                                    .clip(CircleShape),
-                                color = if (doneCount == totalCount) extras.good else MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            )
-                        }
-                    }
-                }
-                if (wikiArticle != null && onOpenWiki != null) {
-                    Surface(
-                        onClick = { onOpenWiki(wikiArticle) },
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        border = BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f),
-                        ),
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("library_subject_ref_$subjectSlug"),
-                    ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                                contentDescription = "Open ${group.subject} reference",
-                                modifier = Modifier.size(14.dp),
-                            )
                             Text(
-                                text = "Reference",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                text = subtitleText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (doneCount == totalCount && totalCount > 0) {
+                                    extras.good
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
+                            if (doneCount > 0 && totalCount > 0) {
+                                LinearProgressIndicator(
+                                    progress = { progressFrac.coerceIn(0f, 1f) },
+                                    modifier = Modifier
+                                        .width(64.dp)
+                                        .height(4.dp)
+                                        .clip(CircleShape),
+                                    color = if (doneCount == totalCount) extras.good else MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                )
+                            }
                         }
                     }
+                    if (group.items.isNotEmpty()) {
+                        Icon(
+                            imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                            contentDescription = if (expanded) "Collapse ${group.subject}" else "Expand ${group.subject}",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
-                if (group.items.isNotEmpty()) {
-                    Icon(
-                        imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        contentDescription = if (expanded) "Collapse ${group.subject}" else "Expand ${group.subject}",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if ((wikiArticle != null && onOpenWiki != null) || (totalCount > 0 && onOpenFormulas != null)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (totalCount > 0 && onOpenFormulas != null) {
+                            Surface(
+                                onClick = onOpenFormulas,
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                                ),
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("library_subject_formulas_$subjectSlug"),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = androidx.compose.material.icons.Icons.Rounded.Functions,
+                                        contentDescription = "Open ${group.subject} formulas",
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = "Formulas",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                        if (wikiArticle != null && onOpenWiki != null) {
+                            Surface(
+                                onClick = { onOpenWiki(wikiArticle) },
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f),
+                                ),
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("library_subject_ref_$subjectSlug"),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                                        contentDescription = "Open ${group.subject} reference",
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                    Text(
+                                        text = "Reference",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

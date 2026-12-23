@@ -45,12 +45,14 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
@@ -59,6 +61,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Functions
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Style
@@ -149,6 +152,9 @@ fun ReviewHubScreen(
     onTogglePackDone: (String) -> Unit,
     findCompanionDrill: (PrimerNoteMeta) -> DrillPack? = { null },
     onStartDrill: (DrillPack) -> Unit = {},
+    studyMode: com.example.domain.StudyMode = com.example.domain.StudyMode.PIPE,
+    topicOutline: Taxonomy.Outline = Taxonomy.Outline(),
+    onOpenSubjectFormulaSheet: (String) -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier,
 ) {
@@ -165,6 +171,38 @@ fun ReviewHubScreen(
             ?: reviewItems.firstOrNull { (notePositions[it.path] ?: 0f) > 0.01f && it.path !in packsDone }
     }
 
+    var searchQuery by androidx.compose.runtime.saveable.rememberSaveable(studyMode.code) { mutableStateOf("") }
+    var activeFilter by androidx.compose.runtime.saveable.rememberSaveable(studyMode.code) {
+        mutableStateOf(com.example.domain.ReviewGrouping.ReviewFilter.ALL)
+    }
+
+    val companionDrills = remember(reviewers, findCompanionDrill) {
+        reviewers.associate { it.path to findCompanionDrill(it) }
+    }
+    val subjectGroups = remember(reviewers, topicOutline, studyMode, packsDone, searchQuery, activeFilter, companionDrills) {
+        com.example.domain.ReviewGrouping.groupReviewers(
+            reviewers = reviewers,
+            outline = topicOutline,
+            mode = studyMode,
+            packsDone = packsDone,
+            query = searchQuery,
+            filter = activeFilter,
+            hasCompanionDrill = { companionDrills[it.path] != null },
+        )
+    }
+
+    val defaultExpanded = remember(subjectGroups, continueItem, packsDone) {
+        val contSubj = continueItem?.let {
+            com.example.domain.SubjectAliases.canonicalSubject(it.subject, topicOutline)
+        }?.takeIf { s -> subjectGroups.any { it.subject == s } }
+        val firstUnread = subjectGroups.firstOrNull { g -> g.doneCount(packsDone) < g.totalCount }?.subject
+        val pick = contSubj ?: firstUnread ?: subjectGroups.firstOrNull()?.subject
+        if (pick != null) setOf(pick) else emptySet()
+    }
+    var expandedSubjects by androidx.compose.runtime.saveable.rememberSaveable(studyMode.code) {
+        mutableStateOf(defaultExpanded)
+    }
+
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
@@ -174,7 +212,7 @@ fun ReviewHubScreen(
             top = contentPadding.calculateTopPadding() + 8.dp,
             bottom = contentPadding.calculateBottomPadding() + 28.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (continueItem != null) {
             item(key = "review_continue_bar") {
@@ -205,73 +243,144 @@ fun ReviewHubScreen(
                 item(key = "review_reviewers_header") {
                     SectionHeader(title = "Exam reviewers · $revDone/${reviewers.size}")
                 }
-                item(key = "review_reviewers_list") {
-                    Surface(
-                        shape = MaterialTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, extras.glassBorder),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            reviewers.forEachIndexed { idx, rev ->
-                                val isDone = rev.path in packsDone
-                                val savedFrac = notePositions[rev.path] ?: 0f
-                                val companionDrill = findCompanionDrill(rev)
-                                Row(
+                item(key = "review_search_and_filters") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text("Search reviewers or subjects...") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Outlined.Search,
+                                    contentDescription = null,
+                                )
+                            },
+                            trailingIcon = if (searchQuery.isNotEmpty()) {
+                                {
+                                    IconButton(onClick = { searchQuery = "" }) {
+                                        Icon(
+                                            imageVector = androidx.compose.material.icons.Icons.Outlined.Close,
+                                            contentDescription = "Clear search",
+                                        )
+                                    }
+                                }
+                            } else {
+                                null
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("review_search_input"),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            com.example.domain.ReviewGrouping.ReviewFilter.entries.forEach { f ->
+                                androidx.compose.material3.FilterChip(
+                                    selected = activeFilter == f,
+                                    onClick = { activeFilter = f },
+                                    label = { Text(f.label) },
+                                    modifier = Modifier.testTag("review_filter_${f.name.lowercase()}"),
+                                )
+                            }
+                        }
+                    }
+                }
+                if (subjectGroups.isEmpty()) {
+                    item(key = "review_no_matches") {
+                        EmptyStateBlock(
+                            icon = Icons.Outlined.School,
+                            title = "No matching reviewers",
+                            subtitle = "Clear search or change filter.",
+                        )
+                    }
+                } else {
+                    items(
+                        items = subjectGroups,
+                        key = { "review_subj_${it.subject}" },
+                        contentType = { "review_subject_group" },
+                    ) { group ->
+                        val isExpanded = searchQuery.isNotBlank() || group.subject in expandedSubjects
+                        val doneCount = group.doneCount(packsDone)
+                        val progressFrac = if (group.totalCount > 0) doneCount.toFloat() / group.totalCount else 0f
+                        val subjectSlug = remember(group.subject) {
+                            group.subject.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
+                        }
+                        Surface(
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, extras.glassBorder),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { onOpenNote(rev) }
-                                        .heightIn(min = 56.dp)
-                                        .padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-                                        .testTag("review_reviewer_${rev.path.hashCode()}"),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    IconButton(onClick = { onTogglePackDone(rev.path) }) {
-                                        Icon(
-                                            imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                                            contentDescription = if (isDone) "Mark reviewer not done" else "Mark reviewer done",
-                                            tint = if (isDone) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(
-                                            text = rev.title,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        val subLine = buildString {
-                                            if (rev.subject.isNotBlank()) append(rev.subject)
-                                            if (savedFrac > 0.01f && !isDone) {
-                                                if (isNotEmpty()) append(" · ")
-                                                append("${(savedFrac * 100f).toInt()}% read")
+                                        .clickable {
+                                            expandedSubjects = if (group.subject in expandedSubjects) {
+                                                expandedSubjects - group.subject
+                                            } else {
+                                                expandedSubjects + group.subject
                                             }
                                         }
-                                        if (subLine.isNotBlank()) {
+                                        .heightIn(min = 60.dp)
+                                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                                        .testTag("review_subject_$subjectSlug"),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
                                             Text(
-                                                text = subLine,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
+                                                text = group.subject,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 2,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                Text(
+                                                    text = if (doneCount > 0) "$doneCount / ${group.totalCount} done" else "${group.totalCount} ${if (group.totalCount == 1) "reviewer" else "reviewers"}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = if (doneCount == group.totalCount && group.totalCount > 0) {
+                                                        extras.good
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                    },
+                                                )
+                                                if (doneCount > 0 && group.totalCount > 0) {
+                                                    LinearProgressIndicator(
+                                                        progress = { progressFrac.coerceIn(0f, 1f) },
+                                                        modifier = Modifier
+                                                            .width(64.dp)
+                                                            .height(4.dp)
+                                                            .clip(CircleShape),
+                                                        color = if (doneCount == group.totalCount) extras.good else MaterialTheme.colorScheme.primary,
+                                                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                                    )
+                                                }
+                                            }
                                         }
-                                    }
-                                    if (companionDrill != null) {
                                         Surface(
-                                            onClick = { onStartDrill(companionDrill) },
+                                            onClick = { onOpenSubjectFormulaSheet(group.subject) },
                                             shape = CircleShape,
-                                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
-                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                             border = BorderStroke(
                                                 1.dp,
-                                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f),
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
                                             ),
                                             modifier = Modifier
                                                 .minimumInteractiveComponentSize()
-                                                .testTag("review_reviewer_drill_${rev.path.hashCode()}"),
+                                                .testTag("review_subject_formulas_$subjectSlug"),
                                         ) {
                                             Row(
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -279,30 +388,115 @@ fun ReviewHubScreen(
                                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Rounded.Calculate,
-                                                    contentDescription = "Start ${companionDrill.title} drill",
+                                                    imageVector = androidx.compose.material.icons.Icons.Rounded.Functions,
+                                                    contentDescription = "Open ${group.subject} formulas",
                                                     modifier = Modifier.size(14.dp),
                                                 )
                                                 Text(
-                                                    text = "Drill",
+                                                    text = "Formulas",
                                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                                     maxLines = 1,
                                                 )
                                             }
                                         }
+                                        Icon(
+                                            imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                            contentDescription = if (isExpanded) "Collapse ${group.subject}" else "Expand ${group.subject}",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                     }
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                                        contentDescription = "Open reviewer",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(18.dp),
-                                    )
                                 }
-                                if (idx < reviewers.lastIndex) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 16.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
-                                    )
+                                AnimatedVisibility(visible = isExpanded) {
+                                    Column(modifier = Modifier.fillMaxWidth()) {
+                                        HorizontalDivider(
+                                            modifier = Modifier.padding(horizontal = 16.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                                        )
+                                        group.reviewers.forEachIndexed { idx, rev ->
+                                            val isDone = rev.path in packsDone
+                                            val savedFrac = notePositions[rev.path] ?: 0f
+                                            val companionDrill = companionDrills[rev.path]
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clickable { onOpenNote(rev) }
+                                                    .heightIn(min = 56.dp)
+                                                    .padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                                                    .testTag("review_reviewer_${rev.path.hashCode()}"),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            ) {
+                                                IconButton(onClick = { onTogglePackDone(rev.path) }) {
+                                                    Icon(
+                                                        imageVector = if (isDone) Icons.Rounded.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                                                        contentDescription = if (isDone) "Mark reviewer not done" else "Mark reviewer done",
+                                                        tint = if (isDone) extras.good else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    )
+                                                }
+                                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                    Text(
+                                                        text = rev.title,
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        color = if (isDone) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                                        maxLines = 2,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                    if (savedFrac > 0.01f && !isDone) {
+                                                        Text(
+                                                            text = "${(savedFrac * 100f).toInt()}% read",
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            maxLines = 1,
+                                                        )
+                                                    }
+                                                }
+                                                if (companionDrill != null) {
+                                                    Surface(
+                                                        onClick = { onStartDrill(companionDrill) },
+                                                        shape = CircleShape,
+                                                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
+                                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                        border = BorderStroke(
+                                                            1.dp,
+                                                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f),
+                                                        ),
+                                                        modifier = Modifier
+                                                            .minimumInteractiveComponentSize()
+                                                            .testTag("review_reviewer_drill_${rev.path.hashCode()}"),
+                                                    ) {
+                                                        Row(
+                                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = Icons.Rounded.Calculate,
+                                                                contentDescription = "Start ${companionDrill.title} drill",
+                                                                modifier = Modifier.size(14.dp),
+                                                            )
+                                                            Text(
+                                                                text = "Drill",
+                                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                                                maxLines = 1,
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                                    contentDescription = "Open reviewer",
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                            if (idx < group.reviewers.lastIndex) {
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
