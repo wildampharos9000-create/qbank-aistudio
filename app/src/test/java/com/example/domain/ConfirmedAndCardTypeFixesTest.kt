@@ -146,4 +146,25 @@ class ConfirmedAndCardTypeFixesTest {
             tempRoot.deleteRecursively()
         }
     }
+
+    @Test
+    fun `drill calcFormula supports equality and logical operators`() {
+        val env = mapOf("a" to 2.0, "b" to 3.0, "c" to 2.0, "rho" to 1.8, "Ef" to 250.0)
+        assertEquals(1.0, DrillMathEngine.calcFormula("a != b", env), 1e-9)
+        assertEquals(0.0, DrillMathEngine.calcFormula("a != c", env), 1e-9)
+        assertEquals(1.0, DrillMathEngine.calcFormula("a == c", env), 1e-9)
+        assertEquals(0.0, DrillMathEngine.calcFormula("a == b", env), 1e-9)
+        assertEquals(1.0, DrillMathEngine.calcFormula("a < b && c == 2", env), 1e-9)
+        assertEquals(0.0, DrillMathEngine.calcFormula("a > b && c == 2", env), 1e-9)
+        assertEquals(
+            1.0,
+            DrillMathEngine.calcFormula("(rho < 2.0 && Ef >= 200) || (rho > 2.0 && Ef < 100)", env),
+            1e-9,
+        )
+        assertEquals(
+            0.0,
+            DrillMathEngine.calcFormula("(rho < 2.0 && Ef >= 300) || (rho > 2.0 && Ef < 100)", env),
+            1e-9,
+        )
+    }
 }

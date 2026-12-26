@@ -188,7 +188,7 @@ object DrillMathEngine {
         val wsRe = Regex("^\\s+")
         val numRe = Regex("^(\\d+\\.?\\d*|\\.\\d+)([eE][-+]?\\d+)?")
         val idRe = Regex("^[A-Za-z_][A-Za-z0-9_]*")
-        val opRe = Regex("^(<=|>=|[-+*/^(),<>])")
+        val opRe = Regex("^(<=|>=|==|!=|&&|\\|\\||[-+*/^(),<>])")
 
         while (i < src.length) {
             val rest = src.substring(i)
@@ -210,7 +210,7 @@ object DrillMathEngine {
         var p = 0
         fun isOp(v: String): Boolean = toks.getOrNull(p)?.let { it.type == "o" && it.value == v } == true
 
-        lateinit var cmp: () -> Double
+        lateinit var logicOr: () -> Double
         lateinit var unary: () -> Double
 
         fun callFn(name: String, args: List<Double>): Double = when (name) {
@@ -242,7 +242,7 @@ object DrillMathEngine {
             val t = toks.getOrNull(p++) ?: throw IllegalArgumentException("EOF")
             if (t.type == "n") return t.num
             if (t.type == "o" && t.value == "(") {
-                val v = cmp()
+                val v = logicOr()
                 if (!isOp(")")) throw IllegalArgumentException("Missing )")
                 p++
                 return v
@@ -252,10 +252,10 @@ object DrillMathEngine {
                     p++
                     val args = mutableListOf<Double>()
                     if (!isOp(")")) {
-                        args.add(cmp())
+                        args.add(logicOr())
                         while (isOp(",")) {
                             p++
-                            args.add(cmp())
+                            args.add(logicOr())
                         }
                     }
                     if (!isOp(")")) throw IllegalArgumentException("Missing )")
@@ -307,24 +307,46 @@ object DrillMathEngine {
             return v
         }
 
-        cmp = {
+        fun cmp(): Double {
             var v = sum()
-            while (isOp("<") || isOp(">") || isOp("<=") || isOp(">=")) {
+            while (isOp("<") || isOp(">") || isOp("<=") || isOp(">=") || isOp("==") || isOp("!=")) {
                 val op = toks[p++].value
                 val r = sum()
                 val ok = when (op) {
                     "<" -> v < r
                     ">" -> v > r
                     "<=" -> v <= r
-                    else -> v >= r
+                    ">=" -> v >= r
+                    "==" -> abs(v - r) < 1e-12
+                    else -> abs(v - r) >= 1e-12
                 }
                 v = if (ok) 1.0 else 0.0
+            }
+            return v
+        }
+
+        fun logicAnd(): Double {
+            var v = cmp()
+            while (isOp("&&")) {
+                p++
+                val r = cmp()
+                v = if (v > 0.0 && r > 0.0) 1.0 else 0.0
+            }
+            return v
+        }
+
+        logicOr = {
+            var v = logicAnd()
+            while (isOp("||")) {
+                p++
+                val r = logicAnd()
+                v = if (v > 0.0 || r > 0.0) 1.0 else 0.0
             }
             v
         }
 
         return try {
-            val out = cmp()
+            val out = logicOr()
             if (p < toks.size || !out.isFinite()) Double.NaN else out
         } catch (_: Exception) {
             Double.NaN
